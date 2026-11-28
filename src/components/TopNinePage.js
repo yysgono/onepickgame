@@ -51,6 +51,7 @@ function CropPhoto({candidate,frame,index}) {
 }
 export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
+ const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
  const requestedCategory=new URLSearchParams(location.search).get('category');
  const activeCategory=Object.prototype.hasOwnProperty.call(categoryLabels.en,requestedCategory)?requestedCategory:'all';
  const categoryLabel=(categoryLabels[lang]||categoryLabels.en)[activeCategory];
@@ -303,7 +304,11 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  }
  function reset(){setShareNotice('');if((count||candidates.length)&&!window.confirm(t.confirmReset))return;if(onHome){onHome();return;}setStage('home');setSlots(blank());setCandidates([]);setSourceIds([]);setCategory('');setEditingId('');setTitle('');setTitleIsCustom(false);setBaseTitle('');setNames(false);setGame(null);setFocus(null);setShareURL('');setMessage('');setDraft(null);draftStore(null,true).catch(()=>{});}
  const selectedIds=new Set(slots.filter(Boolean).map(candidate=>candidate.id));
- const visibleCandidates=candidates.filter(c=>candidateMatches(c,candidateQuery)).sort((a,b)=>Number(selectedIds.has(b.id))-Number(selectedIds.has(a.id)));
+ const visibleCandidates=candidates.filter(c=>candidateMatches(c,candidateQuery)).sort((a,b)=>{
+  const aSelected=selectedIds.has(a.id),bSelected=selectedIds.has(b.id);
+  if(aSelected||bSelected)return Number(bSelected)-Number(aSelected);
+  return candidateNameOrder.compare(a.name,b.name);
+ });
  const showNames=stage==='preview'?(previewNames??names):names;
  const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
  const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
