@@ -4,6 +4,7 @@ const { getTierListDetailLanguages } = require('./src/seo/tierDetailSeo.js');
 const COPY = require('./src/seo/detailCopy.json');
 const LATEST = require('./src/seo/latestGamesCopy.json');
 const LATEST_WORLDCUPS = require('./src/seo/recentWorldcupsCopy.json');
+const LATEST_TIERS = require('./src/seo/recentTierListsCopy.json');
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const LANGUAGE = new Set(Object.keys(COPY));
 const KINDS = {
@@ -131,6 +132,10 @@ function createDiscovery(client, now = Date.now) {
     const links = await latest('worldcup', lang);
     return links.filter(item => !item.href.toLowerCase().endsWith('/' + currentId.toLowerCase())).slice(0, 4);
   }
+  async function latestTierLists(lang, currentId) {
+    const links = await latest('tier', lang);
+    return links.filter(item => !item.href.toLowerCase().endsWith('/' + currentId.toLowerCase())).slice(0, 4);
+  }
   const jsonSources = new Set();
   async function loadRelated(target, ids) {
     const field = KINDS[target].source;
@@ -204,7 +209,7 @@ function createDiscovery(client, now = Date.now) {
     }).finally(() => { entry.pending = null; });
     return entry.pending;
   }
-  return {latest,latestWorldcups,related,current,sitemap};
+  return {latest,latestWorldcups,latestTierLists,related,current,sitemap};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];
@@ -258,13 +263,15 @@ function renderWorldcupSitemap(origin, rows) {
 function block(links, language, section) {
   if (!links?.length) return '';
   const heading = section === 'latest-worldcups' ? LATEST_WORLDCUPS[language] || LATEST_WORLDCUPS.en :
+    section === 'latest-tier-lists' ? LATEST_TIERS[language] || LATEST_TIERS.en :
     section === 'latest' ? LATEST[language] || LATEST.en : (COPY[language] || COPY.en)[0];
   const items = links.map(item => {
     const preview = section === 'latest-worldcups' && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';
     return '<li><a href="' + escape(item.href) + '"' + preview + '>' + escape(item.label) + '</a></li>';
   }).join('');
-  return '<section class="discovery-links" data-discovery="'+section+'" style="margin:20px auto;max-width:900px;padding:0 16px"><h2>'+escape(heading)+'</h2><ul>'+items+'</ul></section>';
+  const box = section === 'latest-tier-lists' ? ';border:1px solid #d8e0ed;border-radius:12px' : '';
+  return '<section class="discovery-links" data-discovery="'+section+'" style="margin:20px auto;max-width:900px;padding:0 16px'+box+'"><h2>'+escape(heading)+'</h2><ul>'+items+'</ul></section>';
 }
 async function optional(work) {
   try { return await work; } catch { return []; }
@@ -303,7 +310,8 @@ function install(app, discovery, origin) {
             optional(discovery.related(kind,row,lang)), optional(discovery.latestWorldcups(lang,id)),
           ]);
           payload = { links, latestWorldcups };
-        } else payload = { links: await discovery.related(kind,row,lang) };
+        } else if (kind === 'tier') payload = { links: await discovery.latestTierLists(lang,id) };
+        else payload = { links: await discovery.related(kind,row,lang) };
       }
       // IDs can later become private. Keep response caching short and public-only.
       return res.set('Cache-Control','public, max-age=0, s-maxage=60').json(payload);

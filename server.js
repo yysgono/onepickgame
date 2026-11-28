@@ -1716,7 +1716,7 @@ ${hreflangTags}${xDefault}
     <p>${escapeHtml(tierDescription)}</p>
     ${candidateList}
     ${renderDetailLinks(lang, tierList.category, tierList.source_worldcup_id)}
-    ${discoverySeo.block(await discoverySeo.optional(contentDiscovery.related('tier', tierList, lang)), lang, 'related')}
+    ${indexable ? discoverySeo.block(await discoverySeo.optional(contentDiscovery.latestTierLists(lang,id)), lang, 'latest-tier-lists') : ''}
   </article>
 </main>`;
 

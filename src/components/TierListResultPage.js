@@ -1433,6 +1433,7 @@ const seoAuthorReady = seoAuthor.tierId === String(tierList.id);
   const sourcePresetName = String(
     tierList?.tier_labels?._sourcePresetName || ""
   ).trim();
+  const recommendationSourceId = tierList.source_worldcup_id || tierList.tier_labels?._sourceWorldcupId;
 
   const canBrowsePreset = Boolean(tierList.source_worldcup_id || sourcePresetName);
   const presetTierListsHref = (() => {
@@ -1885,7 +1886,7 @@ padding: isMobile
         </div>
 
         <SourceWorldcupCards sourceIds={tierList.source_worldcup_id ? [tierList.source_worldcup_id] : []} lang={lang} secondaryKind="nine"/>
-        <ResultRecommendations kind="tier" id={tierList.id} lang={lang} category={tierList.category} sourceId={tierList.source_worldcup_id} presetName={sourcePresetName} topicOnly/>
+        <ResultRecommendations kind="tier" id={tierList.id} lang={lang} sourceId={recommendationSourceId} authorId={tierList.user_id} topicOnly/>
 
         {/* =============================================
             댓글

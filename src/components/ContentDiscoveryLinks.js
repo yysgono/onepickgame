@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import latestCopy from '../seo/latestGamesCopy.json';
 import detailCopy from '../seo/detailCopy.json';
 import recentCopy from '../seo/recentWorldcupsCopy.json';
+import recentTierCopy from '../seo/recentTierListsCopy.json';
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const detailPath = new RegExp('^/([a-z]{2})/(select-round|quiz|tier-list|mytop9)/(' + UUID + ')/?$', 'i');
@@ -33,7 +34,7 @@ function readLinks(selector) {
 // no API call, and in-app navigation fetches both sections together.
 const initial = typeof document !== 'undefined' && document.defaultView ? {
   key: makeKey(document.location.pathname, document.location.search),
-  links: validLinks(readLinks('[data-discovery="latest"] a[href], [data-discovery="related"] a[href]')),
+  links: validLinks(readLinks('[data-discovery="latest"] a[href], [data-discovery="related"] a[href], [data-discovery="latest-tier-lists"] a[href]')),
   latestWorldcups: recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]')),
 } : null;
 const DiscoveryContext = createContext(null);
@@ -93,10 +94,15 @@ export function RecentWorldcupLinks() {
 
 export default function ContentDiscoveryLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
-  const links = data?.links;
-  if (!request || !links?.length) return null;
-  const heading = request.id ? detailCopy[request.lang][0] : latestCopy[request.lang];
-  return <section className="discovery-links" style={{maxWidth: 900, margin: '24px auto', padding: '0 16px'}}>
+  if (!request || !data?.links?.length) return null;
+  const latestTiers = request.kind === 'tier' && Boolean(request.id);
+  const links = latestTiers ? data.links.filter(item => {
+    const match = detailPath.exec(item.href);
+    return match?.[1] === request.lang && match[2] === 'tier-list' && match[3].toLowerCase() !== request.id.toLowerCase();
+  }).slice(0, 4) : data.links;
+  if (!links.length) return null;
+  const heading = latestTiers ? recentTierCopy[request.lang] : request.id ? detailCopy[request.lang][0] : latestCopy[request.lang];
+  return <section className="discovery-links" data-discovery={latestTiers ? 'latest-tier-lists' : undefined} style={{maxWidth: 900, margin: '24px auto', padding: '0 16px', ...(latestTiers ? {border: '1px solid #d8e0ed', borderRadius: 12} : {})}}>
     <h2>{heading}</h2>
     <ul>{links.map(item => <li key={item.href}><Link to={item.href}>{item.label}</Link></li>)}</ul>
   </section>;

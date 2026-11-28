@@ -1,0 +1,104 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+process.env.SUPABASE_URL=process.env.REACT_APP_SUPABASE_URL=process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';
+process.env.SUPABASE_ANON_KEY=process.env.REACT_APP_SUPABASE_ANON_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-anon';
+process.env.SUPABASE_SERVICE_ROLE_KEY='test-admin';
+const shell='<html lang="en"><head><title>Old</title></head><body><div id="root"></div><script defer src="/static/js/app.js"></script></body></html>';
+require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};
+const makeId=n=>'00000000-1000-4000-8000-'+String(n).padStart(12,'0');
+const older=makeId(1), newlyPublished=makeId(3), relatedQuiz=makeId(4), relatedTier=makeId(5), relatedNine=makeId(6);
+const rootCup={id:newlyPublished,title:'Newest worldcup',title_translations:{ko:'최신 월드컵'},category:'game',created_at:'2026-11-28',data:[{id:'a',name:'A'}, {id:'b',name:'B'}]};
+const tables={
+ blog_posts:[{id:7,language:'ko',slug:'published-blog',content:'not returned in sitemap'}],
+ worldcups:[{...rootCup,id:older,title:'Popular worldcup',title_translations:{ko:'인기 월드컵'},created_at:'2026-10-01',first_image:'https://example.com/recent.jpg?v=2'},rootCup],
+ quizzes:[{id:relatedQuiz,title:'Related quiz',title_translations:{ko:'같은 주제 퀴즈'},category:'game',original_language:'ko',content_languages:['ko'],source_worldcup_ids:[newlyPublished],question_count:2,created_at:'2026-11-28',is_published:true,thumbnail_url:'https://example.com/quiz.png'}],
+ tier_lists:[{id:relatedTier,title:'Related tier',title_translations:{ko:'같은 후보 티어표'},category:'game',original_language:'ko',source_worldcup_id:newlyPublished,tier_labels:{},created_at:'2026-11-28',candidates:[],tiers:{}}],
+ top_nine_public_boards:[{id:relatedNine,title:'같은 후보 구절판',source_worldcup_ids:[newlyPublished],title_is_custom:true,created_at:'2026-11-28',slots:[]}],
+};
+const recentTier=makeId(8);
+tables.tier_lists.push({...tables.tier_lists[0],id:recentTier,title:'Newest tier',created_at:'2026-11-29',source_worldcup_id:older});
+const requests=[];
+const realFetch=global.fetch;
+global.fetch=async (target,options)=>{
+ const url=new URL(String(target));assert.equal(url.hostname,'test.invalid');
+ const table=url.pathname.split('/').at(-1),query=url.searchParams,selected=query.get('select'),headers=new Headers(options?.headers);
+ requests.push({table,selected,authorization:headers.get('authorization'),where:query.toString()});
+ let data=table==='get_worldcup_play_counts'?[{cup_id:older,play_count:99}]:tables[table]||[];
+ let id=query.get('id');
+ if(id?.startsWith('eq.'))data=data.filter(x=>x.id===id.slice(3));
+ if(id?.startsWith('in.'))data=data.filter(x=>id.includes(x.id));
+ const source=query.get('source_worldcup_id');
+ if(source?.startsWith('in.'))data=data.filter(row=>source.includes(row.source_worldcup_id));
+ if(query.get('order')?.startsWith('created_at.desc'))data=data.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ if(query.get('is_tier_preset'))data=[];
+ if((headers.get('accept')||'').includes('vnd.pgrst.object'))data=data[0]||null;
+ return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}});
+};
+const app=require('../server.js');
+test('actual Express routes keep old links, add new links and restrict discovery to public credentials',async t=>{
+ const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+ t.after(()=>{server.close();global.fetch=realFetch;});
+ const base='http://127.0.0.1:'+server.address().port;
+ async function call(query){
+  const res=await realFetch(base+'/?'+query);
+  assert.equal(res.status,200,query);
+  const doc=new JSDOM(await res.text()).window.document;
+  return {doc,res,links:[...doc.querySelectorAll('[data-discovery=related] a, [data-discovery=latest] a')].map(a=>a.getAttribute('href')),latestWorldcups:[...doc.querySelectorAll('[data-discovery=latest-worldcups] a')].map(a=>a.getAttribute('href'))};
+ }
+ const list=await call('seo=worldcup-home&lang=ko');
+ assert(list.doc.querySelector('.home-shell-list a[href="/ko/select-round/'+older+'"]'));
+ assert(list.latestWorldcups.includes('/ko/select-round/'+newlyPublished));
+ assert.equal(list.doc.querySelector('[data-discovery=latest-worldcups] h2').textContent,'최근 만들어진 월드컵');
+ assert.equal(list.doc.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');
+ assert((await call('seo=quiz-list&lang=ko')).links.includes('/ko/quiz/'+relatedQuiz));
+ assert((await call('seo=tier-list-list&lang=ko')).links.includes('/ko/tier-list/'+relatedTier));
+ const cup=await call('seo=worldcup&lang=ko&id='+newlyPublished);
+ assert.deepEqual(cup.latestWorldcups,['/ko/select-round/'+older]);
+ assert.equal(cup.doc.querySelector('[data-discovery=latest-worldcups] a').dataset.preview,'https://example.com/recent.jpg?v=2');
+ assert.equal(cup.doc.querySelectorAll('[data-discovery=latest-worldcups] img').length,0);
+ assert(requests.some(row=>row.table==='worldcups' && row.selected?.includes('first_image:data->0->>image')));
+
+ assert.deepEqual(cup.links,['/ko/quiz/'+relatedQuiz,'/ko/tier-list/'+relatedTier,'/ko/mytop9/'+relatedNine]);
+ const quiz=await call('seo=quiz-detail&lang=ko&id='+relatedQuiz);
+ assert(quiz.links.includes('/ko/select-round/'+newlyPublished));
+ const tier=await call('seo=tier-list&lang=ko&id='+relatedTier);
+ assert.deepEqual(tier.links,[]);
+ assert.equal(tier.doc.querySelector('[data-discovery=latest-tier-lists] h2').textContent,'최근 만들어진 티어표');
+ assert.deepEqual([...tier.doc.querySelectorAll('[data-discovery=latest-tier-lists] a')].map(a=>a.getAttribute('href')),['/ko/tier-list/'+recentTier]);
+ const tierApi=await realFetch(base+'/api/content-discovery?kind=tier&lang=ko&id='+relatedTier);
+ assert.deepEqual((await tierApi.json()).links.map(item=>item.href),['/ko/tier-list/'+recentTier]);
+ const nine=await call('seo=top-nine-board&lang=ko&id='+relatedNine);
+ assert(nine.links.includes('/ko/select-round/'+newlyPublished));
+ assert.equal(nine.res.headers.get('cache-control'),'no-store');
+ const xml=await realFetch(base+'/server.js?seo=worldcup-sitemap'); assert.equal(xml.status,200);
+ assert((await xml.text()).includes('/ko/select-round/'+newlyPublished));
+ for(const [path, seo, href] of [
+   ['sitemap-tier-lists.xml','tier-list-sitemap','/ko/tier-list/'+relatedTier],
+   ['sitemap-top-nine.xml','top-nine-sitemap','/ko/mytop9/'+relatedNine],
+ ]){
+   for(const endpoint of ['/'+path,'/server.js?seo='+seo]){
+     const sitemap=await realFetch(base+endpoint);
+     assert.equal(sitemap.status,200);
+     assert.match(sitemap.headers.get('cache-control'),/s-maxage=300/);
+     assert((await sitemap.text()).includes(href));
+   }
+ }
+ for(const endpoint of ['/sitemaps/sitemap-blog.xml','/api/sitemap-blog','/server.js?seo=blog-sitemap']){
+    const sitemap=await realFetch(base+endpoint);
+    assert.equal(sitemap.status,200);
+    assert.match(sitemap.headers.get('cache-control'),/s-maxage=300/);
+    const body=await sitemap.text();
+    assert(body.includes('/ko/blog/published-blog'));
+    assert(!body.includes('not returned in sitemap'));
+ }
+ const blogReads=requests.filter(item=>item.table==='blog_posts');
+ assert.equal(blogReads.length,1);
+ assert.equal(blogReads[0].authorization,'Bearer test-anon');
+ assert.equal(blogReads[0].selected,'id,language,slug');
+ const sitemapReads=requests.filter(item=>item.selected==='id,created_at'||item.selected?.startsWith('id,created_at,updated_at,original_language'));
+ assert.equal(sitemapReads.length,2);
+ assert(sitemapReads.every(item=>item.authorization==='Bearer test-anon'));
+
+ assert(requests.filter(item=>item.selected?.startsWith('id,created_at,updated_at')||item.where.includes('source_worldcup_id=')).every(item=>item.authorization==='Bearer test-anon'));
+});

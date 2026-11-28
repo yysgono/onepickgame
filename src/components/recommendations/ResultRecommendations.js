@@ -8,17 +8,17 @@ import tierCardTitles from '../../seo/tierCardTitles';
 import MediaRenderer from '../MediaRenderer';
 import labels from './copy.json';
 import './recommendations.css';
-export default function ResultRecommendations({kind,id,lang='en',category='',sourceId='',sourceIds=[],presetName='',topicOnly=false}){
+export default function ResultRecommendations({kind,id,lang='en',category='',sourceId='',sourceIds=[],presetName='',authorId='',topicOnly=false}){
  const [state,setState]=useState({key:'',rows:[],sources:[]});
- const sourceKey=JSON.stringify(sourceIds),key=JSON.stringify([kind,id,lang,category,sourceId,sourceKey,presetName,topicOnly]);
+ const sourceKey=JSON.stringify(sourceIds),key=JSON.stringify([kind,id,lang,category,sourceId,sourceKey,presetName,authorId,topicOnly]);
  useEffect(()=>{
   let alive=true;
-  loadResultRecommendations(supabase,{kind,id,category,sourceId,sourceIds:JSON.parse(sourceKey),presetName,topicOnly}).then(async rows=>{
+  loadResultRecommendations(supabase,{kind,id,category,sourceId,sourceIds:JSON.parse(sourceKey),presetName,authorId,topicOnly}).then(async rows=>{
    const sources=kind==='nine'?await loadBoardTitleSources(supabase,rows):kind==='tier'?await tierCardTitles.loadTierCardTitleSources(supabase,rows):[];
    if(alive)setState({key,rows,sources});
   }).catch(()=>{if(alive)setState({key,rows:[],sources:[]});});
   return()=>{alive=false;};
- },[key,kind,id,lang,category,sourceId,sourceKey,presetName,topicOnly]);
+ },[key,kind,id,lang,category,sourceId,sourceKey,presetName,authorId,topicOnly]);
  if(state.key!==key||!state.rows.length)return null;
  const c=labels[lang]||labels.en,title=kind==='tier'&&topicOnly?c.tierTopic:c[kind];
  return <section className="result-recommendations" aria-label={title} dir={lang==='ar'?'rtl':undefined}>

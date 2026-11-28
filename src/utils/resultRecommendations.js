@@ -1,6 +1,7 @@
 import {loadRecentContentActivity} from './recentContentActivity';
 const compact=rows=>[...new Map(rows.filter(row=>row?.id).map(row=>[String(row.id),row])).values()];
-export async function loadResultRecommendations(client,{kind,id,category,sourceId,sourceIds=[],presetName,topicOnly=false}){
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+export async function loadResultRecommendations(client,{kind,id,category,sourceId,sourceIds=[],presetName,authorId,topicOnly=false}){
  if(kind==='worldcup'){
   const events=await loadRecentContentActivity(client,'worldcup',60);
   const recent=compact(events.map(item=>item.cup).filter(row=>String(row.id)!==String(id)));
@@ -24,6 +25,14 @@ export async function loadResultRecommendations(client,{kind,id,category,sourceI
   const result=await query.order('view_count',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).order('id').limit(8);
   if(result.error)throw result.error;
   for(const row of result.data||[])if(String(row.id)!==String(id)&&!rows.some(saved=>String(saved.id)===String(row.id)))rows.push(row);
+ }
+ if(!nine&&topicOnly){
+  if(!uuid.test(sourceId))return [];
+  await collect(query=>{
+   const matches=query.or('source_worldcup_id.eq.'+sourceId+',and(source_worldcup_id.is.null,tier_labels->>_sourceWorldcupId.eq.'+sourceId+')');
+   return uuid.test(authorId)?matches.or('user_id.is.null,user_id.neq.'+authorId):matches;
+  });
+  return rows.slice(0,4);
  }
  // Source matching precedes category popularity; never fetch full candidate pools.
  if(nine){
