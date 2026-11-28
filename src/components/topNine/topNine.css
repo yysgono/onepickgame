@@ -303,3 +303,6 @@
 .top-nine .tn-cell>button[draggable=true] *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .top-nine .tn-candidates img,.top-nine .tn-candidates video,.top-nine .tn-cell canvas{-webkit-user-drag:none}
 body.tn-internal-drag{user-select:none;-webkit-user-select:none}
+
+.top-nine button.tn-candidate-names-button{background:#0f766e;border-color:#0f766e;color:#fff}
+.top-nine button.tn-candidate-names-button:hover:not(:disabled){background:#115e59;border-color:#115e59}

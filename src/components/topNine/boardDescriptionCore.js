@@ -10,7 +10,7 @@ function boardDescription(board,lang='en'){
   (split<0?'':title.slice(split+3).replace(/ \(\d+\)$/,''));
  const names=(Array.isArray(board.slots)?board.slots:[]).slice(0,9)
   .filter(candidate=>candidate&&candidate.id!=='tn-empty-cell')
-  .map(candidate=>Array.from(text(candidate.name)).slice(0,48).join('')).filter(Boolean).slice(0,3).join(lang==='ja'?'、':lang==='zh'?'、':', ');
+  .map(candidate=>text(candidate.name)).filter(Boolean).join(lang==='ja'||lang==='zh'?'、':', ');
  const forms=copy[lang]||copy.en;
  const pattern=names?(author?forms[0]:forms[1]):(author?forms[2]:forms[3]);
  const description=pattern.replace(/\{(author|names)\}/g,(_,key)=>key==='author'?author:names);
