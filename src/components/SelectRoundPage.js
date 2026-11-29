@@ -1831,6 +1831,7 @@ boxShadow:
           </div>
 
       <RecentWorldcupLinks />
+      <WorldcupCreationCards cup={cup} lang={normalizedLang} />
 
 {/* 게임 이용 안내 */}
 
@@ -2352,7 +2353,6 @@ style={{
 
 )}
 
-          <WorldcupCreationCards cup={cup} lang={normalizedLang} />
         </div>
 
         {/* 오른쪽 사이드 광고 */}
