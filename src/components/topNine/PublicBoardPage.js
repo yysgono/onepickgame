@@ -25,14 +25,14 @@ export default function PublicBoardPage(){
  useEffect(()=>{
   let live=true;
   const setResult=result=>{if(live)setSettled({key:requestKey,result});};
-  supabase.from('top_nine_public_boards').select('id,title,slots,show_names,show_ranks,author_id,source_worldcup_ids,guest_nickname,category,title_is_custom').eq('id',id).maybeSingle().then(async({data:publicData,error})=>{
+  supabase.from('top_nine_public_boards').select('id,title,slots,show_names,show_ranks,author_id,source_worldcup_ids,guest_nickname,category,title_is_custom,design').eq('id',id).maybeSingle().then(async({data:publicData,error})=>{
    if(!live)return;
    if(error){setResult({error:true});return;}
    try{
     const data=publicData||await loadShortLink(supabase,id);if(!live)return;
     if(!data){setResult({missing:true});return;}
     const slots=data.slots.map(c=>c?.id==='tn-empty-cell'&&c.src==='https://www.onepickgame.com/top-nine-empty.png'?null:c);
-    const board=readShared(makeShareHash(slots,data.title,data.show_names,data.show_ranks));
+    const board=readShared(makeShareHash(slots,data.title,data.show_names,data.show_ranks,data.design));
     const [titleSources,auth]=await Promise.all([data.unlisted?Promise.resolve([]):loadBoardTitleSources(supabase,[data]),Promise.resolve().then(()=>supabase.auth.getUser()).catch(()=>null)]);if(!live)return;
     const actor=auth?.data?.user;
     const oldDraft=!data.unlisted&&!data.author_id&&!ownsGuestBoard(id)?await Promise.resolve().then(()=>draftStore()).catch(()=>null):null;

@@ -1,6 +1,6 @@
 import collageLayout from './collageLayout.js';
 import {sanitizeSvg} from "./svgImport";
-import { safeMedia } from './core';
+import { cropRect, safeMedia } from './core';
 export function loadMedia(src,video=false) {
  return new Promise((resolve,reject)=>{
   const el=video?document.createElement('video'):new Image();el.crossOrigin='anonymous';
@@ -31,8 +31,69 @@ export async function importFile(file) {
  finally{URL.revokeObjectURL(src);}
 }
 const fit=(ctx,text,max)=>{let chars=Array.from(text);while(chars.length&&ctx.measureText(chars.join('')).width>max)chars.pop();return chars.join('');};
-export async function exportPNG(slots,title,names,frameCache={}) {
+async function exportCardPNG(slots,title,names,frameCache) {
+ const canvas=document.createElement('canvas');
+ const padding=40, gap=20, photoSize=336, radius=18;
+ const top=title?112:36, captionHeight=names?57:0;
+ const rowHeight=photoSize+captionHeight;
+ const footerTop=top+3*rowHeight+2*gap+18;
+ canvas.width=padding*2+photoSize*3+gap*2;
+ canvas.height=footerTop+62;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('CANVAS');
+
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ ctx.fillStyle='#28203a';
+ ctx.font='bold 38px sans-serif';
+ if(title)ctx.fillText(fit(ctx,title,canvas.width-2*padding),canvas.width/2,54);
+
+ for(const [index,candidate] of slots.entries()){
+  const x=padding+index%3*(photoSize+gap), y=top+Math.floor(index/3)*(rowHeight+gap);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x+radius,y);
+  ctx.arcTo(x+photoSize,y,x+photoSize,y+photoSize,radius);
+  ctx.arcTo(x+photoSize,y+photoSize,x,y+photoSize,radius);
+  ctx.arcTo(x,y+photoSize,x,y,radius);
+  ctx.arcTo(x,y,x+photoSize,y,radius);
+  ctx.closePath();
+  ctx.clip();
+  ctx.fillStyle='#f2eafa';
+  ctx.fillRect(x,y,photoSize,photoSize);
+  if(candidate){
+   const src=frameCache[candidate.src]||safeMedia(candidate.src);
+   if(!src)throw new Error('MEDIA_ERROR');
+   const img=await loadMedia(isVideo(src)?await mediaFrame(src):src);
+   const crop=cropRect(img.naturalWidth,img.naturalHeight,candidate.zoom,candidate.x,candidate.y);
+   ctx.drawImage(img,...crop,x,y,photoSize,photoSize);
+  }
+  ctx.restore();
+
+  if(index===4){
+   ctx.strokeStyle='#a175df';
+   ctx.lineWidth=5;
+   ctx.stroke();
+  }
+  if(names&&candidate){
+   ctx.fillStyle='#28203a';
+   ctx.font='bold 25px sans-serif';
+   ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
+  }
+ }
+ ctx.fillStyle='#5c229f';
+ ctx.font='bold 25px sans-serif';
+ ctx.fillText('OnePickGame.com',canvas.width/2,footerTop+31);
+ return canvasPNG(canvas);
+}
+
+const canvasPNG=canvas=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('EXPORT_FAILED')),'image/png'));
+
+export async function exportPNG(slots,title,names,frameCache={},design='classic') {
  if(slots.length!==9||!slots.some(Boolean))throw new Error('NINE_REQUIRED');
+ if(design==='cards')return exportCardPNG(slots,title,names,frameCache);
  const canvas=document.createElement('canvas'),size=1056,pad=36,top=title?100:36;
  const footerTop=top+size+6,footerHeight=54;
  canvas.width=1128;canvas.height=footerTop+footerHeight;
@@ -67,6 +128,6 @@ export async function exportPNG(slots,title,names,frameCache={}) {
  });
  ctx.strokeStyle=collageLayout.boundaryColor;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
  ctx.fillStyle='#f2eaff';ctx.fillRect(0,footerTop,canvas.width,footerHeight);ctx.fillStyle='#5c229f';ctx.font='bold 32px sans-serif';ctx.textBaseline='middle';ctx.fillText('OnePickGame.com',564,footerTop+footerHeight/2);
- return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('EXPORT_FAILED')),'image/png'));
+ return canvasPNG(canvas);
 }
 export function downloadBlob(blob) {const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='onepickgame-my-top-9.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}

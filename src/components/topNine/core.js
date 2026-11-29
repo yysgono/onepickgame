@@ -1,6 +1,8 @@
 import { originalStorageImageUrl } from '../../utils/originalStorageImageUrl';
 import { candidateMedia, youtubeThumbnail } from '../../utils/worldcupCandidateMedia';
 // Center is first; remaining cells follow reading order.
+export const normalizeBoardDesign = value => value === 'cards' ? 'cards' : 'classic';
+
 export const SLOT_RANKS = [2,3,4,5,1,6,7,8,9];
 export function safeMedia(value, local = true) {
  if(typeof value !== 'string' || value.length > 3000000) return '';
@@ -44,16 +46,16 @@ export function readShared(hash) {
   if(raw.v!==1||!Array.isArray(raw.slots)||raw.slots.length!==9)return null;
   const slots=raw.slots.map(c=>cleanCandidate(c,false));
   if(!slots.some(Boolean)||slots.some((c,i)=>raw.slots[i]!==null && (!c || !isShareable(c))))return null;
-  return {slots,title:String(raw.title||'').slice(0,100),names:raw.names===true,showRanks:raw.showRanks===true};
+  return {slots,title:String(raw.title||'').slice(0,100),names:raw.names===true,showRanks:raw.showRanks===true, ...((raw.design==='cards')?{design:'cards'}:{})};
  }catch{return null;}
 }
 export function isShareable(c) {
  if(!c || !/^https?:\/\//i.test(c.src))return false;
  try {const u=new URL(c.src);return !/\/sign\//i.test(u.pathname)&&![...u.searchParams.keys()].some(k=>/token|signature|credential|expires|key|auth/i.test(k));}catch{return false;}
 }
-export function makeShareHash(slots,title,names,showRanks=false) {
+export function makeShareHash(slots,title,names,showRanks=false,design='classic') {
  if(slots.length!==9||!slots.some(Boolean)||!slots.every(c=>c===null||isShareable(c)))throw new Error('LOCAL_SHARE');
- const payload={v:1,title:String(title).slice(0,100),names:!!names,showRanks:!!showRanks,slots:slots.map(c=>cleanCandidate(c,false))};
+ const payload={v:1,title:String(title).slice(0,100),names:!!names,showRanks:!!showRanks,...(design==='cards'?{design}:{}),slots:slots.map(c=>cleanCandidate(c,false))};
  const hash='#nine='+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
  if(hash.length>24000)throw new Error('LONG_SHARE');
  return hash;
