@@ -16,3 +16,11 @@ const partial=Array(9).fill(null);partial[4]=pool[0];
 const restored=core.readShared(core.makeShareHash(partial,'Partial',true)).slots;
 assert.equal(restored.filter(Boolean).length,1);assert.equal(restored[4].id,pool[0].id);
 assert.throws(()=>core.makeShareHash(Array(9).fill(null),'',false));
+
+const youtube=core.normalizeCandidates([{name:'직캠',image:'https://youtu.be/dQw4w9WgXcQ?start=30'}])[0];
+assert.equal(youtube.src,'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+assert(core.isShareable(youtube));
+const videoSlots=core.toggleCandidate(Array(9).fill(null),youtube);
+assert.deepEqual(core.readShared(core.makeShareHash(videoSlots,'최애 직캠',true)).slots[0].src,youtube.src);
+assert.equal(core.safeMedia('https://www.youtube.com/watch?v=invalid'),'');
+assert.equal(core.safeMedia('https://example.com/watch?v=dQw4w9WgXcQ'),'https://example.com/watch?v=dQw4w9WgXcQ');

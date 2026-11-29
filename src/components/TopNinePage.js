@@ -43,6 +43,10 @@ import './topNine/topNine.css';
 import "../styles/presetCardSizes.css";
 const blank=()=>Array(9).fill(null);
 const CANDIDATE_PAGE_SIZE=12;
+function restoreCandidateMedia(candidate){
+ const src=safeMedia(candidate?.src);
+ return src?{...candidate,src}:null;
+}
 function Photo({candidate}){const [bad,setBad]=useState(false);return bad?<span className="tn-missing">◇</span>:isVideo(candidate.src)?<video src={candidate.src} draggable={false} muted playsInline preload="metadata" onError={()=>setBad(true)}/>:<img src={candidate.src} draggable={false} alt="" loading="lazy" decoding="async" onError={()=>setBad(true)}/>;}
 function CropPhoto({candidate,frame,index}) {
  const ref=useRef();
@@ -146,7 +150,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  },[location.search,shared,publicId]);
 
  async function work(fn,quiet=false){if(lock.current)return;lock.current=true;setQuietOperation(quiet);setBusy(true);setMessage('');const op=++operation.current;try{await fn(()=>alive.current&&op===operation.current);}catch(e){if(alive.current&&op===operation.current)setMessage((copy[languageRef.current]||copy.en).error);}finally{if(alive.current&&op===operation.current){lock.current=false;setBusy(false);}}}
- function resume(restoredDraft=draft){const record=restoredDraft?.v===1?restoredDraft:draft;if(!record)return;const pool=(record.candidates||[]).slice(0,2048).filter(c=>safeMedia(c?.src));const restored=Array.isArray(record.slots)&&record.slots.length===9?record.slots.map(c=>c&&safeMedia(c.src)?{...c,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))}:null):blank();setSlots(restored);setCandidates(pool);setTitle(String(record.title||'').slice(0,100));setTitleIsCustom(record.titleIsCustom===true);setBaseTitle(typeof record.baseTitle==='string'?record.baseTitle:null);setNames(!!record.names);setSourceIds(record.sourceIds||[]);setCategory(record.category||'');setEditingId(record.boardId||'');setStage('pick');setFocus(null);}
+ function resume(restoredDraft=draft){const record=restoredDraft?.v===1?restoredDraft:draft;if(!record)return;const pool=(record.candidates||[]).slice(0,2048).map(restoreCandidateMedia).filter(Boolean);const restored=Array.isArray(record.slots)&&record.slots.length===9?record.slots.map(restoreCandidateMedia).map(c=>c?{...c,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))}:null):blank();setSlots(restored);setCandidates(pool);setTitle(String(record.title||'').slice(0,100));setTitleIsCustom(record.titleIsCustom===true);setBaseTitle(typeof record.baseTitle==='string'?record.baseTitle:null);setNames(!!record.names);setSourceIds(record.sourceIds||[]);setCategory(record.category||'');setEditingId(record.boardId||'');setStage('pick');setFocus(null);}
  function privateView(){setUploadGate(false);setStage('preview');setFocus(null);if(!editingId&&!publicId&&!shared)privateCompletionTracker(slots,title,names).catch(()=>{});}
  function requireUploadLogin(){setAuthSaveError(false);setUploadGate(true);}
  async function continueToAuth(destination){
@@ -274,8 +278,8 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   const editDraft=restoredDraft?.v===1?restoredDraft:draft;
   setStage('pick');setFocus(null);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);
   const occupied=slots.filter(Boolean);
-  const matchingDraft=editDraft?.candidates?.length&&(editDraft.boardId===publicId&&publicId||occupied.length&&occupied.every(c=>editDraft.candidates.some(item=>item.src===c.src)));
-  const draftPool=matchingDraft?editDraft.candidates.filter(c=>safeMedia(c.src)):[];
+  const matchingDraft=editDraft?.candidates?.length&&(editDraft.boardId===publicId&&publicId||occupied.length&&occupied.every(c=>editDraft.candidates.some(item=>safeMedia(item?.src)===c.src)));
+  const draftPool=matchingDraft?editDraft.candidates.map(restoreCandidateMedia).filter(Boolean):[];
   const ids=[...new Set([...sourceIds,...(matchingDraft?editDraft.sourceIds||[]:[])])];
   const initialPool=[...new Map([...draftPool,...candidates,...occupied].map(c=>[c.src,c])).values()].slice(0,2048);
   setCandidates(initialPool);

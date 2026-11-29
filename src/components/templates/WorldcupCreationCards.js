@@ -4,7 +4,7 @@ import {templateTitle} from '../../utils/templateTitles';
 import {Card} from './TemplateDiscovery';
 import tierCopy from './sourceTierCopy.json';
 import nineCopy from './sourceNineCopy.json';
-const media=value=>typeof value==='string'&&/^https?:\/\//i.test(value)?value:'';
+import {candidateMedia,publicCandidateMedia} from '../../utils/worldcupCandidateMedia';
 export default function WorldcupCreationCards({cup,lang='en'}){
  const id=String(cup?.id||''),[state,setState]=useState(null);
  useEffect(()=>{
@@ -22,9 +22,9 @@ export default function WorldcupCreationCards({cup,lang='en'}){
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))return null;
  const saved=state?.id===id?state:{};
  // The result already has this pool. Reuse it without loading candidates or statistics again.
- const candidates=(Array.isArray(cup?.data)?cup.data:[]).map(c=>({src:media(c?.image||c?.image_url||c?.url),zoom:1,x:50,y:50})).filter(c=>c.src);
- const tierImage=media(saved.tierImage)||media(saved.tier?.tier_preset_thumbnail_url)||candidates[0]?.src;
- const nineImage=media(saved.nineImage);
+ const candidates=(Array.isArray(cup?.data)?cup.data:[]).map(c=>({src:candidateMedia(c),zoom:1,x:50,y:50})).filter(c=>c.src);
+ const tierImage=publicCandidateMedia(saved.tierImage)||publicCandidateMedia(saved.tier?.tier_preset_thumbnail_url)||candidates[0]?.src;
+ const nineImage=publicCandidateMedia(saved.nineImage);
  const tierTitle=templateTitle({...cup,tier_preset_title_translations:saved.tier?.tier_preset_title_translations},'tier',lang);
  const nineTitle=templateTitle({...cup,top_nine_title_translations:saved.nine?.title_translations},'nine',lang);
  return <section className="template-discovery result-source-worldcups result-source-actions worldcup-creation-actions" dir={lang==='ar'?'rtl':undefined}>

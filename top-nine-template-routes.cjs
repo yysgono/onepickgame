@@ -3,6 +3,7 @@ const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const {templatePageTitle,templatePageIntro}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
+const {candidateMedia,hasCandidateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cleanTemplateShell(shell,lang){
  return shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'').replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'').replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'').replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">');
@@ -13,7 +14,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const clean=cleanTemplateShell(shell,lang);
  const alternates=Object.keys(COPY).map(l=>'<link data-rh="true" rel="alternate" hreflang="'+l+'" href="'+escape(origin+'/'+l+'/'+route+'/'+cup.id)+'">').join('');
  const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(title+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
- const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:String(c?.name||c?.title||'').trim(),src:c?.image||c?.image_url||c?.url||''})).filter(c=>c.name&&/^https?:\/\//i.test(c.src)).slice(0,12);
+ const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:String(c?.name||c?.title||'').trim(),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
  const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p><ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
@@ -41,7 +42,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
    const shell=cleanTemplateShell(await loadSeoTemplate(origin),lang);
    return res.type('html').send(shell.replace('</head>','<meta data-rh="true" name="robots" content="noindex,follow"></head>'));
   }
-  if(!isTier&&(!Array.isArray(cup.data.data)||!cup.data.data.some(c=>c?.image||c?.image_url||c?.url)))return res.status(404).send('Not found');
+  if(!isTier&&(!Array.isArray(cup.data.data)||!cup.data.data.some(hasCandidateMedia)))return res.status(404).send('Not found');
   const source={...cup.data,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
   const kind=isTier?'tier':'nine';
   const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(supabase,source,kind,lang).catch(()=>null)]);

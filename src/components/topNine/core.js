@@ -1,4 +1,5 @@
 import { originalStorageImageUrl } from '../../utils/originalStorageImageUrl';
+import { candidateMedia, youtubeThumbnail } from '../../utils/worldcupCandidateMedia';
 // Center is first; remaining cells follow reading order.
 export const SLOT_RANKS = [2,3,4,5,1,6,7,8,9];
 export function safeMedia(value, local = true) {
@@ -7,12 +8,12 @@ export function safeMedia(value, local = true) {
  try { const u=new URL(value); if(!['http:','https:'].includes(u.protocol)||u.username||u.password) return '';
  // Signed render URLs can still incur transformation charges. Do not request them.
  if(u.pathname.includes('/render/image/sign/')) return '';
- return originalStorageImageUrl(u.href);
+ return youtubeThumbnail(u) ?? originalStorageImageUrl(u.href);
  }catch{return '';}
 }
 export function normalizeCandidates(data) {
  if(!Array.isArray(data))return [];
- return data.slice(0,2048).map((c,i)=>({id:String(c?.id ?? i)+'-'+i,name:String(c?.name || c?.title || '').slice(0,150),searchNames:candidateSearchNames(c),src:safeMedia(c?.image||c?.image_url||c?.url),zoom:1,x:50,y:50})).filter(c=>c.src);
+ return data.slice(0,2048).map((c,i)=>({id:String(c?.id ?? i)+'-'+i,name:String(c?.name || c?.title || '').slice(0,150),searchNames:candidateSearchNames(c),src:candidateMedia(c,safeMedia),zoom:1,x:50,y:50})).filter(c=>c.src);
 }
 export function toggleCandidate(slots,candidate) {
  const next=[...slots], index=next.findIndex(c=>c?.id===candidate.id);
