@@ -15,13 +15,16 @@ export default function PublicBoardPage(){
  const location=useLocation();
  const refreshBoard=location.state?.refreshBoard;
  const {lang:routeLang,id}=useParams(),navigate=useNavigate(),lang=copy[routeLang]?routeLang:'en',t=copy[lang];
- const [result,setResult]=useState(null),[retry,setRetry]=useState(0);
+ const [settled,setSettled]=useState(null),[retry,setRetry]=useState(0);
+ const requestKey=JSON.stringify([id,refreshBoard,retry]);
+ const result=settled?.key===requestKey?settled.result:null;
  useEffect(()=>{
   if(!result?.board||result.board.unlisted)return;
   recordBoardView(supabase,id).catch(error=>console.warn('Top 9 view tracking failed',error.code||'NETWORK'));
  },[id,result]);
  useEffect(()=>{
-  let live=true;setResult(null);
+  let live=true;
+  const setResult=result=>{if(live)setSettled({key:requestKey,result});};
   supabase.from('top_nine_public_boards').select('id,title,slots,show_names,show_ranks,author_id,source_worldcup_ids,guest_nickname,category,title_is_custom').eq('id',id).maybeSingle().then(async({data:publicData,error})=>{
    if(!live)return;
    if(error){setResult({error:true});return;}
@@ -41,7 +44,7 @@ export default function PublicBoardPage(){
    }catch{setResult({error:true});}
   }).catch(()=>{if(live)setResult({error:true});});
   return()=>{live=false;};
- },[id,retry,refreshBoard]);
+ },[id,requestKey]);
  if(result?.board)return <TopNinePage key={id} publicBoard={result.board} publicId={id} canEdit={result.canEdit} onHome={()=>navigate('/'+lang+'/mytop9')}/>;
  return <main className="top-nine">{result?.missing&&<Seo title={t.title+' | One Pick Game'} lang={lang} slug={'mytop9/'+id} indexable={false}/>}<p role="status">{!result?t.loading:result.error?t.error:t.empty}</p>{result?.error&&<button onClick={()=>setRetry(n=>n+1)}>{t.retry}</button>}<Link to={'/'+lang+'/mytop9'}>{lang==='ko'?'구절판 취향표 홈으로':t.back}</Link></main>;
 }

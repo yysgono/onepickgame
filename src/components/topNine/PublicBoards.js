@@ -38,7 +38,7 @@ export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLoca
    const result=await publishWithTitleRetry(supabase,{p_title:authoredTitle(title,auth.nickname),p_custom_title:!autoTitle,p_slots:prepared.map(c=>c??emptyTile),p_names:names,p_show_ranks:showRanks,p_nickname:auth.guest?auth.nickname:null,p_salt:auth.salt||null,p_proof:auth.proof||null,p_source_worldcup_ids:sourceIds,p_category:category,...(existingId?{p_board_id:existingId}:{})});
    if(!result.data)throw Error('PUBLISH_FAILED');
    await completeGuestImageUpload(uploadJob);
-   if(auth.guest){rememberGuestBoard(result.data);if(existingId)rememberGuestEditSession(existingId,auth);}
+   if(auth.guest){rememberGuestBoard(result.data);rememberGuestEditSession(result.data,auth);}
    setMessage(t.published);setOpen(false);setPassword('');setConfirm('');onPublished(result.data);
   }catch(error){await cancelGuestImageUpload(uploadJob);throw error;}
  }
