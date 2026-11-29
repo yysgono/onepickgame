@@ -8,7 +8,8 @@ function load(path,mocks){const m={exports:{}};const code=babel.transformSync(fs
 const recent=load('src/utils/recentLoadedImages.js',{}),originalUrl=load('src/utils/originalStorageImageUrl.js',{}),source=load('src/utils/statsImageSource.js',{'./originalStorageImageUrl':originalUrl});
 const Mp4Media=load('src/components/Mp4Media.jsx',{react:React});
 const Renderer=load('src/components/MediaRenderer.jsx',{'./Mp4Media':Mp4Media,react:React,'react-i18next':{useTranslation:()=>({t:key=>key})},'../utils/recentLoadedImages':recent,'../utils/originalStorageImageUrl':originalUrl}).default;
-const Name=load('src/components/StatsCandidateName.js',{react:React,'react-dom':require('react-dom'),'react-i18next':{useTranslation:()=>({t:key=>key})},'./statsCandidatePreview.css':{},'../utils/statsImageSource':source,'../utils/recentLoadedImages':recent}).default;
+const Hover=load('src/components/CandidateImageHover.js',{react:React,'react-dom':require('react-dom'),'./statsCandidatePreview.css':{}});
+const Name=load('src/components/StatsCandidateName.js',{react:React,'react-dom':require('react-dom'),'react-i18next':{useTranslation:()=>({t:key=>key})},'./CandidateImageHover':Hover,'../utils/statsImageSource':source,'../utils/recentLoadedImages':recent}).default;
 (async()=>{
  const root=createRoot(document.getElementById('root')),base='https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/object/public/candidates/';
  const original=base+'seen.jpg';await act(async()=>root.render(React.createElement(Renderer,{url:original,alt:'seen',playable:true})));
