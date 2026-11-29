@@ -317,8 +317,31 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 .tn-video-dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 
 .top-nine .tn-preview .tn-cell>button:first-child:disabled{pointer-events:none}
-.tn-youtube-form{max-width:660px;margin:12px auto 20px}
-.tn-youtube-form>div{display:flex;align-items:stretch;gap:8px}
+.tn-youtube-form {
+  max-width: 660px;
+  margin: 12px auto 20px;
+  padding: 8px;
+  border: 1px solid #b28aeb;
+  border-radius: 10px;
+}
+
+.tn-pool > .tn-youtube-form {
+  flex-shrink: 0;
+  max-width: none;
+  margin: 0 0 12px;
+}
+
+.tn-youtube-form > div {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.top-nine .tn-youtube-form input {
+  flex: 1;
+  min-width: 0;
+  border-color: #9561df;
+}
 .top-nine .tn-youtube-form button{flex-shrink:0;background:#7139ce;color:#fff;border-color:#7139ce}
 .top-nine .tn-youtube-form button:hover:not(:disabled){background:#5425a3;color:#fff}
 .tn-youtube-form p{margin:8px 0 0;color:#a71d3b;text-align:start}
