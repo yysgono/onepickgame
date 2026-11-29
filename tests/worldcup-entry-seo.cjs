@@ -15,7 +15,9 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
   assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
   assert.equal(d.querySelector('.worldcup-entry-count').textContent,require('../src/seo/detailCopy.json')[lang][7].replace('{n}',new Intl.NumberFormat(lang).format(259)));
   const links=[...d.querySelectorAll('.worldcup-entry-links a')];assert.equal(links.length,2);assert.equal(links[0].href,`https://www.onepickgame.com/${lang}/result/${id}`);assert.equal(links[1].href,`https://www.onepickgame.com/${lang}/category/sports`);
-  assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/select-round/${id}`);assert.equal(d.querySelectorAll('meta[name=robots]').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert(!html.includes('Other loading markup'));assert.equal(d.querySelector('script[src]').getAttribute('src'),'/static/js/app.js');assert.equal(d.querySelector('#seo-content img'),null);assert(html.includes('&lt;img'));
+  const creation=[...d.querySelectorAll('.worldcup-creation-links a')];
+  assert.deepEqual(creation.map(link=>link.href),[`https://www.onepickgame.com/${lang}/tier-list/create/${id}?from=source-candidates`,`https://www.onepickgame.com/${lang}/mytop9/templates/${id}`]);
+  assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/select-round/${id}`);assert.equal(d.querySelectorAll('meta[name=robots]').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert(!html.includes('Other loading markup'));assert(d.querySelector('script[src="/static/js/app.js"]'));assert.equal(d.querySelector('#seo-content img'),null);assert(html.includes('&lt;img'));
  }
  const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');
  for(const lang of langs){const xml=generateLanguageSitemap(lang,[cup],[]);assert(xml.includes(`/${lang}/result/${id}`));assert(xml.includes(`/${lang}/select-round/${id}`));assert(!xml.includes(`/${lang}/stats/`));}

@@ -94,7 +94,7 @@ export function RecentWorldcupLinks() {
 
 export default function ContentDiscoveryLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
-  if (!request || !data?.links?.length) return null;
+  if (!request || request.kind === 'worldcup' || !data?.links?.length) return null;
   const latestTiers = request.kind === 'tier' && Boolean(request.id);
   const links = latestTiers ? data.links.filter(item => {
     const match = detailPath.exec(item.href);

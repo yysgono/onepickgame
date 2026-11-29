@@ -37,7 +37,7 @@ test('client reuses initial links; SPA navigation only fetches public discovery 
   assert.deepEqual([...document.querySelectorAll('.round-recent-worldcups a')].map(a=>a.textContent),['최신 월드컵']);
   assert.equal(document.querySelector('.round-recent-card img').src,'https://example.com/recent.jpg');
   assert.equal(document.querySelector('.round-recent-card img').getAttribute('loading'),'lazy');
-  assert.equal(document.querySelector('.discovery-links a').textContent,'관련 구절판');
+  assert.equal(document.querySelector('.discovery-links'),null);
   assert.equal(calls.at(-1)[0],'/api/content-discovery?kind=worldcup&lang=ko&id='+id);
   for(const value of [{pathname:'/ko/quiz',search:'?mine=1'},{pathname:'/ko/quiz/create',search:''},{pathname:'/ko/match/'+id+'/8',search:''}]){
    location=value;await render();assert.equal(document.querySelector('#root a'),null);

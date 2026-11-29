@@ -1,6 +1,7 @@
 import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
+import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import NavigationLink from "./NavigationLink";
 // src/components/SelectRoundPage.js
 
@@ -2351,6 +2352,7 @@ style={{
 
 )}
 
+          <WorldcupCreationCards cup={cup} lang={normalizedLang} />
         </div>
 
         {/* 오른쪽 사이드 광고 */}

@@ -3,7 +3,7 @@ const platformHome = require('./src/seo/platformHome.js');
 const worldcupHomeCopy = require('./src/seo/worldcupHomeCopy.json');
 const sitePaths = require('./src/seo/sitePaths.js');
 const publicSupabaseConfig = require('./src/utils/publicSupabaseConfig.js');
-const { renderWorldcupEntryInfo } = require('./src/seo/worldcupEntryInfo.cjs');
+const { renderWorldcupEntryInfo, renderWorldcupCreationLinks } = require('./src/seo/worldcupEntryInfo.cjs');
 const { initialTranslationsMiddleware } = require("./initial-translations.cjs");
 const { insertRoot, makePopularLoader, renderHomeBody, verifyHome } = require("./home-seo-support.cjs");
 const SITE_HOME_COPY = require("./src/seo/siteHomeCopy.json");
@@ -2355,10 +2355,7 @@ ${safeJson(jsonLd)}
 `
         : "";
 
-    const [relatedLinks, latestWorldcups] = await Promise.all([
-      discoverySeo.optional(contentDiscovery.related('worldcup', worldcup, lang)),
-      discoverySeo.optional(contentDiscovery.latestWorldcups(lang, id)),
-    ]);
+    const latestWorldcups = await discoverySeo.optional(contentDiscovery.latestWorldcups(lang, id));
     const seoBody = `
 <main
   id="seo-content"
@@ -2386,8 +2383,8 @@ ${safeJson(jsonLd)}
 
     ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL)}
     ${candidateList}
-    ${discoverySeo.block(relatedLinks, lang, 'related')}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
+    ${renderWorldcupCreationLinks(worldcup, lang, SITE_URL)}
 
   </article>
 </main>

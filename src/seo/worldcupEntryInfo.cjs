@@ -3,7 +3,19 @@ const {getDetailLinks}=require('./detailLinks.js');
 const DETAIL=require('./detailCopy.json');
 const VIEW=require('./worldcupViewSeoCopy.json');
 const CATEGORIES=require('./categoryLabels.json');
+const TIER=require('../components/templates/sourceTierCopy.json');
+const NINE=require('../components/templates/sourceNineCopy.json');
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderWorldcupCreationLinks(cup,language,origin){
+ const lang=VIEW[language]?language:'en';
+ const base=String(origin).replace(/\/$/,'')+'/'+lang;
+ const id=encodeURIComponent(cup.id);
+ const links=[
+  [base+'/tier-list/create/'+id+'?from=source-candidates',TIER[lang]||TIER.en],
+  [base+'/mytop9/templates/'+id,NINE[lang]||NINE.en],
+ ];
+ return '<section class="worldcup-creation-links">'+links.map(([href,label])=>'<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join('')+'</section>';
+}
 function renderWorldcupEntryInfo(cup,language,origin){
  const lang=VIEW[language]?language:'en',words=VIEW[lang],copy=DETAIL[lang]||DETAIL.en;
  let titles=cup.title_translations;if(typeof titles==='string'){try{titles=JSON.parse(titles);}catch{titles={};}}
@@ -15,4 +27,4 @@ function renderWorldcupEntryInfo(cup,language,origin){
  const label=categoryName?categoryName+' · '+copy[1]:copy[1];
  return '<p class="worldcup-entry-count">'+escape(copy[7].replace('{n}',count))+'</p>'+ '<nav class="worldcup-entry-links" aria-label="'+escape(copy[0])+'"><ul>'+ '<li><a href="'+escape(root+'/'+lang+'/result/'+encodeURIComponent(cup.id))+'">'+escape(name+' · '+words.result)+'</a></li>'+ '<li><a href="'+escape(root+category.href)+'">'+escape(label)+'</a></li></ul></nav>';
 }
-module.exports={renderWorldcupEntryInfo};
+module.exports={renderWorldcupEntryInfo,renderWorldcupCreationLinks};

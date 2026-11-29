@@ -1,0 +1,140 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const express = require('express');
+const {JSDOM} = require('jsdom');
+const {createDiscovery,block,install,renderWorldcupSitemap} = require('../content-discovery.cjs');
+const {renderHomeBody} = require('../home-seo-support.cjs');
+const uuid = n => '00000000-1000-4000-8000-'+String(n).padStart(12,'0');
+const worldcup = (n, extra = {}) => ({id:uuid(n),title:'월드컵 '+n,created_at:'2026-11-'+String(n % 28 + 1).padStart(2,'0')+'T08:00:00Z',...extra});
+const quiz = (n, cup, extra = {}) => ({...worldcup(n),title:'퀴즈 '+n,title_translations:{en:'Quiz '+n},original_language:'ko',content_languages:['ko','en'],is_published:true,source_worldcup_ids:[cup],...extra});
+const tier = (n, cup, extra = {}) => ({...worldcup(n),title:'티어표 '+n,original_language:'ko',source_worldcup_id:cup,...extra});
+const nine = (n, cup, extra = {}) => ({...worldcup(n),title:'구절판 '+n,source_worldcup_ids:[cup],...extra});
+function fixture(initial, absent = {}) {
+ const calls=[], tables=structuredClone(initial);
+ const db={from(table){
+  let fields='', offset=0, size=1000, overlapsUsed=false;
+  const where=[], sorts=[];
+  const q={
+   select(value){fields=value;return q;},
+   is(key,value){where.push(row=>row[key]==value);return q;},
+   eq(key,value){where.push(row=>row[key]===value);return q;},
+   or(filter){
+    if(filter.startsWith('is_public'))where.push(row=>row.is_public==null||row.is_public===true);
+    else if(filter.startsWith('visibility'))where.push(row=>!row.visibility||row.visibility==='public');
+    else {const lang=/\{(\w+)\}/.exec(filter)[1];where.push(row=>row.content_languages?.includes(lang)||row.original_language===lang);}
+    return q;
+   },
+   in(key,value){where.push(row=>value.includes(row[key]));return q;},
+   contains(key,encoded){where.push(row=>row[key]?.includes(JSON.parse(encoded)[0]));return q;},
+   overlaps(key,ids){overlapsUsed=true;where.push(row=>row[key]?.some(id=>ids.includes(id)));return q;},
+   order(key,opts){sorts.push([key,opts.ascending]);return q;},
+   range(start,end){offset=start;size=end-start+1;return q;},
+   limit(value){size=value;return q;},
+   abortSignal(signal){assert.ok(signal instanceof AbortSignal);return q;},
+   then(resolve,reject){
+    calls.push({table,fields,offset,size});
+    const missing=(absent[table]||[]).find(field=>fields.split(',').includes(field));
+    if(missing)return Promise.resolve({error:{code:'42703',message:'column '+table+'.'+missing+' does not exist'}}).then(resolve,reject);
+    if(overlapsUsed&&db.jsonSources?.includes(table))return Promise.resolve({error:{code:'42883',message:'operator does not exist: jsonb && unknown'}}).then(resolve,reject);
+    if(db.failed)return Promise.resolve({error:{code:'42501',message:'forbidden'}}).then(resolve,reject);
+    const values=(tables[table]||[]).filter(row=>where.every(predicate=>predicate(row))).sort((a,b)=>{
+     for(const [key,ascending]of sorts)if(a[key]!==b[key])return (a[key]>b[key]?1:-1)*(ascending?1:-1);
+     return 0;
+    }).slice(offset,offset+size);
+    return Promise.resolve({data:values}).then(resolve,reject);
+   }
+  };return q;
+ }};
+ return {db,calls,tables};
+}
+const origin='https://www.onepickgame.com';
+const asDoc=xml=>new JSDOM(xml,{contentType:'application/xml'}).window.document;
+test('new public worldcups appear without a rebuild after cache refresh; deleted and private games are excluded',async()=>{
+ const f=fixture({worldcups:[worldcup(1),worldcup(2,{is_public:false}),worldcup(3,{visibility:'unlisted'}),worldcup(4,{visibility:'private'}),worldcup(5,{deleted_at:'2026-11-04'})]});
+ let time=0;const service=createDiscovery(f.db,()=>time);
+ const [one,two]=await Promise.all([service.sitemap(origin),service.sitemap(origin)]);assert.equal(one,two);
+ const locations=[...asDoc(one).querySelectorAll('loc')].map(n=>n.textContent);
+ assert.equal(locations.length,20);assert(locations.includes(origin+'/ko/select-round/'+uuid(1)));
+ assert(locations.every(url=>url.endsWith(uuid(1))));
+ assert.equal(f.calls.length,1);
+ f.tables.worldcups.push(worldcup(6,{updated_at:'2026-11-28T00:42:00+09:00'}));
+ assert.equal(await service.sitemap(origin),one);
+ time+=60001;
+ const next=await service.sitemap(origin);assert(next.includes('/ko/select-round/'+uuid(6)));assert(next.includes('2026-11-27T15:42:00.000Z'));
+ assert.equal(asDoc(next).querySelectorAll('url').length,40);
+ f.tables.worldcups[0].deleted_at='2026-11-28';
+ time+=60001;assert(!(await service.sitemap(origin)).includes(uuid(1)));
+});
+test('legacy visibility columns are discovered once; an authorization error does not fall back',async()=>{
+ const f=fixture({worldcups:[worldcup(7)]},{worldcups:['is_public','visibility']});
+ let time=0;const service=createDiscovery(f.db,()=>time);
+ assert((await service.sitemap(origin)).includes(uuid(7)));
+ assert.equal(f.calls.length,3);
+ time+=60001;await service.sitemap(origin);assert.equal(f.calls.length,4);
+ f.db.failed=true;time+=60001;
+ await assert.rejects(service.sitemap(origin),{code:'42501'});
+ assert.equal(f.calls.length,5);
+});
+test('worldcup XML is bounded to one query and excludes duplicate and invalid entries',async()=>{
+ const sample=Array.from({length:1020},(_,i)=>worldcup(i+1));
+ const f=fixture({worldcups:sample});const xml=await createDiscovery(f.db).sitemap(origin);
+ assert.equal((xml.match(/<loc>/g)||[]).length,20000);
+ assert.deepEqual(f.calls.map(x=>x.size),[1000]);
+ const duplicate=renderWorldcupSitemap(origin,[worldcup(1),worldcup(1),{id:'<bad>'}]);assert.equal((duplicate.match(/<loc>/g)||[]).length,20);
+});
+test('latest links use visible games; shared sources yield actual localized routes and anonymous reads',async()=>{
+ const f=fixture({worldcups:[worldcup(1),worldcup(2,{title:'<img src=x onerror=alert(1)>'})],
+ quizzes:[quiz(11,uuid(1)),quiz(12,uuid(1),{is_published:false}),quiz(13,uuid(2)),quiz(14,uuid(1),{content_languages:['ja'],original_language:'ja'})],
+ tier_lists:[tier(21,uuid(1)),tier(22,uuid(1),{visibility:'private'})],top_nine_public_boards:[nine(31,uuid(1)),nine(32,uuid(2),{unlisted:true})]});
+ f.db.jsonSources=['top_nine_public_boards'];
+ const service=createDiscovery(f.db);
+ const published=await service.latest('quiz','ko');assert.deepEqual(published.map(x=>x.href).sort(),[11,13].map(n=>'/ko/quiz/'+uuid(n)));
+ const related=await service.related('worldcup',worldcup(1),'ko');
+ assert.deepEqual(related.map(x=>x.href),['/ko/quiz/'+uuid(11),'/ko/tier-list/'+uuid(21),'/ko/mytop9/'+uuid(31)]);
+ assert.deepEqual((await service.related('quiz',quiz(11,uuid(1)),'ko')).map(x=>x.href),['/ko/select-round/'+uuid(1),'/ko/tier-list/'+uuid(21),'/ko/mytop9/'+uuid(31)]);
+ assert.deepEqual(await service.related('quiz',{source_worldcup_ids:[]},'ko'),[]);
+ const latest=await service.latest('worldcup','ko');
+ const html=renderHomeBody([worldcup(1)],'ko',{heading:'월드컵'},block(latest,'ko','latest'));
+ const doc=new JSDOM(html).window.document;
+ assert.equal(doc.querySelector('[data-discovery] a').getAttribute('href'),'/ko/select-round/'+uuid(2));
+ assert.equal(doc.querySelector('[data-discovery] img'),null);
+ assert(html.includes('새로 올라온 게임'));
+ assert(f.calls.every(x=>!x.fields.includes('*')));
+});
+test('latest worldcups excludes the current game, returns four, and reuses the public snapshot across languages',async()=>{
+ const f=fixture({worldcups:Array.from({length:8},(_,i)=>worldcup(i+1))});
+ const service=createDiscovery(f.db);
+ assert.deepEqual((await service.latestWorldcups('ko',uuid(8))).map(x=>x.href),[7,6,5,4].map(n=>'/ko/select-round/'+uuid(n)));
+ assert.deepEqual((await service.latestWorldcups('en',uuid(6))).map(x=>x.href),[8,7,5,4].map(n=>'/en/select-round/'+uuid(n)));
+ assert.equal(f.calls.length,1);
+});
+test('route serves crawlable XML and JSON; invalid IDs and private content never yield discovery links',async t=>{
+ const f=fixture({worldcups:[worldcup(1),worldcup(2)],quizzes:[quiz(11,uuid(1))],tier_lists:[],top_nine_public_boards:[]});
+ const app=express();install(app,createDiscovery(f.db),origin);const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ for(const path of ['/sitemap-worldcups.xml','/server.js?seo=worldcup-sitemap']){
+  const response=await fetch(base+path);assert.equal(response.status,200);assert.match(response.headers.get('Content-Type'),/application\/xml/);assert.match(response.headers.get('Cache-Control'),/s-maxage=300/);
+  assert.equal(asDoc(await response.text()).querySelectorAll('url').length,40);
+ }
+ for(const params of ['kind=worldcup&lang=ko&id=junk','kind=constructor&lang=ko','kind=quiz&lang=abc','kind=tier&lang=ko&id[]=x']){
+  assert.equal((await fetch(base+'/api/content-discovery?'+params)).status,400);
+ }
+ const response=await fetch(base+'/api/content-discovery?kind=worldcup&lang=ko&id='+uuid(1));
+ const payload=await response.json();
+ assert.deepEqual(payload.links,[]);
+ assert.deepEqual(payload.latestWorldcups.map(x=>x.href),['/ko/select-round/'+uuid(2)]);
+ const privateBoard=await fetch(base+'/api/content-discovery?kind=nine&lang=ko&id='+uuid(999));
+ assert.deepEqual(await privateBoard.json(),{links:[]});
+});
+test('deployed configuration links the same existing sitemap index to the new route',async()=>{
+ const fs=require('node:fs');
+ const config=require('../vercel.json');
+ assert(config.routes.some(r=>r.src==='/sitemap-worldcups[.]xml$'&&r.dest.endsWith('seo=worldcup-sitemap')));
+ assert(config.routes.some(r=>r.src==='/api/content-discovery/?$'&&r.dest==='/server.js'));
+ const {generateSitemapIndex}=await import('../scripts/generate-sitemap.mjs');
+ const children=[...asDoc(generateSitemapIndex()).querySelectorAll('loc')].map(node=>node.textContent);
+ assert(children.includes(origin+'/sitemap-worldcups.xml'));assert(children.includes(origin+'/sitemap-quizzes.xml'));assert(children.includes(origin+'/sitemaps/sitemap-ko-v2.xml'));
+ const generator=fs.readFileSync('scripts/generate-sitemap.mjs','utf8');
+ assert.match(generator,/sitemap_index-v2\.xml/);
+ assert.match(generator,/sitemap-quizzes\.xml/);
+});

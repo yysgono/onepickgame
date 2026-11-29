@@ -306,10 +306,7 @@ function install(app, discovery, origin) {
         const row = await discovery.current(kind,id);
         if (!row || !link(kind,row,lang)) payload = { links: [] };
         else if (kind === 'worldcup') {
-          const [links, latestWorldcups] = await Promise.all([
-            optional(discovery.related(kind,row,lang)), optional(discovery.latestWorldcups(lang,id)),
-          ]);
-          payload = { links, latestWorldcups };
+          payload = { links: [], latestWorldcups: await optional(discovery.latestWorldcups(lang,id)) };
         } else if (kind === 'tier') payload = { links: await discovery.latestTierLists(lang,id) };
         else payload = { links: await discovery.related(kind,row,lang) };
       }
