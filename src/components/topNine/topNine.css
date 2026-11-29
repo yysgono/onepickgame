@@ -306,3 +306,19 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 
 .top-nine button.tn-candidate-names-button{background:#0f766e;border-color:#0f766e;color:#fff}
 .top-nine button.tn-candidate-names-button:hover:not(:disabled){background:#115e59;border-color:#115e59}
+
+@media (hover:hover) and (pointer:fine){
+ .top-nine .tn-preview-photo canvas{transition:transform 180ms ease}
+ .top-nine .tn-preview-photo:hover canvas{transform:scale(1.16)}
+}
+@media (prefers-reduced-motion:reduce){
+ .top-nine .tn-preview-photo canvas{transition:none}
+}
+.top-nine .tn-cell>.tn-play-video{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(24px,9cqw,48px);height:clamp(24px,9cqw,48px);min-height:0;padding:0;border:1px solid #fff;border-radius:50%;background:#241936d9;color:#fff;font-size:clamp(12px,4cqw,20px)}
+.top-nine .tn-cell>.tn-play-video:hover:not(:disabled){background:#5b27a7;color:#fff;border-color:#fff}
+.tn-video-dialog{width:min(760px,calc(100vw - 24px),calc((100dvh - 84px) * 1.777));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:12px;background:#21172f;color:#fff}
+.tn-video-dialog::backdrop{background:#170f24bc}
+.tn-video-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px}
+.tn-video-header strong{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tn-video-header button{flex-shrink:0;min-height:36px;padding:5px 10px;border:0;border-radius:6px;background:#fff;color:#36185d;cursor:pointer}
+.tn-video-dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}

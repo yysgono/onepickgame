@@ -11,6 +11,7 @@ import SocialShareButtons from './sharing/SocialShareButtons';
 import {saveAuthDraft,readAuthDraft,clearAuthReturn} from './topNine/authDraft';
 import registrationCopy from './topNine/registrationCopy.json';
 import {createPortal} from 'react-dom';
+import {youtubeThumbnailVideoId} from '../utils/worldcupCandidateMedia';
 import collageLayout from './topNine/collageLayout.js';
 import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
@@ -53,6 +54,16 @@ function CropPhoto({candidate,frame,index}) {
  useEffect(()=>{let live=true;if(!frame)return;const img=new Image();img.onload=()=>{if(!live||!ref.current)return;const ctx=ref.current.getContext('2d');const {width,height}=collageLayout.layouts[index];const w=ref.current.width=600,h=ref.current.height=Math.round(600*height/width);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,...collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,index,candidate.zoom,candidate.x,candidate.y),0,0,w,h);};img.src=frame;return()=>{live=false;};},[candidate,frame,index]);
  return <canvas ref={ref} draggable={false} width="400" height="400" role="img" aria-label={candidate.name}/>;
 }
+function BoardVideo({video,closeLabel,onClose}) {
+ const dialog=useRef(null);
+ useEffect(()=>{
+  dialog.current.showModal();
+ },[]);
+ return createPortal(<dialog ref={dialog} className="tn-video-dialog" aria-label={video.label} onClose={onClose}>
+  <div className="tn-video-header"><strong>{video.label}</strong><button type="button" onClick={()=>dialog.current.close()}>{closeLabel}</button></div>
+  <iframe title={video.label} src={'https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&playsinline=1'} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+ </dialog>,document.body);
+}
 export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
@@ -88,6 +99,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const savedBoard=useRef(publicBoard?JSON.stringify({slots:publicBoard.slots,title:publicBoard.title,titleIsCustom:publicBoard.titleIsCustom===true,names:publicBoard.names,showRanks:false,sourceIds:publicBoard.sourceIds||[],category:publicBoard.category||''}):null);
  const [templatePoolLoaded,setTemplatePoolLoaded]=useState(!!templateSource&&!shared);
  const [previewNames,setPreviewNames]=useState(null);
+ const [previewVideo,setPreviewVideo]=useState(null);
  const [category,setCategory]=useState(publicBoard?.category||'');
  const [sourceIds,setSourceIds]=useState(publicBoard?.sourceIds||(templateSource&&!shared?[templateSource.id]:[]));
  const restoredSources=useRef(new Set(templateSource&&!shared?[templateSource.id]:[])),poolWasReset=useRef(false);
@@ -346,12 +358,16 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  <div className={`tn-editor ${stage==='preview'?'tn-preview':''}`}>
  <section className="tn-board-panel" aria-label={t.nav} onDragOver={e=>{if(stage==='pick')e.preventDefault();}} onDrop={e=>{if(stage!=='pick')return;e.preventDefault();if(e.dataTransfer?.files?.length)ingestFiles(e.dataTransfer.files);}}>
  {stage==='preview'&&!publicId&&title&&<h2 className="tn-result-title">{displayTitle}</h2>}
- <div className="tn-grid tn-collage" dir="ltr">{slots.map((c,i)=><div key={i} style={collageLayout.layouts[i].style} className={`tn-cell ${i===4?'tn-onepick':''} ${focus===i&&stage==='pick'?'tn-focused':''}`}>
+ <div className="tn-grid tn-collage" dir="ltr">{slots.map((c,i)=>{
+ const videoId=stage==='preview'?youtubeThumbnailVideoId(c?.src):'';
+ const photo=stage==='preview'&&c&&!videoId&&!isVideo(c.src);
+ return <div key={i} style={collageLayout.layouts[i].style} className={`tn-cell ${i===4?'tn-onepick':''} ${focus===i&&stage==='pick'?'tn-focused':''}${photo?' tn-preview-photo':''}`}>
  <button type="button" disabled={busy||stage==='preview'} aria-label={`${i+1}: ${c?.name|| (i===4?'One Pick':'+')}`} aria-pressed={stage==='pick'?focus===i:undefined} onClick={event=>slotClick(i,event)} onPointerDown={event=>{if(stage==='pick'&&c&&event.pointerType==='mouse')clearDragSelection();}} draggable={stage==='pick'&&!!c&&!busy} onDragStart={e=>dragStart(e,{kind:'slot',index:i})} onDragEnd={()=>{dragItem.current=null;document.body.classList.remove('tn-internal-drag');}} onDragOver={e=>{if(stage==='pick'||stage==='home')e.preventDefault();}} onDrop={e=>slotDrop(e,i)}>
  {c?frames[c.src]?.frame?<CropPhoto index={i} candidate={c} frame={frames[c.src].frame}/>:<span>{frames[c.src]?.error?'◇':t.loading}</span>:<span>{i===4?'One Pick':'+'}</span>}</button>
+ {videoId&&<button type="button" className="tn-play-video" aria-label={`YouTube · ${c.name||i+1}`} onClick={()=>setPreviewVideo({id:videoId,label:c.name||'YouTube'})}>▶</button>}
  {c&&showNames&&(stage==='pick'?<input className="tn-name-input" type="text" value={c.name||''} maxLength={150} disabled={busy} aria-label={`${t.edit}: ${c.name||i+1}`} title={t.edit} onFocus={()=>setFocus(i)} onChange={event=>{const name=event.target.value;setSlots(previous=>previous.map((item,index)=>index===i?{...item,name}:item));}}/>:<span className="tn-name">{c.name}</span>)}
  {c&&frames[c.src]?.error&&<button className="tn-retry" onClick={()=>{frameJobs.current.delete(c.src);setFrames(f=>({...f,[c.src]:null}));setFrameRetry(v=>v+1);}}>{t.retry}</button>}
- </div>)}<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>
+ </div>})}<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>
  {stage==='pick'?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
  {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}
  <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label></div><p className="tn-caption-help">{t.editNameHelp}</p>
@@ -382,5 +398,6 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {publicId&&!publicBoard?.unlisted&&stage==='preview'&&<ResultRecommendations kind="nine" id={publicId} lang={lang} category={category} sourceIds={sourceIds}/>}
  {publicId&&!publicBoard?.unlisted&&stage==='preview'&&<CommentBox cupId={publicId} kind="top-nine"/>}
  {sitePicker&&<SiteCandidatePicker lang={lang} onAdd={addSiteCandidates} onClose={()=>setSitePicker(false)}/>}
+ {stage==='preview'&&previewVideo&&<BoardVideo video={previewVideo} closeLabel={t.close} onClose={()=>setPreviewVideo(null)} />}
  </main>;
 }

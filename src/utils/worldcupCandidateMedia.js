@@ -33,4 +33,16 @@ function hasCandidateMedia(candidate) {
     /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : publicCandidateMedia(value)));
 }
 
-module.exports = { candidateMedia, hasCandidateMedia, publicCandidateMedia, youtubeThumbnail };
+function youtubeThumbnailVideoId(value) {
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password ||
+        !['i.ytimg.com', 'img.youtube.com'].includes(url.hostname)) return '';
+    return url.pathname.match(/^\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\/[A-Za-z0-9_-]+\.(?:jpe?g|webp)$/i)?.[1] || '';
+  } catch {
+    return '';
+  }
+}
+
+module.exports = { candidateMedia, hasCandidateMedia, publicCandidateMedia, youtubeThumbnail, youtubeThumbnailVideoId };
