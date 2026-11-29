@@ -1,0 +1,386 @@
+import sourceReconciliation from './topNine/reconcileSourceCandidates';
+import CategoryNav from './topNine/CategoryNav';
+import categoryLabels from './topNine/categoryLabels.json';
+import useTopNineLiveSearch from '../hooks/useTopNineLiveSearch';
+import searchCopy from './topNine/searchCopy.json';
+import TemplateDiscovery from './templates/TemplateDiscovery';
+import SourceWorldcupCards from './templates/SourceWorldcupCards';
+import ResultRecommendations from './recommendations/ResultRecommendations';
+import {guestPhotoAllowed,guestUploadCopy} from '../utils/guestContentUpload';
+import SocialShareButtons from './sharing/SocialShareButtons';
+import {saveAuthDraft,readAuthDraft,clearAuthReturn} from './topNine/authDraft';
+import registrationCopy from './topNine/registrationCopy.json';
+import {createPortal} from 'react-dom';
+import collageLayout from './topNine/collageLayout.js';
+import GuestEditPrompt from './topNine/GuestEditPrompt';
+import {getGuestEditSession} from './topNine/guestEditSession';
+import {createShortLink} from './topNine/shortLinks';
+import {createPrivateCompletionTracker} from './topNine/privateCompletions';
+import {templatePageTitle,templatePageIntro} from './topNine/templateIntro';
+import CommentBox from './CommentBox';
+import {supabase} from '../utils/supabaseClient';
+import {boardDescription} from './topNine/boardDescription';
+import {localizedBoardTitle} from './topNine/localizedTitle';
+// @refresh reset
+import TopNineGame from "./topNine/TopNineGame";
+import GameCountSelect from "./topNine/GameCountSelect";
+import {createGame,advanceGame as advanceGameState,chooseMore,fillRemaining,activatedPhoto} from "./topNine/game";
+import {prepareMemberSlots} from "./topNine/memberImages";
+import SiteCandidatePicker from "./topNine/SiteCandidatePicker";
+import TopNineIcon from "./TopNineIcon";
+import ContentLanguageSelect from "./ContentLanguageSelect";
+import React,{useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {Link,useNavigate,useLocation,useParams} from 'react-router-dom';
+import Seo from '../seo/Seo';
+import {templateTitle} from '../utils/templateTitles';
+import copy from './topNine/copy.json';
+import PublicBoards,{PublishBoard,DeleteBoard} from './topNine/PublicBoards';
+import {categorySourcePage,listTemplates,sourcePage,searchSources,loadSource} from './topNine/api';
+import {insertUploadedCandidates,normalizeCandidates,candidateMatches,toggleCandidate,placeCandidate,clearSlot,swapSlots,normalizeZoom,readShared,safeMedia} from './topNine/core';
+import {importFile,mediaFrame,exportPNG,downloadBlob,isVideo} from './topNine/media';
+import {draftStore} from './topNine/draft';
+import './topNine/topNine.css';
+import "../styles/presetCardSizes.css";
+const blank=()=>Array(9).fill(null);
+const CANDIDATE_PAGE_SIZE=12;
+function restoreCandidateMedia(candidate){
+ const src=safeMedia(candidate?.src);
+ return src?{...candidate,src}:null;
+}
+function Photo({candidate}){const [bad,setBad]=useState(false);return bad?<span className="tn-missing">◇</span>:isVideo(candidate.src)?<video src={candidate.src} draggable={false} muted playsInline preload="metadata" onError={()=>setBad(true)}/>:<img src={candidate.src} draggable={false} alt="" loading="lazy" decoding="async" onError={()=>setBad(true)}/>;}
+function CropPhoto({candidate,frame,index}) {
+ const ref=useRef();
+ useEffect(()=>{let live=true;if(!frame)return;const img=new Image();img.onload=()=>{if(!live||!ref.current)return;const ctx=ref.current.getContext('2d');const {width,height}=collageLayout.layouts[index];const w=ref.current.width=600,h=ref.current.height=Math.round(600*height/width);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,...collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,index,candidate.zoom,candidate.x,candidate.y),0,0,w,h);};img.src=frame;return()=>{live=false;};},[candidate,frame,index]);
+ return <canvas ref={ref} draggable={false} width="400" height="400" role="img" aria-label={candidate.name}/>;
+}
+export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false}={}){
+ const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
+ const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
+ const requestedCategory=new URLSearchParams(location.search).get('category');
+ const activeCategory=Object.prototype.hasOwnProperty.call(categoryLabels.en,requestedCategory)?requestedCategory:'all';
+ const categoryLabel=(categoryLabels[lang]||categoryLabels.en)[activeCategory];
+ const fetchCategorySources=useCallback((term,offset,options)=>activeCategory==='all'?searchSources(term,offset,options):categorySourcePage(activeCategory,term,offset,options),[activeCategory]);
+ const registration=registrationCopy[lang]||registrationCopy.en;
+ const [titleIsCustom,setTitleIsCustom]=useState(publicBoard?.titleIsCustom===true);
+ const [uploadGate,setUploadGate]=useState(false),[authSaving,setAuthSaving]=useState(false),[authSaveError,setAuthSaveError]=useState(false);
+ const restoredAuth=useRef(false);
+ const shared=useMemo(()=>publicBoard||readShared(location.hash),[publicBoard,location.hash]);
+ const showRanks=false; // Ignore historical rank flags in boards, drafts and shared links.
+ const [sitePicker,setSitePicker]=useState(false),[galleryTick]=useState(0),[templateMore,setTemplateMore]=useState(false),[templateOffset,setTemplateOffset]=useState(0),[stage,setStage]=useState(shared?'preview':templateSource?'pick':'home'),[slots,setSlots]=useState(shared?.slots||blank),[title,setTitle]=useState(shared?.title||(templateSource?templatePageTitle(templateSource,lang):'')),[baseTitle,setBaseTitle]=useState(shared?null:templateSource?templatePageTitle(templateSource,lang):''),[names,setNames]=useState(shared?.names||false);
+ const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[templates,setTemplates]=useState([]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
+ const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
+ const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[templateError,setTemplateError]=useState(false),[templateTick,setTemplateTick]=useState(0),[focus,setFocus]=useState(null),[draft,setDraft]=useState(null),[draftError,setDraftError]=useState(false),[shareURL,setShareURL]=useState('');
+ const [editRequest,setEditRequest]=useState(null),[draftNotice,setDraftNotice]=useState(''),[draftBusy,setDraftBusy]=useState(false),[noticeTick,setNoticeTick]=useState(0);
+ const shareNoticeRef=useRef(null),shareInputRef=useRef(null);
+ const [copyStatus,setCopyStatus]=useState('');
+ useEffect(()=>{setCopyStatus('');},[shareURL]);
+ useEffect(()=>{setShareURL('');},[slots,title,names,lang]);
+ const [shareNotice,setShareNotice]=useState(''),[quietOperation,setQuietOperation]=useState(false);
+ const [frames,setFrames]=useState({}),[frameRetry,setFrameRetry]=useState(0),[game,setGame]=useState(null),[history,setHistory]=useState([]),[gameCount,setGameCount]=useState('54');
+ const privateCompletionTracker=useMemo(()=>createPrivateCompletionTracker(supabase),[]);
+ const dragItem=useRef(null),uploadTarget=useRef(null),fileRef=useRef(),poolRef=useRef(),poolListRef=useRef(),lock=useRef(false),operation=useRef(0),alive=useRef(true),draftReady=useRef(false),frameJobs=useRef(new Set());
+ const [dropCell,setDropCell]=useState(null);
+ useEffect(()=>{if(shareNotice)shareNoticeRef.current?.scrollIntoView?.({block:'nearest',behavior:'smooth'});},[noticeTick,shareNotice]);
+ function showShareNotice(text){setShareNotice(text===t.localShare?t.uploadShareRestriction:text);if(text)setNoticeTick(n=>n+1);}
+ useEffect(()=>{const clear=()=>{setDropCell(null);dragItem.current=null;document.body.classList.remove("tn-internal-drag");};window.addEventListener("drop",clear);window.addEventListener("dragend",clear);window.addEventListener("blur",clear);return()=>{window.removeEventListener("drop",clear);window.removeEventListener("dragend",clear);window.removeEventListener("blur",clear);document.body.classList.remove("tn-internal-drag");};},[]);
+ const [editingId,setEditingId]=useState(publicId);
+ const savedBoard=useRef(publicBoard?JSON.stringify({slots:publicBoard.slots,title:publicBoard.title,titleIsCustom:publicBoard.titleIsCustom===true,names:publicBoard.names,showRanks:false,sourceIds:publicBoard.sourceIds||[],category:publicBoard.category||''}):null);
+ const [templatePoolLoaded,setTemplatePoolLoaded]=useState(!!templateSource&&!shared);
+ const [previewNames,setPreviewNames]=useState(null);
+ const [category,setCategory]=useState(publicBoard?.category||'');
+ const [sourceIds,setSourceIds]=useState(publicBoard?.sourceIds||(templateSource&&!shared?[templateSource.id]:[]));
+ const restoredSources=useRef(new Set(templateSource&&!shared?[templateSource.id]:[])),poolWasReset=useRef(false);
+ const poolPosition=useRef(null);
+ function rememberPoolPosition(excludedId){
+  const list=poolListRef.current;if(!list)return;
+  const top=list.getBoundingClientRect().top;
+  const anchor=[...list.querySelectorAll('[data-candidate-id]')].find(node=>node.dataset.candidateId!==String(excludedId)&&node.getBoundingClientRect().bottom>top);
+  poolPosition.current={scrollTop:list.scrollTop,anchorId:anchor?.dataset.candidateId,offset:anchor?anchor.getBoundingClientRect().top-top:0};
+ }
+ useLayoutEffect(()=>{
+  const position=poolPosition.current,list=poolListRef.current;poolPosition.current=null;
+  if(!position||!list)return;
+  const anchor=[...list.querySelectorAll('[data-candidate-id]')].find(node=>node.dataset.candidateId===position.anchorId);
+  list.scrollTop=anchor?list.scrollTop+anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-position.offset:position.scrollTop;
+ },[slots]);
+ const previousTap=useRef(null),previousSlotTap=useRef(null);
+ useEffect(()=>{
+  previousTap.current=null;previousSlotTap.current=null;
+  if(stage!=='home' && window.scrollY)window.scrollTo({top:0,behavior:'instant'});
+ },[stage]);
+ const languageRef=useRef(lang);languageRef.current=lang;
+ const count=slots.filter(Boolean).length;
+ useEffect(()=>{setMessage('');setShareNotice('');},[lang]);
+ // Candidates are available in the first render; category lookup must not delay picking.
+ useEffect(()=>{
+  if(!templateSource||shared)return undefined;
+  let live=true;
+  supabase.from('top_nine_template_categories').select('category').eq('source_worldcup_id',templateSource.id).maybeSingle()
+   .then(({data,error})=>{if(live&&!error&&!restoredAuth.current)setCategory(data?.category||'');}).catch(()=>{});
+  return()=>{live=false;};
+ },[templateSource,shared]);
+ useEffect(()=>{
+  if(location.state?.contentHome!=='top-nine'||location.hash)return;
+  operation.current++;lock.current=false;setBusy(false);setStage('home');setFocus(null);
+  setSitePicker(false);setGame(null);setHistory([]);setMessage('');setShareURL('');dragItem.current=null;
+ },[location.key,location.hash,location.state]);
+ useEffect(()=>{if(poolListRef.current)poolListRef.current.scrollTop=0;},[candidateQuery]);
+ useEffect(()=>{alive.current=true;Promise.all([draftStore(),readAuthDraft(location.search)]).then(([d,authDraft])=>{if(!alive.current)return;if(authDraft&&!publicId&&!shared){restoredAuth.current=true;setDraft(authDraft);resume(authDraft);clearAuthReturn();navigate(location.pathname,{replace:true});setDraftNotice(t.draftLoaded);return;}if(d?.v===1)setDraft(d);if(publicBoard&&canEdit&&new URLSearchParams(location.search).get('edit')==='1')requestEdit(d?.v===1?d:null);}).catch(()=>{if(alive.current&&publicBoard&&canEdit&&new URLSearchParams(location.search).get('edit')==='1')requestEdit(null);}).finally(()=>{draftReady.current=true;});return()=>{alive.current=false;operation.current++;};},[]);
+ useEffect(()=>{if(!shared)return;setSlots(shared.slots);setTitle(shared.title);setTitleIsCustom(publicBoard?.titleIsCustom===true);setBaseTitle(publicBoard?.titleIsCustom===true?null:shared.title);setNames(shared.names);setStage('preview');setFocus(null);setShareURL('');},[shared]);
+ useEffect(()=>{let live=true;setTemplateError(false);setTemplates([]);setTemplateMore(false);(activeCategory==='all'?listTemplates():categorySourcePage(activeCategory)).then(rows=>{if(live){setTemplates(rows);setTemplateOffset(0);setTemplateMore(rows.length===30);}}).catch(()=>{if(live)setTemplateError(true);});return()=>{live=false;};},[templateTick,activeCategory]);
+ useEffect(()=>{
+  if(stage==='home'||stage==='choose'||(templateSource&&!templatePoolLoaded&&!count&&!candidates.length)||!draftReady.current||shared)return;
+  const timer=setTimeout(()=>draftStore({v:1,boardId:editingId,slots,title,titleIsCustom,baseTitle,names,showRanks,candidates,sourceIds,category},true).catch(()=>{if(alive.current)setDraftError(true);}),600);
+  return()=>clearTimeout(timer);
+ },[slots,title,titleIsCustom,baseTitle,names,showRanks,candidates,sourceIds,category,editingId,stage,shared,templatePoolLoaded,templateSource,count]);
+ useEffect(()=>{
+  slots.filter(Boolean).forEach(c=>{
+   if(frameJobs.current.has(c.src))return;frameJobs.current.add(c.src);
+   mediaFrame(c.src).then(frame=>{if(alive.current)setFrames(prev=>({...prev,[c.src]:{frame}}));}).catch(()=>{if(alive.current)setFrames(prev=>({...prev,[c.src]:{error:true}}));});
+  });
+ // Already requested sources are skipped, including when only the crop changes.
+ },[slots,frameRetry]);
+ useEffect(()=>{setShareURL('');setShareNotice('');},[slots,title,titleIsCustom,names,showRanks]);
+ useEffect(()=>{
+  const id=new URLSearchParams(location.search).get('template');
+  if(shared||publicId||!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return;
+  navigate('/'+lang+'/mytop9/templates/'+id,{replace:true});return;
+
+ },[location.search,shared,publicId]);
+
+ async function work(fn,quiet=false){if(lock.current)return;lock.current=true;setQuietOperation(quiet);setBusy(true);setMessage('');const op=++operation.current;try{await fn(()=>alive.current&&op===operation.current);}catch(e){if(alive.current&&op===operation.current)setMessage((copy[languageRef.current]||copy.en).error);}finally{if(alive.current&&op===operation.current){lock.current=false;setBusy(false);}}}
+ function resume(restoredDraft=draft){const record=restoredDraft?.v===1?restoredDraft:draft;if(!record)return;const pool=(record.candidates||[]).slice(0,2048).map(restoreCandidateMedia).filter(Boolean);const restored=Array.isArray(record.slots)&&record.slots.length===9?record.slots.map(restoreCandidateMedia).map(c=>c?{...c,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))}:null):blank();setSlots(restored);setCandidates(pool);setTitle(String(record.title||'').slice(0,100));setTitleIsCustom(record.titleIsCustom===true);setBaseTitle(typeof record.baseTitle==='string'?record.baseTitle:null);setNames(!!record.names);setSourceIds(record.sourceIds||[]);setCategory(record.category||'');setEditingId(record.boardId||'');setStage('pick');setFocus(null);}
+ function privateView(){setUploadGate(false);setStage('preview');setFocus(null);if(!editingId&&!publicId&&!shared)privateCompletionTracker(slots,title,names).catch(()=>{});}
+ function requireUploadLogin(){setAuthSaveError(false);setUploadGate(true);}
+ async function continueToAuth(destination){
+  if(authSaving)return;setAuthSaving(true);setAuthSaveError(false);
+  try{
+   await saveAuthDraft({v:1,boardId:editingId,slots,title,titleIsCustom,baseTitle,names,showRanks:false,candidates,sourceIds,category},lang);
+   navigate('/'+lang+'/'+destination);
+  }catch{setAuthSaveError(true);}finally{setAuthSaving(false);}
+ }
+ async function saveDraft(){
+  if(busy||draftBusy)return;setDraftBusy(true);setDraftNotice('');
+  try{const record={v:1,boardId:editingId,slots,title,titleIsCustom,baseTitle,names,showRanks,candidates,sourceIds,category};await draftStore(record,true,'manual');setDraft(record);setDraftNotice(t.draftSaved);}catch{setDraftNotice(t.draftSaveFailed);}finally{setDraftBusy(false);}
+ }
+ async function loadDraft(){
+  if(publicId&&publicBoard?.isGuest&&!getGuestEditSession(publicId)){setEditRequest({loadDraft:true});return;}
+  if(busy||draftBusy)return;setDraftBusy(true);setDraftNotice('');
+  try{const record=await draftStore(undefined,false,'manual')||await draftStore();if(record?.v!==1){setDraftNotice(t.noDraft);return;}setDraft(record);resume(record);setDraftNotice(t.draftLoaded);}catch{setDraftNotice(t.draftSaveFailed);}finally{setDraftBusy(false);}
+ }
+ function requestEdit(restoredDraft){
+  if(publicId&&!canEdit)return;
+  if(publicId&&publicBoard?.isGuest&&!getGuestEditSession(publicId)){setEditRequest({draft:restoredDraft?.v===1?restoredDraft:null});return;}
+  editBoard(restoredDraft);
+ }
+ function beginTemplateMode(mode){
+  if(!templateSource||busy)return;
+  if(mode==='game'&&count&&!window.confirm(t.confirmReset))return;
+  work(async current=>{
+   const pool=normalizeCandidates(templateSource.data);
+   if(!pool.length)throw Error('EMPTY');
+   if(!sourceIds.includes(templateSource.id)){
+    const settings=await supabase.from('top_nine_template_categories').select('category').eq('source_worldcup_id',templateSource.id).maybeSingle();
+    if(!current())return;
+    if(settings.error)throw settings.error;
+    setCategory(settings.data?.category||'');
+   }
+   if(!current())return;
+   const merged=[...new Map([...pool,...candidates,...slots.filter(Boolean)].map(c=>[c.src,c])).values()].slice(0,2048);
+   setCandidates(merged);setSourceIds(old=>[...new Set([...old,templateSource.id])]);setTemplatePoolLoaded(true);poolWasReset.current=false;restoredSources.current.add(templateSource.id);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);
+   if(mode==='game'&&merged.length>=9){setSlots(blank());setFocus(null);setHistory([]);setGame(createGame(merged,gameCount));setStage('game');}
+   else setStage('pick');
+  });
+ }
+ function search(e,append=false){e?.preventDefault();if(searchComposing)return;if(append)sourceSearch.loadMore();else sourceSearch.submit();}
+
+ function pickUpload(index=null){uploadTarget.current=index;fileRef.current.click();}
+ async function ingestFiles(fileList,target=null,place=true){const files=Array.from(fileList||[]);if(!files.length)return;work(async current=>{const {data:auth}=await supabase.auth.getUser();const guest=!auth?.user||auth.user.is_anonymous;const imported=[];let failed=0;for(const file of files.slice(0,50)){try{if(guest&&!guestPhotoAllowed(file))throw Error('GUEST_IMAGE_TYPE');imported.push(await importFile(file));}catch{failed++;}if(!current())return;}if(imported.length){poolWasReset.current=false;setCandidates(old=>insertUploadedCandidates(old,imported,slots));if(poolListRef.current)poolListRef.current.scrollTop=0;if(place)setSlots(old=>{let next=[...old];imported.forEach((c,i)=>{next=placeCandidate(next,c,i===0?target:null);});return next;});setStage('pick');setFocus(target);setLimit(CANDIDATE_PAGE_SIZE);setCandidateQuery('');}if(failed||files.length>50){const latest=copy[languageRef.current]||copy.en;setMessage(latest.error+' '+(guest?(guestUploadCopy[languageRef.current]||guestUploadCopy.en).type:latest.uploadHelp)+' (50)');}});}
+ async function upload(event){const files=Array.from(event.target.files||[]);event.target.value='';const target=uploadTarget.current;uploadTarget.current=null;await ingestFiles(files,target);}
+ function addSiteCandidates(items){poolWasReset.current=false;setSourceIds(old=>[...new Set([...old,...items.map(c=>c.id?.match(/^site:([0-9a-f-]{36}):/i)?.[1]).filter(Boolean)])].slice(0,20));setCandidates(old=>{const map=new Map(old.map(c=>[c.id,c]));items.forEach(c=>{if(map.size<2048&&!map.has(c.id))map.set(c.id,c);});return [...map.values()];});setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);setStage('pick');}
+ // Clicking only focuses or removes a photo. Reordering belongs to slotDrop.
+ function slotClick(i,event){
+  if(stage==='preview'||busy)return;
+  if(!slots[i]){previousSlotTap.current=null;setFocus(i);pickUpload(i);return;}
+  if(event.detail>0&&activatedPhoto(event,previousSlotTap)){
+   setSlots(old=>clearSlot(old,i));setFocus(null);return;
+  }
+  setFocus(i);
+ }
+ function clearDragSelection(){window.getSelection?.()?.removeAllRanges();}
+ function dragStart(event,item){
+  if(busy){event.preventDefault();return;}
+  event.stopPropagation();clearDragSelection();
+  if(item.kind==='candidate')rememberPoolPosition(item.candidate.id);
+  previousTap.current=null;previousSlotTap.current=null;dragItem.current=item;
+  document.body.classList.add('tn-internal-drag');
+  if(event.dataTransfer){
+   event.dataTransfer.setData('text/plain','onepick-top-nine');event.dataTransfer.effectAllowed='copyMove';
+   // An existing page text selection must never become the native drag preview.
+   const card=event.currentTarget,rect=card.getBoundingClientRect();
+   event.dataTransfer.setDragImage?.(card,Math.round(rect.width/2),Math.min(80,Math.round(rect.height/2)));
+  }
+ }
+ function homeGridDragOver(event){
+  if(busy||!Array.from(event.dataTransfer?.types||[]).includes('Files'))return;
+  event.preventDefault();event.dataTransfer.dropEffect='copy';
+  if(!event.target.closest?.('.tn-cell')){
+   const empty=slots.findIndex(candidate=>!candidate);
+   setDropCell(empty<0?null:empty);
+  }
+ }
+ function homeGridDrop(event){
+  event.preventDefault();event.stopPropagation();setDropCell(null);
+  if(!busy&&event.dataTransfer?.files?.length)ingestFiles(event.dataTransfer.files);
+ }
+ function slotDrop(event,index){document.body.classList.remove('tn-internal-drag');setDropCell(null);event.preventDefault();event.stopPropagation();if(busy||!['home','pick'].includes(stage))return;if(event.dataTransfer?.files?.length){dragItem.current=null;ingestFiles(event.dataTransfer.files,index);return;}const item=dragItem.current;dragItem.current=null;if(!item)return;if(item.kind==='slot')setSlots(old=>swapSlots(old,item.index,index));else setSlots(old=>placeCandidate(old,item.candidate,index));setFocus(index);}
+ function poolDrop(event){document.body.classList.remove('tn-internal-drag');event.preventDefault();event.stopPropagation();if(busy)return;if(event.dataTransfer?.files?.length){dragItem.current=null;ingestFiles(event.dataTransfer.files,null,false);return;}const item=dragItem.current;dragItem.current=null;if(item?.kind==='slot'){const candidate=slots[item.index];if(candidate)setCandidates(old=>old.some(c=>c.id===candidate.id)?old:[...old,candidate]);setSlots(old=>clearSlot(old,item.index));setFocus(null);}}
+ function adjust(key,value){setSlots(old=>old.map((c,i)=>i===focus&&c?{...c,[key]:Number(value)}:c));}
+ function startGame(){if(candidates.length<9)return;if(count&&!window.confirm(t.confirmReset))return;setSlots(blank());setFocus(null);setHistory([]);setGame(createGame(candidates,gameCount));setStage('game');}
+ function applyGame(next){if(next.status==='done'){setSlots(next.chosen);setStage('pick');setGame(null);setFocus(null);}else setGame(next);}
+ function advanceGame(){if(!game)return;setHistory(previous=>[...previous,game]);applyGame(advanceGameState(game));}
+ function moreGame(){setHistory(previous=>[...previous,game]);applyGame(chooseMore(game));}
+ function fillGame(){applyGame(fillRemaining(game));}
+ async function download(){work(async current=>{const cache=Object.fromEntries(Object.entries(frames).filter(([,v])=>v.frame).map(([k,v])=>[k,v.frame]));const blob=await exportPNG(slots,displayTitle,stage==='preview'?(previewNames??names):names,cache,showRanks);if(current())downloadBlob(blob);});}
+ async function share(){
+  if(busy)return;
+  if(publicId&&slots===publicBoard?.slots&&title===publicBoard.title&&names===publicBoard.names){setShareNotice('');setShareURL(window.location.origin+'/'+lang+'/mytop9/'+publicId);return;}
+  work(async current=>{try{
+   const prepared=await prepareMemberSlots(slots);
+   const linkId=await createShortLink(supabase,prepared,title,names,showRanks);
+   if(current()){setShareURL(window.location.origin+`/${lang}/mytop9/`+linkId);setShareNotice('');}
+  }catch(error){if(current())showShareNotice(['MEMBER_REQUIRED','PRIVATE_IMAGE','LOCAL_IMAGE_INVALID','LOCAL_SHARE'].includes(error?.message)?(copy[languageRef.current]||copy.en).uploadShareRestriction:(copy[languageRef.current]||copy.en).error);}},true);
+ }
+
+ async function copyShareLink(){
+  if(!shareURL)return;
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('CLIPBOARD_UNAVAILABLE');
+   await navigator.clipboard.writeText(shareURL);setCopyStatus('copied');
+  }catch{
+   const input=shareInputRef.current;input?.focus();input?.select();
+   try{setCopyStatus(typeof document.execCommand==='function'&&document.execCommand('copy')?'copied':'failed');}catch{setCopyStatus('failed');}
+  }
+ }
+ function publishedBoard(boardId){
+  setShareNotice('');
+  setEditingId(boardId);savedBoard.current=JSON.stringify({slots,title,titleIsCustom,names,showRanks,sourceIds,category});
+  draftStore({v:1,boardId,slots,title,titleIsCustom,baseTitle,names,showRanks,candidates,sourceIds,category},true).catch(()=>{});
+  setStage('preview');setFocus(null);setShareURL('');setMessage('');
+  navigate('/'+lang+'/mytop9/'+encodeURIComponent(boardId),{state:{refreshBoard:Date.now()}});
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ function editBoard(restoredDraft=draft){
+  setShareNotice('');
+  if(publicId&&(!canEdit||publicBoard?.isGuest&&!getGuestEditSession(publicId)))return;
+  // Event handlers pass a click event; only explicit draft objects override state.
+  const editDraft=restoredDraft?.v===1?restoredDraft:draft;
+  setStage('pick');setFocus(null);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);
+  const occupied=slots.filter(Boolean);
+  const matchingDraft=editDraft?.candidates?.length&&(editDraft.boardId===publicId&&publicId||occupied.length&&occupied.every(c=>editDraft.candidates.some(item=>safeMedia(item?.src)===c.src)));
+  const draftPool=matchingDraft?editDraft.candidates.map(restoreCandidateMedia).filter(Boolean):[];
+  const ids=[...new Set([...sourceIds,...(matchingDraft?editDraft.sourceIds||[]:[])])];
+  const initialPool=[...new Map([...draftPool,...candidates,...occupied].map(c=>[c.src,c])).values()].slice(0,2048);
+  setCandidates(initialPool);
+  // Refresh every edit, including a second edit in the same session.
+  const missing=ids;
+  if(!missing.length)return;
+  work(async current=>{
+   const results=await Promise.allSettled(missing.map(async id=>{try{return await loadSource(id);}catch(error){if(error?.message==='NOT_FOUND')return {id,data:[]};throw error;}}));
+   if(!current())return;
+   const pool=results.flatMap((result,index)=>{
+    if(result.status!=='fulfilled')return [];
+    restoredSources.current.add(missing[index]);
+    return normalizeCandidates(result.value.data).map(c=>({...c,id:'site:'+missing[index]+':'+c.id}));
+   });
+   const reconciled=sourceReconciliation.reconcileSourceCandidates(slots,initialPool,ids,results,safeMedia);
+   setSlots(reconciled.slots);
+   setSourceIds(ids);
+   setCandidates([...new Map([...(poolWasReset.current?[]:pool),...reconciled.pool].map(c=>[c.src,c])).values()].slice(0,2048));
+   if(results.some(result=>result.status==='rejected'))setMessage(t.error);
+  });
+ }
+ function resetPool(){
+  if(!window.confirm(t.resetCandidatesConfirm))return;
+  poolWasReset.current=true;
+  setCandidates([]);setSourceIds([]);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);setFocus(null);
+ }
+ function reset(){setShareNotice('');if((count||candidates.length)&&!window.confirm(t.confirmReset))return;if(onHome){onHome();return;}setStage('home');setSlots(blank());setCandidates([]);setSourceIds([]);setCategory('');setEditingId('');setTitle('');setTitleIsCustom(false);setBaseTitle('');setNames(false);setGame(null);setFocus(null);setShareURL('');setMessage('');setDraft(null);draftStore(null,true).catch(()=>{});}
+ const selectedIds=new Set(slots.filter(Boolean).map(candidate=>candidate.id));
+ const visibleCandidates=candidates.filter(c=>candidateMatches(c,candidateQuery)).sort((a,b)=>{
+  const aSelected=selectedIds.has(a.id),bSelected=selectedIds.has(b.id);
+  if(aSelected||bSelected)return Number(bSelected)-Number(aSelected);
+  return candidateNameOrder.compare(a.name,b.name);
+ });
+ const showNames=stage==='preview'?(previewNames??names):names;
+ const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
+ const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
+ const changedSinceSave=savedBoard.current!==JSON.stringify({slots,title,titleIsCustom,names,showRanks,sourceIds,category});
+ const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
+ return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
+ <Seo title={`${publicId?displayTitle:templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title} | One Pick Game`} description={publicId?publicDescription.replace(/\n/g,' '):templateSource?templatePageIntro(templateSource,lang):activeCategory==='all'?t.subtitle:categoryLabel+': '+t.subtitle} lang={lang} slug={publicId?'mytop9/'+publicId:templateSource?'mytop9/templates/'+templateSource.id:'mytop9'+(activeCategory==='all'?'':'?category='+activeCategory)} indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
+ {!publicId&&<header className="tn-heading"><div className="tn-hero-icon"><TopNineIcon size={52}/></div><h1>{templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title}</h1><p>{(templateSource?[templatePageIntro(templateSource,lang)]:(t.introLines||[t.subtitle])).map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p><ContentLanguageSelect /></header>}
+ {templateSource&&stage==='pick'&&<div className="tn-template-modes"><button type="button" className="tn-template-direct" disabled={busy} onClick={()=>beginTemplateMode('direct')}>{lang==='ko'?'직접 고르기':t.direct}</button><div className="tn-template-game"><button type="button" className="tn-template-play" disabled={busy||normalizeCandidates(templateSource.data).length<9} onClick={()=>beginTemplateMode('game')}>{lang==='ko'?'게임으로 고르기':t.game}</button><GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={normalizeCandidates(templateSource.data).length} disabled={busy}/></div></div>}
+ <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.svg" multiple hidden onChange={upload}/>
+ {message&&<div role="alert" className="tn-message"><p>{message}</p></div>}
+ {draftError&&<p role="status" className="tn-message">{t.draftError}</p>}
+ {busy&&!quietOperation&&<p role="status" className="tn-message">{t.loading}</p>}
+ {stage==='home'?<>
+ {activeCategory==='all'&&<>
+ <div className={`tn-home-grid tn-grid tn-collage ${dropCell!==null?'tn-drop-active':''}`} dir="ltr" onDragOver={homeGridDragOver} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDropCell(null);}} onDrop={homeGridDrop}>{slots.map((c,i)=><div key={i} style={collageLayout.layouts[i].style} className={`tn-cell ${i===4?'tn-onepick':''} ${dropCell===i?'tn-drop-target':''}`}><button disabled={busy} aria-label={`${i+1}: ${c?.name||'+'}`} onClick={()=>{setFocus(i);pickUpload(i);}} onDragEnter={e=>{if(!busy&&Array.from(e.dataTransfer?.types||[]).includes('Files')){e.preventDefault();setDropCell(i);}}} onDragOver={e=>{if(!busy&&Array.from(e.dataTransfer?.types||[]).includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';setDropCell(i);}}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDropCell(current=>current===i?null:current);}} onDrop={e=>slotDrop(e,i)}>{dropCell===i&&<span className="tn-drop-label" aria-hidden="true"><span>↓</span>{t.upload}</span>}{c&&frames[c.src]?.frame?<CropPhoto index={i} candidate={c} frame={frames[c.src].frame}/>:<span>{i===4?'One Pick': '+'}</span>}</button></div>)}<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>
+ <div className="tn-actions"><button className="tn-primary tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button><button className="tn-site-import" disabled={busy} onClick={()=>setSitePicker(true)}>{lang==='ko'?'사이트 내에서 골라오기':'Choose from the site'}</button><button disabled={busy||draftBusy} onClick={loadDraft}>{t.loadDraft}</button></div><p className="tn-muted">{t.uploadHelp}</p>
+ </>}
+ <CategoryNav lang={lang} category={activeCategory}/>
+ <form className="tn-search" onSubmit={search}><input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100} value={query} onChange={e=>setQuery(e.target.value)} onCompositionStart={()=>setSearchComposing(true)} onCompositionEnd={e=>{setQuery(e.currentTarget.value);setSearchComposing(false);}}/><button type="submit">{searchText.search}</button></form>
+ <h2>{searched?searchText.templates:t.templates}</h2>
+ {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
+ {templateError&&!searched&&<div className="tn-message">{t.error} <button onClick={()=>setTemplateTick(v=>v+1)}>{t.retry}</button></div>}
+ <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{(searched?sources:templates).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
+ {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
+ {searched?moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>:templateMore&&<button className="tn-more-button" disabled={busy} onClick={()=>work(async current=>{const offset=templateOffset+30;const rows=await (activeCategory==='all'?sourcePage('',offset,true):categorySourcePage(activeCategory,'',offset));if(current()){setTemplates(old=>[...old,...rows]);setTemplateOffset(offset);setTemplateMore(rows.length===30);}})}>{t.more}</button>}
+ <PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>
+ </>:stage==='game'?<TopNineGame game={game} lang={lang} text={t} Photo={Photo} onChange={setGame} onNext={advanceGame} onBack={()=>{setGame(history[history.length-1]);setHistory(previous=>previous.slice(0,-1));}} onMore={moreGame} onFill={fillGame} canBack={history.length>0}/>:<>
+ <div className="tn-actions"><button disabled={busy} onClick={()=>{if(onHome){onHome();return;}setStage('home');setFocus(null);setMessage('');}}>{lang==='ko'?'홈으로':'Home'}</button><button disabled={busy} onClick={reset}>{t.reset}</button>{(!publicId||canEdit)&&<><button disabled={busy||draftBusy} onClick={saveDraft}>{t.saveDraft}</button><button disabled={busy||draftBusy} onClick={loadDraft}>{t.loadDraft}</button></>}{stage==='pick'&&<><button className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button><button className="tn-site-import" disabled={busy} onClick={()=>setSitePicker(true)}>{lang==='ko'?'사이트 내에서 골라오기':'Choose from the site'}</button></>}{stage==='preview'&&<>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}</>}</div>
+ {stage==='preview'&&publicId&&<div className="tn-public-intro"><h1 className="tn-result-title">{displayTitle}</h1><p className="tn-public-description">{publicDescription}</p><div className="tn-actions">{(publicBoard?.titleSources||[]).filter(source=>sourceIds.includes(source.id)).map(source=><a className="tn-reuse-template" key={source.id} href={'/'+lang+'/mytop9/templates/'+encodeURIComponent(source.id)}>{t.reuseTemplate}{sourceIds.length>1?' — '+templateTitle(source,'nine',lang):''}</a>)}</div></div>}
+ <div className={`tn-editor ${stage==='preview'?'tn-preview':''}`}>
+ <section className="tn-board-panel" aria-label={t.nav} onDragOver={e=>{if(stage==='pick')e.preventDefault();}} onDrop={e=>{if(stage!=='pick')return;e.preventDefault();if(e.dataTransfer?.files?.length)ingestFiles(e.dataTransfer.files);}}>
+ {stage==='preview'&&!publicId&&title&&<h2 className="tn-result-title">{displayTitle}</h2>}
+ <div className="tn-grid tn-collage" dir="ltr">{slots.map((c,i)=><div key={i} style={collageLayout.layouts[i].style} className={`tn-cell ${i===4?'tn-onepick':''} ${focus===i&&stage==='pick'?'tn-focused':''}`}>
+ <button type="button" disabled={busy||stage==='preview'} aria-label={`${i+1}: ${c?.name|| (i===4?'One Pick':'+')}`} aria-pressed={stage==='pick'?focus===i:undefined} onClick={event=>slotClick(i,event)} onPointerDown={event=>{if(stage==='pick'&&c&&event.pointerType==='mouse')clearDragSelection();}} draggable={stage==='pick'&&!!c&&!busy} onDragStart={e=>dragStart(e,{kind:'slot',index:i})} onDragEnd={()=>{dragItem.current=null;document.body.classList.remove('tn-internal-drag');}} onDragOver={e=>{if(stage==='pick'||stage==='home')e.preventDefault();}} onDrop={e=>slotDrop(e,i)}>
+ {c?frames[c.src]?.frame?<CropPhoto index={i} candidate={c} frame={frames[c.src].frame}/>:<span>{frames[c.src]?.error?'◇':t.loading}</span>:<span>{i===4?'One Pick':'+'}</span>}</button>
+ {c&&showNames&&(stage==='pick'?<input className="tn-name-input" type="text" value={c.name||''} maxLength={150} disabled={busy} aria-label={`${t.edit}: ${c.name||i+1}`} title={t.edit} onFocus={()=>setFocus(i)} onChange={event=>{const name=event.target.value;setSlots(previous=>previous.map((item,index)=>index===i?{...item,name}:item));}}/>:<span className="tn-name">{c.name}</span>)}
+ {c&&frames[c.src]?.error&&<button className="tn-retry" onClick={()=>{frameJobs.current.delete(c.src);setFrames(f=>({...f,[c.src]:null}));setFrameRetry(v=>v+1);}}>{t.retry}</button>}
+ </div>)}<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>
+ {stage==='pick'?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
+ {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}
+ <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label></div><p className="tn-caption-help">{t.editNameHelp}</p>
+ </>:<p className="tn-credit">OnePickGame.com</p>}
+ {stage==='pick'&&<div className="tn-actions tn-sticky tn-board-complete"><strong aria-live="polite">{count} / 9</strong><PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/></div>}
+ </section>
+
+ {stage==='pick'&&<section className={candidates.length ? "tn-pool" : "tn-pool tn-pool-empty"} ref={poolRef} onDragOver={e=>e.preventDefault()} onDrop={poolDrop}><div className="tn-pool-heading"><h2>{t.choose}</h2><button type="button" className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button></div><div className="tn-pool-reset"><p className="tn-photo-help">{t.doublePhoto}</p><button type="button" disabled={busy||!candidates.length} onClick={resetPool}>{t.resetCandidates}</button></div><input type="search" aria-label={t.candidateSearch} placeholder={t.candidateSearch} value={candidateQuery} onChange={e=>{setCandidateQuery(e.target.value);setLimit(CANDIDATE_PAGE_SIZE);}}/>
+ <div className="tn-pool-scroll" style={{overflowAnchor:'none'}} ref={poolListRef} role="region" aria-label={t.choose} tabIndex={0}>
+ <div className="tn-candidates">{visibleCandidates.slice(0,limit).map(c=>{const checked=slots.some(s=>s?.id===c.id);return <button type="button" key={c.id} data-candidate-id={c.id} className={checked?'selected':''} aria-pressed={checked} disabled={busy} draggable={!busy} onDragStart={e=>dragStart(e,{kind:'candidate',candidate:c})} onDragEnd={()=>{dragItem.current=null;document.body.classList.remove('tn-internal-drag');}} onPointerDown={e=>{if(e.pointerType==='mouse')clearDragSelection();previousTap.pointerType=e.pointerType;rememberPoolPosition(c.id);}} onClick={e=>{if(activatedPhoto(e,previousTap,true)){if(!poolPosition.current)rememberPoolPosition(c.id);setSlots(old=>toggleCandidate(old,c));setFocus(null);}}}><Photo candidate={c}/><span>{checked?'✓ ':''}{c.name}</span></button>;})}</div>
+ {!visibleCandidates.length&&<p className="tn-pool-placeholder">{templateSource&&!templatePoolLoaded?t.templateCandidatePrompt:t.empty}</p>}{visibleCandidates.length>limit&&<button className="tn-more-button" onClick={()=>setLimit(n=>n+CANDIDATE_PAGE_SIZE)}>{t.more}</button>}
+ </div>
+ {!templateSource&&<div className="tn-pool-game"><div className="tn-game-start"><GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={candidates.length} disabled={busy}/><button className="tn-primary" disabled={busy||candidates.length<9} onClick={startGame}>{t.game}</button></div></div>}
+ </section>}
+ </div>
+ {(stage==='pick'||stage==='home'||stage==='preview'&&!publicId)&&<div className="tn-share-notice">{t.memberUploadHelp.split('\n').map((line,i)=><p key={i} className={i===1?'tn-upload-warning':undefined}>{line}</p>)}</div>}
+ {stage==='preview'&&<div className="tn-actions tn-sticky"><strong aria-live="polite">{count} / 9</strong>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}<button className="tn-primary" disabled={busy||!ready} onClick={download}>↓ {t.download}</button><button disabled={busy||!count} onClick={share}>{busy&&quietOperation?t.loading:t.share}</button>{!editingId&&!shared&&<PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/>}</div>}
+
+ {uploadGate&&createPortal(<div className="top-nine tn-picker-overlay tn-public-overlay" dir={lang==='ar'?'rtl':'ltr'}><section className="tn-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="tn-upload-access-title"><h2 id="tn-upload-access-title">{registration.title}</h2><p className="tn-upload-warning">{registration.help}</p><p>{registration.kept}</p>{authSaveError&&<p role="alert">{t.draftSaveFailed}</p>}<div className="tn-actions"><button autoFocus disabled={authSaving} onClick={privateView}>{t.privateView}</button><button className="tn-primary" disabled={authSaving} onClick={()=>continueToAuth('login')}>{authSaving?t.loading:registration.login}</button><button disabled={authSaving} onClick={()=>continueToAuth('signup')}>{registration.signup}</button><button disabled={authSaving} onClick={()=>setUploadGate(false)}>{registration.keepEditing}</button></div></section></div>,document.body)}
+ {shareNotice&&<div ref={shareNoticeRef} className="tn-action-notice tn-upload-warning" role="alert"><p>{shareNotice}</p></div>}
+ {stage==='preview'&&(shareURL||(publicId&&!changedSinceSave))&&<SocialShareButtons lang={lang} title={displayTitle} url={shareURL||`${window.location.origin}/${lang}/mytop9/${encodeURIComponent(publicId)}`}/>}
+ {shareURL&&<div className="tn-share"><span>{t.share}</span><div className="tn-share-row"><input ref={shareInputRef} aria-label={t.share} type="text" readOnly value={shareURL} onFocus={e=>e.target.select()}/><button type="button" onClick={copyShareLink}>{t.copyLink}</button></div>{copyStatus&&<p className="tn-copy-status" role="status">{copyStatus==='copied'?t.linkCopied:t.copyLinkFailed}</p>}</div>}
+ </>}
+ {draftNotice&&<p className="tn-draft-notice" role="status">{draftNotice}</p>}
+ {editRequest&&<GuestEditPrompt id={publicId} nickname={publicBoard?.authorNickname} lang={lang} onClose={()=>setEditRequest(null)} onVerified={()=>{const request=editRequest;setEditRequest(null);if(request.loadDraft)loadDraft();else editBoard(request.draft);}}/>}
+ {templateSource&&stage==='pick'&&<TemplateDiscovery cup={templateSource} kind="nine" lang={lang}/>}
+ {stage==='preview'&&sourceIds.length>0&&<SourceWorldcupCards sourceIds={sourceIds} lang={lang}/>}
+ {publicId&&!publicBoard?.unlisted&&stage==='preview'&&<ResultRecommendations kind="nine" id={publicId} lang={lang} category={category} sourceIds={sourceIds}/>}
+ {publicId&&!publicBoard?.unlisted&&stage==='preview'&&<CommentBox cupId={publicId} kind="top-nine"/>}
+ {sitePicker&&<SiteCandidatePicker lang={lang} onAdd={addSiteCandidates} onClose={()=>setSitePicker(false)}/>}
+ </main>;
+}
