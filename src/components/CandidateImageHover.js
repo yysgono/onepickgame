@@ -16,7 +16,7 @@ export function useCandidateImageHover(resetKey) {
     };
   }, [hover]);
 
-  function show(event, url) {
+  function show(event, url, name = '') {
     if (event.pointerType !== 'mouse' || !url) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const margin = 12;
@@ -26,7 +26,7 @@ export function useCandidateImageHover(resetKey) {
     const left = rect.right + margin + width <= window.innerWidth - margin
       ? rect.right + margin : Math.max(margin, rect.left - margin - width);
     const top = Math.max(margin, Math.min(rect.top, window.innerHeight - height - margin));
-    setHover({ url, left, top, width, height });
+    setHover({ url, name, left, top, width, height });
   }
 
   return { hover, show, hide: () => setHover(null) };
@@ -34,10 +34,12 @@ export function useCandidateImageHover(resetKey) {
 
 export function CandidateImageHover({ hover, onClose }) {
   if (!hover) return null;
-  const { url, ...position } = hover;
+  const { url, name, ...position } = hover;
+  const caption = typeof name === 'string' ? name.trim() : '';
   return createPortal(
-    <div className="stats-candidate-hover" aria-hidden="true" style={position}>
+    <div className={caption ? 'stats-candidate-hover stats-candidate-hover--named' : 'stats-candidate-hover'} aria-hidden="true" style={position}>
       <img src={url} alt="" decoding="async" onError={onClose} />
+      {caption && <span className="stats-candidate-hover-name" dir="auto">{caption}</span>}
     </div>,
     document.body
   );
