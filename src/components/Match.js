@@ -807,7 +807,7 @@ function CandidateBox({
 
 
 
-  const CARD_MAX_WIDTH = 520;
+  const CARD_MAX_WIDTH = 576;
 
 
 
@@ -837,7 +837,7 @@ function CandidateBox({
 
     ? 560
 
-    : 735;
+    : 780;
 
 
 
@@ -845,7 +845,7 @@ function CandidateBox({
 
     ? 275
 
-    : 480;
+    : 520;
 
 
 
@@ -1659,7 +1659,9 @@ function CandidateBox({
 
             ? "8px 11px"
 
-            : "17px 0 18px",
+            : "15px 14px 16px",
+
+          boxSizing: "border-box",
 
           background: mainDark,
 
@@ -1683,6 +1685,10 @@ function CandidateBox({
 
           style={{
 
+            width: "100%",
+
+            minHeight: isMobile ? 44 : 56,
+
             background: "#6650d8",
 
             color: "#ffffff",
@@ -1701,9 +1707,9 @@ function CandidateBox({
 
             padding: isMobile
 
-              ? "8px 21px"
+              ? "8px 6px"
 
-              : "14px 44px",
+              : "12px 16px",
 
             outline: "none",
 
