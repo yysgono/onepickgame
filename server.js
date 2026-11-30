@@ -16,6 +16,7 @@ const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const { createClient } = require("@supabase/supabase-js");
 const { loadSeoTemplate } = require("./seo-template.cjs");
+const { preloadHead, preloadBody } = require("./seo-preload.cjs");
 require("dotenv").config();
 
 const app = express();
@@ -1722,10 +1723,10 @@ ${hreflangTags}${xDefault}
 
     const loadingRoot = /<div\s+id=["']root["']>\s*<div\s+class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>\s*<\/div>/i;
     const emptyRoot = /<div\s+id=["']root["']>\s*<\/div>/i;
-    if (loadingRoot.test(html)) html = html.replace(loadingRoot, () => `<div id="root">${seoBody}</div>`);
-    else if (emptyRoot.test(html)) html = html.replace(emptyRoot, () => `<div id="root">${seoBody}</div>`);
+    if (loadingRoot.test(html)) html = html.replace(loadingRoot, () => `<div id="root">${preloadBody(seoBody, lang)}</div>`);
+    else if (emptyRoot.test(html)) html = html.replace(emptyRoot, () => `<div id="root">${preloadBody(seoBody, lang)}</div>`);
 
-    html = html.replace("</head>", () => `${seoHead}\n</head>`);
+    html = html.replace("</head>", () => `${seoHead}${preloadHead()}\n</head>`);
 
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
