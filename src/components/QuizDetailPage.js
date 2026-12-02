@@ -5,7 +5,7 @@ import NavigationLink from "./NavigationLink";
 import quizTranslationHint from "./quizTranslationHint";
 import GameBrandLabel from "./GameBrandLabel";
 import { getGuestQuizCopy } from "./guestQuizCopy";
-import RelatedContentLinks from "./RelatedContentLinks";
+import { QuizDiscoveryLinks } from "./ContentDiscoveryLinks";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -1623,7 +1623,7 @@ export default function QuizDetailPage() {
 
         )}
 
-        {phase !== "playing" && <RelatedContentLinks lang={lang} category={quiz.category} />}
+        {phase !== "playing" && phase !== "preparing" && <QuizDiscoveryLinks />}
 
       </div>
 

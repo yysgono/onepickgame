@@ -1,7 +1,7 @@
 import {loadRecentContentActivity} from './recentContentActivity';
 const compact=rows=>[...new Map(rows.filter(row=>row?.id).map(row=>[String(row.id),row])).values()];
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-export async function loadResultRecommendations(client,{kind,id,category,sourceId,sourceIds=[],presetName,authorId,topicOnly=false}){
+export async function loadResultRecommendations(client,{kind,id,category,sourceId,sourceIds=[],presetName,authorId,guestId,topicOnly=false}){
  if(kind==='worldcup'){
   const events=await loadRecentContentActivity(client,'worldcup',60);
   const recent=compact(events.map(item=>item.cup).filter(row=>String(row.id)!==String(id)));
@@ -15,7 +15,7 @@ export async function loadResultRecommendations(client,{kind,id,category,sourceI
   return chosen;
  }
  const nine=kind==='nine',table=nine?'top_nine_public_boards':'tier_lists';
- const fields=nine?'id,title,slots,source_worldcup_ids,category,view_count,created_at,title_is_custom':'id,title,title_translations,original_language,tier_labels,source_worldcup_id,category,thumbnail_url,view_count,created_at';
+ const fields=nine?'id,title,slots,source_worldcup_ids,category,view_count,created_at,title_is_custom':'id,title,title_translations,original_language,tier_labels,source_worldcup_id,category,thumbnail_url,first_image:candidates->0->>image,view_count,created_at';
  const rows=[];
  async function collect(filter){
   if(rows.length>=4)return;
@@ -30,16 +30,20 @@ export async function loadResultRecommendations(client,{kind,id,category,sourceI
   if(!uuid.test(sourceId))return [];
   await collect(query=>{
    const matches=query.or('source_worldcup_id.eq.'+sourceId+',and(source_worldcup_id.is.null,tier_labels->>_sourceWorldcupId.eq.'+sourceId+')');
-   return uuid.test(authorId)?matches.or('user_id.is.null,user_id.neq.'+authorId):matches;
+   if (uuid.test(authorId)) return matches.or('user_id.is.null,user_id.neq.'+authorId);
+   const guest = typeof guestId === 'string' && /^[a-z0-9_-]{1,100}$/i.test(guestId) ? guestId : '';
+   return guest ? matches.or('guest_id.is.null,guest_id.neq.'+guest) : matches;
   });
   return rows.slice(0,4);
  }
  // Source matching precedes category popularity; never fetch full candidate pools.
  if(nine){
-  for(const source of sourceIds.slice(0,3)){
-   try{await collect(q=>q.contains('source_worldcup_ids',[source]));}
-   catch{try{await collect(q=>q.contains('source_worldcup_ids',JSON.stringify([source])));}catch{/* Category fallback if this schema does not expose template matching. */}}
+  const otherAuthor=q=>topicOnly&&uuid.test(authorId)?q.or('author_id.is.null,author_id.neq.'+authorId):q;
+  for(const source of sourceIds.filter(value=>uuid.test(value)).slice(0,3)){
+   try{await collect(q=>otherAuthor(q).contains('source_worldcup_ids',[source]));}
+   catch{try{await collect(q=>otherAuthor(q).contains('source_worldcup_ids',JSON.stringify([source])));}catch{/* Other sources can still load. */}}
   }
+  if(topicOnly)return rows.slice(0,4);
  }else if(sourceId)await collect(q=>q.eq('source_worldcup_id',sourceId));
  else if(presetName)await collect(q=>q.eq('tier_labels->>_sourcePresetName',presetName));
  if(category)await collect(q=>q.eq('category',category));

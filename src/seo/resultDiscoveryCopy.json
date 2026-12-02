@@ -1,0 +1,142 @@
+{
+  "ko": {
+    "resultDescription": "{title} 결과입니다. {names} 등 후보의 순위와 우승률을 확인해 보세요.",
+    "recentTier": "최근 조회된 티어표",
+    "recentQuiz": "최근 플레이된 퀴즈",
+    "sameTier": "같은 월드컵 후보로 만든 티어표",
+    "sameNine": "이 월드컵으로 만든 다른 구절판"
+  },
+  "en": {
+    "resultDescription": "See the results for {title}, including rankings and win rates for candidates such as {names}.",
+    "recentTier": "Recently viewed tier lists",
+    "recentQuiz": "Recently played quizzes",
+    "sameTier": "Tier lists made from the same tournament",
+    "sameNine": "Other My Top 9 boards from this tournament"
+  },
+  "ja": {
+    "resultDescription": "「{title}」の結果です。{names}などの候補の順位と優勝率を確認できます。",
+    "recentTier": "最近閲覧されたティア表",
+    "recentQuiz": "最近プレイされたクイズ",
+    "sameTier": "同じトーナメントから作られたティア表",
+    "sameNine": "同じトーナメントから作られたほかのMy Top 9"
+  },
+  "zh": {
+    "resultDescription": "查看「{title}」的结果，包括{names}等候选的排名和夺冠率。",
+    "recentTier": "最近浏览的分级榜",
+    "recentQuiz": "最近玩过的测验",
+    "sameTier": "来自同一赛事的分级榜",
+    "sameNine": "来自同一赛事的其他九宫格"
+  },
+  "ru": {
+    "resultDescription": "Результаты «{title}»: места и доли побед участников, включая {names}.",
+    "recentTier": "Недавно просмотренные тир-листы",
+    "recentQuiz": "Недавно сыгранные викторины",
+    "sameTier": "Тир-листы из этого же турнира",
+    "sameNine": "Другие подборки My Top 9 из этого турнира"
+  },
+  "pt": {
+    "resultDescription": "Veja os resultados de {title}, com a classificação e a taxa de vitórias de participantes como {names}.",
+    "recentTier": "Listas de níveis vistas recentemente",
+    "recentQuiz": "Quizzes jogados recentemente",
+    "sameTier": "Listas de níveis do mesmo torneio",
+    "sameNine": "Outros painéis My Top 9 deste torneio"
+  },
+  "es": {
+    "resultDescription": "Consulta los resultados de {title}, con la clasificación y el porcentaje de victorias de participantes como {names}.",
+    "recentTier": "Listas de niveles vistas recientemente",
+    "recentQuiz": "Quizzes jugados recientemente",
+    "sameTier": "Listas de niveles del mismo torneo",
+    "sameNine": "Otros tableros My Top 9 de este torneo"
+  },
+  "fr": {
+    "resultDescription": "Consultez les résultats de {title}, avec le classement et le taux de victoire de candidats comme {names}.",
+    "recentTier": "Classements consultés récemment",
+    "recentQuiz": "Quiz joués récemment",
+    "sameTier": "Classements issus du même tournoi",
+    "sameNine": "Autres grilles My Top 9 de ce tournoi"
+  },
+  "id": {
+    "resultDescription": "Lihat hasil {title}, termasuk peringkat dan persentase juara kandidat seperti {names}.",
+    "recentTier": "Daftar tier yang baru dilihat",
+    "recentQuiz": "Kuis yang baru dimainkan",
+    "sameTier": "Daftar tier dari turnamen yang sama",
+    "sameNine": "Papan My Top 9 lain dari turnamen ini"
+  },
+  "hi": {
+    "resultDescription": "{title} के परिणाम देखें, जिनमें {names} जैसे उम्मीदवारों की रैंक और जीत की दर शामिल हैं।",
+    "recentTier": "हाल में देखी गई टियर सूचियाँ",
+    "recentQuiz": "हाल में खेले गए क्विज़",
+    "sameTier": "इसी टूर्नामेंट की टियर सूचियाँ",
+    "sameNine": "इस टूर्नामेंट के अन्य My Top 9 बोर्ड"
+  },
+  "de": {
+    "resultDescription": "Sieh dir die Ergebnisse von {title} an, darunter Rang und Siegquote von Kandidaten wie {names}.",
+    "recentTier": "Kürzlich angesehene Tierlisten",
+    "recentQuiz": "Kürzlich gespielte Quizze",
+    "sameTier": "Tierlisten aus demselben Turnier",
+    "sameNine": "Weitere My Top 9 aus diesem Turnier"
+  },
+  "vi": {
+    "resultDescription": "Xem kết quả {title}, gồm thứ hạng và tỷ lệ vô địch của các ứng viên như {names}.",
+    "recentTier": "Bảng xếp hạng được xem gần đây",
+    "recentQuiz": "Câu đố được chơi gần đây",
+    "sameTier": "Bảng xếp hạng từ cùng giải đấu",
+    "sameNine": "Các bảng My Top 9 khác từ giải đấu này"
+  },
+  "ar": {
+    "resultDescription": "اطّلع على نتائج {title}، بما فيها ترتيب ونسب فوز مرشحين مثل {names}.",
+    "recentTier": "قوائم التصنيف المشاهدة مؤخرًا",
+    "recentQuiz": "اختبارات لُعبت مؤخرًا",
+    "sameTier": "قوائم تصنيف من البطولة نفسها",
+    "sameNine": "لوحات My Top 9 أخرى من هذه البطولة"
+  },
+  "bn": {
+    "resultDescription": "{title}-এর ফলাফল দেখুন, যেখানে {names}-এর মতো প্রার্থীদের অবস্থান ও জয়ের হার আছে।",
+    "recentTier": "সম্প্রতি দেখা টিয়ার তালিকা",
+    "recentQuiz": "সম্প্রতি খেলা কুইজ",
+    "sameTier": "একই টুর্নামেন্টের টিয়ার তালিকা",
+    "sameNine": "এই টুর্নামেন্টের অন্য My Top 9 বোর্ড"
+  },
+  "th": {
+    "resultDescription": "ดูผลของ {title} พร้อมอันดับและอัตราชนะของผู้เข้าชิง เช่น {names}",
+    "recentTier": "เทียร์ลิสต์ที่ดูล่าสุด",
+    "recentQuiz": "ควิซที่เล่นล่าสุด",
+    "sameTier": "เทียร์ลิสต์จากทัวร์นาเมนต์เดียวกัน",
+    "sameNine": "บอร์ด My Top 9 อื่นจากทัวร์นาเมนต์นี้"
+  },
+  "tr": {
+    "resultDescription": "{title} sonuçlarına ve {names} gibi adayların sıralamasına ve kazanma oranlarına göz atın.",
+    "recentTier": "Son görüntülenen seviye listeleri",
+    "recentQuiz": "Son oynanan testler",
+    "sameTier": "Aynı turnuvadan seviye listeleri",
+    "sameNine": "Bu turnuvadan diğer My Top 9 panoları"
+  },
+  "it": {
+    "resultDescription": "Guarda i risultati di {title}, con la classifica e la percentuale di vittorie di concorrenti come {names}.",
+    "recentTier": "Tier list viste di recente",
+    "recentQuiz": "Quiz giocati di recente",
+    "sameTier": "Tier list dello stesso torneo",
+    "sameNine": "Altre griglie My Top 9 di questo torneo"
+  },
+  "pl": {
+    "resultDescription": "Zobacz wyniki {title}, w tym pozycje i odsetek zwycięstw uczestników takich jak {names}.",
+    "recentTier": "Ostatnio oglądane tier listy",
+    "recentQuiz": "Ostatnio rozgrywane quizy",
+    "sameTier": "Tier listy z tego samego turnieju",
+    "sameNine": "Inne plansze My Top 9 z tego turnieju"
+  },
+  "nl": {
+    "resultDescription": "Bekijk de resultaten van {title}, inclusief de ranglijst en winstpercentages van kandidaten zoals {names}.",
+    "recentTier": "Recent bekeken tierlijsten",
+    "recentQuiz": "Recent gespeelde quizzen",
+    "sameTier": "Tierlijsten uit hetzelfde toernooi",
+    "sameNine": "Andere My Top 9-borden uit dit toernooi"
+  },
+  "cs": {
+    "resultDescription": "Prohlédněte si výsledky {title}, včetně pořadí a podílu výher kandidátů jako {names}.",
+    "recentTier": "Nedávno zobrazené žebříčky",
+    "recentQuiz": "Nedávno hrané kvízy",
+    "sameTier": "Žebříčky ze stejného turnaje",
+    "sameNine": "Další tabulky My Top 9 z tohoto turnaje"
+  }
+}

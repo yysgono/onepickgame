@@ -4,6 +4,8 @@ import latestCopy from '../seo/latestGamesCopy.json';
 import detailCopy from '../seo/detailCopy.json';
 import recentCopy from '../seo/recentWorldcupsCopy.json';
 import recentTierCopy from '../seo/recentTierListsCopy.json';
+import resultCopy from '../seo/resultDiscoveryCopy.json';
+import './recommendations/recommendations.css';
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const detailPath = new RegExp('^/([a-z]{2})/(select-round|quiz|tier-list|mytop9)/(' + UUID + ')/?$', 'i');
@@ -14,6 +16,7 @@ function requestFor(pathname, search) {
   const detail = detailPath.exec(pathname);
   const route = detail || listPath.exec(pathname);
   if (!route || !Object.hasOwn(latestCopy, route[1])) return null;
+  if (route[2] === 'mytop9' || (!detail && route[2] === 'quiz')) return null;
   const params = new URLSearchParams(search);
   if (['mine','edit','clone','source','preset','tag','search','creator','exclude'].some(key => params.has(key))) return null;
   if (!detail && ((params.has('category') && params.get('category') !== 'all') || params.has('sort'))) return null;
@@ -32,11 +35,18 @@ function readLinks(selector) {
 }
 // Capture server-rendered links before React takes over. Direct visits need
 // no API call, and in-app navigation fetches both sections together.
-const initial = typeof document !== 'undefined' && document.defaultView ? {
-  key: makeKey(document.location.pathname, document.location.search),
-  links: validLinks(readLinks('[data-discovery="latest"] a[href], [data-discovery="related"] a[href], [data-discovery="latest-tier-lists"] a[href]')),
-  latestWorldcups: recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]')),
-} : null;
+function readInitialDiscovery() {
+  if (typeof document === 'undefined' || !document.defaultView) return null;
+  const { pathname, search } = document.location;
+  const request = requestFor(pathname, search);
+  if (!request) return null;
+  const links = validLinks(readLinks('[data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href]'));
+  const latestWorldcups = recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]'));
+  const recentQuizzes = validLinks(readLinks('[data-discovery="recent-quizzes"] a[href]'));
+  if (!links.length && !latestWorldcups.length && !recentQuizzes.length) return null;
+  return { key: makeKey(pathname,search), links, latestWorldcups, recentQuizzes };
+}
+const initial = readInitialDiscovery();
 const DiscoveryContext = createContext(null);
 
 export function ContentDiscoveryProvider({ children }) {
@@ -56,6 +66,7 @@ export function ContentDiscoveryProvider({ children }) {
       .then(value => {
         if (!controller.signal.aborted) setResponse({
           key, links: validLinks(value?.links), latestWorldcups: recentWorldcupLinks(value?.latestWorldcups),
+          recentQuizzes: validLinks(value?.recentQuizzes),
         });
       })
       .catch(() => {});
@@ -92,18 +103,42 @@ export function RecentWorldcupLinks() {
   </section>;
 }
 
+function DiscoveryCards({ heading, links, section, lang }) {
+  if (!links?.length) return null;
+  return <section className="discovery-links discovery-card-section" data-discovery={section} dir={lang==='ar'?'rtl':undefined}>
+    <h2>{heading}</h2>
+    <ul className="discovery-card-grid">{links.map(item => <li key={item.href}>
+      <Link className="discovery-card" to={item.href}>
+        <img className="discovery-card-image" src={typeof item.image==='string' && /^https?:\/\//i.test(item.image) ? item.image : '/default-thumb.png'} alt="" loading="lazy" decoding="async"
+          onError={event => {
+            const image = event.currentTarget;
+            if (image.getAttribute('src') !== '/default-thumb.png') image.src = '/default-thumb.png';
+          }}/>
+        <span>{item.label}</span>
+      </Link>
+    </li>)}</ul>
+  </section>;
+}
+
+export function QuizDiscoveryLinks() {
+  const { request, data } = useContext(DiscoveryContext) || {};
+  if (request?.kind !== 'quiz' || !request.id) return null;
+  const { lang } = request;
+  return <>
+    <DiscoveryCards heading={detailCopy[lang][0]} links={data?.links} section="quiz-topic" lang={lang}/>
+    <DiscoveryCards heading={resultCopy[lang].recentQuiz} links={data?.recentQuizzes} section="recent-quizzes" lang={lang}/>
+  </>;
+}
+
 export default function ContentDiscoveryLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
-  if (!request || request.kind === 'worldcup' || !data?.links?.length) return null;
-  const latestTiers = request.kind === 'tier' && Boolean(request.id);
+  if (request?.kind !== 'tier' || !data?.links?.length) return null;
+  const latestTiers = Boolean(request.id);
   const links = latestTiers ? data.links.filter(item => {
     const match = detailPath.exec(item.href);
     return match?.[1] === request.lang && match[2] === 'tier-list' && match[3].toLowerCase() !== request.id.toLowerCase();
   }).slice(0, 4) : data.links;
   if (!links.length) return null;
-  const heading = latestTiers ? recentTierCopy[request.lang] : request.id ? detailCopy[request.lang][0] : latestCopy[request.lang];
-  return <section className="discovery-links" data-discovery={latestTiers ? 'latest-tier-lists' : undefined} style={{maxWidth: 900, margin: '24px auto', padding: '0 16px', ...(latestTiers ? {border: '1px solid #d8e0ed', borderRadius: 12} : {})}}>
-    <h2>{heading}</h2>
-    <ul>{links.map(item => <li key={item.href}><Link to={item.href}>{item.label}</Link></li>)}</ul>
-  </section>;
+  const heading = latestTiers ? recentTierCopy[request.lang] : resultCopy[request.lang].recentTier;
+  return <DiscoveryCards heading={heading} links={links} section={latestTiers?'latest-tier-lists':'recent-tier-views'} lang={request.lang}/>;
 }

@@ -233,11 +233,11 @@ const RankCard = React.memo(function RankCard(props) {
 
   const bgColors = ["#fcf5cd", "#eef3fa", "#fff3f3"];
 
-  const cardWidth = isMobile ? 285 : 390;
+  const cardWidth = isMobile ? "min(100%, 360px)" : 390;
 
-  const cardHeight = isMobile ? 475 : 550;
+  const cardHeight = isMobile ? "auto" : 550;
 
-  const thumbSize = isMobile ? 180 : 240;
+  const thumbSize = isMobile ? 94 : 240;
 
 
 
@@ -253,13 +253,13 @@ const RankCard = React.memo(function RankCard(props) {
 
         boxShadow: "0 8px 36px #1114, 0 2px 12px #eee4",
 
-        padding: isMobile ? 20 : 30,
+        padding: isMobile ? "18px 10px 12px" : 30,
 
         width: cardWidth,
 
         height: cardHeight,
 
-        margin: isMobile ? "32px 15px 18px 15px" : "32px 5px 18px 5px",
+        margin: isMobile ? "14px 0 6px" : "32px 5px 18px 5px",
 
         display: "flex",
 
@@ -289,11 +289,11 @@ const RankCard = React.memo(function RankCard(props) {
 
           left: "50%",
 
-          top: -45,
+          top: isMobile ? -14 : -45,
 
           transform: "translateX(-50%)",
 
-          fontSize: 56,
+          fontSize: isMobile ? 25 : 56,
 
           fontWeight: 900,
 
@@ -305,11 +305,11 @@ const RankCard = React.memo(function RankCard(props) {
 
           borderRadius: "50%",
 
-          width: 70,
+          width: isMobile ? 34 : 70,
 
-          height: 70,
+          height: isMobile ? 34 : 70,
 
-          border: `5px solid ${medal.color}`,
+          border: `${isMobile ? 2 : 5}px solid ${medal.color}`,
 
           display: "flex",
 
@@ -339,7 +339,7 @@ const RankCard = React.memo(function RankCard(props) {
 
           overflow: "hidden",
 
-          margin: "60px auto 20px auto",
+          margin: isMobile ? "2px auto 8px" : "60px auto 20px auto",
 
           boxShadow: "0 2px 16px #8883, 0 0px 0px #fff8",
 
@@ -365,7 +365,7 @@ const RankCard = React.memo(function RankCard(props) {
 
           fontWeight: 900,
 
-          fontSize: isMobile ? 20 : 24,
+          fontSize: isMobile ? 17 : 24,
 
           color: medal.text,
 
@@ -396,7 +396,7 @@ const RankCard = React.memo(function RankCard(props) {
           fontWeight: 900,
 
           fontSize: isMobile ? 14 : 16,
-            whiteSpace: "nowrap",
+            whiteSpace: isMobile ? "normal" : "nowrap",
 
           color: "#716500",
 
@@ -509,6 +509,7 @@ const SkeletonTableRow = React.memo(function SkeletonTableRow({ colCount = 7 }) 
 export default function StatsPage({
 
   selectedCup,
+  resultDescription,
 
   showCommentBox = false,
 
@@ -1380,8 +1381,7 @@ const top3 = useMemo(() => {
     {displayCupTitle}
 
   </div>
-
-
+  {resultDescription && <p style={{ maxWidth: 620, margin: "12px auto 0", color: "#526077", lineHeight: 1.55 }}>{resultDescription}</p>}
 
   <button
 
@@ -1456,7 +1456,7 @@ const top3 = useMemo(() => {
 
           gap: 0,
 
-          overflowX: "auto",
+          overflowX: isMobile ? "visible" : "auto",
 
         }}
 

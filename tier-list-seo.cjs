@@ -1,3 +1,4 @@
+const discoverySeo = require('./content-discovery.cjs');
 const discovery=require('./src/seo/templateDiscovery.js');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { getListSeo } = require('./src/seo/listSeo.js');
@@ -12,7 +13,7 @@ const LOCALES = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', zh: 'zh_CN', ru: 'ru_RU
 "cs":"cs_CZ"
 };
 
-module.exports = (app, supabase, origin) => {
+module.exports = (app, supabase, origin, contentDiscovery) => {
   app.use(async (req, res, next) => {
     if (String(req.query?.seo || '') !== 'tier-list-list') return next();
     const lang = String(req.query?.lang || 'en').trim().toLowerCase();
@@ -76,7 +77,10 @@ ${alternates}
 <meta data-rh="true" name="twitter:description" content="${escape(meta.description)}">
 <meta data-rh="true" name="twitter:image" content="${image}">
 <script data-rh="true" type="application/ld+json">${safeJson(jsonLd)}</script>`;
-      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul>${links}</ul>` : ''}</main>`;
+      const defaultList = meta.indexable && meta.category === 'all' && !params.has('sort');
+      const recent = defaultList && contentDiscovery
+        ? await discoverySeo.optional(contentDiscovery.recentTierLists(lang)) : [];
+      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul>${links}</ul>` : ''}${discoverySeo.block(recent,lang,'recent-tier-views')}</main>`;
       const bootHead = `<style>
 .tier-boot-spinner{display:none}
 html.tier-booting .tier-seo-content{display:none}

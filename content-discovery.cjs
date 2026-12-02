@@ -5,6 +5,7 @@ const COPY = require('./src/seo/detailCopy.json');
 const LATEST = require('./src/seo/latestGamesCopy.json');
 const LATEST_WORLDCUPS = require('./src/seo/recentWorldcupsCopy.json');
 const LATEST_TIERS = require('./src/seo/recentTierListsCopy.json');
+const RESULT_COPY = require('./src/seo/resultDiscoveryCopy.json');
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const LANGUAGE = new Set(Object.keys(COPY));
 const KINDS = {
@@ -21,6 +22,7 @@ const SITEMAPS = {
 };
 // Only read the preview URLs. A full candidate array can be large.
 const WORLDCUP_LATEST_FIELDS = 'id,title,title_translations,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url';
+const TIER_PREVIEW_FIELDS = 'thumbnail_url,first_image:candidates->0->>image';
 const SITEMAP_PAGE_SIZE = 500;
 const SITEMAP_URL_LIMIT = 50000;
 const SITEMAP_CACHE_HEADERS = 'public, max-age=0, s-maxage=300';
@@ -41,10 +43,12 @@ function link(kind, row, lang) {
   if (kind === 'quiz' && !quizLanguages(row).includes(lang)) return null;
   if (kind === 'tier' && !getTierListDetailLanguages(row).includes(lang)) return null;
   const title = label(row, lang);
-  return title && UUID.test(String(row.id)) ? { href: '/' + lang + '/' + KINDS[kind].path + '/' + row.id, label: title } : null;
+  if (!title || !UUID.test(String(row.id))) return null;
+  const image = previewImage(row);
+  return { href: '/' + lang + '/' + KINDS[kind].path + '/' + row.id, label: title, ...(image ? { image } : {}) };
 }
-function latestWorldcupImage(row) {
-  for (const value of [row.first_image, row.first_url, row.second_image, row.second_url]) {
+function previewImage(row) {
+  for (const value of [row.thumbnail_url,row.first_image,row.first_url,row.second_image,row.second_url]) {
     if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) continue;
     try {
       const url = new URL(value);
@@ -112,7 +116,13 @@ function createDiscovery(client, now = Date.now) {
   async function read(kind, fields, apply, signal = AbortSignal.timeout(1800)) {
     return (await readRows(kind, fields, apply, signal)).filter(isPublicRow);
   }
-  const fields = (kind, withSources = true) => ['id,title', kind === 'nine' ? '' : 'title_translations', !withSources && kind === 'quiz' ? 'original_language,content_languages' : KINDS[kind].fields].filter(Boolean).join(',');
+  const fields = (kind, withSources = true) => [
+    'id,title', kind === 'nine' ? '' : 'title_translations',
+    !withSources && kind === 'quiz' ? 'original_language,content_languages' : KINDS[kind].fields,
+    kind === 'tier' ? TIER_PREVIEW_FIELDS :
+      kind === 'quiz' ? 'thumbnail_url,category' :
+      kind === 'nine' ? 'first_image:slots->0->>src,second_image:slots->1->>src' : '',
+  ].filter(Boolean).join(',');
   const newest = (q, size) => q.order('created_at', { ascending: false, nullsFirst: false }).order('id', { ascending: false }).limit(size);
   function latest(kind, lang, category = 'all') {
     const key = ['latest', kind, kind === 'quiz' ? lang : '', category].join(':');
@@ -121,12 +131,7 @@ function createDiscovery(client, now = Date.now) {
       if (category !== 'all') q = q.eq('category', category);
       if (kind === 'quiz') q = q.or('content_languages.cs.{'+lang+'},original_language.eq.'+lang);
       return newest(q, 10);
-    })).then(rows => rows.flatMap(row => {
-      const item = link(kind,row,lang);
-      if (!item) return [];
-      const image = kind === 'worldcup' ? latestWorldcupImage(row) : '';
-      return [image ? { ...item, image } : item];
-    }).slice(0,6));
+    })).then(rows => rows.map(row => link(kind,row,lang)).filter(Boolean).slice(0,6));
   }
   async function latestWorldcups(lang, currentId = '') {
     const links = await latest('worldcup', lang);
@@ -136,10 +141,31 @@ function createDiscovery(client, now = Date.now) {
     const links = await latest('tier', lang);
     return links.filter(item => !item.href.toLowerCase().endsWith('/' + currentId.toLowerCase())).slice(0, 4);
   }
+  function recentTierLists(lang) {
+    return cache('recent-views:tier', () => read('tier', fields('tier'), q =>
+      q.not('last_viewed_at','is',null).order('last_viewed_at',{ascending:false}).order('id',{ascending:false}).limit(30)
+    )).then(rows => rows.map(row => link('tier',row,lang)).filter(Boolean).slice(0,6));
+  }
+  async function recentlyPlayedQuizzes(lang, currentId, excluded = []) {
+    const ids = await cache('recent-plays:quiz', async () => {
+      if (!client) throw Error('Public database client unavailable');
+      const query = client.from('quiz_attempts').select('quiz_id').order('created_at',{ascending:false}).limit(80);
+      const {data,error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(1800)) : query);
+      if (error) throw error;
+      return [...new Set((data || []).map(row => row.quiz_id).filter(id => UUID.test(String(id))))];
+    });
+    const skip = new Set([currentId, ...excluded].map(id => id.toLowerCase()));
+    const available = ids.filter(id => !skip.has(id.toLowerCase()));
+    if (!available.length) return [];
+    const rows = await cache('recent-plays:quiz:' + ids.join(','), () =>
+      read('quiz',fields('quiz'),q=>q.in('id',ids).limit(ids.length)));
+    const byId = new Map(rows.map(row => [row.id,row]));
+    return available.map(id => byId.has(id) ? link('quiz',byId.get(id),lang) : null).filter(Boolean).slice(0,4);
+  }
   const jsonSources = new Set();
   async function loadRelated(target, ids) {
     const field = KINDS[target].source;
-    if (target === 'worldcup') return read(target,fields(target),q=>q.in('id',ids).limit(3));
+    if (target === 'worldcup') return read(target,WORLDCUP_LATEST_FIELDS,q=>q.in('id',ids).limit(3));
     if (!field.endsWith('_ids')) return read(target,fields(target),q=>newest(q.in(field,ids),12));
     if (!jsonSources.has(target)) {
       try {
@@ -162,6 +188,17 @@ function createDiscovery(client, now = Date.now) {
       cache(['related', target, ...ids].join(':'), () => loadRelated(target,ids)).then(rows =>
         rows.map(r => link(target,r,lang)).filter(Boolean).slice(0,target === 'worldcup' ? 2 : 1))));
     return wrapped.flatMap(item => item.status === 'fulfilled' ? item.value : []).slice(0,4);
+  }
+  async function quizSections(row,lang) {
+    let links = await optional(related('quiz',row,lang));
+    if (!links.length && /^[a-z_]+$/.test(row.category || '')) {
+      const sameCategory = await optional(cache('quiz-topic:' + lang + ':' + row.category, () =>
+        read('quiz',fields('quiz'),q=>newest(q.eq('category',row.category)
+          .or('content_languages.cs.{'+lang+'},original_language.eq.'+lang),10))));
+      links = sameCategory.filter(item=>item.id!==row.id).map(item=>link('quiz',item,lang)).filter(Boolean).slice(0,4);
+    }
+    const recentQuizzes = await optional(recentlyPlayedQuizzes(lang,row.id,links.map(item=>item.href.split('/').pop())));
+    return { links, recentQuizzes };
   }
   const current = (kind,id) => cache('current:'+kind+':'+id, () => read(kind, fields(kind), q => q.eq('id',id).limit(1))).then(rows => rows[0]);
   // One XML snapshot per kind/origin, shared across concurrent requests in
@@ -209,7 +246,7 @@ function createDiscovery(client, now = Date.now) {
     }).finally(() => { entry.pending = null; });
     return entry.pending;
   }
-  return {latest,latestWorldcups,latestTierLists,related,current,sitemap};
+  return {latest,latestWorldcups,latestTierLists,recentTierLists,quizSections,related,current,sitemap};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];
@@ -262,16 +299,22 @@ function renderWorldcupSitemap(origin, rows) {
 }
 function block(links, language, section) {
   if (!links?.length) return '';
+  const result = RESULT_COPY[language] || RESULT_COPY.en;
   const heading = section === 'latest-worldcups' ? LATEST_WORLDCUPS[language] || LATEST_WORLDCUPS.en :
     section === 'latest-tier-lists' ? LATEST_TIERS[language] || LATEST_TIERS.en :
+    section === 'recent-tier-views' ? result.recentTier :
+    section === 'recent-quizzes' ? result.recentQuiz :
     section === 'latest' ? LATEST[language] || LATEST.en : (COPY[language] || COPY.en)[0];
+  const cards = ['latest-tier-lists','recent-tier-views','recent-quizzes','quiz-topic'].includes(section);
   const items = links.map(item => {
-    const preview = section === 'latest-worldcups' && item.image
+    const preview = (cards || section === 'latest-worldcups') && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';
-    return '<li><a href="' + escape(item.href) + '"' + preview + '>' + escape(item.label) + '</a></li>';
+    const content = cards
+      ? '<img class="discovery-card-image" src="'+escape(item.image || '/default-thumb.png')+'" alt="" loading="lazy" decoding="async"><span>'+escape(item.label)+'</span>'
+      : escape(item.label);
+    return '<li><a'+(cards?' class="discovery-card"':'')+' href="' + escape(item.href) + '"' + preview + '>' + content + '</a></li>';
   }).join('');
-  const box = section === 'latest-tier-lists' ? ';border:1px solid #d8e0ed;border-radius:12px' : '';
-  return '<section class="discovery-links" data-discovery="'+section+'" style="margin:20px auto;max-width:900px;padding:0 16px'+box+'"><h2>'+escape(heading)+'</h2><ul>'+items+'</ul></section>';
+  return '<section class="discovery-links'+(cards?' discovery-card-section':'')+'" data-discovery="'+section+'"><h2>'+escape(heading)+'</h2><ul'+(cards?' class="discovery-card-grid"':'')+'>'+items+'</ul></section>';
 }
 async function optional(work) {
   try { return await work; } catch { return []; }
@@ -301,13 +344,14 @@ function install(app, discovery, origin) {
     try {
       let payload;
       if (id === undefined) {
-        payload = { links: await discovery.latest(kind,lang) };
+        payload = { links: kind === 'tier' ? await discovery.recentTierLists(lang) : await discovery.latest(kind,lang) };
       } else {
         const row = await discovery.current(kind,id);
         if (!row || !link(kind,row,lang)) payload = { links: [] };
         else if (kind === 'worldcup') {
           payload = { links: [], latestWorldcups: await optional(discovery.latestWorldcups(lang,id)) };
         } else if (kind === 'tier') payload = { links: await discovery.latestTierLists(lang,id) };
+        else if (kind === 'quiz') payload = await discovery.quizSections(row,lang);
         else payload = { links: await discovery.related(kind,row,lang) };
       }
       // IDs can later become private. Keep response caching short and public-only.

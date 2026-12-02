@@ -5501,6 +5501,7 @@ if (editingTierListId) {
                       "flex",
 
                     "--tier-row-color": TIER_COLORS[tier],
+                    "--tier-row-fill": TIER_COLORS[tier] + "1a",
 
                     overflow:
                       "hidden",

@@ -10,7 +10,7 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  kind=kind==='stats'?'result':kind;
  const words=COPY[lang],name=localize(cup.title_translations,lang,cup.title);
  const heading=name+' · '+(kind==='match'?words.start:words[kind]);
- const description=worldcupMetadataRules.worldcupDescription(cup,lang);
+ const description=worldcupMetadataRules.worldcupDescription(cup,lang,kind);
  const indexable=kind!=='match';
  const canonical=origin+'/'+lang+'/'+kind+'/'+cup.id+(kind==='match'?'/'+round:'');
  const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>c?.name||c?.title).filter(v=>typeof v==='string'&&v.trim()).slice(0,24);

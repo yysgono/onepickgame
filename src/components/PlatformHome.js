@@ -70,6 +70,7 @@ export default function PlatformHome({language}){
    // Measure at the stylesheet size so a wider card restores the original size.
    labels.forEach(label=>{label.style.fontSize='';});
    const sizes=labels.map(label=>{
+    if(lang==='en' && label.parentElement.classList.contains('platform-mode-worldcup') && window.matchMedia('(max-width: 700px)').matches)return '';
     range.selectNodeContents(label);
     const width=label.getBoundingClientRect().width;
     const textWidth=range.getBoundingClientRect().width;
@@ -131,7 +132,7 @@ export default function PlatformHome({language}){
  },[lang,retry,legacy]);
  if(legacy)return <Navigate replace to={paths.worldcupHome(lang)+location.search+location.hash}/>;
  const current=state.lang===lang?state:null,groups=current?.data?.groups||home.empty(lang).groups;
- return <main className="platform-home" dir={lang==='ar'?'rtl':'ltr'}>
+ return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <Seo lang={lang} title={homeCopy[lang].title} description={copy.intro}/>
   <header className="platform-hero"><nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>

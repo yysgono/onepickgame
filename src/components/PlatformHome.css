@@ -84,3 +84,22 @@
 .platform-home .platform-mode-random,.platform-home .platform-section-random{--mode-bg:#d7f1e3;--section-bg:#e1f5ea}
 .platform-home .platform-mode{background:var(--mode-bg,#fff)}
 .platform-home .platform-section{background:var(--section-bg,#fff)}
+
+@media (max-width: 700px) {
+  .platform-home[lang="en"] .platform-mode-worldcup > strong {
+    max-inline-size: 14ch;
+    font-size: clamp(14px, 4.3vw, 19px);
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+
+  .platform-home .platform-section-heading > a {
+    display: block;
+    flex-basis: 100%;
+    inline-size: 100%;
+    min-block-size: 42px;
+    text-align: center;
+    padding: 8px 18px;
+  }
+}

@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
+const babel = require('@babel/core');
 (async()=>{
 const core=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('src/utils/randomPickCore.js')).toString('base64'));
 const rows=Array.from({length:17},(_,i)=>({id:String(i),name:`Candidate ${i}`,enabled:i!==3,image:''}));
@@ -7,6 +8,23 @@ for(const mode of core.MODES){const draw=core.createDraw(mode,rows,3,rand);asser
 assert.equal(JSON.stringify(rows),original);assert.throws(()=>core.createDraw('wheel',[],2));assert.throws(()=>core.createDraw('bad',rows));
 assert.equal(core.safeImage('javascript:alert(1)'), '');assert.equal(core.safeImage('https://x.test/a.mp4'),'');assert.equal(core.normalizeCandidates([{name:'Text'}])[0].image,'');assert.equal(core.normalizeCandidates('invalid').length,0);assert.equal(core.normalizeCandidates(Array(300).fill({name:'x'})).length,200);
 let reads=0;assert.equal(core.randomInt(3,{getRandomValues(a){a[0]=reads++?4:0xffffffff;}}),1);assert.equal(reads,2);assert.throws(()=>core.randomInt(0));
-const copy=require('../src/components/randomPick/randomPickCopy.json');assert.equal(Object.keys(copy).length,16);for(const c of Object.values(copy)){assert.equal(Object.keys(c.modes).length,9);assert(Object.values(c).every(v=>v!==undefined&&v!==''));}
-console.log('PASS: 9 modes, excluded candidates, balanced teams, ladder bijection, input immutability, limits, URL safety, random rejection sampling, 16 locales');
+const localization = babel.transformFileSync('src/utils/localization.js', {
+  configFile: false,
+  babelrc: false,
+  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+}).code;
+const localizationModule = { exports: {} };
+new Function('require', 'module', 'exports', localization)(
+  () => require('../src/seo/worldcupMetadata.cjs'),
+  localizationModule,
+  localizationModule.exports,
+);
+const { SUPPORTED_LANGS } = localizationModule.exports;
+const copy = require('../src/components/randomPick/randomPickCopy.json');
+assert.deepEqual(Object.keys(copy).sort(), [...SUPPORTED_LANGS].sort());
+for (const [lang, labels] of Object.entries(copy)) {
+  assert.deepEqual(Object.keys(labels.modes).sort(), [...core.MODES].sort(), lang);
+  assert(Object.values(labels).every(value => value !== undefined && value !== ''), lang);
+}
+console.log(`PASS: ${core.MODES.length} random modes and ${SUPPORTED_LANGS.length} supported locales`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

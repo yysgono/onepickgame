@@ -16,12 +16,14 @@ function candidateDescription(cup, maxLength = 400) {
   return text;
 }
 const introCopy = require('./worldcupIntroCopy.json');
+const resultCopy = require('./resultDiscoveryCopy.json');
+const viewCopy = require('./worldcupViewSeoCopy.json');
 function cleanText(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
 function translationMap(value) {
  if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return {}; } }
  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
-function worldcupDescription(cup = {}, language = 'en') {
+function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
  cup = cup || {};
  const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
  const original = String(cup.original_language || '').toLowerCase().split(/[-_]/)[0];
@@ -30,15 +32,27 @@ function worldcupDescription(cup = {}, language = 'en') {
  // Old create/edit forms saved this exact candidate-list fallback as the description.
  // Recognize that format without overwriting the stored text.
  const legacyDescription = cleanText(candidateDescription(cup));
- if (saved && (!legacyDescription || saved !== legacyDescription)) return saved;
+ const candidates = candidatesOf(cup);
+ const originalNames = new Set(candidates.map(c => cleanText(c?.name || c?.title)).filter(Boolean));
+ const listed = saved.split(/[;,]/).map(cleanText).filter(Boolean);
+ const isCandidateList = view === 'result' && listed.length > 1 && listed.every(name => originalNames.has(name));
+ if (saved && saved !== legacyDescription && !isCandidateList) return saved;
  const titles = translationMap(cup.title_translations);
  const title = cleanText((lang === original ? cup.title : titles[lang]) || cup.title || titles.en || 'OnePickGame');
- const candidates = candidatesOf(cup);
  const names = [];
- for (const name of [...new Set(candidates.map(c => cleanText(c?.name || c?.title)).filter(Boolean))]) {
+ const displayNames = view === 'result'
+  ? candidates.map(c => cleanText(translationMap(c?.name_translations)[lang] || c?.name || c?.title))
+  : [...originalNames];
+ for (const name of new Set(displayNames.filter(Boolean))) {
   if (names.length >= 3) break;
   if ([...names, name].join(', ').length > 160) continue;
   names.push(name);
+ }
+ if (view === 'result') {
+  return names.length
+   ? (resultCopy[lang] || resultCopy.en).resultDescription
+    .replace(/\{(title|names)\}/g, (_, field) => field === 'title' ? title : names.join(', '))
+   : title + ' · ' + (viewCopy[lang] || viewCopy.en).result;
  }
  const copy = introCopy[lang] || introCopy.en;
  return [copy[0].replace('{title}', title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', names.join(', ')) : ''].filter(Boolean).join(' ');

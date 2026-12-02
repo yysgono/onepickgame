@@ -88,8 +88,7 @@
 
 .tier-editor-row {
   border: 1px solid var(--tier-row-color);
-  background: #fff;
-  background: color-mix(in srgb, var(--tier-row-color) 10%, white);
+  background: var(--tier-row-fill, #fff) !important;
 }
 .tier-editor-restore-button {
   min-height: 46px;

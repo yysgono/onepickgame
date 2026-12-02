@@ -17,8 +17,8 @@ import { supabase } from "../utils/supabaseClient";
 import { pushRecentWorldcup } from "../utils";
 
 import Seo from "../seo/Seo";
+import worldcupMetadata from "../seo/worldcupMetadata";
 import {
-  getWorldcupDescription,
   getWorldcupTitle,
 } from "../utils/localization";
 
@@ -612,7 +612,7 @@ const translatedTitle =
 
 
 const translatedDescription =
-  getWorldcupDescription(cup, normalizedLang);
+  worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
 
 
 
@@ -924,6 +924,7 @@ textShadow: "none",
                 <StatsPage
 
                   selectedCup={cup}
+                  resultDescription={translatedDescription}
 
                   showCommentBox={true}
 

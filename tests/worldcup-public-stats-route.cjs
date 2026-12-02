@@ -17,6 +17,12 @@ const server=app.listen(0,'127.0.0.1',async()=>{
    const response=await fetch(`${base}/${lang}/result/${id}`),doc=new JSDOM(await response.text()).window.document;
    assert.equal(response.status,200);assert.equal(doc.querySelectorAll('tbody tr').length,2);assert.equal(doc.querySelector('tbody th').textContent,lang==='ko'?'실제 우승 후보':'Winner');assert.equal(doc.querySelectorAll('tbody tr')[0].querySelectorAll('td')[2].textContent,'4.4%');assert.equal(doc.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/result/${id}`);assert(response.headers.get('cache-control').includes('s-maxage=300'));assert.equal(doc.querySelector('script[src]').getAttribute('src'),'/static/js/app.js');assert.equal(doc.querySelectorAll('meta[name=robots]').length,1);
   }
+  const resultDescription=async ()=>(new JSDOM(await (await fetch(`${base}/ko/result/${id}`)).text())).window.document.querySelector('meta[name=description]').content;
+  cup.description='Winner ; Other';
+  assert.match(await resultDescription(),/결과입니다\. 실제 우승 후보, Other 등 후보의 순위와 우승률/);
+  cup.description='제작자가 직접 쓴 설명';
+  assert.equal(await resultDescription(),cup.description);
+  delete cup.description;
   const before=calls,match=await fetch(`${base}/ko/match/${id}/16`),matchHtml=await match.text();assert.equal(calls,before);assert(!matchHtml.includes('<table'));assert.equal(match.headers.get('x-robots-tag'),'noindex,follow');assert.equal(match.headers.get('cache-control'),'no-store');
   const redirectRewrite=await fetch(`${base}/?seo=worldcup-view&lang=ko&view=stats&id=${id}&period=month`,{redirect:'manual'});assert.equal(redirectRewrite.status,301);assert.equal(redirectRewrite.headers.get('location'),`https://www.onepickgame.com/ko/result/${id}?period=month`);
   const rewrite=await fetch(`${base}/?seo=worldcup-view&lang=ko&view=result&id=${id}`);assert.equal(rewrite.status,200);assert((await rewrite.text()).includes('실제 우승 후보'));

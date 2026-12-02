@@ -448,7 +448,7 @@ if (mounted) {
                 "tier_lists"
               )
               .select(
-                "id, user_id, guest_nickname, title, title_translations, description, description_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates"
+                "id, user_id, guest_id, guest_nickname, title, title_translations, description, description_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates"
               ).is("deleted_at", null)
               .eq(
                 "id",
@@ -1754,8 +1754,8 @@ padding: isMobile
                     minHeight: isMobile ? 108 : 154,
                     display: "flex",
                     marginBottom: 10,
-                    border: "1px solid #dde2ea",
-                    background: "#ffffff",
+                    border: `1px solid ${TIER_COLORS[tier]}66`,
+                    background: TIER_COLORS[tier] + "1a",
                     borderRadius: 9,
                     overflow: "hidden",
                   }}
@@ -1886,7 +1886,7 @@ padding: isMobile
         </div>
 
         <SourceWorldcupCards sourceIds={tierList.source_worldcup_id ? [tierList.source_worldcup_id] : []} lang={lang} secondaryKind="nine"/>
-        <ResultRecommendations kind="tier" id={tierList.id} lang={lang} sourceId={recommendationSourceId} authorId={tierList.user_id} topicOnly/>
+        <ResultRecommendations kind="tier" id={tierList.id} lang={lang} sourceId={recommendationSourceId} authorId={tierList.user_id} guestId={tierList.guest_id} topicOnly/>
 
         {/* =============================================
             댓글

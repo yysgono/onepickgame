@@ -7,7 +7,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY='test-admin';
 const shell='<html lang="en"><head><title>Old</title></head><body><div id="root"></div><script defer src="/static/js/app.js"></script></body></html>';
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};
 const makeId=n=>'00000000-1000-4000-8000-'+String(n).padStart(12,'0');
-const older=makeId(1), newlyPublished=makeId(3), relatedQuiz=makeId(4), relatedTier=makeId(5), relatedNine=makeId(6);
+const older=makeId(1), newlyPublished=makeId(3), relatedQuiz=makeId(4), relatedTier=makeId(5), relatedNine=makeId(6), playedQuiz=makeId(7);
 const rootCup={id:newlyPublished,title:'Newest worldcup',title_translations:{ko:'최신 월드컵'},category:'game',created_at:'2026-11-28',data:[{id:'a',name:'A'}, {id:'b',name:'B'}]};
 const tables={
  blog_posts:[{id:7,language:'ko',slug:'published-blog',content:'not returned in sitemap'}],
@@ -17,7 +17,11 @@ const tables={
  top_nine_public_boards:[{id:relatedNine,title:'같은 후보 구절판',source_worldcup_ids:[newlyPublished],title_is_custom:true,created_at:'2026-11-28',slots:[]}],
 };
 const recentTier=makeId(8);
-tables.tier_lists.push({...tables.tier_lists[0],id:recentTier,title:'Newest tier',created_at:'2026-11-29',source_worldcup_id:older});
+tables.tier_lists[0].last_viewed_at='2026-11-30';
+tables.tier_lists[0].thumbnail_url='https://example.com/tier.png';
+tables.tier_lists.push({...tables.tier_lists[0],id:recentTier,title:'Newest tier',created_at:'2026-11-29',last_viewed_at:'2026-11-28',source_worldcup_id:older});
+tables.quizzes.push({...tables.quizzes[0],id:playedQuiz,title_translations:{ko:'최근 퀴즈'},thumbnail_url:'https://example.com/played.png',source_worldcup_ids:[older]});
+tables.quiz_attempts=[{quiz_id:relatedQuiz,created_at:'2026-11-30'},{quiz_id:playedQuiz,created_at:'2026-11-29'},{quiz_id:playedQuiz,created_at:'2026-11-28'}];
 const requests=[];
 const realFetch=global.fetch;
 global.fetch=async (target,options)=>{
@@ -31,6 +35,8 @@ global.fetch=async (target,options)=>{
  const source=query.get('source_worldcup_id');
  if(source?.startsWith('in.'))data=data.filter(row=>source.includes(row.source_worldcup_id));
  if(query.get('order')?.startsWith('created_at.desc'))data=data.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ if(query.get('last_viewed_at')==='not.is.null')data=data.filter(x=>x.last_viewed_at);
+ if(query.get('order')?.startsWith('last_viewed_at.desc'))data=data.slice().sort((a,b)=>b.last_viewed_at.localeCompare(a.last_viewed_at));
  if(query.get('is_tier_preset'))data=[];
  if((headers.get('accept')||'').includes('vnd.pgrst.object'))data=data[0]||null;
  return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}});
@@ -51,8 +57,14 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert(list.latestWorldcups.includes('/ko/select-round/'+newlyPublished));
  assert.equal(list.doc.querySelector('[data-discovery=latest-worldcups] h2').textContent,'최근 만들어진 월드컵');
  assert.equal(list.doc.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');
- assert((await call('seo=quiz-list&lang=ko')).links.includes('/ko/quiz/'+relatedQuiz));
- assert((await call('seo=tier-list-list&lang=ko')).links.includes('/ko/tier-list/'+relatedTier));
+ assert.deepEqual((await call('seo=quiz-list&lang=ko')).links,[]);
+ const tierList=await call('seo=tier-list-list&lang=ko');
+ const viewed=tierList.doc.querySelector('[data-discovery=recent-tier-views]');
+ assert.equal(viewed.querySelector('h2').textContent,'최근 조회된 티어표');
+ assert.equal(viewed.querySelector('a').getAttribute('href'),'/ko/tier-list/'+relatedTier);
+ assert.equal(viewed.querySelector('img').getAttribute('src'),'https://example.com/tier.png');
+ const viewedApi=await realFetch(base+'/api/content-discovery?kind=tier&lang=ko');
+ assert.deepEqual((await viewedApi.json()).links.map(item=>item.href),[relatedTier,recentTier].map(id=>'/ko/tier-list/'+id));
  const cup=await call('seo=worldcup&lang=ko&id='+newlyPublished);
  assert.deepEqual(cup.latestWorldcups,['/ko/select-round/'+older]);
  assert.equal(cup.doc.querySelector('[data-discovery=latest-worldcups] a').dataset.preview,'https://example.com/recent.jpg?v=2');
@@ -64,7 +76,11 @@ test('actual Express routes keep old links, add new links and restrict discovery
   '/ko/tier-list/create/'+newlyPublished+'?from=source-candidates','/ko/mytop9/templates/'+newlyPublished,
  ]);
  const quiz=await call('seo=quiz-detail&lang=ko&id='+relatedQuiz);
- assert(quiz.links.includes('/ko/select-round/'+newlyPublished));
+ assert.equal(quiz.doc.querySelectorAll('[data-discovery=quiz-topic]').length,1);
+ assert(quiz.doc.querySelector('[data-discovery=quiz-topic] a[href="/ko/select-round/'+newlyPublished+'"]'));
+ const played=quiz.doc.querySelector('[data-discovery=recent-quizzes]');
+ assert.deepEqual([...played.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/ko/quiz/'+playedQuiz]);
+ assert.equal(played.querySelector('img').getAttribute('src'),'https://example.com/played.png');
  const tier=await call('seo=tier-list&lang=ko&id='+relatedTier);
  assert.deepEqual(tier.links,[]);
  assert.equal(tier.doc.querySelector('[data-discovery=latest-tier-lists] h2').textContent,'최근 만들어진 티어표');
@@ -72,7 +88,7 @@ test('actual Express routes keep old links, add new links and restrict discovery
  const tierApi=await realFetch(base+'/api/content-discovery?kind=tier&lang=ko&id='+relatedTier);
  assert.deepEqual((await tierApi.json()).links.map(item=>item.href),['/ko/tier-list/'+recentTier]);
  const nine=await call('seo=top-nine-board&lang=ko&id='+relatedNine);
- assert(nine.links.includes('/ko/select-round/'+newlyPublished));
+ assert.deepEqual(nine.links,[]);
  assert.equal(nine.res.headers.get('cache-control'),'no-store');
  const xml=await realFetch(base+'/server.js?seo=worldcup-sitemap'); assert.equal(xml.status,200);
  assert((await xml.text()).includes('/ko/select-round/'+newlyPublished));

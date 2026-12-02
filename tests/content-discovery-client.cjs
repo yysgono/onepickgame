@@ -4,11 +4,11 @@ const fs=require('node:fs'),path=require('node:path'),babel=require('@babel/core
 const {JSDOM}=require('jsdom');
 const id='00000000-1000-4000-8000-000000000005',target='00000000-1000-4000-8000-000000000006';
 test('client reuses initial links; SPA navigation only fetches public discovery and strips unrelated links',async()=>{
- const dom=new JSDOM('<div id="root"></div><section data-discovery="latest"><ul><li><a href="/ko/quiz/'+id+'">새 퀴즈</a></li></ul></section>',{url:'https://www.onepickgame.com/ko/quiz'});
+ const dom=new JSDOM('<div id="root"></div><section data-discovery="quiz-topic"><ul><li><a href="/ko/quiz/'+id+'">새 퀴즈</a></li></ul></section>',{url:'https://www.onepickgame.com/ko/quiz/'+id});
  const saved={window:global.window,document:global.document,fetch:global.fetch,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT};
  Object.assign(global,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
  const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
- let location={pathname:'/ko/quiz',search:''};
+ let location={pathname:'/ko/quiz/'+id,search:''};
  let calls=[];
  global.fetch=async(url,options)=>{
   calls.push([url,options.credentials]);
@@ -17,10 +17,11 @@ test('client reuses initial links; SPA navigation only fetches public discovery 
  const source=fs.readFileSync('src/components/ContentDiscoveryLinks.js','utf8');
  const code=babel.transformSync(source,{babelrc:false,configFile:false,presets:[['@babel/preset-env',{targets:{node:'current'}}],['@babel/preset-react',{runtime:'automatic'}]]}).code;
  const mod={exports:{}};
- new Function('require','module','exports',code)(name=>name==='react-router-dom'?{useLocation:()=>location,Link:({to,children,className})=>React.createElement('a',{href:to,className},children)}:name.startsWith('.')?require(path.resolve('src/components',name)):require(name),mod,mod.exports);
+ new Function('require','module','exports',code)(name=>name==='react-router-dom'?{useLocation:()=>location,Link:({to,children,className})=>React.createElement('a',{href:to,className},children)}:name.endsWith('.css')?{}:name.startsWith('.')?require(path.resolve('src/components',name)):require(name),mod,mod.exports);
  const root=createRoot(document.getElementById('root'));
  const render=()=>act(async()=>root.render(React.createElement(mod.exports.ContentDiscoveryProvider,null,
   React.createElement(mod.exports.RecentWorldcupLinks),
+  React.createElement(mod.exports.QuizDiscoveryLinks),
   React.createElement(mod.exports.default))));
  try{
   await render();
@@ -39,7 +40,7 @@ test('client reuses initial links; SPA navigation only fetches public discovery 
   assert.equal(document.querySelector('.round-recent-card img').getAttribute('loading'),'lazy');
   assert.equal(document.querySelector('.discovery-links'),null);
   assert.equal(calls.at(-1)[0],'/api/content-discovery?kind=worldcup&lang=ko&id='+id);
-  for(const value of [{pathname:'/ko/quiz',search:'?mine=1'},{pathname:'/ko/quiz/create',search:''},{pathname:'/ko/match/'+id+'/8',search:''}]){
+  for(const value of [{pathname:'/ko/quiz',search:''},{pathname:'/ko/quiz',search:'?mine=1'},{pathname:'/ko/quiz/create',search:''},{pathname:'/ko/match/'+id+'/8',search:''}]){
    location=value;await render();assert.equal(document.querySelector('#root a'),null);
   }
   assert.equal(calls.length,2);
