@@ -1,5 +1,5 @@
-export const HOME_ROW_KEYS = ['featured','korea','anime_manga','person','game','sports','music','movie_drama','food','animals_plants','travel','brands','etc'];
-export const PRIMARY_HOME_ROWS = ['featured','korea','anime_manga','person'];
+export const HOME_ROW_KEYS = ['korea','anime_manga','game','person','sports','music','movie_drama','food','animals_plants','travel','brands','etc'];
+export const PRIMARY_HOME_ROWS = ['korea','anime_manga','game'];
 
 // Per-mounted-home state only: no localStorage, global private-data cache, or eager next-page fetch.
 export function createWorldcupHomePager({ fetchRows, search = '', creator = '', sorts = {}, pageSize = 1, onChange = () => {} }) {

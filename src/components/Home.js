@@ -13,6 +13,7 @@ import NavigationLink from "./NavigationLink";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
 import sitePaths from "../seo/sitePaths";
 import useWorldcupHomePages from "../hooks/useWorldcupHomePages";
+import { PRIMARY_HOME_ROWS } from "../utils/worldcupHomePager";
 import PageIntro from "./PageIntro";
 
 import "../registerHeaderTranslations";
@@ -221,9 +222,9 @@ const HOME_CATEGORIES = [
 
   { key: "anime_manga", slug: "anime-manga", label: "Anime / Manga" },
 
-  { key: "person", slug: "person", label: "People" },
-
   { key: "game", slug: "game", label: "Games" },
+
+  { key: "person", slug: "person", label: "People" },
 
   { key: "sports", slug: "sports", label: "Sports" },
 
@@ -241,17 +242,7 @@ const HOME_CATEGORIES = [
 
 ];
 
-const PRIMARY_HOME_CATEGORY_KEYS = new Set([
-
-  "korea",
-
-  "person",
-
-  "anime_manga",
-
-]);
-
-
+const PRIMARY_HOME_CATEGORY_KEYS = new Set(PRIMARY_HOME_ROWS);
 
 let playCountsPromise = null;
 
@@ -2773,8 +2764,6 @@ const renderCategorySection = ({
 
   slug = null,
 
-  featured = false,
-
 }) => {
 
   const totalCount = remoteHome ? (homePages.totals[rowKey] || 0) : cups.length;
@@ -2783,9 +2772,9 @@ const renderCategorySection = ({
     // Empty completed rows and failures must not leave permanent blank sections.
     const pending = remoteHome && !homePages.rows[rowKey] && !homePages.error;
     if (!pending) return null;
-    return <section key={rowKey} className={`home-category-section home-row-placeholder${featured ? " is-featured" : ""}`} aria-busy="true"
-      style={{ width: "100%", margin: featured ? "2px 0 12px" : (isMobile ? "10px 0 14px" : "14px 0 18px") }}>
-      <h2 style={{ textAlign: featured ? "center" : undefined, margin: "0 0 16px", fontSize: isMobile ? 29 : 38, lineHeight: 1.2 }}>{title}</h2>
+    return <section key={rowKey} className="home-category-section home-row-placeholder" aria-busy="true"
+      style={{ width: "100%", margin: isMobile ? "10px 0 14px" : "14px 0 18px" }}>
+      <h2 style={{ margin: "0 0 16px", fontSize: isMobile ? 29 : 38, lineHeight: 1.2 }}>{title}</h2>
       <div className="home-placeholder-track" aria-hidden="true" style={{ height: CARD_HEIGHT }}>
         {[0, 1, 2].map(key => <div key={key} className="home-placeholder-card" />)}
       </div>
@@ -2800,13 +2789,13 @@ const renderCategorySection = ({
 
       key={rowKey}
 
-      className={`home-category-section${featured ? " is-featured" : ""}`}
+      className="home-category-section"
 
 style={{
 
   width: "100%",
 
-  margin: featured ? "2px 0 12px" : (isMobile ? "10px 0 14px" : "14px 0 18px"),
+  margin: isMobile ? "10px 0 14px" : "14px 0 18px",
 
 }}
 
@@ -2816,25 +2805,15 @@ style={{
 
       <div
 
-        className={featured ? "home-category-heading" : undefined}
-
         style={{
 
           width: "100%",
-
-          maxWidth: featured ? 1400 : "none",
-
-          margin: featured ? "0 auto" : 0,
 
           padding: isMobile
 
             ? "0 14px 6px"
 
-            : featured
-
-              ? "0 24px 8px"
-
-              : "0 20px 8px",
+            : "0 20px 8px",
 
           boxSizing: "border-box",
 
@@ -2842,7 +2821,7 @@ style={{
 
           alignItems: "center",
 
-          justifyContent: featured ? "center" : "flex-start",
+          justifyContent: "flex-start",
 
           gap: isMobile ? 8 : 11,
 
@@ -2878,7 +2857,7 @@ fontWeight: 900,
 
 
 
-        {!featured && slug && (
+        {slug && (
 
           <NavigationLink
 
@@ -2944,8 +2923,7 @@ fontWeight: 900,
 
         )}
 
-        {!featured && (
-          <div
+        <div
             style={{
               display: "flex",
               alignItems: "center",
@@ -3040,8 +3018,7 @@ fontWeight: 900,
             >
               {t("latest")}
             </button>
-          </div>
-        )}
+        </div>
 
       </div>
 
@@ -3497,10 +3474,6 @@ justifyContent:
 
 
 
-const featuredCups = remoteHome
-  ? (homePages.rows.featured?.items || [])
-  : (Array.isArray(worldcupList) ? [...worldcupList].filter(cup => cup.is_featured === true && cupMatchesSearch(cup, normalizeSearchQuery(search), lang)).sort((a,b) => (a.featured_order ?? 999999) - (b.featured_order ?? 999999)) : []);
-
 const categorySections = HOME_CATEGORIES.map(category => ({
   ...category,
   cups: remoteHome ? (homePages.rows[category.key]?.items || []) : sortCategoryCups(filtered.filter(cup => (cup.category || "etc") === category.key), category.key),
@@ -3528,7 +3501,7 @@ const renderedCategorySections = shouldShowAllCategories
 
   ? visibleCategorySections
 
-  : visibleCategorySections.slice(0, 2 + showMoreCategories * 3);
+  : visibleCategorySections.slice(0, PRIMARY_HOME_ROWS.length + showMoreCategories * 3);
 
 const homeSeoSummary =
   SITE_HOME_COPY[lang]?.modeIntro ||
@@ -3537,24 +3510,6 @@ const homeSeoSummary =
 useEffect(() => {
 
   const visibleCups = [];
-
-
-
-  featuredCups
-
-    .slice(
-
-      0,
-
-      getRowVisibleCount("featured")
-
-    )
-
-    .forEach((cup) => {
-
-      visibleCups.push(cup);
-
-    });
 
 
 
@@ -3988,28 +3943,6 @@ return (
 
 )}
 
-{/* 추천 */}
-
-
-
-{renderCategorySection({
-
-  rowKey: "featured",
-
-  title: t("category_featured", {
-
-    defaultValue: "Featured",
-
-  }),
-
-  cups: featuredCups,
-
-  featured: true,
-
-})}
-
-
-
 {/* 카테고리 */}
 
 {renderedCategorySections.map((section, index) => (
@@ -4175,10 +4108,6 @@ return (
       <style>
 
         {`
-
-            @media (min-width: 600px) {
-              .home-page .home-category-section.is-featured { margin-top: 14px !important; }
-            }
 
             .home-category-scroll {
 
