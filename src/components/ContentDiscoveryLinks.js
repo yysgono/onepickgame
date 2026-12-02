@@ -105,9 +105,10 @@ export function RecentWorldcupLinks() {
 
 function DiscoveryCards({ heading, links, section, lang }) {
   if (!links?.length) return null;
+  const cards = links.slice(0, 4);
   return <section className="discovery-links discovery-card-section" data-discovery={section} dir={lang==='ar'?'rtl':undefined}>
     <h2>{heading}</h2>
-    <ul className="discovery-card-grid">{links.map(item => <li key={item.href}>
+    <ul className="discovery-card-grid" data-count={cards.length}>{cards.map(item => <li key={item.href}>
       <Link className="discovery-card" to={item.href}>
         <img className="discovery-card-image" src={typeof item.image==='string' && /^https?:\/\//i.test(item.image) ? item.image : '/default-thumb.png'} alt="" loading="lazy" decoding="async"
           onError={event => {

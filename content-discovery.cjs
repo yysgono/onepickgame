@@ -6,6 +6,18 @@ const LATEST = require('./src/seo/latestGamesCopy.json');
 const LATEST_WORLDCUPS = require('./src/seo/recentWorldcupsCopy.json');
 const LATEST_TIERS = require('./src/seo/recentTierListsCopy.json');
 const RESULT_COPY = require('./src/seo/resultDiscoveryCopy.json');
+const QUIZ_TOPIC_CATEGORIES = {
+  animation: { worldcup: ['anime_manga','anime-manga'], tier: ['animation'], nine: ['anime'] },
+  game: { worldcup: ['game'], tier: ['game'], nine: ['games'] },
+  entertainment: { worldcup: ['music','person','movie_drama'], tier: ['entertainment'], nine: ['kpop','celebrities','movies'] },
+  sports: { worldcup: ['sports'], tier: ['sports'], nine: ['sports'] },
+  food: { worldcup: ['food'], tier: ['food'], nine: ['food'] },
+  animals_plants: { worldcup: ['animals_plants','animals-plants'], nine: ['animals_plants'] },
+  person: { worldcup: ['person'], nine: ['person'] },
+  brands: { worldcup: ['brands'], nine: ['brands'] },
+  movie_drama: { worldcup: ['movie_drama','movie-drama'], nine: ['movies'] },
+  travel: { worldcup: ['travel'] },
+};
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const LANGUAGE = new Set(Object.keys(COPY));
 const KINDS = {
@@ -144,7 +156,7 @@ function createDiscovery(client, now = Date.now) {
   function recentTierLists(lang) {
     return cache('recent-views:tier', () => read('tier', fields('tier'), q =>
       q.not('last_viewed_at','is',null).order('last_viewed_at',{ascending:false}).order('id',{ascending:false}).limit(30)
-    )).then(rows => rows.map(row => link('tier',row,lang)).filter(Boolean).slice(0,6));
+    )).then(rows => rows.map(row => link('tier',row,lang)).filter(Boolean).slice(0,4));
   }
   async function recentlyPlayedQuizzes(lang, currentId, excluded = []) {
     const ids = await cache('recent-plays:quiz', async () => {
@@ -190,7 +202,24 @@ function createDiscovery(client, now = Date.now) {
     return wrapped.flatMap(item => item.status === 'fulfilled' ? item.value : []).slice(0,4);
   }
   async function quizSections(row,lang) {
-    let links = await optional(related('quiz',row,lang));
+    const direct = await optional(related('quiz',row,lang));
+    const category = QUIZ_TOPIC_CATEGORIES[row.category];
+    const byKind = await Promise.all(['worldcup','tier','nine'].map(async kind => {
+      const matches = direct.filter(item => item.href.startsWith('/'+lang+'/'+KINDS[kind].path+'/'));
+      if (matches.length || !category) return matches;
+      const rows = await optional(cache('quiz-topic:'+kind+':'+row.category,async () => {
+        if (category[kind]) {
+          return read(kind,kind==='worldcup'?WORLDCUP_LATEST_FIELDS:fields(kind),q=>newest(q.in('category',category[kind]),12));
+        }
+        if (kind === 'tier' && category.worldcup) {
+          const cups = await read('worldcup','id',q=>newest(q.in('category',category.worldcup),12));
+          if (cups.length) return loadRelated('tier',cups.map(cup=>cup.id));
+        }
+        return [];
+      }));
+      return rows.map(item=>link(kind,item,lang)).filter(Boolean).slice(0,1);
+    }));
+    let links = [...byKind.map(items=>items[0]).filter(Boolean), ...byKind.flatMap(items=>items.slice(1))].slice(0,4);
     if (!links.length && /^[a-z_]+$/.test(row.category || '')) {
       const sameCategory = await optional(cache('quiz-topic:' + lang + ':' + row.category, () =>
         read('quiz',fields('quiz'),q=>newest(q.eq('category',row.category)
@@ -314,7 +343,7 @@ function block(links, language, section) {
       : escape(item.label);
     return '<li><a'+(cards?' class="discovery-card"':'')+' href="' + escape(item.href) + '"' + preview + '>' + content + '</a></li>';
   }).join('');
-  return '<section class="discovery-links'+(cards?' discovery-card-section':'')+'" data-discovery="'+section+'"><h2>'+escape(heading)+'</h2><ul'+(cards?' class="discovery-card-grid"':'')+'>'+items+'</ul></section>';
+  return '<section class="discovery-links'+(cards?' discovery-card-section':'')+'" data-discovery="'+section+'"><h2>'+escape(heading)+'</h2><ul'+(cards?' class="discovery-card-grid" data-count="'+links.length+'"':'')+'>'+items+'</ul></section>';
 }
 async function optional(work) {
   try { return await work; } catch { return []; }
