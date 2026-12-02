@@ -2441,7 +2441,7 @@ require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL);
-require("./top-nine-routes.cjs")(app, SITE_URL, supabase);
+require("./top-nine-routes.cjs")(app, SITE_URL, supabase, contentDiscovery);
 require("./random-pick-routes.cjs")(app, SITE_URL);
 require("./category-routes.cjs")(app, supabase, SITE_URL);
 

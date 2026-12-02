@@ -10,14 +10,14 @@ import './recommendations/recommendations.css';
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const detailPath = new RegExp('^/([a-z]{2})/(select-round|quiz|tier-list|mytop9)/(' + UUID + ')/?$', 'i');
-const listPath = /^\/([a-z]{2})\/(quiz|tier-list)\/?$/;
+const listPath = /^\/([a-z]{2})\/(quiz|tier-list|mytop9)\/?$/;
 const kindFor = { 'select-round': 'worldcup', quiz: 'quiz', 'tier-list': 'tier', mytop9: 'nine' };
 const makeKey = (pathname, search) => pathname + search;
 function requestFor(pathname, search) {
   const detail = detailPath.exec(pathname);
   const route = detail || listPath.exec(pathname);
   if (!route || !Object.hasOwn(latestCopy, route[1])) return null;
-  if (route[2] === 'mytop9' || (!detail && route[2] === 'quiz')) return null;
+  if ((detail && route[2] === 'mytop9') || (!detail && route[2] === 'quiz')) return null;
   const params = new URLSearchParams(search);
   if (['mine','edit','clone','source','preset','tag','search','creator','exclude'].some(key => params.has(key))) return null;
   if (!detail && ((params.has('category') && params.get('category') !== 'all') || params.has('sort'))) return null;
@@ -45,7 +45,7 @@ function readInitialDiscovery() {
   const { pathname, search } = document.location;
   const request = requestFor(pathname, search);
   if (!request) return null;
-  const links = validLinks(readLinks('[data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href]'));
+  const links = validLinks(readLinks('[data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href], [data-discovery="recent-nine-views"] a[href]'));
   const latestWorldcups = recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]'));
   const recentQuizzes = validLinks(readLinks('[data-discovery="recent-quizzes"] a[href]'));
   if (!links.length && !latestWorldcups.length && !recentQuizzes.length) return null;
@@ -136,6 +136,12 @@ export function QuizDiscoveryLinks() {
     <DiscoveryCards heading={detailCopy[lang][0]} links={data?.links} section="quiz-topic" lang={lang}/>
     <DiscoveryCards heading={resultCopy[lang].recentQuiz} links={data?.recentQuizzes} section="recent-quizzes" lang={lang}/>
   </>;
+}
+
+export function RecentTopNineLinks() {
+  const { request, data } = useContext(DiscoveryContext) || {};
+  if (request?.kind !== 'nine' || request.id) return null;
+  return <DiscoveryCards heading={resultCopy[request.lang].recentNine} links={data?.links} section="recent-nine-views" lang={request.lang}/>;
 }
 
 export default function ContentDiscoveryLinks() {

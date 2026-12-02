@@ -4,7 +4,7 @@ import {isLocalCandidate,checkGuestPhotos,guestPhotoAllowed,guestPhotoBlob,begin
 import RecommendedImagePicker from './tierList/RecommendedImagePicker';
 import recommendedImageCopy from './tierList/recommendedImageCopy.json';
 import {additionsFromWorldcup,worldcupTitle} from '../utils/tierRecommendedCandidates';
-import { TIERS, TIER_COLORS, visibleTierRows } from "../utils/tierRows";
+import { TIERS, TIER_COLORS, TIER_ROW_FILLS, visibleTierRows } from "../utils/tierRows";
 import editorCopy from "../locales/tierInlineEditor.json";
 import { loadTierSourceCatalogue } from "../utils/tierSourceCatalogue";
 import { templateTitle } from "../utils/templateTitles";
@@ -5501,7 +5501,7 @@ if (editingTierListId) {
                       "flex",
 
                     "--tier-row-color": TIER_COLORS[tier],
-                    "--tier-row-fill": TIER_COLORS[tier] + "1a",
+                    "--tier-row-fill": TIER_ROW_FILLS[tier],
 
                     overflow:
                       "hidden",
@@ -5628,7 +5628,7 @@ if (editingTierListId) {
 
                   {/* 티어 후보 */}
 
-                  <div
+                  <div className="tier-editor-row-candidates"
                     style={{
                       flex:
                         1,

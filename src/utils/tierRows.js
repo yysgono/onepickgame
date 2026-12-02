@@ -19,6 +19,16 @@ export const TIER_COLORS = {
   F: "#a78bda",
 };
 
+export const TIER_ROW_FILLS = {
+  S: "#ffe8e8",
+  "A+": "#ffede6",
+  A: "#fff0e2",
+  B: "#fff7d5",
+  C: "#e8f7ea",
+  D: "#e7f0ff",
+  F: "#f1ecfb",
+};
+
 export function visibleTierRows(labels, items) {
   const hidden = Array.isArray(labels?._hiddenTiers) ? labels._hiddenTiers : [];
   const visible = TIERS.filter(tier => !hidden.includes(tier) || items?.[tier]?.length);

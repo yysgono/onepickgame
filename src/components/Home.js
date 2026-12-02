@@ -3725,7 +3725,7 @@ useEffect(() => {
 
 return (
 
-  <div className={`home-page${personalView ? " is-personal" : ""}`}
+  <div className={`home-page${personalView ? " is-personal" : " home-page--worldcup"}`}
 
     style={{
 
@@ -4133,7 +4133,7 @@ return (
     style={{
       width: "100%",
       maxWidth: 1000,
-      margin: isMobile ? "4px auto 30px" : "10px auto 44px",
+      margin: isMobile ? "4px auto 0" : "10px auto 0",
       padding: isMobile ? "0 18px" : "0 24px",
       boxSizing: "border-box",
       color: "#202534",
@@ -4159,7 +4159,7 @@ return (
       <p
         style={{
           whiteSpace: "pre-line",
-          margin: "0 0 14px",
+          margin: 0,
           fontSize: isMobile ? 15 : 17,
           lineHeight: 1.75,
           color: "#475569",

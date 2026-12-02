@@ -176,6 +176,25 @@ function createDiscovery(client, now = Date.now) {
       return tierPreview?.hasTierPreview ? {...item,tierPreview} : item;
     });
   }
+  function recentTopNine(lang) {
+    return cache('recent-views:nine', async () => {
+      if (!client) throw Error('Public database client unavailable');
+      const query = client.rpc('get_recent_top_nine_board_ids');
+      const {data,error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(1800)) : query);
+      if (error) throw error;
+      const ids = [...new Set((data || []).map(row=>row.board_id).filter(id=>UUID.test(String(id))))].slice(0,4);
+      if (!ids.length) return [];
+      const rows = await read('nine','id,title,slots',q=>q.in('id',ids).limit(ids.length));
+      const byId = new Map(rows.map(row=>[row.id,row]));
+      return ids.map(id=>byId.get(id)).filter(Boolean);
+    }).then(rows=>rows.map(row=>{
+      const image = (Array.isArray(row.slots) ? row.slots : [])
+        .filter(slot=>slot?.id !== 'tn-empty-cell')
+        .map(slot=>previewImage({thumbnail_url:slot?.src}))
+        .find(Boolean);
+      return link('nine',{...row,thumbnail_url:image},lang);
+    }).filter(Boolean));
+  }
   async function recentlyPlayedQuizzes(lang, currentId, excluded = []) {
     const ids = await cache('recent-plays:quiz', async () => {
       if (!client) throw Error('Public database client unavailable');
@@ -293,7 +312,7 @@ function createDiscovery(client, now = Date.now) {
     }).finally(() => { entry.pending = null; });
     return entry.pending;
   }
-  return {latest,latestWorldcups,latestTierLists,recentTierLists,quizSections,related,current,sitemap};
+  return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];
@@ -350,9 +369,10 @@ function block(links, language, section) {
   const heading = section === 'latest-worldcups' ? LATEST_WORLDCUPS[language] || LATEST_WORLDCUPS.en :
     section === 'latest-tier-lists' ? LATEST_TIERS[language] || LATEST_TIERS.en :
     section === 'recent-tier-views' ? result.recentTier :
+    section === 'recent-nine-views' ? result.recentNine :
     section === 'recent-quizzes' ? result.recentQuiz :
     section === 'latest' ? LATEST[language] || LATEST.en : (COPY[language] || COPY.en)[0];
-  const cards = ['latest-tier-lists','recent-tier-views','recent-quizzes','quiz-topic'].includes(section);
+  const cards = ['latest-tier-lists','recent-tier-views','recent-nine-views','recent-quizzes','quiz-topic'].includes(section);
   const items = links.map(item => {
     const preview = (cards || section === 'latest-worldcups') && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';
@@ -390,13 +410,15 @@ function install(app, discovery, origin) {
     if (Object.keys(req.query).some(key => !['kind','lang','id'].includes(key)) ||
         typeof kind !== 'string' || !Object.hasOwn(KINDS,kind) || !LANGUAGE.has(lang) ||
         (id !== undefined && (typeof id !== 'string' || !UUID.test(id))) ||
-        (id === undefined && kind !== 'quiz' && kind !== 'tier')) {
+        (id === undefined && !['quiz','tier','nine'].includes(kind))) {
       return res.set('Cache-Control','no-store').status(400).json({error:'INVALID_DISCOVERY_REQUEST'});
     }
     try {
       let payload;
       if (id === undefined) {
-        payload = { links: kind === 'tier' ? await discovery.recentTierLists(lang) : await discovery.latest(kind,lang) };
+        const links = kind === 'tier' ? await discovery.recentTierLists(lang) :
+          kind === 'nine' ? await discovery.recentTopNine(lang) : await discovery.latest(kind,lang);
+        payload = { links };
       } else {
         const row = await discovery.current(kind,id);
         if (!row || !link(kind,row,lang)) payload = { links: [] };

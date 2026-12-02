@@ -90,6 +90,9 @@
   border: 1px solid var(--tier-row-color);
   background: var(--tier-row-fill, #fff) !important;
 }
+.tier-editor-row > .tier-editor-row-candidates {
+  background-color: var(--tier-row-fill, #fff);
+}
 .tier-editor-restore-button {
   min-height: 46px;
   font-size: 16px;

@@ -191,3 +191,12 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 .platform-home .platform-language .content-language-select select option{color:#30235e;background:#fff}
 .platform-home .platform-language .content-language-select label:focus-within{outline:3px solid #c4b5fd;outline-offset:2px}
 @media(max-width:700px){.platform-home .platform-language .content-language-select label{min-width:min(300px,100%);min-height:56px;gap:14px;padding:10px 16px;font-size:18px}}
+
+.home-page.home-page--worldcup {
+  padding-bottom: 24px !important;
+}
+@media (max-width: 700px) {
+  .home-page.home-page--worldcup {
+    padding-bottom: 18px !important;
+  }
+}

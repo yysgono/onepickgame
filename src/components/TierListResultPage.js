@@ -1,7 +1,7 @@
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import SocialShareButtons from './sharing/SocialShareButtons';
 import {currentActivityLanguage} from '../utils/activityLanguage';
-import { TIER_COLORS, visibleTierRows } from "../utils/tierRows";
+import { TIER_COLORS, TIER_ROW_FILLS, visibleTierRows } from "../utils/tierRows";
 import tierListCloneButton from "../locales/tierListCloneButton.json";
 import ContentCommentNotices from "./ContentCommentNotices";
 import trashCopy from "../utils/contentTrashCopy.json";
@@ -1755,7 +1755,7 @@ padding: isMobile
                     display: "flex",
                     marginBottom: 10,
                     border: `1px solid ${TIER_COLORS[tier]}66`,
-                    background: TIER_COLORS[tier] + "1a",
+                    background: TIER_ROW_FILLS[tier],
                     borderRadius: 9,
                     overflow: "hidden",
                   }}
@@ -1780,6 +1780,7 @@ padding: isMobile
                     style={{
                       flex: 1,
                       minWidth: 0,
+                      backgroundColor: TIER_ROW_FILLS[tier],
                       padding: isMobile ? 9 : 13,
                       display: "flex",
                       flexWrap: "wrap",

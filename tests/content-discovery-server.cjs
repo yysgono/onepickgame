@@ -16,6 +16,12 @@ const tables={
  tier_lists:[{id:relatedTier,title:'Related tier',title_translations:{ko:'같은 후보 티어표'},category:'game',original_language:'ko',source_worldcup_id:newlyPublished,tier_labels:{},created_at:'2026-11-28',candidates:[],tiers:{}}],
  top_nine_public_boards:[{id:relatedNine,title:'같은 후보 구절판',source_worldcup_ids:[newlyPublished],title_is_custom:true,created_at:'2026-11-28',slots:[]}],
 };
+const recentBoard=makeId(9), removedBoard=makeId(10);
+tables.top_nine_public_boards.push({
+ id:recentBoard,title:'최근 본 구절판',created_at:'2026-11-22',
+ slots:[{id:'tn-empty-cell',src:'https://example.com/empty.png'},{id:'one',src:'https://example.com/preview.webp'}],
+});
+tables.get_recent_top_nine_board_ids=[{board_id:removedBoard},{board_id:recentBoard},{board_id:relatedNine}];
 const recentTier=makeId(8);
 tables.tier_lists[0].last_viewed_at='2026-11-30';
 tables.tier_lists[0].thumbnail_url='https://example.com/tier.png';
@@ -87,6 +93,14 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert.deepEqual([...tier.doc.querySelectorAll('[data-discovery=latest-tier-lists] a')].map(a=>a.getAttribute('href')),['/ko/tier-list/'+recentTier]);
  const tierApi=await realFetch(base+'/api/content-discovery?kind=tier&lang=ko&id='+relatedTier);
  assert.deepEqual((await tierApi.json()).links.map(item=>item.href),['/ko/tier-list/'+recentTier]);
+ const topNineList=await call('seo=top-nine&lang=ko');
+ const recentBoards=topNineList.doc.querySelector('[data-discovery=recent-nine-views]');
+ assert.equal(recentBoards.querySelector('h2').textContent,'최근 조회된 구절판 취향표');
+ assert.deepEqual([...recentBoards.querySelectorAll('a')].map(a=>a.getAttribute('href')),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
+ assert.equal(recentBoards.querySelector('img').getAttribute('src'),'https://example.com/preview.webp');
+ const nineApi=await realFetch(base+'/api/content-discovery?kind=nine&lang=ko');
+ assert.deepEqual((await nineApi.json()).links.map(link=>link.href),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
+ assert(requests.some(item=>item.table==='get_recent_top_nine_board_ids'&&item.authorization==='Bearer test-anon'));
  const nine=await call('seo=top-nine-board&lang=ko&id='+relatedNine);
  assert.deepEqual(nine.links,[]);
  assert.equal(nine.res.headers.get('cache-control'),'no-store');
