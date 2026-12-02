@@ -125,13 +125,13 @@
   }
 }
 
-.discovery-card-section[data-discovery="recent-tier-views"] {
+.discovery-card-section:is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) {
   width: calc(100% - 64px);
   max-width: 1780px;
   padding: 22px 16px;
 }
 
-[data-discovery="recent-tier-views"] .discovery-card-grid {
+:is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) .discovery-card-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
@@ -139,22 +139,30 @@
   border-bottom: 4px solid #1687e8;
 }
 
-[data-discovery="recent-tier-views"] .discovery-card-title {
+:is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) .discovery-card-title {
   text-align: center;
 }
 
 @media (max-width: 960px) {
-  .discovery-card-section[data-discovery="recent-tier-views"] {
+  .discovery-card-section:is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) {
     width: calc(100% - 32px);
   }
 
-  [data-discovery="recent-tier-views"] .discovery-card-grid {
+  :is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) .discovery-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 600px) {
-  [data-discovery="recent-tier-views"] .discovery-card-grid {
+  :is([data-discovery="recent-tier-views"], [data-discovery="recent-nine-views"]) .discovery-card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.top-nine .discovery-card-section[data-discovery="recent-nine-views"] {
+  width: 100%;
+}
+
+[data-discovery="recent-nine-views"] .discovery-card {
+  border-bottom: 4px solid var(--tn-purple, #7139ce);
 }
