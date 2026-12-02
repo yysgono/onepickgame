@@ -166,3 +166,34 @@
 [data-discovery="recent-nine-views"] .discovery-card {
   border-bottom: 4px solid var(--tn-purple, #7139ce);
 }
+
+.discovery-board-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #eee8f6;
+}
+
+.discovery-board-preview > div {
+  position: absolute;
+  overflow: hidden;
+}
+
+.discovery-board-preview.is-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.discovery-board-preview.is-grid > div {
+  position: static;
+}
+
+.discovery-board-preview img,
+.discovery-board-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

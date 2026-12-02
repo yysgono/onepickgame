@@ -18,8 +18,8 @@ const tables={
 };
 const recentBoard=makeId(9), removedBoard=makeId(10);
 tables.top_nine_public_boards.push({
- id:recentBoard,title:'최근 본 구절판',created_at:'2026-11-22',
- slots:[{id:'tn-empty-cell',src:'https://example.com/empty.png'},{id:'one',src:'https://example.com/preview.webp'}],
+ id:recentBoard,title:'최근 본 구절판',created_at:'2026-11-22',design:'cards',
+ slots:[{id:'tn-empty-cell',src:'https://example.com/empty.png'},{id:'one',src:'https://example.com/preview.webp',zoom:1.5},{id:'two',src:'https://example.com/second.webp'}],
 });
 tables.get_recent_top_nine_board_ids=[{board_id:removedBoard},{board_id:recentBoard},{board_id:relatedNine}];
 const recentTier=makeId(8);
@@ -97,9 +97,16 @@ test('actual Express routes keep old links, add new links and restrict discovery
  const recentBoards=topNineList.doc.querySelector('[data-discovery=recent-nine-views]');
  assert.equal(recentBoards.querySelector('h2').textContent,'최근 조회된 구절판 취향표');
  assert.deepEqual([...recentBoards.querySelectorAll('a')].map(a=>a.getAttribute('href')),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
- assert.equal(recentBoards.querySelector('img').getAttribute('src'),'https://example.com/preview.webp');
+ const fullBoard=recentBoards.querySelector('.discovery-board-preview.is-grid');
+ assert.equal(fullBoard.children.length,9);
+ assert.deepEqual([...fullBoard.querySelectorAll('img')].map(img=>img.getAttribute('src')),['https://example.com/preview.webp','https://example.com/second.webp']);
+ const snapshot=JSON.parse(recentBoards.querySelector('[data-board-preview]').dataset.boardPreview);
+ assert.equal(snapshot.slots[0],null);
+ assert.equal(snapshot.slots[1].zoom,1.5);
  const nineApi=await realFetch(base+'/api/content-discovery?kind=nine&lang=ko');
- assert.deepEqual((await nineApi.json()).links.map(link=>link.href),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
+ const recentPayload=(await nineApi.json()).links;
+ assert.deepEqual(recentPayload.map(link=>link.href),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
+ assert.deepEqual(recentPayload[0].boardPreview,snapshot);
  assert(requests.some(item=>item.table==='get_recent_top_nine_board_ids'&&item.authorization==='Bearer test-anon'));
  const nine=await call('seo=top-nine-board&lang=ko&id='+relatedNine);
  assert.deepEqual(nine.links,[]);

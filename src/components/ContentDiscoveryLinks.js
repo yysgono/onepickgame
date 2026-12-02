@@ -31,11 +31,12 @@ function recentWorldcupLinks(links) {
 }
 function readLinks(selector) {
   return [...document.querySelectorAll(selector)].map(a => {
-    let tierPreview;
-    if (a.dataset.tierPreview) {
-      try { tierPreview = JSON.parse(a.dataset.tierPreview); } catch { /* Use the cover. */ }
-    }
-    return { href: a.getAttribute('href'), label: a.querySelector('.discovery-card-title')?.textContent || a.textContent, image: a.dataset.preview, tierPreview };
+    let tierPreview, boardPreview;
+    try {
+      if (a.dataset.tierPreview) tierPreview = JSON.parse(a.dataset.tierPreview);
+      if (a.dataset.boardPreview) boardPreview = JSON.parse(a.dataset.boardPreview);
+    } catch { /* Use the cover. */ }
+    return { href: a.getAttribute('href'), label: a.querySelector('.discovery-card-title')?.textContent || a.textContent, image: a.dataset.preview, tierPreview, boardPreview };
   });
 }
 // Capture server-rendered links before React takes over. Direct visits need
@@ -108,7 +109,7 @@ export function RecentWorldcupLinks() {
   </section>;
 }
 
-function DiscoveryCards({ heading, links, section, lang }) {
+function DiscoveryCards({ heading, links, section, lang, BoardPreview }) {
   if (!links?.length) return null;
   const cards = links.slice(0, 4);
   return <section className="discovery-links discovery-card-section" data-discovery={section} dir={lang==='ar'?'rtl':undefined}>
@@ -117,6 +118,8 @@ function DiscoveryCards({ heading, links, section, lang }) {
       <Link className="discovery-card" to={item.href}>
         {section==='recent-tier-views' && item.tierPreview?.hasTierPreview
           ? <TierCardPreview item={item.tierPreview}/>
+          : BoardPreview && item.boardPreview
+          ? <BoardPreview {...item.boardPreview}/>
           : <img className="discovery-card-image" src={typeof item.image==='string' && /^https?:\/\//i.test(item.image) ? item.image : '/default-thumb.png'} alt="" loading="lazy" decoding="async"
           onError={event => {
             const image = event.currentTarget;
@@ -138,10 +141,10 @@ export function QuizDiscoveryLinks() {
   </>;
 }
 
-export function RecentTopNineLinks() {
+export function RecentTopNineLinks({ BoardPreview }) {
   const { request, data } = useContext(DiscoveryContext) || {};
   if (request?.kind !== 'nine' || request.id) return null;
-  return <DiscoveryCards heading={resultCopy[request.lang].recentNine} links={data?.links} section="recent-nine-views" lang={request.lang}/>;
+  return <DiscoveryCards heading={resultCopy[request.lang].recentNine} links={data?.links} section="recent-nine-views" lang={request.lang} BoardPreview={BoardPreview}/>;
 }
 
 export default function ContentDiscoveryLinks() {

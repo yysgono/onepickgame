@@ -1,5 +1,6 @@
 const { imageOf } = require('./src/seo/worldcupMetadata.js');
 const tierCardPreview = require('./src/seo/tierCardPreview.js');
+const collageLayout = require('./src/components/topNine/collageLayoutCore.js');
 const { quizLanguages } = require('./src/seo/quizSeo.cjs');
 const { getTierListDetailLanguages } = require('./src/seo/tierDetailSeo.js');
 const COPY = require('./src/seo/detailCopy.json');
@@ -76,6 +77,18 @@ function previewImage(row) {
     } catch { /* Try the next candidate URL. */ }
   }
   return '';
+}
+const boardVideo = /\.(mp4|webm|mov)(?:[?#]|$)/i;
+function boardPreviewSlot(slot) {
+  if (!slot || slot.id === 'tn-empty-cell' || typeof slot.src !== 'string') return null;
+  const image = previewImage({thumbnail_url:slot.src});
+  if (!image && !boardVideo.test(slot.src)) return null;
+  try {
+    const url = new URL(image || slot.src);
+    if (!['https:','http:'].includes(url.protocol) || url.username || url.password ||
+        /\/sign\//i.test(url.pathname) || [...url.searchParams.keys()].some(key=>/token|signature|credential|expires|key|auth/i.test(key))) return null;
+    return {src:url.href,zoom:Number(slot.zoom)||1,x:Number(slot.x)||0,y:Number(slot.y)||0};
+  } catch { return null; }
 }
 function makeCache(now, capacity = 96) {
   const cache = new Map(), pending = new Map();
@@ -184,16 +197,15 @@ function createDiscovery(client, now = Date.now) {
       if (error) throw error;
       const ids = [...new Set((data || []).map(row=>row.board_id).filter(id=>UUID.test(String(id))))].slice(0,4);
       if (!ids.length) return [];
-      const rows = await read('nine','id,title,slots',q=>q.in('id',ids).limit(ids.length));
+      const rows = await read('nine','id,title,slots,design',q=>q.in('id',ids).limit(ids.length));
       const byId = new Map(rows.map(row=>[row.id,row]));
       return ids.map(id=>byId.get(id)).filter(Boolean);
-    }).then(rows=>rows.map(row=>{
-      const image = (Array.isArray(row.slots) ? row.slots : [])
-        .filter(slot=>slot?.id !== 'tn-empty-cell')
-        .map(slot=>previewImage({thumbnail_url:slot?.src}))
-        .find(Boolean);
-      return link('nine',{...row,thumbnail_url:image},lang);
-    }).filter(Boolean));
+    }).then(rows=>rows.flatMap(row=>{
+      const item = link('nine',row,lang);
+      if (!item) return [];
+      const slots = Array.from({length:9},(_,index)=>boardPreviewSlot(row.slots?.[index]));
+      return [slots.some(Boolean) ? {...item,boardPreview:{slots,design:row.design==='cards'?'cards':'classic'}} : item];
+    }));
   }
   async function recentlyPlayedQuizzes(lang, currentId, excluded = []) {
     const ids = await cache('recent-plays:quiz', async () => {
@@ -363,6 +375,18 @@ function renderWorldcupSitemap(origin, rows) {
   rows.forEach(xml.add);
   return xml.finish();
 }
+function renderBoardPreview(board) {
+  const isGrid = board.design === 'cards';
+  const cells = board.slots.map((slot,index) => {
+    const polygon = collageLayout.layouts[index].style;
+    const style = isGrid ? '' : ' style="left:'+polygon.left+';top:'+polygon.top+';width:'+polygon.width+';height:'+polygon.height+';clip-path:'+polygon.clipPath+'"';
+    const media = !slot ? '' : boardVideo.test(slot.src)
+      ? '<video src="'+escape(slot.src)+'" muted playsinline preload="none"></video>'
+      : '<img src="'+escape(slot.src)+'" alt="" loading="lazy" decoding="async">';
+    return '<div'+style+'>'+media+'</div>';
+  }).join('');
+  return '<div class="discovery-board-preview'+(isGrid?' is-grid':'')+'" dir="ltr" aria-hidden="true">'+cells+'</div>';
+}
 function block(links, language, section) {
   if (!links?.length) return '';
   const result = RESULT_COPY[language] || RESULT_COPY.en;
@@ -377,13 +401,16 @@ function block(links, language, section) {
     const preview = (cards || section === 'latest-worldcups') && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';
     const tierPreview = section === 'recent-tier-views' && item.tierPreview?.hasTierPreview && item.tierPreview;
+    const boardPreview = section === 'recent-nine-views' && item.boardPreview;
     const thumbnail = tierPreview
       ? tierCardPreview.render(tierPreview)
+      : boardPreview ? renderBoardPreview(boardPreview)
       : '<img class="discovery-card-image" src="'+escape(item.image || '/default-thumb.png')+'" alt="" loading="lazy" decoding="async">';
     const content = cards
       ? thumbnail+'<span class="discovery-card-title">'+escape(item.label)+'</span>'
       : escape(item.label);
-    const snapshot = tierPreview ? ' data-tier-preview="'+escape(JSON.stringify(tierPreview))+'"' : '';
+    const snapshot = tierPreview ? ' data-tier-preview="'+escape(JSON.stringify(tierPreview))+'"' :
+      boardPreview ? ' data-board-preview="'+escape(JSON.stringify(boardPreview))+'"' : '';
     return '<li><a'+(cards?' class="discovery-card"':'')+' href="' + escape(item.href) + '"' + preview + snapshot + '>' + content + '</a></li>';
   }).join('');
   return '<section class="discovery-links'+(cards?' discovery-card-section':'')+'" data-discovery="'+section+'"><h2>'+escape(heading)+'</h2><ul'+(cards?' class="discovery-card-grid" data-count="'+links.length+'"':'')+'>'+items+'</ul></section>';
