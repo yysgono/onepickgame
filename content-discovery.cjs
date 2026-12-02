@@ -1,4 +1,5 @@
 const { imageOf } = require('./src/seo/worldcupMetadata.js');
+const tierCardPreview = require('./src/seo/tierCardPreview.js');
 const { quizLanguages } = require('./src/seo/quizSeo.cjs');
 const { getTierListDetailLanguages } = require('./src/seo/tierDetailSeo.js');
 const COPY = require('./src/seo/detailCopy.json');
@@ -153,10 +154,27 @@ function createDiscovery(client, now = Date.now) {
     const links = await latest('tier', lang);
     return links.filter(item => !item.href.toLowerCase().endsWith('/' + currentId.toLowerCase())).slice(0, 4);
   }
-  function recentTierLists(lang) {
-    return cache('recent-views:tier', () => read('tier', fields('tier'), q =>
+  async function recentTierLists(lang) {
+    const rows = await cache('recent-views:tier', () => read('tier', fields('tier'), q =>
       q.not('last_viewed_at','is',null).order('last_viewed_at',{ascending:false}).order('id',{ascending:false}).limit(30)
-    )).then(rows => rows.map(row => link('tier',row,lang)).filter(Boolean).slice(0,4));
+    ));
+    const featured = rows.flatMap(row => {
+      const item = link('tier',row,lang);
+      return item ? [{ id: row.id, item }] : [];
+    }).slice(0,4);
+    if (!featured.length) return [];
+    const ids = featured.map(row => row.id).sort();
+    const previews = await optional(cache('recent-tier-previews:'+ids.join(','), async () => {
+      const query = client.from('tier_list_home_cards').select('id,thumbnail_url,tiers,candidates,tier_preview_counts').in('id',ids);
+      const {data,error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(1800)) : query);
+      if (error) throw error;
+      return data || [];
+    }));
+    const byId = new Map(previews.map(row => [row.id,tierCardPreview.snapshot(row)]));
+    return featured.map(({id,item}) => {
+      const tierPreview = byId.get(id);
+      return tierPreview?.hasTierPreview ? {...item,tierPreview} : item;
+    });
   }
   async function recentlyPlayedQuizzes(lang, currentId, excluded = []) {
     const ids = await cache('recent-plays:quiz', async () => {
@@ -338,10 +356,15 @@ function block(links, language, section) {
   const items = links.map(item => {
     const preview = (cards || section === 'latest-worldcups') && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';
+    const tierPreview = section === 'recent-tier-views' && item.tierPreview?.hasTierPreview && item.tierPreview;
+    const thumbnail = tierPreview
+      ? tierCardPreview.render(tierPreview)
+      : '<img class="discovery-card-image" src="'+escape(item.image || '/default-thumb.png')+'" alt="" loading="lazy" decoding="async">';
     const content = cards
-      ? '<img class="discovery-card-image" src="'+escape(item.image || '/default-thumb.png')+'" alt="" loading="lazy" decoding="async"><span>'+escape(item.label)+'</span>'
+      ? thumbnail+'<span class="discovery-card-title">'+escape(item.label)+'</span>'
       : escape(item.label);
-    return '<li><a'+(cards?' class="discovery-card"':'')+' href="' + escape(item.href) + '"' + preview + '>' + content + '</a></li>';
+    const snapshot = tierPreview ? ' data-tier-preview="'+escape(JSON.stringify(tierPreview))+'"' : '';
+    return '<li><a'+(cards?' class="discovery-card"':'')+' href="' + escape(item.href) + '"' + preview + snapshot + '>' + content + '</a></li>';
   }).join('');
   return '<section class="discovery-links'+(cards?' discovery-card-section':'')+'" data-discovery="'+section+'"><h2>'+escape(heading)+'</h2><ul'+(cards?' class="discovery-card-grid" data-count="'+links.length+'"':'')+'>'+items+'</ul></section>';
 }

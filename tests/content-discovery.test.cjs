@@ -117,7 +117,11 @@ test('quiz topic fills missing content kinds from the same category and recent t
  const tierLists=Array.from({length:6},(_,i)=>tier(21+i,uuid(2),{
   last_viewed_at:'2026-12-0'+(i+1),thumbnail_url:'https://example.com/tier.webp',
  }));
- const f=fixture({worldcups:[cup,otherCup],tier_lists:tierLists,top_nine_public_boards:[relatedBoard,unrelatedBoard]});
+ const tierPreviews=tierLists.map(row=>({
+  id:row.id,thumbnail_url:row.thumbnail_url,tiers:{S:['one']},
+  candidates:[{id:'one',name:'Example',image:'https://example.com/candidate.webp'}],
+ }));
+ const f=fixture({worldcups:[cup,otherCup],tier_lists:tierLists,tier_list_home_cards:tierPreviews,top_nine_public_boards:[relatedBoard,unrelatedBoard]});
  const service=createDiscovery(f.db);
  const sections=await service.quizSections(quiz(11,cup.id,{category:'animals_plants'}),'ko');
  assert.deepEqual(sections.links.map(item=>item.href.split('/')[2]),['select-round','tier-list','mytop9']);
@@ -126,7 +130,9 @@ test('quiz topic fills missing content kinds from the same category and recent t
  const recent=await service.recentTierLists('ko');
  assert.deepEqual(recent.map(item=>item.href),[26,25,24,23].map(n=>'/ko/tier-list/'+uuid(n)));
  const markup=new JSDOM(block(recent,'ko','recent-tier-views')).window.document;
- assert.equal(markup.querySelector('[data-count="4"]').querySelectorAll('li img').length,4);
+ assert.equal(markup.querySelectorAll('[data-count="4"] .tier-card-preview--ranked').length,4);
+ assert.equal(markup.querySelectorAll('[data-tier="S"]').length,4);
+ assert.equal(JSON.parse(markup.querySelector('[data-tier-preview]').dataset.tierPreview).tierPreview[0].candidates[0].name,'Example');
 });
 test('route serves crawlable XML and JSON; invalid IDs and private content never yield discovery links',async t=>{
  const f=fixture({worldcups:[worldcup(1),worldcup(2)],quizzes:[quiz(11,uuid(1))],tier_lists:[],top_nine_public_boards:[]});

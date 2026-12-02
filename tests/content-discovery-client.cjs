@@ -17,7 +17,7 @@ test('client reuses initial links; SPA navigation only fetches public discovery 
  const source=fs.readFileSync('src/components/ContentDiscoveryLinks.js','utf8');
  const code=babel.transformSync(source,{babelrc:false,configFile:false,presets:[['@babel/preset-env',{targets:{node:'current'}}],['@babel/preset-react',{runtime:'automatic'}]]}).code;
  const mod={exports:{}};
- new Function('require','module','exports',code)(name=>name==='react-router-dom'?{useLocation:()=>location,Link:({to,children,className})=>React.createElement('a',{href:to,className},children)}:name.endsWith('.css')?{}:name.startsWith('.')?require(path.resolve('src/components',name)):require(name),mod,mod.exports);
+ new Function('require','module','exports',code)(name=>name==='react-router-dom'?{useLocation:()=>location,Link:({to,children,className})=>React.createElement('a',{href:to,className},children)}:name==='./tierList/TierCardPreview'?()=>null:name.endsWith('.css')?{}:name.startsWith('.')?require(path.resolve('src/components',name)):require(name),mod,mod.exports);
  const root=createRoot(document.getElementById('root'));
  const render=()=>act(async()=>root.render(React.createElement(mod.exports.ContentDiscoveryProvider,null,
   React.createElement(mod.exports.RecentWorldcupLinks),

@@ -5,6 +5,7 @@ import detailCopy from '../seo/detailCopy.json';
 import recentCopy from '../seo/recentWorldcupsCopy.json';
 import recentTierCopy from '../seo/recentTierListsCopy.json';
 import resultCopy from '../seo/resultDiscoveryCopy.json';
+import TierCardPreview from './tierList/TierCardPreview';
 import './recommendations/recommendations.css';
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
@@ -29,9 +30,13 @@ function recentWorldcupLinks(links) {
   return validLinks(links).filter(item => detailPath.exec(item.href)?.[2] === 'select-round').slice(0, 4);
 }
 function readLinks(selector) {
-  return [...document.querySelectorAll(selector)].map(a => ({
-    href: a.getAttribute('href'), label: a.textContent, image: a.dataset.preview,
-  }));
+  return [...document.querySelectorAll(selector)].map(a => {
+    let tierPreview;
+    if (a.dataset.tierPreview) {
+      try { tierPreview = JSON.parse(a.dataset.tierPreview); } catch { /* Use the cover. */ }
+    }
+    return { href: a.getAttribute('href'), label: a.querySelector('.discovery-card-title')?.textContent || a.textContent, image: a.dataset.preview, tierPreview };
+  });
 }
 // Capture server-rendered links before React takes over. Direct visits need
 // no API call, and in-app navigation fetches both sections together.
@@ -110,12 +115,14 @@ function DiscoveryCards({ heading, links, section, lang }) {
     <h2>{heading}</h2>
     <ul className="discovery-card-grid" data-count={cards.length}>{cards.map(item => <li key={item.href}>
       <Link className="discovery-card" to={item.href}>
-        <img className="discovery-card-image" src={typeof item.image==='string' && /^https?:\/\//i.test(item.image) ? item.image : '/default-thumb.png'} alt="" loading="lazy" decoding="async"
+        {section==='recent-tier-views' && item.tierPreview?.hasTierPreview
+          ? <TierCardPreview item={item.tierPreview}/>
+          : <img className="discovery-card-image" src={typeof item.image==='string' && /^https?:\/\//i.test(item.image) ? item.image : '/default-thumb.png'} alt="" loading="lazy" decoding="async"
           onError={event => {
             const image = event.currentTarget;
             if (image.getAttribute('src') !== '/default-thumb.png') image.src = '/default-thumb.png';
-          }}/>
-        <span>{item.label}</span>
+          }}/>}
+        <span className="discovery-card-title">{item.label}</span>
       </Link>
     </li>)}</ul>
   </section>;
