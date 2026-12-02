@@ -19,6 +19,24 @@ const introCopy = require('./worldcupIntroCopy.json');
 const resultCopy = require('./resultDiscoveryCopy.json');
 const viewCopy = require('./worldcupViewSeoCopy.json');
 function cleanText(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
+const descriptionScripts = {
+ ko: /\p{Script=Hangul}/u,
+ ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
+ zh: /\p{Script=Han}/u,
+ ru: /\p{Script=Cyrillic}/u,
+ ar: /\p{Script=Arabic}/u,
+ th: /\p{Script=Thai}/u,
+ hi: /\p{Script=Devanagari}/u,
+ bn: /\p{Script=Bengali}/u,
+};
+function resultSavedDescription(cup, lang, original, descriptions) {
+ const script = descriptionScripts[lang];
+ const values = [descriptions[lang]];
+ if (lang === original || (!original && script)) values.push(cup.description, cup.desc);
+ return values.map(value => typeof value === 'string'
+  ? value.split(/\r\n?|\n/).map(cleanText).filter(Boolean).join('\n') : '')
+  .find(value => value && (!script || script.test(value))) || '';
+}
 function translationMap(value) {
  if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return {}; } }
  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -28,15 +46,17 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
  const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
  const original = String(cup.original_language || '').toLowerCase().split(/[-_]/)[0];
  const descriptions = translationMap(cup.description_translations);
- const saved = (lang === original ? [cup.description, descriptions[lang], cup.desc] : [descriptions[lang], cup.description, descriptions.en, cup.desc]).map(cleanText).find(Boolean) || ''; 
+ const saved = view === 'result'
+  ? resultSavedDescription(cup,lang,original,descriptions)
+  : (lang === original ? [cup.description, descriptions[lang], cup.desc] : [descriptions[lang], cup.description, descriptions.en, cup.desc]).map(cleanText).find(Boolean) || '';
  // Old create/edit forms saved this exact candidate-list fallback as the description.
  // Recognize that format without overwriting the stored text.
  const legacyDescription = cleanText(candidateDescription(cup));
  const candidates = candidatesOf(cup);
  const originalNames = new Set(candidates.map(c => cleanText(c?.name || c?.title)).filter(Boolean));
- const listed = saved.split(/[;,]/).map(cleanText).filter(Boolean);
+ const listed = saved.split(/[;,\n]/).map(cleanText).filter(Boolean);
  const isCandidateList = view === 'result' && listed.length > 1 && listed.every(name => originalNames.has(name));
- if (saved && saved !== legacyDescription && !isCandidateList) return saved;
+ if (saved && cleanText(saved) !== legacyDescription && !isCandidateList) return saved;
  const titles = translationMap(cup.title_translations);
  const title = cleanText((lang === original ? cup.title : titles[lang]) || cup.title || titles.en || 'OnePickGame');
  const names = [];

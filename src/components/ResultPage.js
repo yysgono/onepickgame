@@ -636,7 +636,7 @@ title={
 
 }
 
-  description={translatedDescription}
+  description={translatedDescription.replace(/\s+/g, " ").trim()}
 
   image={
 

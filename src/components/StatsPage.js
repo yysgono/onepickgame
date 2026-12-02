@@ -1381,7 +1381,17 @@ const top3 = useMemo(() => {
     {displayCupTitle}
 
   </div>
-  {resultDescription && <p style={{ maxWidth: 620, margin: "12px auto 0", color: "#526077", lineHeight: 1.55 }}>{resultDescription}</p>}
+  {resultDescription && <p className="worldcup-result-description" style={{
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    overflow: "hidden",
+    whiteSpace: "pre-line",
+    overflowWrap: "anywhere",
+    margin: "12px 0 0",
+    color: "#526077",
+    lineHeight: 1.55,
+  }}>{resultDescription}</p>}
 
   <button
 
