@@ -448,7 +448,7 @@ if (mounted) {
                 "tier_lists"
               )
               .select(
-                "id, user_id, guest_id, guest_nickname, title, title_translations, description, description_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates"
+                "id, user_id, guest_id, guest_nickname, title, title_translations, original_language, description, description_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates"
               ).is("deleted_at", null)
               .eq(
                 "id",
@@ -1077,6 +1077,7 @@ const canManage =
 
               source_worldcup_id: tierList.source_worldcup_id || null,
               title_translations: tierList.title_translations || {},
+              original_language: tierList.original_language || null,
               title:
                 tierList.title,
               description: tierList.description || "",
@@ -1173,8 +1174,8 @@ const canManage =
             title: tierList.title,
             description: tierList.description || "",
             description_translations: tierList.description_translations || {},
-            title_translations:
-  tierList.title_translations || {},
+            title_translations: tierList.title_translations || {},
+            original_language: tierList.original_language || null,
             source_worldcup_id:
               tierList.source_worldcup_id || null,
             category: tierList.category || "other",

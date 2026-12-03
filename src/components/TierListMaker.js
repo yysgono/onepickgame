@@ -20,6 +20,7 @@ import tierUiCopy from "../seo/tierUiCopy.json";
 import NavigationLink from "./NavigationLink";
 import { moveTierItem, tierDropPosition } from "../utils/tierItemOrder";
 import contentDescription from "../seo/contentDescription";
+import tierDetailSeo from "../seo/tierDetailSeo";
 import descriptionEditorCopy from "../seo/tierDescriptionEditorCopy.json";
 import { resolveOriginalContentLanguage, originalTitleLabel } from "../utils/originalContentLanguage";
 import { TierTagEditor, normalizeTags } from "./TierTagTools";
@@ -2334,9 +2335,7 @@ const sourceCandidates =
           ? `${payload.title || text.newTierList}`
           : payload.tier_labels?._customPublicTitle || payload.title || text.newTierList
       );
-      const hydratedTitleTranslations = readTranslationMap(
-        payload?.title_translations || payload?.tier_labels?._titleTranslations
-      );
+      const hydratedTitleTranslations = tierDetailSeo.getTierTitleTranslations(payload);
       setTitleTranslations(hydratedTitleTranslations);
       setTitleTranslationLanguages(
         Object.keys(hydratedTitleTranslations).filter((code) =>
@@ -2425,7 +2424,7 @@ const sourceCandidates =
         const { data, error } = await supabase
           .from("tier_lists")
           .select(
-            "id, user_id, guest_nickname, title, title_translations, description, description_translations, source_worldcup_id, category, tier_labels, tiers, candidates"
+            "id, user_id, guest_nickname, title, title_translations, original_language, description, description_translations, source_worldcup_id, category, tier_labels, tiers, candidates"
           ).is("deleted_at", null)
           .eq("id", targetId)
           .single();
@@ -3594,9 +3593,7 @@ const handleDragEndItem =
         const cleanTitleTranslations = Object.fromEntries(
           Object.entries(isPresetEntry ? {} : titleTranslations || {})
             .map(([code, value]) => [code, String(value || "").trim()])
-            .filter(([code, value]) =>
-              value && TITLE_TRANSLATION_LANGUAGES.some((item) => item.code === code)
-            )
+            .filter(([, value]) => value)
         );
 
 
@@ -3926,6 +3923,7 @@ if (editingTierListId) {
             editPassword,
           p_title:
             cleanTitle,
+          p_title_translations: cleanTitleTranslations,
           p_category:
             selectedCategory,
           p_tier_labels:
@@ -4003,6 +4001,7 @@ if (editingTierListId) {
           cleanNickname,
         p_password: guestPassword,
         p_title: cleanTitle,
+        p_title_translations: cleanTitleTranslations,
         p_source_worldcup_id:
           sourceWorldcupId || null,
         p_category:

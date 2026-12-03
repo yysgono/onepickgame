@@ -19,14 +19,17 @@ const short = (value, length) => {
 };
 const normalizeLanguage = value => String(value || '').toLowerCase().split(/[-_]/)[0];
 function metadata(tier) { return map(tier?.tier_labels); }
-function titleTranslations(tier) {
-  return Object.assign({}, map(metadata(tier)._titleTranslations), map(tier?.title_translations));
+function getTierTitleTranslations(tier) {
+  const filled = value => Object.fromEntries(
+    Object.entries(map(value)).filter(([, title]) => typeof title === 'string' && title.trim())
+  );
+  return Object.assign({}, filled(metadata(tier)._titleTranslations), filled(tier?.title_translations));
 }
 function getTierListTitle(tier, language, fallback = 'Tier List') {
   const lang = normalizeLanguage(language);
   const meta = metadata(tier);
   const original = normalizeLanguage(meta._originalLanguage || tier?.original_language);
-  const translations = titleTranslations(tier);
+  const translations = getTierTitleTranslations(tier);
   if (lang === original) return text(tier?.title) || text(translations[lang]) || fallback;
   return text(translations[lang]) || text(tier?.title) || text(translations.en) || fallback;
 }
@@ -42,7 +45,7 @@ function getTierPublicTitle(tier, language, nickname='', fallback='Tier List') {
  if(customTitle)return getTierListTitle(Object.assign({},tier,{title:customTitle}),language,fallback);
  if(!tier?.source_worldcup_id&&!text(metadata(tier)._sourcePresetName))return getTierListTitle(tier,language,fallback);
  const author=text(nickname)||text(tier?.guest_nickname)||(tier?.user_id?copy.unknownAuthor:copy.guestAuthor);
- const lang=normalizeLanguage(language),meta=metadata(tier),translations=titleTranslations(tier);
+ const lang=normalizeLanguage(language),meta=metadata(tier),translations=getTierTitleTranslations(tier);
  const original=normalizeLanguage(meta._originalLanguage||tier?.original_language);
  let base=getTierListTitle(tier,language,fallback);
  // A saved title or its explicit translation belongs to this work, not the source preset.
@@ -62,7 +65,7 @@ function getTierListDetailLanguages(tier, language) {
   const meta = metadata(tier);
   const fields = tierDescriptionFields(Object.assign({}, tier, { tier_labels: meta }));
   return [...new Set([normalizeLanguage(language), normalizeLanguage(meta._originalLanguage || tier?.original_language),
-    ...Object.entries(titleTranslations(tier)).filter(([, value]) => text(value)).map(([key]) => normalizeLanguage(key)),
+    ...Object.keys(getTierTitleTranslations(tier)).map(normalizeLanguage),
     ...Object.entries(map(fields.description_translations)).filter(([, value]) => text(value)).map(([key]) => normalizeLanguage(key))])]
     .filter(lang => Object.prototype.hasOwnProperty.call(COPY, lang));
 }
@@ -129,4 +132,4 @@ function getTierListDetailSeo(tier, language, nickname = '') {
   description = short(description, 400);
   return { lang, name, title, description, author, languages: getTierListDetailLanguages(tier, lang) };
 }
-module.exports = { getTierListDetailSeo, getTierListTitle, getTierListDetailLanguages, getTierPublicTitle, getTierPresetName };
+module.exports = { getTierListDetailSeo, getTierListTitle, getTierListDetailLanguages, getTierPublicTitle, getTierPresetName, getTierTitleTranslations };
