@@ -81,15 +81,7 @@ async function exportCardPNG(slots,title,names,frameCache) {
   if(names&&candidate){
    ctx.fillStyle='#28203a';
    ctx.font='bold 25px sans-serif';
-   if(candidate.labelPosition){
-    const label=captionPlacement(index,candidate.labelPosition,true);
-    const width=photoSize*label.width/100;
-    const cx=x+photoSize*label.x/100,cy=y+rowHeight*label.y/100;
-    ctx.fillStyle='rgba(18,14,26,.9)';
-    ctx.fillRect(cx-width/2,cy-18,width,36);
-    ctx.fillStyle='#fff';
-    ctx.fillText(fit(ctx,candidate.name,width-12),cx,cy);
-   }else ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
+   ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
   }
  }
  ctx.fillStyle='#5c229f';
@@ -121,9 +113,12 @@ export async function exportPNG(slots,title,names,frameCache={},design='classic'
    const img=await loadMedia(frame);
    ctx.drawImage(img,...collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,i,c.zoom,c.x,c.y),x,y,w,h);
    if(names){
-    const label=captionPlacement(i,c.labelPosition,false);
-    const cx=x+w*label.x/100,cy=y+h*label.y/100,labelWidth=w*label.width/100;
-    ctx.font='bold 22px sans-serif';const name=fit(ctx,c.name,labelWidth-10);
+    const label=captionPlacement(i,c.labelPosition,18/h*100);
+    const cx=x+w*label.x/100,cy=y+h*label.y/100,maxWidth=w*label.width/100;
+    ctx.font='bold 22px sans-serif';
+    const textWidth=ctx.measureText(c.name).width;
+    const name=textWidth<=maxWidth-16?c.name:fit(ctx,c.name,maxWidth-16-ctx.measureText('…').width)+'…';
+    const labelWidth=Math.min(maxWidth,ctx.measureText(name).width+16);
     ctx.fillStyle='rgba(18,14,26,.72)';ctx.fillRect(cx-labelWidth/2,cy-18,labelWidth,36);
     ctx.fillStyle='#fff';ctx.fillText(name,cx,cy+8);
    }

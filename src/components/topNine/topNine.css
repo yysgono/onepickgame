@@ -513,25 +513,6 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
   text-align: center;
 }
 
-.tn-card-caption .tn-name,
-.top-nine .tn-card-caption .tn-name-input:not([type=range]):not([type=checkbox]) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  padding: 3px 4px;
-  font-size: clamp(11px, 2.8cqw, 17px);
-  font-weight: 700;
-  line-height: 1.45;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.top-nine .tn-card-caption .tn-name-input:not([type=range]):not([type=checkbox]) {
-  border-radius: 6px;
-}
-
 .tn-mini-grid.tn-mini-cards {
   gap: 3px;
   padding: 3px;
@@ -592,23 +573,35 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 .top-nine .tn-candidate-caption {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
+  margin-inline: auto;
   border-radius: 4px;
+  font-size: clamp(10px, 2.1cqw, 15px);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .top-nine .tn-caption-floated {
   position: absolute;
   z-index: 3;
+  margin: 0;
   transform: translate(-50%, -50%);
   background: #120e1ae6;
   color: #fff;
 }
 
+.tn-caption-field {
+  position: relative;
+  min-width: 0;
+}
+
 .top-nine .tn-candidate-caption .tn-name,
-.top-nine .tn-candidate-caption input.tn-name-input {
+.top-nine .tn-candidate-caption input.tn-name-input,
+.tn-caption-sizer {
   display: block;
-  flex: 1;
-  width: 100%;
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -617,13 +610,28 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
   background: transparent;
   box-shadow: none;
   color: inherit;
-  font-size: clamp(10px, 2.1cqw, 15px);
-  font-weight: 700;
-  line-height: 1.3;
+  font: inherit;
   text-align: center;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.top-nine .tn-candidate-caption .tn-name,
+.top-nine .tn-candidate-caption input.tn-name-input {
+  white-space: nowrap;
+}
+
+.tn-caption-sizer {
+  min-width: calc(2ch + 8px);
+  visibility: hidden;
+  white-space: pre;
+}
+
+.top-nine .tn-candidate-caption input.tn-name-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .top-nine .tn-candidate-caption input.tn-name-input:focus {
@@ -634,6 +642,8 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 }
 
 .top-nine .tn-candidate-caption > .tn-caption-move {
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
   width: 21px;
   min-height: 23px;

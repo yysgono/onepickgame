@@ -306,6 +306,17 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    setStage('pick');
   },true);
  }
+ function changeDesign(nextDesign){
+  if(nextDesign===design)return;
+  setDesign(nextDesign);
+  if(names)setNames(true);
+  setSlots(previous=>previous.map(candidate=>{
+   if(!candidate?.labelPosition)return candidate;
+   const next={...candidate};
+   delete next.labelPosition;
+   return next;
+  }));
+ }
  function updateCaption(index,update){
   setSlots(previous=>previous.map((item,i)=>i===index&&item?{...item,...update}:item));
  }
@@ -413,7 +424,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  <div className={`tn-editor ${stage==='preview'?'tn-preview':''}`}>
  <section className={`tn-board-panel ${dropCell!==null?'tn-drop-active':''}`} aria-label={t.nav} onDragOver={showEditor?boardDragOver:undefined} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDropCell(null);}} onDrop={event=>{if(!showEditor)return;event.preventDefault();setDropCell(null);if(!busy&&event.dataTransfer?.files?.length)ingestFiles(event.dataTransfer.files);}}>
  {stage==='preview'&&!publicId&&title&&<h2 className="tn-result-title">{displayTitle}</h2>}
- {showEditor&&<DesignOptions lang={lang} design={design} disabled={busy} onChange={setDesign}/> }
+ {showEditor&&<DesignOptions lang={lang} design={design} disabled={busy} onChange={changeDesign}/> }
  {showEditor&&cardDesign&&title.trim()&&<h2 className="tn-card-title">{displayTitle}</h2>}
  <div className={`tn-grid ${cardDesign?'tn-card-grid':'tn-collage'}`} dir="ltr">{slots.map((c,i)=>{
  const videoId=stage==='preview'?youtubeThumbnailVideoId(c?.src):'';
@@ -434,7 +445,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  </div>})}{!cardDesign&&<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg>}</div>
  {showEditor?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
  {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}
- <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label></div><p className="tn-caption-help">{t.editNameHelp}</p>
+ <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label></div><p className="tn-caption-help">{t.editNameHelp}{!cardDesign&&t.moveNameHelp}</p>
  </>:<p className="tn-credit">OnePickGame.com</p>}
  {showEditor&&<div className="tn-actions tn-sticky tn-board-complete"><strong aria-live="polite">{count} / 9</strong><PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} design={design} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/></div>}
  </section>
