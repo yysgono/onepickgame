@@ -297,7 +297,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
     finally{clearTimeout(timeout);}
    }
    if(!current())return;
-   const item={...(existing||candidate),name:name&&name!=='YouTube · '+videoId?name:'YouTube'};
+   const item={...(existing||candidate),addedFromYoutube:true,name:name&&name!=='YouTube · '+videoId?name:'YouTube'};
    setCandidates(old=>insertUploadedCandidates(old.filter(entry=>entry.id!==item.id),[item],slots));
    setSlots(old=>placeCandidate(old.map(entry=>entry?.id===item.id&&entry.name===existing?.name?{...entry,name:item.name}:entry),item));
    poolWasReset.current=false;
@@ -402,6 +402,9 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const visibleCandidates=candidates.filter(c=>candidateMatches(c,candidateQuery)).sort((a,b)=>{
   const aSelected=selectedIds.has(a.id),bSelected=selectedIds.has(b.id);
   if(aSelected||bSelected)return Number(bSelected)-Number(aSelected);
+  const aYoutube=Boolean(a.addedFromYoutube)||/^youtube:[A-Za-z0-9_-]{11}:manual$/.test(a.id);
+  const bYoutube=Boolean(b.addedFromYoutube)||/^youtube:[A-Za-z0-9_-]{11}:manual$/.test(b.id);
+  if(aYoutube||bYoutube)return Number(bYoutube)-Number(aYoutube);
   return candidateNameOrder.compare(a.name,b.name);
  });
  const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all');
