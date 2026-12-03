@@ -15,6 +15,7 @@ import {createPortal} from 'react-dom';
 import {CandidateImageHover,useCandidateImageHover} from './CandidateImageHover';
 import {publicCandidateMedia,youtubeThumbnailVideoId} from '../utils/worldcupCandidateMedia';
 import collageLayout from './topNine/collageLayout.js';
+import CandidateCaption from './topNine/CandidateCaption';
 import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
 import {createShortLink} from './topNine/shortLinks';
@@ -39,7 +40,7 @@ import {templateTitle} from '../utils/templateTitles';
 import copy from './topNine/copy.json';
 import PublicBoards,{PublishBoard,DeleteBoard,PublicBoardPreview} from './topNine/PublicBoards';
 import {categorySourcePage,listTemplates,sourcePage,searchSources,loadSource} from './topNine/api';
-import {insertUploadedCandidates,normalizeCandidates,candidateMatches,toggleCandidate,placeCandidate,clearSlot,swapSlots,normalizeZoom,readShared,safeMedia,cropRect,normalizeBoardDesign} from './topNine/core';
+import {insertUploadedCandidates,normalizeCandidates,candidateMatches,toggleCandidate,placeCandidate,clearSlot,swapSlots,normalizeZoom,normalizeCaptionPosition,readShared,safeMedia,cropRect,normalizeBoardDesign} from './topNine/core';
 import {importFile,mediaFrame,exportPNG,downloadBlob,isVideo} from './topNine/media';
 import {draftStore} from './topNine/draft';
 import './topNine/topNine.css';
@@ -53,7 +54,8 @@ function restoreCandidateMedia(candidate){
 function Photo({candidate}){const [bad,setBad]=useState(false);return bad?<span className="tn-missing">◇</span>:isVideo(candidate.src)?<video src={candidate.src} draggable={false} muted playsInline preload="metadata" onError={()=>setBad(true)}/>:<img src={candidate.src} draggable={false} alt="" loading="lazy" decoding="async" onError={()=>setBad(true)}/>;}
 function CropPhoto({candidate,frame,index,cardDesign=false}) {
  const ref=useRef();
- useEffect(()=>{let live=true;if(!frame)return;const img=new Image();img.onload=()=>{if(!live||!ref.current)return;const ctx=ref.current.getContext('2d');const {width,height}=collageLayout.layouts[index];const w=ref.current.width=600,h=ref.current.height=(cardDesign?600:Math.round(600*height/width));ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,...(cardDesign?cropRect(img.naturalWidth,img.naturalHeight,candidate.zoom,candidate.x,candidate.y):collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,index,candidate.zoom,candidate.x,candidate.y)),0,0,w,h);};img.src=frame;return()=>{live=false;};},[candidate,frame,index,cardDesign]);
+ const {zoom,x,y}=candidate;
+ useEffect(()=>{let live=true;if(!frame)return;const img=new Image();img.onload=()=>{if(!live||!ref.current)return;const ctx=ref.current.getContext('2d');const {width,height}=collageLayout.layouts[index];const w=ref.current.width=600,h=ref.current.height=(cardDesign?600:Math.round(600*height/width));ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,...(cardDesign?cropRect(img.naturalWidth,img.naturalHeight,zoom,x,y):collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,index,zoom,x,y)),0,0,w,h);};img.src=frame;return()=>{live=false;};},[zoom,x,y,frame,index,cardDesign]);
  return <canvas ref={ref} draggable={false} width="400" height="400" role="img" aria-label={candidate.name}/>;
 }
 function BoardVideo({video,closeLabel,onClose}) {
@@ -81,7 +83,7 @@ function YoutubeCandidateForm({lang,disabled,onAdd}) {
   if(disabled)return;
   const src=publicCandidateMedia(link.trim()),videoId=youtubeThumbnailVideoId(src);
   if(!videoId){setInvalid(true);return;}
-  onAdd({id:'youtube:'+videoId+':manual',name:'YouTube · '+videoId,src,zoom:1,x:50,y:50});
+  onAdd({id:'youtube:'+videoId+':manual',src,zoom:1,x:50,y:50},videoId);
   setLink('');
   setInvalid(false);
  }
@@ -278,15 +280,34 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  }
  function slotDrop(event,index){document.body.classList.remove('tn-internal-drag');setDropCell(null);event.preventDefault();event.stopPropagation();if(busy||!['home','pick'].includes(stage))return;if(event.dataTransfer?.files?.length){dragItem.current=null;ingestFiles(event.dataTransfer.files,index);return;}const item=dragItem.current;dragItem.current=null;if(!item)return;if(item.kind==='slot')setSlots(old=>swapSlots(old,item.index,index));else setSlots(old=>placeCandidate(old,item.candidate,index));setFocus(index);}
  function poolDrop(event){document.body.classList.remove('tn-internal-drag');event.preventDefault();event.stopPropagation();if(busy)return;if(event.dataTransfer?.files?.length){dragItem.current=null;ingestFiles(event.dataTransfer.files,null,false);return;}const item=dragItem.current;dragItem.current=null;if(item?.kind==='slot'){const candidate=slots[item.index];if(candidate)setCandidates(old=>old.some(c=>c.id===candidate.id)?old:[...old,candidate]);setSlots(old=>clearSlot(old,item.index));setFocus(null);}}
- function addYoutubeCandidate(candidate){
-  const existing=candidates.find(item=>item.src===candidate.src);
-  const item=existing||candidate;
-  setCandidates(old=>insertUploadedCandidates(old.filter(entry=>entry.id!==item.id),[item],slots));
-  setSlots(old=>placeCandidate(old,item));
-  poolWasReset.current=false;
-  setCandidateQuery('');
-  setLimit(CANDIDATE_PAGE_SIZE);
-  setStage('pick');
+ function addYoutubeCandidate(candidate,videoId){
+  work(async current=>{
+   const existing=candidates.find(item=>item.src===candidate.src);
+   let name=existing?.name;
+   if(!name||name==='YouTube · '+videoId||name==='YouTube'){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8500);
+    try{
+     const response=await fetch('/api/top-nine/youtube-title?videoId='+encodeURIComponent(videoId),{signal:controller.signal});
+     if(response.ok){
+      const data=await response.json();
+      if(typeof data.title==='string'&&data.title.trim())name=data.title.trim().slice(0,150);
+     }
+    }catch{/* Leave the caption editable if YouTube cannot provide a title. */}
+    finally{clearTimeout(timeout);}
+   }
+   if(!current())return;
+   const item={...(existing||candidate),name:name&&name!=='YouTube · '+videoId?name:'YouTube'};
+   setCandidates(old=>insertUploadedCandidates(old.filter(entry=>entry.id!==item.id),[item],slots));
+   setSlots(old=>placeCandidate(old.map(entry=>entry?.id===item.id&&entry.name===existing?.name?{...entry,name:item.name}:entry),item));
+   poolWasReset.current=false;
+   setCandidateQuery('');
+   setLimit(CANDIDATE_PAGE_SIZE);
+   setStage('pick');
+  },true);
+ }
+ function updateCaption(index,update){
+  setSlots(previous=>previous.map((item,i)=>i===index&&item?{...item,...update}:item));
  }
  function adjust(key,value){setSlots(old=>old.map((c,i)=>i===focus&&c?{...c,[key]:Number(value)}:c));}
  function startGame(){if(candidates.length<9)return;if(count&&!window.confirm(t.confirmReset))return;setSlots(blank());setFocus(null);setHistory([]);setGame(createGame(candidates,gameCount));setStage('game');}
@@ -405,7 +426,11 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {videoId&&<button type="button" className="tn-play-video" aria-label={`YouTube · ${c.name||i+1}`} onClick={()=>{photoHover.hide();setPreviewVideo({id:videoId,label:c.name||'YouTube'});}}>▶</button>}
  {c&&frames[c.src]?.error&&<button className="tn-retry" onClick={()=>{frameJobs.current.delete(c.src);setFrames(f=>({...f,[c.src]:null}));setFrameRetry(v=>v+1);}}>{t.retry}</button>}
  </CardSection>
- {showNames&&<CardSection {...(cardDesign?{className:"tn-card-caption"}:{})}>{c&&(showEditor?<input className="tn-name-input" type="text" value={c.name||''} maxLength={150} disabled={busy} aria-label={`${t.edit}: ${c.name||i+1}`} title={t.edit} onFocus={()=>setFocus(i)} onChange={event=>{const name=event.target.value;setSlots(previous=>previous.map((item,index)=>index===i?{...item,name}:item));}}/>:<span className="tn-name" title={c.name}>{c.name}</span>)}</CardSection>}
+ {showNames&&(cardDesign||c)&&<CardSection {...(cardDesign?{className:"tn-card-caption"}:{})}>
+ {c&&<CandidateCaption candidate={c} index={i} cards={cardDesign} editing={showEditor} disabled={busy} copy={t}
+ onFocus={()=>setFocus(i)} onName={name=>updateCaption(i,{name})}
+ onMove={position=>updateCaption(i,{labelPosition:normalizeCaptionPosition(position)})}/>}
+ </CardSection>}
  </div>})}{!cardDesign&&<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg>}</div>
  {showEditor?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
  {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}

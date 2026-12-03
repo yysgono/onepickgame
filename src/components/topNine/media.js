@@ -1,3 +1,4 @@
+import {captionPlacement} from './captionPosition';
 import collageLayout from './collageLayout.js';
 import {sanitizeSvg} from "./svgImport";
 import { cropRect, safeMedia } from './core';
@@ -80,7 +81,15 @@ async function exportCardPNG(slots,title,names,frameCache) {
   if(names&&candidate){
    ctx.fillStyle='#28203a';
    ctx.font='bold 25px sans-serif';
-   ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
+   if(candidate.labelPosition){
+    const label=captionPlacement(index,candidate.labelPosition,true);
+    const width=photoSize*label.width/100;
+    const cx=x+photoSize*label.x/100,cy=y+rowHeight*label.y/100;
+    ctx.fillStyle='rgba(18,14,26,.9)';
+    ctx.fillRect(cx-width/2,cy-18,width,36);
+    ctx.fillStyle='#fff';
+    ctx.fillText(fit(ctx,candidate.name,width-12),cx,cy);
+   }else ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
   }
  }
  ctx.fillStyle='#5c229f';
@@ -112,8 +121,9 @@ export async function exportPNG(slots,title,names,frameCache={},design='classic'
    const img=await loadMedia(frame);
    ctx.drawImage(img,...collageLayout.cropForSlot(img.naturalWidth,img.naturalHeight,i,c.zoom,c.x,c.y),x,y,w,h);
    if(names){
-    const cx=pad+tile.caption[0]*scale,cy=top+tile.caption[1]*scale;
-    ctx.font='bold 22px sans-serif';const name=fit(ctx,c.name,w*.8),labelWidth=Math.min(w*.85,ctx.measureText(name).width+20);
+    const label=captionPlacement(i,c.labelPosition,false);
+    const cx=x+w*label.x/100,cy=y+h*label.y/100,labelWidth=w*label.width/100;
+    ctx.font='bold 22px sans-serif';const name=fit(ctx,c.name,labelWidth-10);
     ctx.fillStyle='rgba(18,14,26,.72)';ctx.fillRect(cx-labelWidth/2,cy-18,labelWidth,36);
     ctx.fillStyle='#fff';ctx.fillText(name,cx,cy+8);
    }

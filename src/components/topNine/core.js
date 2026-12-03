@@ -35,9 +35,19 @@ export function cropRect(w,h,zoom=1,x=50,y=50) {
 }
 export function gameBatch(pool,offset) {return pool.length<=27?pool:pool.slice(offset,offset+9);}
 export function gameRequired(pool,batch) {return pool.length<=27?9:Math.min(3,batch.length);}
+export function normalizeCaptionPosition(position) {
+  if (!Number.isFinite(position?.x) || !Number.isFinite(position?.y)) return undefined;
+  const clamp = value => Math.round(Math.min(100, Math.max(0, value)) * 10) / 10;
+  return {
+    x: clamp(position.x),
+    y: clamp(position.y),
+  };
+}
+
 function cleanCandidate(c,local) {
  const src=safeMedia(c?.src,local);if(!src)return null;
- return {id:String(c.id||'').slice(0,160),name:String(c.name||'').slice(0,150),src,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))};
+ const labelPosition=normalizeCaptionPosition(c.labelPosition);
+ return {...(labelPosition?{labelPosition}:{}),id:String(c.id||'').slice(0,160),name:String(c.name||'').slice(0,150),src,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))};
 }
 export function readShared(hash) {
  try {
