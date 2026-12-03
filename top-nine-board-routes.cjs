@@ -3,6 +3,7 @@ const {boardDescription}=require('./src/components/topNine/boardDescription.cjs'
 const {localizedBoardTitle,loadBoardTitleSources}=require('./src/components/topNine/localizedTitle.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {loadSeoTemplate}=require('./seo-template.cjs');
+const {preloadHead,preloadBody}=require('./seo-preload.cjs');
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function publicImage(value){
@@ -16,7 +17,8 @@ function renderBoardHtml(template,origin,lang,board){
  const alternates=Object.keys(COPY).map(language=>'<link data-rh="true" rel="alternate" hreflang="'+language+'" href="'+escape(origin+'/'+language+'/mytop9/'+board.id)+'">').join('');
  const head='<title data-rh="true">'+escape(title)+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="'+(board.unlisted?'noindex,follow':'index,follow')+'"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'"><meta data-rh="true" property="og:type" content="article">'+(image?'<meta data-rh="true" property="og:image" content="'+escape(image)+'">':'');
  const content='<article><h1>'+escape(board.title)+'</h1><p>'+escape(description).replace(/\n/g,'<br>')+'</p><ul>'+slots.map(candidate=>'<li>'+escape(candidate.name)+'</li>').join('')+'</ul><a href="'+origin+'/'+lang+'/mytop9">'+escape(COPY[lang].title)+'</a>'+'</article>';
- return html.replace('</head>',head+'</head>').replace(/(<div\b[^>]*\bid=["']root["'][^>]*>)/i,'$1'+content);
+ const root=/(<div\b[^>]*\bid=["']root["'][^>]*>)(?:\s*<div class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>)?/i;
+ return html.replace('</head>',()=>head+preloadHead()+'</head>').replace(root,(_,opening)=>opening+preloadBody(content,lang));
 }
 module.exports=function(app,supabase,origin){
  app.use(async(req,res,next)=>{
