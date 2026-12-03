@@ -32,14 +32,14 @@ export async function importFile(file) {
  finally{URL.revokeObjectURL(src);}
 }
 const fit=(ctx,text,max)=>{let chars=Array.from(text);while(chars.length&&ctx.measureText(chars.join('')).width>max)chars.pop();return chars.join('');};
-async function exportCardPNG(slots,title,names,frameCache) {
+async function exportCardPNG(slots,title,names,frameCache,showRanks) {
  const canvas=document.createElement('canvas');
  const padding=40, gap=20, photoSize=336, radius=18;
- const top=title?112:36, captionHeight=names?57:0;
+ const top=title?100:30, captionHeight=names?49:0, rowGap=16;
  const rowHeight=photoSize+captionHeight;
- const footerTop=top+3*rowHeight+2*gap+18;
+ const footerTop=top+3*rowHeight+2*rowGap+10;
  canvas.width=padding*2+photoSize*3+gap*2;
- canvas.height=footerTop+62;
+ canvas.height=footerTop+54;
  const ctx=canvas.getContext('2d');
  if(!ctx)throw new Error('CANVAS');
 
@@ -48,11 +48,11 @@ async function exportCardPNG(slots,title,names,frameCache) {
  ctx.textAlign='center';
  ctx.textBaseline='middle';
  ctx.fillStyle='#28203a';
- ctx.font='bold 38px sans-serif';
- if(title)ctx.fillText(fit(ctx,title,canvas.width-2*padding),canvas.width/2,54);
+ ctx.font='bold 42px sans-serif';
+ if(title)ctx.fillText(fit(ctx,title,canvas.width-2*padding),canvas.width/2,48);
 
  for(const [index,candidate] of slots.entries()){
-  const x=padding+index%3*(photoSize+gap), y=top+Math.floor(index/3)*(rowHeight+gap);
+  const x=padding+index%3*(photoSize+gap), y=top+Math.floor(index/3)*(rowHeight+rowGap);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x+radius,y);
@@ -73,34 +73,38 @@ async function exportCardPNG(slots,title,names,frameCache) {
   }
   ctx.restore();
 
-  if(index===4){
-   ctx.strokeStyle='#a175df';
-   ctx.lineWidth=5;
-   ctx.stroke();
+  if(showRanks&&candidate){
+   ctx.fillStyle='#28203a';
+   ctx.beginPath();
+   ctx.arc(x+33,y+33,22,0,2*Math.PI);
+   ctx.fill();
+   ctx.fillStyle='#fff';
+   ctx.font='bold 26px sans-serif';
+   ctx.fillText(String(index+1),x+33,y+33);
   }
   if(names&&candidate){
    ctx.fillStyle='#28203a';
-   ctx.font='bold 25px sans-serif';
+   ctx.font='bold 27px sans-serif';
    ctx.fillText(fit(ctx,candidate.name,photoSize-12),x+photoSize/2,y+photoSize+captionHeight/2);
   }
  }
  ctx.fillStyle='#5c229f';
- ctx.font='bold 25px sans-serif';
- ctx.fillText('OnePickGame.com',canvas.width/2,footerTop+31);
+ ctx.font='bold 27px sans-serif';
+ ctx.fillText('OnePickGame.com',canvas.width/2,footerTop+26);
  return canvasPNG(canvas);
 }
 
 const canvasPNG=canvas=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('EXPORT_FAILED')),'image/png'));
 
-export async function exportPNG(slots,title,names,frameCache={},design='classic') {
+export async function exportPNG(slots,title,names,frameCache={},design='classic',showRanks=false) {
  if(slots.length!==9||!slots.some(Boolean))throw new Error('NINE_REQUIRED');
- if(design==='cards')return exportCardPNG(slots,title,names,frameCache);
- const canvas=document.createElement('canvas'),size=1056,pad=36,top=title?100:36;
- const footerTop=top+size+6,footerHeight=54;
+ if(design==='cards')return exportCardPNG(slots,title,names,frameCache,showRanks);
+ const canvas=document.createElement('canvas'),size=1056,pad=36,top=title?94:32;
+ const footerTop=top+size+6,footerHeight=50;
  canvas.width=1128;canvas.height=footerTop+footerHeight;
  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('CANVAS');
- ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.textAlign='center';ctx.fillStyle='#211638';ctx.font='bold 34px sans-serif';
- if(title)ctx.fillText(fit(ctx,title,1056),564,61);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.textAlign='center';ctx.fillStyle='#211638';ctx.font='bold 37px sans-serif';
+ if(title)ctx.fillText(fit(ctx,title,1056),564,53);
  for(let i=0;i<9;i++) {
   const tile=collageLayout.layouts[i],scale=size/100;
   const x=pad+tile.x*scale,y=top+tile.y*scale,w=tile.width*scale,h=tile.height*scale;
@@ -115,7 +119,7 @@ export async function exportPNG(slots,title,names,frameCache={},design='classic'
    if(names){
     const label=captionPlacement(i,c.labelPosition,18/h*100);
     const cx=x+w*label.x/100,cy=y+h*label.y/100,maxWidth=w*label.width/100;
-    ctx.font='bold 22px sans-serif';
+    ctx.font='bold 24px sans-serif';
     const textWidth=ctx.measureText(c.name).width;
     const name=textWidth<=maxWidth-16?c.name:fit(ctx,c.name,maxWidth-16-ctx.measureText('…').width)+'…';
     const labelWidth=Math.min(maxWidth,ctx.measureText(name).width+16);
@@ -132,7 +136,7 @@ export async function exportPNG(slots,title,names,frameCache={},design='classic'
   ctx.lineTo(pad+to[0]*size/100,top+to[1]*size/100);
  });
  ctx.strokeStyle=collageLayout.boundaryColor;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
- ctx.fillStyle='#f2eaff';ctx.fillRect(0,footerTop,canvas.width,footerHeight);ctx.fillStyle='#5c229f';ctx.font='bold 32px sans-serif';ctx.textBaseline='middle';ctx.fillText('OnePickGame.com',564,footerTop+footerHeight/2);
+ ctx.fillStyle='#f2eaff';ctx.fillRect(0,footerTop,canvas.width,footerHeight);ctx.fillStyle='#5c229f';ctx.font='bold 34px sans-serif';ctx.textBaseline='middle';ctx.fillText('OnePickGame.com',564,footerTop+footerHeight/2);
  return canvasPNG(canvas);
 }
 export function downloadBlob(blob) {const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='onepickgame-my-top-9.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}

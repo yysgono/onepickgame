@@ -665,3 +665,94 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 }
 
 .top-nine .tn-caption-move:active { cursor: grabbing; }
+
+.top-nine .tn-card-grid {
+  row-gap: clamp(6px, 1.2cqw, 12px);
+  padding-block: clamp(6px, 1.2cqw, 12px);
+}
+
+.top-nine .tn-card-caption {
+  min-height: 1.65em;
+  margin-top: 3px;
+}
+
+.top-nine .tn-candidate-caption {
+  font-size: clamp(11px, 2.35cqw, 17px);
+}
+
+.top-nine .tn-card-title,
+.top-nine .tn-result-title {
+  font-size: clamp(23px, 4vw, 32px);
+  margin-block: 8px 12px;
+}
+
+.top-nine .tn-credit {
+  font-size: 18px;
+  margin-top: 9px;
+}
+
+.top-nine .tn-card-rank {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(23px, 6cqw, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #28203a;
+  color: #fff;
+  font-size: clamp(12px, 3.6cqw, 20px);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.tn-caption-help p {
+  margin: 3px 0;
+}
+
+.top-nine .tn-display-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+}
+
+.top-nine .tn-candidate-card > [data-candidate-id] {
+  position: relative;
+  display: block;
+  height: auto;
+  border-radius: 10px 10px 0 0;
+}
+
+.top-nine .tn-candidate-card.is-selected > [data-candidate-id]::before {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #7139ce;
+  color: #fff;
+  font-size: 14px;
+}
+
+.top-nine .tn-candidate-card > input.tn-pool-name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 7px;
+  border: 1px solid #ddd0ef;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.top-nine .tn-candidate-card.is-selected > input.tn-pool-name {
+  background: #f3edff;
+  border-color: #7139ce;
+}

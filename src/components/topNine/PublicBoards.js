@@ -19,8 +19,7 @@ import {isVideo} from './media';
 import {hasBadword} from '../../badwords-multilang';
 // The public RPC stores nine image records. Use one shared static tile for empty positions.
 const emptyTile={id:'tn-empty-cell',name:'',src:'https://www.onepickgame.com/top-nine-empty.png',zoom:1,x:50,y:50};
-export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLocalGuest,label,disabled=false,sourceIds=[],category='',existingId='',autoTitle=false,design='classic'}) {
- const showRanks=false;
+export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLocalGuest,label,disabled=false,sourceIds=[],category='',existingId='',autoTitle=false,design='classic',showRanks=false}) {
  const t=copy[lang]||copy.en,[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(false),[guest,setGuest]=useState(false),[nickname,setNickname]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[editSalt,setEditSalt]=useState('');
  async function saveBoard(auth){
   let uploadJob=null;
@@ -34,7 +33,7 @@ export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLoca
     uploadJob=await beginGuestImageUpload('nine',blobs);
     if(uploadJob)prepared=slots.map(c=>c&&!isShareable(c)?{...c,src:uploadJob.urls[locals.indexOf(c.src)]}:c);
    }else prepared=await prepareMemberSlots(slots);
-   makeShareHash(prepared,title,names,showRanks);
+   makeShareHash(prepared,title,names,showRanks,design);
    const result=await publishWithTitleRetry(supabase,{p_title:authoredTitle(title,auth.nickname),p_custom_title:!autoTitle,p_slots:prepared.map(c=>c??emptyTile),p_names:names,p_show_ranks:showRanks,p_nickname:auth.guest?auth.nickname:null,p_salt:auth.salt||null,p_proof:auth.proof||null,p_source_worldcup_ids:sourceIds,p_category:category,...(design==='cards'||existingId?{p_design:design}:{}),...(existingId?{p_board_id:existingId}:{})});
    if(!result.data)throw Error('PUBLISH_FAILED');
    await completeGuestImageUpload(uploadJob);
