@@ -134,7 +134,7 @@ export default function PlatformHome({language}){
  const current=state.lang===lang?state:null,groups=current?.data?.groups||home.empty(lang).groups;
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <Seo lang={lang} title={homeCopy[lang].title} description={copy.intro}/>
-  <header className="platform-hero"><nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
+  <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p><nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>
   {groups.map((group,index)=><section key={group.kind} className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
