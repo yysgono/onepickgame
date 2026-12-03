@@ -1,0 +1,29 @@
+.worldcup-category-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 16px;
+  color: #34235b;
+  font-weight: 600;
+}
+
+.worldcup-category-spinner {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 3px solid #e7dafa;
+  border-top-color: #7139ce;
+  border-radius: 50%;
+  animation: worldcup-category-spin .8s linear infinite;
+}
+
+@keyframes worldcup-category-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldcup-category-spinner { animation: none; }
+}

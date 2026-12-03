@@ -2,6 +2,7 @@ import {localizeExtraUi} from "../utils/newLanguageUi";
 import { useAdsAllowed } from "../ads/AdExclusionProvider";
 import NavigationLink from "./NavigationLink";
 import useWorldcupCategoryPages from "../hooks/useWorldcupCategoryPages";
+import "./CategoryPage.css";
 // src/components/CategoryPage.js
 
 
@@ -2581,7 +2582,12 @@ const smallButtonStyle = {
 
 
 
-      {categoryPages.loading && <p role="status" style={{ textAlign: "center", padding: 16 }}>{t("loading", { defaultValue: "Loading..." })}</p>}
+      {categoryPages.loading && cups.length === 0 && (
+        <div className="worldcup-category-loading" role="status">
+          <span className="worldcup-category-spinner" aria-hidden="true" />
+          <span>{t("loading", { defaultValue: "Loading..." })}</span>
+        </div>
+      )}
       {categoryPages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
         <p>{t("error_loading", { defaultValue: "Could not load games. Please try again." })}</p>
         <button type="button" onClick={categoryPages.retry} disabled={categoryPages.loading}>{t("retry", { defaultValue: "Retry" })}</button>
@@ -2663,7 +2669,7 @@ const smallButtonStyle = {
 
 
 
-      ) : (
+      ) : cups.length > 0 && (
 
 
 
