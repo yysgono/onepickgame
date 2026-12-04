@@ -782,3 +782,11 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion: reduce) {
   .tn-public-spinner { animation: none; }
 }
+
+.tn-template-mode-help {
+  margin: 0;
+  color: #51435f;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.tn-template-direct + .tn-template-mode-help { margin-top: 10px; }

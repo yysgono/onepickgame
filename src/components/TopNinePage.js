@@ -20,7 +20,7 @@ import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
 import {createShortLink} from './topNine/shortLinks';
 import {createPrivateCompletionTracker} from './topNine/privateCompletions';
-import {templatePageTitle,templatePageIntro} from './topNine/templateIntro';
+import {templatePageTitle,templatePageIntro,templateChoiceGuide} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
 import {supabase} from '../utils/supabaseClient';
 import {boardDescription} from './topNine/boardDescription';
@@ -422,6 +422,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   return candidateNameOrder.compare(a.name,b.name);
  });
  const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all');
+ const templateGuide=templateChoiceGuide(templateSource,lang);
  const showNames=stage==='preview'?(previewNames??names):names;
  const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
  const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
@@ -430,7 +431,17 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
  <Seo title={`${publicId?displayTitle:templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title} | One Pick Game`} description={publicId?publicDescription.replace(/\n/g,' '):templateSource?templatePageIntro(templateSource,lang):activeCategory==='all'?t.subtitle:categoryLabel+': '+t.subtitle} lang={lang} slug={publicId?'mytop9/'+publicId:templateSource?'mytop9/templates/'+templateSource.id:'mytop9'+(activeCategory==='all'?'':'?category='+activeCategory)} indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
  {!publicId&&<header className="tn-heading"><div className="tn-hero-icon"><TopNineIcon size={52}/></div><h1>{templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title}</h1><p>{(templateSource?[templatePageIntro(templateSource,lang)]:(t.introLines||[t.subtitle])).map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p><ContentLanguageSelect /></header>}
- {templateSource&&stage==='pick'&&<div className="tn-template-modes"><button type="button" className="tn-template-direct" disabled={busy} onClick={()=>beginTemplateMode('direct')}>{lang==='ko'?'직접 고르기':t.direct}</button><div className="tn-template-game"><button type="button" className="tn-template-play" disabled={busy||normalizeCandidates(templateSource.data).length<9} onClick={()=>beginTemplateMode('game')}>{lang==='ko'?'게임으로 고르기':t.game}</button><GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={normalizeCandidates(templateSource.data).length} disabled={busy}/></div></div>}
+ {templateSource&&stage==='pick'&&<div className="tn-template-modes">
+  <div>
+   <button type="button" className="tn-template-direct" disabled={busy} aria-describedby={templateGuide?'tn-template-direct-help':undefined} onClick={()=>beginTemplateMode('direct')}>{templateGuide?.direct.label||(lang==='ko'?'직접 고르기':t.direct)}</button>
+   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-direct-help">{templateGuide.direct.description}</p>}
+  </div>
+  <div className="tn-template-game">
+   <button type="button" className="tn-template-play" disabled={busy||normalizeCandidates(templateSource.data).length<9} aria-describedby={templateGuide?'tn-template-game-help':undefined} onClick={()=>beginTemplateMode('game')}>{templateGuide?.game.label||(lang==='ko'?'게임으로 고르기':t.game)}</button>
+   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-game-help">{templateGuide.game.description}</p>}
+   <GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={normalizeCandidates(templateSource.data).length} disabled={busy}/>
+  </div>
+ </div>}
  <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.svg" multiple hidden onChange={upload}/>
  {message&&<div role="alert" className="tn-message"><p>{message}</p></div>}
  {draftError&&<p role="status" className="tn-message">{t.draftError}</p>}

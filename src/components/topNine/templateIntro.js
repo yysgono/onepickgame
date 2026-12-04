@@ -1,3 +1,3 @@
 import intro from './templateIntroCore';
-const {templatePageTitle,introCandidates,templatePageIntro}=intro;
-export {templatePageTitle,introCandidates,templatePageIntro};
+const {templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide}=intro;
+export {templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide};

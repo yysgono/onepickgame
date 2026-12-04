@@ -1,7 +1,7 @@
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
-const {templatePageTitle,templatePageIntro}=require('./src/components/topNine/templateIntro.cjs');
+const {templatePageTitle,templatePageIntro,templateChoiceGuide}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {candidateMedia,hasCandidateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,7 +15,9 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const alternates=Object.keys(COPY).map(l=>'<link data-rh="true" rel="alternate" hreflang="'+l+'" href="'+escape(origin+'/'+l+'/'+route+'/'+cup.id)+'">').join('');
  const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(title+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
  const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:String(c?.name||c?.title||'').trim(),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
- const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p><ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
+ const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
+ const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
+ const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
  const bootstrap=kind==='nine'?'<script id="top-nine-template-data" type="application/json">'+JSON.stringify(cup).replace(/</g,'\\u003c')+'</script>':'';
