@@ -1,3 +1,4 @@
+import {needsJsonArrayFilter} from './sourceArrayFilter';
 import {loadRecentContentActivity} from './recentContentActivity';
 const compact=rows=>[...new Map(rows.filter(row=>row?.id).map(row=>[String(row.id),row])).values()];
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -41,7 +42,12 @@ export async function loadResultRecommendations(client,{kind,id,category,sourceI
   const otherAuthor=q=>topicOnly&&uuid.test(authorId)?q.or('author_id.is.null,author_id.neq.'+authorId):q;
   for(const source of sourceIds.filter(value=>uuid.test(value)).slice(0,3)){
    try{await collect(q=>otherAuthor(q).contains('source_worldcup_ids',[source]));}
-   catch{try{await collect(q=>otherAuthor(q).contains('source_worldcup_ids',JSON.stringify([source])));}catch{/* Other sources can still load. */}}
+   catch(error){
+    if(needsJsonArrayFilter(error)){
+     try{await collect(q=>otherAuthor(q).contains('source_worldcup_ids',JSON.stringify([source])));}
+     catch{/* Other sources can still load. */}
+    }
+   }
   }
   if(topicOnly)return rows.slice(0,4);
  }else if(sourceId)await collect(q=>q.eq('source_worldcup_id',sourceId));

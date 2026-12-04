@@ -2,10 +2,10 @@ const assert=require('node:assert/strict'),{JSDOM}=require('jsdom');
 const discovery=require('../src/seo/templateDiscovery');
 const id='00000000-0000-4000-8000-000000000001',related='00000000-0000-4000-8000-000000000002',work='00000000-0000-4000-8000-000000000003';
 const cup={id,title:'Source',title_translations:{ko:'원본 월드컵',en:'Source bracket'},category:'game',is_tier_preset:true,tier_preset_title_translations:{en:'Source tier'},data:[{name:'Photo',image:'https://example.com/p.jpg'}]};
-let calls=[],failOptional=false,failPresets=false,privateReads=0;
+let calls=[],failOptional=false,failPresets=false,privateReads=0,sourceResponse=null;
 const client={rpc:async name=>{assert.equal(name,'search_top_nine_sources');return {data:[{...cup,id:related,title:'Other',top_nine_title_translations:{en:'Other grid'}}]}},from(table){
- const q={table,fields:'',filters:[],single:false,cap:99},api={select(v){q.fields=v;return this},is(k,v){q.filters.push(r=>r[k]==v);return this},eq(k,v){q.filters.push(r=>r[k]===v);return this},in(k,v){q.filters.push(r=>v.includes(r[k]));return this},neq(k,v){q.filters.push(r=>r[k]!==v);return this},order(){return this},contains(k,v){assert.equal(k,'source_worldcup_ids');assert.deepEqual(typeof v==='string'?JSON.parse(v):v,[id]);return this},limit(n){q.cap=n;return this},abortSignal(){return this},maybeSingle(){q.single=true;return this},then(resolve,reject){
-  calls.push(q);let data=[];
+ const q={table,fields:'',filters:[],single:false,cap:99},api={select(v){q.fields=v;return this},is(k,v){q.filters.push(r=>r[k]==v);return this},eq(k,v){q.filters.push(r=>r[k]===v);return this},in(k,v){q.filters.push(r=>v.includes(r[k]));return this},neq(k,v){q.filters.push(r=>r[k]!==v);return this},order(){return this},contains(k,v){q.sourceFilter=v;assert.equal(k,'source_worldcup_ids');assert.deepEqual(typeof v==='string'?JSON.parse(v):v,[id]);return this},limit(n){q.cap=n;return this},abortSignal(){return this},maybeSingle(){q.single=true;return this},then(resolve,reject){
+  calls.push(q);if(q.sourceFilter&&sourceResponse){const result=sourceResponse(q.sourceFilter);if(result)return Promise.resolve(result).then(resolve,reject);}let data=[];
   if(table==='worldcups')data=q.single?[cup]:[{...cup,preview:cup.data[0]},{...cup,id:related,title:'Other',tier_preset_title_translations:{en:'Other tier'},preview:cup.data[0]},{...cup,id:'not-a-uuid'}];
   else if(table==='worldcup_card_previews')data=[{cup_id:id,image_urls:['https://example.com/p.jpg','https://example.com/q.jpg']}];
   else if(table==='worldcup_tier_preset_cards')data=[{...cup,id:related,title:'Other',tier_preset_title_translations:{en:'Other tier'},tier_preset_thumbnail_url:'https://example.com/tier.jpg'}];
@@ -36,5 +36,16 @@ const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v}
  const count=calls.length;res=response();await handler({query:{seo:'tier-list-list',lang:'en',mine:'1'}},res,()=>assert.fail());assert(res.body.includes('noindex'));assert.equal(calls.length,count,'Personal lists must not request public preset metadata');
  failPresets=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,200);assert.equal(res.headers['Cache-Control'],'no-store');assert(!res.body.includes('/en/tier-list/create/'+related));failPresets=false;
  failOptional=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,503); // main list also failed, preserve existing error behavior.
+ failOptional=false;
+ for(const [first,retries] of [
+  [{data:[]},0],
+  [{error:{code:'57014',message:'canceling statement due to statement timeout'}},0],
+  [{error:{code:'22P02',message:'invalid input syntax for type json'}},1]
+ ]){
+  calls=[];
+  sourceResponse=value=>Array.isArray(value)?first:{data:[]};
+  await discovery.load(client,cup,'nine','en');
+  assert.deepEqual(calls.filter(q=>q.sourceFilter).map(q=>q.sourceFilter),[[id],...(retries?[JSON.stringify([id])]:[])]);
+ }
  console.log('PASS: server preset links, original/works/related relationships, 20 languages, JSON/HTML escaping, valid IDs, edit/private exclusion and list failure semantics.');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -1,14 +1,14 @@
 const fs=require('fs'),assert=require('node:assert/strict'),babel=require('@babel/core');
 function load(file,mocks={}){const m={exports:{}};new Function('require','module','exports',babel.transformSync(fs.readFileSync(file,'utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],configFile:false,babelrc:false}).code)(key=>{if(key in mocks)return mocks[key];throw Error('Missing mock '+key)},m,m.exports);return m.exports;}
-const activity=load('src/utils/recentContentActivity.js'),recommend=load('src/utils/resultRecommendations.js',{'./recentContentActivity':activity});
+const activity=load('src/utils/recentContentActivity.js'),recommend=load('src/utils/resultRecommendations.js',{'./recentContentActivity':activity,'./sourceArrayFilter':require('../src/utils/sourceArrayFilter.js')});
 const now=Date.parse('2026-11-16T09:00:00Z'),time=minutes=>new Date(now-minutes*60000).toISOString();
-let fixtures={},calls=[];
+let fixtures={},calls=[],sourceResponse=null;
 const client={from(table){const q={table,filters:[],orders:[],cap:100,fields:''};const api={select(v){q.fields=v;return this},order(k,o){q.orders.push([k,o]);return this},limit(n){q.cap=n;return this},is(k,v){q.filters.push(r=>r[k]==v);return this},in(k,values){q.filters.push(r=>values.includes(r[k]));return this},eq(k,v){q.filters.push(r=>(k==='tier_labels->>_sourcePresetName'?r.tier_labels?._sourcePresetName:r[k])===v);return this},neq(k,v){q.filters.push(r=>r[k]!==v);return this},or(value){
  const source=value.match(/^source_worldcup_id\.eq\.([^,]+),and\(source_worldcup_id\.is\.null,tier_labels->>_sourceWorldcupId\.eq\.([^)]+)\)$/);
  if(source){assert.equal(source[1],source[2]);q.filters.push(r=>r.source_worldcup_id===source[1]||r.source_worldcup_id==null&&r.tier_labels?._sourceWorldcupId===source[1]);}
  else{const author=value.match(/^(user_id|author_id|guest_id)\.is\.null,\1\.neq\.(.+)$/);assert(author);q.filters.push(r=>r[author[1]]!==author[2]);}
  return this;
-},contains(k,v){q.filters.push(r=>(Array.isArray(v)?v:JSON.parse(v)).every(x=>(r[k]||[]).includes(x)));return this},then(resolve,reject){calls.push(q);let data=(fixtures[table]||[]).filter(row=>q.filters.every(f=>f(row)));data.sort((a,b)=>{for(const[k,o]of q.orders){if(a[k]===b[k])continue;if(a[k]==null)return 1;if(b[k]==null)return -1;return(a[k]<b[k]?-1:1)*(o.ascending?1:-1)}return 0});return Promise.resolve({data:data.slice(0,q.cap)}).then(resolve,reject)}};return api}};
+},contains(k,v){q.sourceFilter=v;q.filters.push(r=>(Array.isArray(v)?v:JSON.parse(v)).every(x=>(r[k]||[]).includes(x)));return this},then(resolve,reject){calls.push(q);if(q.sourceFilter&&sourceResponse){const result=sourceResponse(q.sourceFilter);if(result)return Promise.resolve(result).then(resolve,reject);}let data=(fixtures[table]||[]).filter(row=>q.filters.every(f=>f(row)));data.sort((a,b)=>{for(const[k,o]of q.orders){if(a[k]===b[k])continue;if(a[k]==null)return 1;if(b[k]==null)return -1;return(a[k]<b[k]?-1:1)*(o.ascending?1:-1)}return 0});return Promise.resolve({data:data.slice(0,q.cap)}).then(resolve,reject)}};return api}};
 (async()=>{
  const repeated=Array.from({length:4},(_,i)=>({cup_id:'same',quiz_id:'same',created_at:time(i*2+3)}));
  fixtures={winner_logs:repeated,quiz_attempts:repeated,worldcups:[{id:'same',title:'Same',category:'game'}],quizzes:[{id:'same',title:'Same quiz',category:'game',is_published:true}]};
@@ -48,5 +48,16 @@ const client={from(table){const q={table,filters:[],orders:[],cap:100,fields:''}
  rows=await recommend.loadResultRecommendations(client,{kind:'nine',id:'self',sourceIds:[sourceId],authorId,category:'game',topicOnly:true});
  assert.deepEqual(rows.map(r=>r.id),['other-author']);
  assert.equal(rows[0].slots[0].src,'preview');
+ for(const [first,retries] of [
+  [{data:[]},0],
+  [{error:{code:'57014',message:'canceling statement due to statement timeout'}},0],
+  [{error:{code:'22P02',message:'invalid input syntax for type json'}},1]
+ ]){
+  calls=[];
+  sourceResponse=value=>Array.isArray(value)?first:null;
+  rows=await recommend.loadResultRecommendations(client,{kind:'nine',id:'self',sourceIds:[sourceId],authorId,topicOnly:true});
+  assert.deepEqual(calls.map(q=>q.sourceFilter),[[sourceId],...(retries?[JSON.stringify([sourceId])]:[])]);
+  assert.deepEqual(rows.map(r=>r.id),retries?['other-author']:[]);
+ }
  console.log('PASS: repeated worldcup/quiz events, relative 24-hour timestamps, unique recent worldcup recommendations, same-template popularity/category fallback, self/deleted exclusion and bounded metadata queries.');
 })().catch(error=>{console.error(error);process.exitCode=1});

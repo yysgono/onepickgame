@@ -1,3 +1,4 @@
+const {needsJsonArrayFilter}=require('../utils/sourceArrayFilter.js');
 const sharedCards=require('../utils/sharedWorldcupCards.js');
 const tierCardTitles=require('./tierCardTitles.js');
 const {localizedBoardTitle}=require('../components/topNine/localizedBoardTitleCore.js');
@@ -12,14 +13,26 @@ function homeLinks(rows,kind,lang){return (rows||[]).filter(r=>UUID.test(String(
 async function load(client,cup,kind,lang){
  const c=COPY[lang]||COPY.en,id=String(cup?.id||'');if(!UUID.test(id))return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
- const read=async query=>{try{if(query.abortSignal)query=query.abortSignal(controller.signal);const {data,error}=await query;return !error&&Array.isArray(data)?data:[];}catch{return [];}};
+ const execute=query=>query.abortSignal?query.abortSignal(controller.signal):query;
+ const asRows=({data,error})=>!error&&Array.isArray(data)?data:[];
+ const read=async query=>{try{return asRows(await execute(query));}catch{return [];}};
+
  const worksFields=kind==='tier'?'id,title,title_translations,original_language,tier_labels,source_worldcup_id,thumbnail_url,view_count':'id,title,slots,view_count,source_worldcup_ids,title_is_custom';
  const worksBase=()=>{let q=client.from(kind==='tier'?'tier_lists':'top_nine_public_boards').select(worksFields);return kind==='tier'?q.is('deleted_at',null):q;};
  const popular=q=>q.order('view_count',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(12);
  try{
   const templatesQuery=kind==='tier'?client.from('worldcup_tier_preset_cards').select('id,title,title_translations,tier_preset_title_translations,tier_preset_thumbnail_url,category').neq('id',id).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(30):client.rpc('search_top_nine_sources',{p_query:'',p_offset:0,p_recommended:true});
-  let [works,templates,sourcePreview]=await Promise.all([read(popular(kind==='tier'?worksBase().eq('source_worldcup_id',id):worksBase().contains('source_worldcup_ids',[id]))),read(templatesQuery),sharedCards.loadSourcePreview(client,cup)]);
-  if(kind==='nine'&&!works.length&&!controller.signal.aborted)works=await read(popular(worksBase().contains('source_worldcup_ids',JSON.stringify([id]))));
+  const readWorks=async()=>{
+   if(kind==='tier')return read(popular(worksBase().eq('source_worldcup_id',id)));
+   const query=value=>popular(worksBase().contains('source_worldcup_ids',value));
+   try{
+    const result=await execute(query([id]));
+    if(needsJsonArrayFilter(result.error)&&!controller.signal.aborted)return read(query(JSON.stringify([id])));
+    return asRows(result);
+   }catch{return [];}
+  };
+  const [matchingWorks,templates,sourcePreview]=await Promise.all([readWorks(),read(templatesQuery),sharedCards.loadSourcePreview(client,cup)]);
+  let works=matchingWorks;
   const related=templates.filter(r=>String(r.id)!==id&&UUID.test(String(r.id))).sort((a,b)=>Number(b.category===cup.category)-Number(a.category===cup.category)).slice(0,12);
   const ids=related.map(r=>r.id);
   const [previews,thumbs,topicWorks]=await Promise.all([
