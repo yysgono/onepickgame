@@ -3573,84 +3573,32 @@ useEffect(() => {
 
 
 
-  let live=true;
-  sharedCards.loadCards(supabase,uniqueCups.map(cup=>cup.id)).then(rows=>{
-    if (live && rows.length) setStoredCardImages(previous => {
+  let live = true;
+  sharedCards.loadCards(supabase, uniqueCups.map(cup => cup.id)).catch(() => []).then(rows => {
+    if (!live) return;
+    const previews = new Map(rows.filter(row => row.images.length).map(row => [String(row.cup_id), row.images]));
+    if (previews.size) setStoredCardImages(previous => {
       let next = previous;
-      rows.forEach(row => {
-        const before = previous[row.cup_id];
-        if (Array.isArray(before) && before.length === row.images.length &&
-            before.every((url, index) => url === row.images[index])) return;
+      previews.forEach((images, id) => {
+        const before = previous[id];
+        if (before?.length === images.length && before.every((url, index) => url === images[index])) return;
         if (next === previous) next = { ...previous };
-        next[row.cup_id] = row.images;
+        next[id] = images;
       });
       return next;
     });
-  }).catch(()=>{});
-  uniqueCups.forEach((cup) => {
-
-    const key = String(cup.id);
-
-
-
-    if (
-
-      requestedStatsRef.current.has(key)
-
-    ) {
-
-      return;
-
-    }
-
-
-
-    requestedStatsRef.current.add(key);
-
-
-
-    fetchWinnerStatsFromDB(cup.id)
-
-      .then((statsArr) => {
-
-        setWinStatsMap((prev) => ({
-
-          ...prev,
-
-          [cup.id]:
-
-            Array.isArray(statsArr)
-
-              ? statsArr
-
-              : [],
-
-        }));
-
-      })
-
-      .catch((error) => {
-
-        console.error(
-
-          "카드 상세 통계 조회 실패:",
-
-          cup.id,
-
-          error
-
-        );
-
-
-
-        requestedStatsRef.current.delete(
-
-          key
-
-        );
-
-      });
-
+    uniqueCups.forEach(cup => {
+      const id = String(cup.id);
+      const hasPlayCount = (playCountMap[id] ?? cup.play_count) != null;
+      if ((hasPlayCount && previews.has(id)) || requestedStatsRef.current.has(id)) return;
+      requestedStatsRef.current.add(id);
+      fetchWinnerStatsFromDB(cup.id)
+        .then(stats => setWinStatsMap(previous => ({ ...previous, [id]: Array.isArray(stats) ? stats : [] })))
+        .catch(error => {
+          console.error("카드 상세 통계 조회 실패:", cup.id, error);
+          requestedStatsRef.current.delete(id);
+        });
+    });
   });
 
   return()=>{live=false;};

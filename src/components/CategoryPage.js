@@ -2,6 +2,8 @@ import {localizeExtraUi} from "../utils/newLanguageUi";
 import { useAdsAllowed } from "../ads/AdExclusionProvider";
 import NavigationLink from "./NavigationLink";
 import useWorldcupCategoryPages from "../hooks/useWorldcupCategoryPages";
+import sharedCards from "../utils/sharedWorldcupCards";
+import { supabase } from "../utils/supabaseClient";
 import "./CategoryPage.css";
 // src/components/CategoryPage.js
 
@@ -417,6 +419,7 @@ export default function CategoryPage({
 
 
   const [winStatsMap, setWinStatsMap] = useState({});
+  const [storedCardImages, setStoredCardImages] = useState({});
 
 
 
@@ -675,20 +678,26 @@ const isMobile = vw < 600;
       if (cached?.settled) ready[cup.id] = cached.value;
     });
     setWinStatsMap(ready);
-    categoryCups.forEach(cup => {
-      const id = String(cup.id);
-      let entry = requests.get(id);
-      if (!entry) {
-        entry = { settled: false, value: [] };
-        entry.promise = Promise.resolve().then(() => fetchWinnerStatsFromDB(cup.id))
-          .then(stats => { entry.value = Array.isArray(stats) ? stats : []; })
-          .catch(error => { console.warn("Category winner preview unavailable:", cup.id, error); })
-          .then(() => { entry.settled = true; return entry.value; });
-        requests.set(id, entry);
-      }
-      if (entry.settled) return;
-      entry.promise.then(stats => {
-        if (mounted) setWinStatsMap(previous => ({ ...previous, [cup.id]: stats }));
+    sharedCards.loadCards(supabase, categoryCups.map(cup => cup.id)).catch(() => []).then(rows => {
+      if (!mounted) return;
+      const previews = Object.fromEntries(rows.filter(row => row.images.length).map(row => [row.cup_id, row.images]));
+      setStoredCardImages(previews);
+      categoryCups.forEach(cup => {
+        const id = String(cup.id);
+        if (cup.play_count != null && previews[id]) return;
+        let entry = requests.get(id);
+        if (!entry) {
+          entry = { settled: false, value: [] };
+          entry.promise = Promise.resolve().then(() => fetchWinnerStatsFromDB(cup.id))
+            .then(stats => { entry.value = Array.isArray(stats) ? stats : []; })
+            .catch(error => { console.warn("Category winner preview unavailable:", cup.id, error); })
+            .then(() => { entry.settled = true; return entry.value; });
+          requests.set(id, entry);
+        }
+        if (entry.settled) return;
+        entry.promise.then(stats => {
+          if (mounted) setWinStatsMap(previous => ({ ...previous, [id]: stats }));
+        });
       });
     });
     return () => { mounted = false; };
@@ -2769,29 +2778,10 @@ rowGap: isMobile ? 18 : 26,
 
 
 
-              const [first, second] =
-
-
-
-                getTop2Winners(
-
-
-
-                  winStats,
-
-
-
-                  cup.data
-
-
-
-                );
-
-
-
-
-
-
+              const storedImages = storedCardImages[String(cup.id)];
+              const [first, second] = storedImages?.length
+                ? storedImages.map(image => ({ image }))
+                : getTop2Winners(winStats, cup.data);
 
               const displayTitle =
 
