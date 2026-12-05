@@ -106,11 +106,11 @@ function makeCache(now, capacity = 96) {
     return work;
   };
 }
-function createDiscovery(client, now = Date.now) {
+function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} } = {}) {
   const cache = makeCache(now);
   // Some older installations have neither optional visibility field. Probe
   // absent columns only; auth, timeouts and other errors always fail closed.
-  const missing = new Map();
+  const missing = new Map(Object.entries(absentVisibilityColumns).map(([kind, columns]) => [kind, new Set(columns)]));
   async function readRows(kind, fields, apply, signal) {
     if (!client) throw Error('Public database client unavailable');
     const config = KINDS[kind] || SITEMAPS[kind];

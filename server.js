@@ -91,7 +91,13 @@ const supabase = createClient(
 const discoverySeo = require('./content-discovery.cjs');
 // Public discovery must use the anon key so it cannot bypass row visibility.
 const homePublicClient = SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false}}) : null;
-const contentDiscovery = discoverySeo.createDiscovery(homePublicClient);
+const contentDiscovery = discoverySeo.createDiscovery(homePublicClient, Date.now, {
+  // The deployed worldcups and tier_lists tables do not have these legacy fields.
+  absentVisibilityColumns: {
+    worldcup: ['is_public', 'visibility'],
+    tier: ['is_public', 'visibility'],
+  },
+});
 discoverySeo.install(app, contentDiscovery, SITE_URL);
 
 require("./community-seo-routes.cjs")(app, supabase, SITE_URL);

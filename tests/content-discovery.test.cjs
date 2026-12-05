@@ -76,6 +76,22 @@ test('legacy visibility columns are discovered once; an authorization error does
  await assert.rejects(service.sitemap(origin),{code:'42501'});
  assert.equal(f.calls.length,5);
 });
+test('a known schema skips missing visibility columns on the first request', async () => {
+ const absent=['is_public','visibility'];
+ const f=fixture({
+  worldcups:[worldcup(1),worldcup(2,{deleted_at:'2026-12-01'})],
+  tier_lists:[tier(10,uuid(1)),tier(11,uuid(1),{deleted_at:'2026-12-01'})],
+ },{worldcups:absent,tier_lists:absent});
+ const service=createDiscovery(f.db,Date.now,{absentVisibilityColumns:{worldcup:absent,tier:absent}});
+ const [cups,tiers]=await Promise.all([service.latest('worldcup','ko'),service.latest('tier','ko')]);
+ assert.deepEqual(cups.map(row=>row.href),['/ko/select-round/'+uuid(1)]);
+ assert.deepEqual(tiers.map(row=>row.href),['/ko/tier-list/'+uuid(10)]);
+ assert.equal(f.calls.length,2);
+ assert(f.calls.every(call=>!/(^|,)(is_public|visibility)(,|$)/.test(call.fields)));
+ f.db.failed=true;
+ await assert.rejects(service.sitemap(origin),{code:'42501'});
+});
+
 test('worldcup XML is bounded to one query and excludes duplicate and invalid entries',async()=>{
  const sample=Array.from({length:1020},(_,i)=>worldcup(i+1));
  const f=fixture({worldcups:sample});const xml=await createDiscovery(f.db).sitemap(origin);
