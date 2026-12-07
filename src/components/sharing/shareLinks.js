@@ -3,7 +3,7 @@ export function shareLinks(title, url) {
  if (!['https:', 'http:'].includes(parsed.protocol)) throw Error('INVALID_SHARE_URL');
  return {
   x: 'https://x.com/intent/tweet?' + new URLSearchParams({text:title || 'One Pick Game',url:parsed.href}),
-  threads: 'https://www.threads.com/intent/post?' + new URLSearchParams({text:(title || 'One Pick Game')+'\n'+parsed.href}),
+  threads: 'https://www.threads.com/intent/post?text=' + encodeURIComponent((title || 'One Pick Game')+'\n'+parsed.href),
  };
 }
 export async function copyShareUrl(url) {
