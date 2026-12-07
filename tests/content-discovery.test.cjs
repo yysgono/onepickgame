@@ -156,7 +156,9 @@ test('route serves crawlable XML and JSON; invalid IDs and private content never
  const base='http://127.0.0.1:'+server.address().port;
  for(const path of ['/sitemap-worldcups.xml','/server.js?seo=worldcup-sitemap']){
   const response=await fetch(base+path);assert.equal(response.status,200);assert.match(response.headers.get('Content-Type'),/application\/xml/);assert.match(response.headers.get('Cache-Control'),/s-maxage=300/);
-  assert.equal(asDoc(await response.text()).querySelectorAll('url').length,40);
+  const urls=[...asDoc(await response.text()).querySelectorAll('loc')].map(node=>node.textContent);
+  const languages=Object.keys(require('../src/seo/detailCopy.json'));
+  assert.deepEqual(urls.sort(),[uuid(1),uuid(2)].flatMap(id=>languages.map(lang=>origin+'/'+lang+'/select-round/'+id)).sort());
  }
  for(const params of ['kind=worldcup&lang=ko&id=junk','kind=constructor&lang=ko','kind=quiz&lang=abc','kind=tier&lang=ko&id[]=x']){
   assert.equal((await fetch(base+'/api/content-discovery?'+params)).status,400);
@@ -174,8 +176,14 @@ test('deployed configuration links the same existing sitemap index to the new ro
  assert(config.routes.some(r=>r.src==='/sitemap-worldcups[.]xml$'&&r.dest.endsWith('seo=worldcup-sitemap')));
  assert(config.routes.some(r=>r.src==='/api/content-discovery/?$'&&r.dest==='/server.js'));
  const {generateSitemapIndex}=await import('../scripts/generate-sitemap.mjs');
- const children=[...asDoc(generateSitemapIndex()).querySelectorAll('loc')].map(node=>node.textContent);
+ const index=generateSitemapIndex();
+ const children=[...asDoc(index).querySelectorAll('loc')].map(node=>node.textContent);
  assert(children.includes(origin+'/sitemap-worldcups.xml'));assert(children.includes(origin+'/sitemap-quizzes.xml'));assert(children.includes(origin+'/sitemaps/sitemap-ko-v2.xml'));
+ for(const filename of ['sitemap.xml','sitemap_index-v2.xml']){
+  assert.equal(fs.readFileSync(require.resolve('../public/'+filename),'utf8'),index);
+ }
+ const robots=fs.readFileSync(require.resolve('../public/robots.txt'),'utf8').split(/\r?\n/);
+ assert(robots.includes('Sitemap: '+origin+'/sitemap-worldcups.xml'));
  const generator=fs.readFileSync('scripts/generate-sitemap.mjs','utf8');
  assert.match(generator,/sitemap_index-v2\.xml/);
  assert.match(generator,/sitemap-quizzes\.xml/);
