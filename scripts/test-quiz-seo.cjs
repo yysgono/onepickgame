@@ -44,9 +44,9 @@ function mockDb(rows = [row], failure = false) {
   };
 }
 
-async function withApp(t, db, loadTemplate = async () => template) {
+async function withApp(t, db, loadTemplate = async () => template, discovery) {
   const app = express();
-  install(app, db, origin, { loadTemplate });
+  install(app, db, origin, { loadTemplate, discovery });
   app.use((req, res) => res.status(404).send('fallback'));
   const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -77,6 +77,31 @@ test('all 20 list locales have distinct, matching HTML/OG/Twitter/canonical meta
     assert.doesNotMatch(html, /Bracket Game|onepick-social\.png|quiz_questions/);
     if (lang !== 'en') assert.notEqual(seo.description, shared.COPY.en.description);
   }
+});
+
+test('public quiz lists link to newly published quizzes alongside popular results', async t => {
+  const latest = t.mock.fn(async () => [
+    { href: '/en/quiz/' + id, label: 'English quiz' },
+    { href: '/en/quiz/' + id2, label: 'New quiz' },
+  ]);
+  const request = await withApp(t, mockDb(), undefined, { latest });
+  const response = await request('/en/quiz');
+  assert.equal(response.status, 200);
+  const document = parse(await response.text());
+  assert.equal(document.querySelectorAll('main a[href$="' + id + '"]').length, 1);
+  assert.equal(document.querySelector('[data-discovery="latest"] a').getAttribute('href'), '/en/quiz/' + id2);
+  assert.deepEqual(latest.mock.calls[0].arguments, ['quiz', 'en', 'all']);
+
+  await request('/en/quiz?category=game');
+  assert.deepEqual(latest.mock.calls[1].arguments, ['quiz', 'en', 'game']);
+  const privatePage = await request('/en/quiz?mine=1');
+  assert.equal(privatePage.headers.get('x-robots-tag'), 'noindex, follow');
+  assert.equal(latest.mock.callCount(), 2);
+
+  latest.mock.mockImplementation(async () => { throw new Error('Latest quizzes unavailable'); });
+  const fallback = await request('/en/quiz');
+  assert.equal(fallback.status, 200);
+  assert.ok(parse(await fallback.text()).querySelector('main a[href$="' + id + '"]'));
 });
 
 test('legacy /quiz and child URLs permanently redirect, keeping query strings', async t => {

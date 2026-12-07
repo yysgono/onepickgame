@@ -141,6 +141,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
       const listMeta = getListSeo('quiz', lang, new URLSearchParams({ ...Object.fromEntries(new URL(req.originalUrl || '/', origin).searchParams), ...req.query }));
 
       let data = null;
+      let latestLinks = [];
 
       if (!creator && (detail || listMeta.indexable)) {
 
@@ -157,11 +158,18 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
             .order('id', { ascending: true }).limit(10);
         }
 
-        const result = await query;
+        const latest = !detail && options.discovery
+          ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category))
+          : [];
+        const [result, recentlyAdded] = await Promise.all([query, latest]);
 
         if (result.error) throw result.error;
 
         data = result.data;
+        if (!detail) {
+          const listed = new Set((data || []).map(quiz => '/' + lang + '/quiz/' + quiz.id));
+          latestLinks = recentlyAdded.filter(quiz => !listed.has(quiz.href));
+        }
 
         if (detail && !data) return res.set('Cache-Control', 'no-store').status(404).send('Quiz not found');
 
@@ -215,6 +223,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         ? await options.discovery.current('quiz',id).then(row => row ? options.discovery.quizSections(row,lang) : null).catch(() => null)
         : null;
       const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links +
+        discoverySeo.block(latestLinks,lang,'latest') +
         discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') + '</main>';
 
       const html = renderHtml(await templateLoader(), seo, body, indexable);

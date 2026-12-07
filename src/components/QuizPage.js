@@ -1378,17 +1378,18 @@ export default function QuizPage({ user = null }) {
           empty: "No quizzes to show.",
         }, lang);
 
-  const showQuizActivityPanels = !mineOnly && !mobile && !search.trim();
+  const showRecentCreatedQuizzes = !mineOnly && !search.trim();
+  const showQuizActivityPanels = showRecentCreatedQuizzes && !mobile;
   const [recentCreatedQuizRows, setRecentCreatedQuizRows] = useState([]);
   useEffect(() => {
     let alive = true;
-    if (!showQuizActivityPanels) { setRecentCreatedQuizRows([]); return undefined; }
+    if (!showRecentCreatedQuizzes) { setRecentCreatedQuizRows([]); return undefined; }
     setRecentCreatedQuizRows([]);
     getRecentCreatedQuizCards({ contentLanguage, category })
       .then(data => { if (alive) setRecentCreatedQuizRows(data || []); })
       .catch(error => { console.warn("Recent quiz cards unavailable:", error); });
     return () => { alive = false; };
-  }, [showQuizActivityPanels, contentLanguage, category]);
+  }, [showRecentCreatedQuizzes, contentLanguage, category]);
   const recentCreatedQuizItems = useMemo(() => recentCreatedQuizRows.map(quiz => ({
     ...quiz, displayTitle: localized(quiz.title_translations, quiz.title, lang),
   })), [recentCreatedQuizRows, lang]);
@@ -2189,6 +2190,15 @@ return (
 
   <ContentLanguageSelect />
 </div>
+
+{mobile && showRecentCreatedQuizzes && recentCreatedQuizItems.length > 0 && (
+  <div style={{ width: "100%", margin: "14px auto 16px" }}>
+    {renderQuizActivityPanel({
+      title: quizActivityCopy.recentCreated,
+      items: recentCreatedQuizItems,
+    })}
+  </div>
+)}
 
 {showQuizActivityPanels && !useSideQuizActivityPanels && (
   <div
