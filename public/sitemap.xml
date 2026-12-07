@@ -65,6 +65,15 @@
     <loc>https://www.onepickgame.com/sitemap-quizzes.xml</loc>
   </sitemap>
   <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-worldcups.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine.xml</loc>
+  </sitemap>
+  <sitemap>
     <loc>https://www.onepickgame.com/sitemaps/sitemap-blog.xml</loc>
   </sitemap>
 </sitemapindex>

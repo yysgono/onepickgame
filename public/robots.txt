@@ -20,3 +20,4 @@ Disallow: /*/admin
 Disallow: /*/admin-stats
 
 Sitemap: https://www.onepickgame.com/sitemap_index-v2.xml
+Sitemap: https://www.onepickgame.com/sitemap-worldcups.xml
