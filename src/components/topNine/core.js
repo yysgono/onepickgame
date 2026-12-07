@@ -49,14 +49,17 @@ function cleanCandidate(c,local) {
  const labelPosition=normalizeCaptionPosition(c.labelPosition);
  return {...(labelPosition?{labelPosition}:{}),id:String(c.id||'').slice(0,160),name:String(c.name||'').slice(0,150),src,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))};
 }
+export function readBoardData(raw) {
+ if(!Array.isArray(raw?.slots)||raw.slots.length!==9)return null;
+ const slots=raw.slots.map(c=>cleanCandidate(c,false));
+ if(!slots.some(Boolean)||slots.some((c,i)=>raw.slots[i]!==null && (!c || !isShareable(c))))return null;
+ return {slots,title:String(raw.title||'').slice(0,100),names:raw.names===true,showRanks:raw.showRanks===true, ...((raw.design==='cards')?{design:'cards'}:{})};
+}
 export function readShared(hash) {
  try {
   if(!hash.startsWith('#nine=') || hash.length>24000)return null;
   const raw=JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
-  if(raw.v!==1||!Array.isArray(raw.slots)||raw.slots.length!==9)return null;
-  const slots=raw.slots.map(c=>cleanCandidate(c,false));
-  if(!slots.some(Boolean)||slots.some((c,i)=>raw.slots[i]!==null && (!c || !isShareable(c))))return null;
-  return {slots,title:String(raw.title||'').slice(0,100),names:raw.names===true,showRanks:raw.showRanks===true, ...((raw.design==='cards')?{design:'cards'}:{})};
+  return raw.v===1?readBoardData(raw):null;
  }catch{return null;}
 }
 export function isShareable(c) {
