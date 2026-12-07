@@ -1711,6 +1711,11 @@ const list = keyword
   );
   const candidatePageSize = isPresetEntry ? PRESET_CANDIDATE_PAGE_SIZE : DEFAULT_CANDIDATE_PAGE_SIZE;
   const visibleCandidateCount = candidatePageSize * visibleCandidatePages;
+  const presetTitleTranslations = useMemo(() => {
+    if (!isPresetEntry) return null;
+    const metadata = presetMetadata.find(row => String(row.id) === String(id));
+    return tierDetailSeo.getTierPresetTitleTranslations({ ...selectedCup, ...metadata });
+  }, [isPresetEntry, id, selectedCup, presetMetadata]);
   const presetTitle = isPresetEntry ? getTitle(selectedCup) || text.pageTitle : "";
   const customPresetTitle = isPresetEntry && presetTitleOverride?.id === id ? presetTitleOverride.title : "";
   const editablePresetTitle = customPresetTitle || (fromSourceCandidates ? sourceTierTitleRules.sourceTierTitle(presetTitle, lang) : presetTitle);
@@ -2207,20 +2212,20 @@ const sourceCandidates =
   try {
     const { data: sourceCup, error } = await supabase
       .from("worldcups")
-      .select("id, data").is("deleted_at", null)
+      .select("id, data, title, title_translations, tier_preset_title_translations").is("deleted_at", null)
       .eq("id", effectiveSourceWorldcupId)
       .maybeSingle();
 
-    if (
-      error ||
-      !sourceCup ||
-      !Array.isArray(sourceCup.data)
-    ) {
-      return {
-        ...payload,
-        source_worldcup_id: effectiveSourceWorldcupId,
-      };
+    const restored = { ...payload, source_worldcup_id: effectiveSourceWorldcupId };
+    if (error || !sourceCup) return restored;
+    const savedTitles = tierDetailSeo.getTierTitleTranslations(restored);
+    const recoveredTitles = tierDetailSeo.recoverTierPresetTitleTranslations(restored, sourceCup);
+    if (Object.keys(recoveredTitles).some(code => !Object.hasOwn(savedTitles, code))) {
+      restored.title_translations = recoveredTitles;
+      // After this edit is saved, respect any translation the author intentionally removes.
+      restored.tier_labels = { ...readTranslationMap(payload.tier_labels), _presetTitleTranslationsSaved: true };
     }
+    if (!Array.isArray(sourceCup.data)) return restored;
 
     const savedCandidates = Array.isArray(payload.candidates)
       ? payload.candidates
@@ -2267,8 +2272,7 @@ const sourceCandidates =
     });
 
     return {
-      ...payload,
-      source_worldcup_id: effectiveSourceWorldcupId,
+      ...restored,
       candidates: Array.from(candidateMap.values()),
     };
   } catch (error) {
@@ -3591,7 +3595,9 @@ const handleDragEndItem =
           : originalContentLanguage;
 
         const cleanTitleTranslations = Object.fromEntries(
-          Object.entries(isPresetEntry ? {} : titleTranslations || {})
+          Object.entries((isPresetEntry
+            ? (customPresetTitle ? null : presetTitleTranslations)
+            : titleTranslations) || {})
             .map(([code, value]) => [code, String(value || "").trim()])
             .filter(([, value]) => value)
         );
@@ -3845,6 +3851,7 @@ const finalCandidates =
 
           const savedTierLabels = {
             ...tierLabels,
+            ...(isPresetEntry ? { _presetTitleTranslationsSaved: true } : {}),
             _description: cleanDescription,
             _descriptionTranslations: cleanDescriptionTranslations,
             _tags: normalizeTags(tierLabels._tags),
@@ -4082,6 +4089,7 @@ if (editingTierListId) {
   editablePresetTitle,
   customPresetTitle,
   presetTitleOverride,
+  presetTitleTranslations,
   originalContentLanguage,
   sourcePresetName,
   tierListDescription,
