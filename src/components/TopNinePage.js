@@ -9,6 +9,7 @@ import ResultRecommendations from './recommendations/ResultRecommendations';
 import { RecentTopNineLinks } from './ContentDiscoveryLinks';
 import {guestPhotoAllowed,guestUploadCopy} from '../utils/guestContentUpload';
 import SocialShareButtons from './sharing/SocialShareButtons';
+import ImageDownload, {needsImageSavePreview} from './topNine/ImageDownload';
 import {saveAuthDraft,readAuthDraft,clearAuthReturn} from './topNine/authDraft';
 import registrationCopy from './topNine/registrationCopy.json';
 import {createPortal} from 'react-dom';
@@ -335,7 +336,17 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  function advanceGame(){if(!game)return;setHistory(previous=>[...previous,game]);applyGame(advanceGameState(game));}
  function moreGame(){setHistory(previous=>[...previous,game]);applyGame(chooseMore(game));}
  function fillGame(){applyGame(fillRemaining(game));}
- async function download(){work(async current=>{const cache=Object.fromEntries(Object.entries(frames).filter(([,v])=>v.frame).map(([k,v])=>[k,v.frame]));const blob=await exportPNG(slots,displayTitle,stage==='preview'?(previewNames??names):names,cache,design,showRanks);if(current())downloadBlob(blob);});}
+ const [downloadImage,setDownloadImage]=useState(null);
+ async function download(){
+  const preview=needsImageSavePreview();
+  work(async current=>{
+   const cache=Object.fromEntries(Object.entries(frames).filter(([,v])=>v.frame).map(([k,v])=>[k,v.frame]));
+   const blob=await exportPNG(slots,displayTitle,stage==='preview'?(previewNames??names):names,cache,design,showRanks);
+   if(!current())return;
+   if(preview)setDownloadImage(blob);
+   else downloadBlob(blob);
+  });
+ }
  async function share(){
   if(busy)return;
   if(publicId&&slots===publicBoard?.slots&&title===publicBoard.title&&names===publicBoard.names&&showRanks===(publicBoard.design==='cards'&&publicBoard.showRanks===true)&&design===normalizeBoardDesign(publicBoard.design)){setShareNotice('');setShareURL(window.location.origin+'/'+lang+'/mytop9/'+publicId);return;}
@@ -499,7 +510,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  </section>}
  </div>
  {(showEditor||stage==='preview'&&!publicId)&&<div className="tn-share-notice">{t.memberUploadHelp.split('\n').map((line,i)=><p key={i} className={i===1?'tn-upload-warning':undefined}>{line}</p>)}</div>}
- {stage==='preview'&&<div className="tn-actions tn-sticky tn-result-actions"><strong aria-live="polite">{count} / 9</strong>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}<button className="tn-primary" disabled={busy||!ready} onClick={download}>↓ {t.download}</button><button disabled={busy||!count} onClick={share}>{busy&&quietOperation?t.loading:t.share}</button>{!editingId&&!shared&&<PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} design={design} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/>}</div>}
+ {stage==='preview'&&<div className="tn-actions tn-sticky tn-result-actions"><strong aria-live="polite">{count} / 9</strong>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}<button className="tn-primary" disabled={busy||!ready} onClick={download}>{busy?t.loading:'↓ '+t.download}</button><button disabled={busy||!count} onClick={share}>{busy&&quietOperation?t.loading:t.share}</button>{!editingId&&!shared&&<PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} design={design} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/>}</div>}
 
  {uploadGate&&createPortal(<div className="top-nine tn-picker-overlay tn-public-overlay" dir={lang==='ar'?'rtl':'ltr'}><section className="tn-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="tn-upload-access-title"><h2 id="tn-upload-access-title">{registration.title}</h2><p className="tn-upload-warning">{registration.help}</p><p>{registration.kept}</p>{authSaveError&&<p role="alert">{t.draftSaveFailed}</p>}<div className="tn-actions"><button autoFocus disabled={authSaving} onClick={privateView}>{t.privateView}</button><button className="tn-primary" disabled={authSaving} onClick={()=>continueToAuth('login')}>{authSaving?t.loading:registration.login}</button><button disabled={authSaving} onClick={()=>continueToAuth('signup')}>{registration.signup}</button><button disabled={authSaving} onClick={()=>setUploadGate(false)}>{registration.keepEditing}</button></div></section></div>,document.body)}
  {shareNotice&&<div ref={shareNoticeRef} className="tn-action-notice tn-upload-warning" role="alert"><p>{shareNotice}</p></div>}
@@ -527,5 +538,6 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {sitePicker&&<SiteCandidatePicker lang={lang} onAdd={addSiteCandidates} onClose={()=>setSitePicker(false)}/>}
  {stage==='preview'&&<CandidateImageHover hover={photoHover.hover} onClose={photoHover.hide} />}
  {stage==='preview'&&previewVideo&&<BoardVideo video={previewVideo} closeLabel={t.close} onClose={()=>setPreviewVideo(null)} />}
+ {downloadImage&&<ImageDownload blob={downloadImage} lang={lang} onClose={()=>setDownloadImage(null)}/>}
  </main>;
 }
