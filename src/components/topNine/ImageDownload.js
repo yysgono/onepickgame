@@ -6,7 +6,9 @@ import help from './imageDownloadCopy.json';
 import './imageDownload.css';
 
 export function needsImageSavePreview() {
-  return navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches === true;
+  const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  const desktopModeIPad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  return mobileDevice || desktopModeIPad;
 }
 
 export default function ImageDownload({ blob, lang, onClose }) {

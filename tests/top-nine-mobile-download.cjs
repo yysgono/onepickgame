@@ -30,12 +30,27 @@ URL.revokeObjectURL = url => revoked.push(url);
 let closed = 0, shared;
 const blob = new Blob(['image'], { type: 'image/png' });
 function setTouch(count) { Object.defineProperty(navigator, 'maxTouchPoints', { value: count, configurable: true }); }
+function setDevice(userAgent, platform, touches) {
+  Object.defineProperty(navigator, 'userAgent', { value: userAgent, configurable: true });
+  Object.defineProperty(navigator, 'platform', { value: platform, configurable: true });
+  setTouch(touches);
+}
 (async () => {
   setTouch(0);
   window.matchMedia = () => ({ matches: false });
   assert.equal(needsImageSavePreview(), false);
-  setTouch(5);
-  assert.equal(needsImageSavePreview(), true);
+  for (const [agent, platform, touches, preview] of [
+    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome', 'Win32', 10, false],
+    ['Mozilla/5.0 (X11; Linux x86_64) Chrome', 'Linux x86_64', 5, false],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari', 'MacIntel', 0, false],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari', 'iPhone', 5, true],
+    ['Mozilla/5.0 (Linux; Android 15) Chrome', 'Linux armv8l', 5, true],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari', 'MacIntel', 5, true],
+  ]) {
+    setDevice(agent, platform, touches);
+    window.matchMedia = () => ({ matches: true });
+    assert.equal(needsImageSavePreview(), preview, agent);
+  }
   const root = createRoot(document.getElementById('root'));
   document.getElementById('before').focus();
   await act(async () => root.render(React.createElement(ImageDownload, { blob, lang: 'ko', onClose: () => closed++ })));
