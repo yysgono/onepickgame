@@ -1944,64 +1944,6 @@ const totalPlays =
 
       }}
 
-      onClick={() => {
-
-        goto(
-
-          getRoute(
-
-            "/select-round",
-
-            cup.id
-
-          )
-
-        );
-
-      }}
-
-      onMouseDown={(e) => {
-
-        if (e.button === 1) {
-
-          e.preventDefault();
-
-          e.stopPropagation();
-
-
-
-          const url = getRoute(
-
-            "/select-round",
-
-            cup.id
-
-          );
-
-
-
-          const newWindow =
-
-            window.open(
-
-              url,
-
-              "_blank"
-
-            );
-
-
-
-          if (newWindow) {
-
-            newWindow.opener = null;
-
-          }
-
-        }
-
-      }}
-
     >
 
       {/* 배경 효과 */}
@@ -2039,6 +1981,12 @@ const totalPlays =
       />
 
 
+
+      <Link
+        className="worldcup-card-link"
+        to={getRoute("/select-round", cup.id)}
+        aria-label={displayTitle}
+      />
 
       {/* 썸네일 */}
 
@@ -2326,7 +2274,7 @@ const totalPlays =
 
       >
 
-        <Link to={`/${lang}/select-round/${cup.id}`} onClick={(event) => event.stopPropagation()}
+        <span
 
           className="worldcup-card-title"
 
@@ -2390,7 +2338,7 @@ fontWeight: 800,
 
           {displayTitle}
 
-        </Link>
+        </span>
 
       </div>
 
@@ -2461,7 +2409,7 @@ fontWeight: 800,
 
       {/* 버튼 */}
 
-      <div
+      <div className="worldcup-card-actions"
 
         style={{
 
@@ -2688,28 +2636,10 @@ fontWeight: 800,
 
         )}
 
-        <button
-
-          onClick={(e) => {
-
-            e.stopPropagation();
-
-
-
-            goto(
-
-              getRoute(
-
-                "/select-round",
-
-                cup.id
-
-              )
-
-            );
-
-          }}
-
+        <NavigationLink
+          className="worldcup-card-start"
+          appearance="button"
+          to={getRoute("/select-round", cup.id)}
           style={startButtonStyle}
 
           onMouseOver={(e) =>
@@ -2732,7 +2662,7 @@ fontWeight: 800,
 
           {t("start")}
 
-        </button>
+        </NavigationLink>
 
       </div>
 

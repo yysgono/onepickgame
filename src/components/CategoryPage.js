@@ -3048,105 +3048,13 @@ rowGap: isMobile ? 18 : 26,
 
 
 
-                    onClick={() =>
-
-
-
-                      goto(
-
-
-
-                        `/${lang}/select-round/${cup.id}`
-
-
-
-                      )
-
-
-
-                    }
-
-
-
-                    onMouseDown={(e) => {
-
-
-
-                      if (e.button !== 1) return;
-
-
-
-
-
-
-
-                      e.preventDefault();
-
-
-
-                      e.stopPropagation();
-
-
-
-
-
-
-
-                      const url =
-
-
-
-                        `/${lang}/select-round/${cup.id}`;
-
-
-
-
-
-
-
-                      const newWindow =
-
-
-
-                        window.open(
-
-
-
-                          url,
-
-
-
-                          "_blank"
-
-
-
-                        );
-
-
-
-
-
-
-
-                      if (newWindow) {
-
-
-
-                        newWindow.opener = null;
-
-
-
-                      }
-
-
-
-                    }}
-
-
-
                   >
 
-
+                    <NavigationLink
+                      className="worldcup-card-link"
+                      to={`/${lang}/select-round/${cup.id}`}
+                      aria-label={displayTitle}
+                    />
 
                     {/* 배경 효과 */}
 
@@ -4310,7 +4218,7 @@ fontWeight: 800,
 
 
 
-<div
+<div className="worldcup-card-actions"
 
 
 
@@ -4804,42 +4712,10 @@ fontWeight: 800,
 
 
 
-  <button
-
-
-
-    type="button"
-
-
-
-    onClick={(e) => {
-
-
-
-      e.stopPropagation();
-
-
-
-
-
-
-
-      goto(
-
-
-
-        `/${lang}/select-round/${cup.id}`
-
-
-
-      );
-
-
-
-    }}
-
-
-
+  <NavigationLink
+    className="worldcup-card-start"
+    appearance="button"
+    to={`/${lang}/select-round/${cup.id}`}
     style={startButtonStyle}
 
 
@@ -4892,7 +4768,7 @@ fontWeight: 800,
 
 
 
-  </button>
+  </NavigationLink>
 
 
 

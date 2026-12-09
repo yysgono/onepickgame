@@ -1314,17 +1314,13 @@ maxWidth: isMobile ? 430 : 1780,
             <div className="tier-cards-grid">
               {cards.map(
                 (item) => (
-                  <button className="tier-list-card"
-                    key={
-                      item.id
-                    }
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        `/${lang}/tier-list/${item.id}`
-                      )
-                    }
+                  <Link
+                    className="tier-list-card"
+                    key={item.id}
+                    to={`/${lang}/tier-list/${item.id}`}
                     style={{
+                      display: "block",
+                      textDecoration: "none",
                       padding:
                         0,
 
@@ -1418,7 +1414,7 @@ maxWidth: isMobile ? 430 : 1780,
                         <span className="tier-card-updated">{updatedLabels[lang]||updatedLabels.en}: {new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(item.updated_at||item.created_at))}</span>
                       </div>
                     </div>
-                  </button>
+                  </Link>
                 )
               )}
             </div>

@@ -22,8 +22,11 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 .worldcup-card{background:#fff!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:0 3px 12px #20253406!important;backdrop-filter:none!important;transform:none!important}
 .worldcup-card:hover{border-color:#afa1e9!important;box-shadow:0 8px 24px #2025340d!important}
 .worldcup-card>div:first-child{display:none}
-.worldcup-card button{font-weight:600!important;font-size:15px!important;border-radius:6px!important;line-height:1.4!important}
-.worldcup-card button:hover{background:#f2efff!important;color:#5542b8!important}
+.worldcup-card-link{position:absolute;inset:0;z-index:3}
+.worldcup-card-actions :is(button,.worldcup-card-start){position:relative;z-index:4}
+:is(.worldcup-card-link,.worldcup-card-start):focus-visible{outline:2px solid #5542b8!important;outline-offset:-3px}
+.worldcup-card :is(button,.worldcup-card-start){font-weight:600!important;font-size:15px!important;border-radius:6px!important;line-height:1.4!important}
+.worldcup-card :is(button,.worldcup-card-start):hover{background:#f2efff!important;color:#5542b8!important}
 .worldcup-card .worldcup-card-title{text-align:left!important;font-size:18px!important;line-height:1.45!important;color:var(--text)!important;font-weight:700!important}
 .worldcup-card-description{text-align:left!important;color:var(--muted)!important;font-size:15px!important;line-height:1.5!important}
 .home-search-panel{background:#f7f8fb!important;border:1px solid var(--border)!important;box-shadow:none!important;border-radius:12px!important;max-width:760px!important;padding:18px 22px!important}
@@ -63,7 +66,7 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 .worldcup-card{border-color:#d5dce6!important;border-radius:10px!important;box-shadow:none!important}
 .worldcup-card .worldcup-card-title{text-align:center!important;font-size:20px!important;line-height:1.45!important}
 .worldcup-card-description{font-size:15px!important;line-height:1.5!important}
-.worldcup-card button{font-size:15px!important;padding:7px 5px!important}
+.worldcup-card :is(button,.worldcup-card-start){font-size:15px!important;padding:7px 5px!important}
 .worldcup-card-accent{display:block!important;height:5px!important;min-height:5px!important;flex-shrink:0!important;margin-top:auto!important;border-radius:0!important;box-shadow:none!important}
 .worldcup-card>div:has(>button){border-top:1px solid #e7eaf0!important}
 .tier-list-card{border-bottom:5px solid #1687e8!important;box-shadow:none!important}
@@ -75,7 +78,7 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 .round-detail-panel h1{border-bottom:2px solid #ded8ef!important;border-radius:0!important;box-shadow:none!important;padding-bottom:20px!important}
 .round-candidates span{box-shadow:none!important;border:1px solid #e0e5ed}
 .content-hub{max-width:none;border-bottom:1px solid #dce1e9;padding-bottom:8px}
-@media(max-width:700px){.home-page,.tier-page-container{padding:26px 16px 40px!important}.home-category-heading h2{font-size:24px!important}.worldcup-card .worldcup-card-title{font-size:18px!important}.worldcup-card button{font-size:14px!important}.round-detail-section{padding:18px 14px!important}.tier-cards-grid{grid-template-columns:1fr!important}.tier-card-title{font-size:19px!important}}
+@media(max-width:700px){.home-page,.tier-page-container{padding:26px 16px 40px!important}.home-category-heading h2{font-size:24px!important}.worldcup-card .worldcup-card-title{font-size:18px!important}.worldcup-card :is(button,.worldcup-card-start){font-size:14px!important}.round-detail-section{padding:18px 14px!important}.tier-cards-grid{grid-template-columns:1fr!important}.tier-card-title{font-size:19px!important}}
 /* v3: identical page introduction geometry and true two-line ellipsis. */
 .page-intro{width:100%;max-width:980px;margin:0 auto 24px;padding:0 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:0}
 .home-page .page-intro h1,.tier-page-container .page-intro h1{margin:0!important;padding:0!important;font-size:38px!important;font-weight:800!important;line-height:1.35!important;letter-spacing:-.8px}
@@ -88,7 +91,7 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 @media(max-width:700px){.home-page,.tier-page-container{padding-top:34px!important}.home-page .page-intro h1,.tier-page-container .page-intro h1{font-size:30px!important}.page-intro{padding:0 4px}.page-intro p{font-size:16px!important;min-height:72px;margin:2px 0 18px!important}.page-intro .page-create-button{font-size:18px!important;min-height:52px!important}.worldcup-card-description{font-size:15px!important}}
 /* v4: larger discovery controls and clear game boundaries. */
 .home-category-section.is-featured .home-category-heading{justify-content:center!important;text-align:center}
-.worldcup-card button{font-size:19px!important;min-height:42px!important;padding:8px 7px!important;font-weight:750!important}
+.worldcup-card :is(button,.worldcup-card-start){font-size:19px!important;min-height:42px!important;padding:8px 7px!important;font-weight:750!important}
 .home-search-panel{max-width:920px!important;padding:20px 24px!important}
 .home-search-input{height:60px!important;font-size:20px!important;padding-left:18px!important}
 .tier-search-form{width:100%!important;max-width:860px!important;display:flex!important;gap:12px!important;margin:0 auto 22px!important}
@@ -103,7 +106,7 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
 .tier-community-filters>div{justify-content:center!important;gap:10px!important;margin-top:10px!important}
 .tier-community-filters .tier-filter{font-size:18px!important;min-height:42px;padding:9px 16px!important}
 @media(max-width:900px){.tier-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tier-card-title{font-size:21px!important}}
-@media(max-width:600px){.tier-cards-grid{grid-template-columns:1fr!important}.worldcup-card button{font-size:17px!important;min-height:40px!important;padding:7px 4px!important}.home-search-panel{padding:14px!important}.home-search-input,.tier-search-form input{height:54px!important;font-size:17px!important}.tier-search-form button{min-width:66px!important;min-height:54px!important;font-size:17px!important;padding:10px!important}.tier-community-filters .tier-filter{font-size:16px!important;padding:8px 12px!important}.tier-card-title{font-size:22px!important}}
+@media(max-width:600px){.tier-cards-grid{grid-template-columns:1fr!important}.worldcup-card :is(button,.worldcup-card-start){font-size:17px!important;min-height:40px!important;padding:7px 4px!important}.home-search-panel{padding:14px!important}.home-search-input,.tier-search-form input{height:54px!important;font-size:17px!important}.tier-search-form button{min-width:66px!important;min-height:54px!important;font-size:17px!important;padding:10px!important}.tier-community-filters .tier-filter{font-size:16px!important;padding:8px 12px!important}.tier-card-title{font-size:22px!important}}
 
 /* Keep the World Cup search field visible before focus. */
 .home-search-input{border:2px solid #a78bfa!important;box-sizing:border-box!important;box-shadow:0 0 0 1px rgba(167,139,250,.12)!important}
