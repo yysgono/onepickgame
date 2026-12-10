@@ -34,10 +34,12 @@
 .template-discovery.result-source-actions h2{font-size:22px;line-height:1.4;margin:0 0 12px;min-height:0;display:flex;align-items:center;justify-content:center}
 .result-source-actions .result-source-worldcup-grid{gap:12px}
 .result-source-actions .td-card{flex:1 1 100%;width:100%;max-width:none;margin:0}
-.result-source-actions .td-card .td-card-media{aspect-ratio:16/9}
+.result-source-actions .td-card .td-card-media{width:100%;flex:none;aspect-ratio:16/9}
+.result-source-actions .td-card .td-card-media > :first-child{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0}
 .result-source-actions .td-card-caption{padding:10px 8px}
 .result-source-actions .td-card-caption strong{font-size:14px}
 .result-source-actions .td-source-tier-group{border-color:#8b5cf6}
-/* Look lower in portrait photos so faces fit in the statistics-page previews. */
-.worldcup-creation-actions .td-card-media>img{object-position:center 55%!important}
+/* Preserve the whole thumbnail, including portrait faces, in result-page actions. */
+.result-source-actions .td-card-media>img,
+.result-source-actions .td-card-media>video{object-fit:contain!important;object-position:center!important}
 @media(max-width:680px){.template-discovery.result-source-actions{grid-template-columns:minmax(0,1fr);max-width:460px;gap:14px}.template-discovery.result-source-actions h2{min-height:0;font-size:21px}}

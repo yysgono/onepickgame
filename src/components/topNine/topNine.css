@@ -544,13 +544,14 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 @media (max-width: 700px) {
   .top-nine .tn-result-actions {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     align-items: stretch;
+    padding: 10px;
   }
 
   .top-nine .tn-result-actions > :is(button, strong) {
-    grid-column: span 2;
+    grid-column: auto;
     min-width: 0;
     min-height: 44px;
     padding: 6px 4px;
@@ -563,6 +564,13 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
   .top-nine .tn-result-actions > strong {
     display: grid;
     place-items: center;
+    grid-column: 1 / -1;
+    min-height: 24px;
+    padding: 0;
+  }
+
+  .top-nine .tn-result-actions > button:last-child:nth-child(even) {
+    grid-column: 1 / -1;
   }
 
   .top-nine .tn-result-actions > :is([role="status"], .tn-publish-status) {

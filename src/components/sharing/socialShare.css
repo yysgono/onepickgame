@@ -8,3 +8,36 @@
 .opg-share-status{flex-basis:100%;text-align:center;font-size:12px;color:#55418c}
 
 .opg-social-share>.opg-share-report{background:#fff5f6!important;color:#b84b5c!important;border-color:#efd6dc!important}
+
+@media (max-width: 700px) {
+  .tier-result-bottom-actions > .opg-social-share,
+  .top-nine .opg-social-share {
+    display: grid;
+    gap: 8px;
+    align-items: stretch;
+    margin: 8px auto;
+  }
+
+  .tier-result-bottom-actions > .opg-social-share {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .top-nine .opg-social-share {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tier-result-bottom-actions > .opg-social-share > :is(a, button),
+  .top-nine .opg-social-share > :is(a, button) {
+    min-width: 0;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 8px 4px !important;
+    font-size: clamp(11px, 3vw, 14px) !important;
+    overflow-wrap: anywhere;
+  }
+
+  .tier-result-bottom-actions .opg-share-status,
+  .top-nine .opg-share-status {
+    grid-column: 1 / -1;
+  }
+}
