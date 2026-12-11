@@ -1,4 +1,4 @@
-import { TIER_COLORS } from './tierRows';
+import { TIER_COLORS, TIER_ROW_FILLS } from './tierRows';
 
 function roundedRect(ctx, x, y, width, height, radius = 12) {
   const safeRadius = Math.max(
@@ -120,7 +120,7 @@ export async function downloadTierListImage({
 
   let rowY = titleHeight;
   for (const { tier, items, height } of rows) {
-    ctx.fillStyle = '#f5f8ff';
+    ctx.fillStyle = TIER_ROW_FILLS[tier] || '#f5f8ff';
     roundedRect(ctx, padding, rowY, contentWidth, height, 16);
     ctx.fill();
     ctx.fillStyle = TIER_COLORS[tier];
