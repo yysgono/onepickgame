@@ -19,6 +19,7 @@ function fixture(initial, absent = {}) {
    is(key,value){where.push(row=>row[key]==value);return q;},
    not(key,operator,value){assert.equal(operator,'is');where.push(row=>row[key]!=value);return q;},
    eq(key,value){where.push(row=>row[key]===value);return q;},
+   gt(key,value){where.push(row=>row[key]>value);return q;},
    or(filter){
     if(filter.startsWith('is_public'))where.push(row=>row.is_public==null||row.is_public===true);
     else if(filter.startsWith('visibility'))where.push(row=>!row.visibility||row.visibility==='public');
@@ -92,11 +93,15 @@ test('a known schema skips missing visibility columns on the first request', asy
  await assert.rejects(service.sitemap(origin),{code:'42501'});
 });
 
-test('worldcup XML is bounded to one query and excludes duplicate and invalid entries',async()=>{
+test('worldcup XML includes older entries beyond 1000 through bounded cursor pages',async()=>{
  const sample=Array.from({length:1020},(_,i)=>worldcup(i+1));
  const f=fixture({worldcups:sample});const xml=await createDiscovery(f.db).sitemap(origin);
- assert.equal((xml.match(/<loc>/g)||[]).length,20000);
- assert.deepEqual(f.calls.map(x=>x.size),[1000]);
+ assert.equal((xml.match(/<loc>/g)||[]).length,20400);
+ assert.deepEqual(f.calls.map(x=>x.size),[500,500,500]);
+ for (const lang of Object.keys(require('../src/seo/detailCopy.json'))) {
+  assert(xml.includes('/'+lang+'/select-round/'+uuid(1)));
+  assert(xml.includes('/'+lang+'/select-round/'+uuid(1020)));
+ }
  const duplicate=renderWorldcupSitemap(origin,[worldcup(1),worldcup(1),{id:'<bad>'}]);assert.equal((duplicate.match(/<loc>/g)||[]).length,20);
 });
 test('latest links use visible games; shared sources yield actual localized routes and anonymous reads',async()=>{

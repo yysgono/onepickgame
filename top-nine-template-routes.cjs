@@ -1,3 +1,4 @@
+const {renderLanguageLinks} = require('./src/seo/languageLinks.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
@@ -17,7 +18,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:String(c?.name||c?.title||'').trim(),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
- const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
+ const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a>'+renderLanguageLinks(url,Object.keys(COPY),lang)+'</article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
  const bootstrap=kind==='nine'?'<script id="top-nine-template-data" type="application/json">'+JSON.stringify(cup).replace(/</g,'\\u003c')+'</script>':'';

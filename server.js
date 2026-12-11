@@ -1,3 +1,4 @@
+const {renderLanguageLinks} = require('./src/seo/languageLinks.js');
 const worldcupMetadataRules = require('./src/seo/worldcupMetadata.js');
 const platformHome = require('./src/seo/platformHome.js');
 const worldcupHomeCopy = require('./src/seo/worldcupHomeCopy.json');
@@ -1469,7 +1470,7 @@ if (isWorldcupHome) {
 } else {
   seoBody = platformHome.render(platformData=await loadPlatformHome(lang),lang,platformHomeCss);
 }
-html = insertRoot(html, seoBody);
+html = insertRoot(html, seoBody + renderLanguageLinks(canonical, SUPPORTED_LANGS, lang));
 if(platformData)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+safeJson(platformData)+'</script></body>');
 
     /*
@@ -1724,6 +1725,7 @@ ${hreflangTags}${xDefault}
     ${candidateList}
     ${renderDetailLinks(lang, tierList.category, tierList.source_worldcup_id)}
     ${indexable ? discoverySeo.block(await discoverySeo.optional(contentDiscovery.latestTierLists(lang,id)), lang, 'latest-tier-lists') : ''}
+    ${indexable ? renderLanguageLinks(canonical, tierLanguages, lang) : ''}
   </article>
 </main>`;
 
@@ -2377,6 +2379,7 @@ ${safeJson(jsonLd)}
     ${candidateList}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
     ${renderWorldcupCreationLinks(worldcup, lang, SITE_URL)}
+    ${renderLanguageLinks(canonical, SUPPORTED_LANGS, lang)}
 
   </article>
 </main>

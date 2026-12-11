@@ -29,7 +29,7 @@ const KINDS = {
   nine: { table: 'top_nine_public_boards', path: 'mytop9', fields: 'source_worldcup_ids', source: 'source_worldcup_ids' },
 };
 const SITEMAPS = {
-  worldcup: { file: 'sitemap-worldcups.xml', seo: 'worldcup-sitemap' },
+  worldcup: { file: 'sitemap-worldcups.xml', seo: 'worldcup-sitemap', fields: 'id,created_at,updated_at' },
   tier: { file: 'sitemap-tier-lists.xml', seo: 'tier-list-sitemap', fields: 'id,created_at,updated_at,original_language,title_translations,description_translations,tier_labels' },
   nine: { file: 'sitemap-top-nine.xml', seo: 'top-nine-sitemap', fields: 'id,created_at' },
   blog: { file: 'sitemaps/sitemap-blog.xml', seo: 'blog-sitemap', aliases: ['/api/sitemap-blog'], table: 'blog_posts', fields: 'id,language,slug' },
@@ -283,11 +283,6 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   // this instance. The CDN serves most repeats without executing a function.
   const sitemapCache = new Map();
   async function buildSitemap(origin, kind) {
-    if (kind === 'worldcup') {
-      // Leave the existing recent-worldcup limit and ordering intact.
-      const rows = await read('worldcup','id,created_at,updated_at', q => newest(q, 1000));
-      return renderWorldcupSitemap(origin,rows);
-    }
     const signal = AbortSignal.timeout(6000);
     const blog = kind === 'blog';
     const xml = blog ? blogSitemapWriter(origin) : sitemapWriter(origin, kind);

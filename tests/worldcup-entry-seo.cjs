@@ -13,6 +13,10 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
  for(const lang of langs){
   const r=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`),html=await r.text(),d=new JSDOM(html).window.document;
   assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
+  const languageLinks=[...d.querySelectorAll('.page-language-links a')];
+  assert.equal(languageLinks.length,20);
+  assert.deepEqual(new Set(languageLinks.map(link=>link.hreflang)),new Set(langs));
+  for(const link of languageLinks)assert.equal(link.href,`https://www.onepickgame.com/${link.hreflang}/select-round/${id}`);
   assert.equal(d.querySelector('.worldcup-entry-count').textContent,require('../src/seo/detailCopy.json')[lang][7].replace('{n}',new Intl.NumberFormat(lang).format(259)));
   const links=[...d.querySelectorAll('.worldcup-entry-links a')];assert.equal(links.length,2);assert.equal(links[0].href,`https://www.onepickgame.com/${lang}/result/${id}`);assert.equal(links[1].href,`https://www.onepickgame.com/${lang}/category/sports`);
   const creation=[...d.querySelectorAll('.worldcup-creation-links a')];

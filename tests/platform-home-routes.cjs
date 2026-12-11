@@ -8,7 +8,8 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  for(const lang of Object.keys(home.COPY)){
   for(const page of ['home','worldcup-home']){
    const r=await original(`${base}/?seo=${page}&lang=${lang}`),html=await r.text(),d=new JSDOM(html).window.document;
-   assert.equal(r.status,200,html.slice(0,160));assert.equal(d.querySelectorAll('h1').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert.equal(d.querySelectorAll('title').length,1);assert.equal(d.querySelectorAll('link[rel=alternate][hreflang]').length,21);assert.equal(d.querySelector('script[src]').getAttribute('src'),'/static/js/app.js');
+   assert.equal(r.status,200,html.slice(0,160));assert.equal(d.querySelectorAll('h1').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert.equal(d.querySelectorAll('title').length,1);assert.equal(d.querySelectorAll('link[rel=alternate][hreflang]').length,21);assert(d.querySelector('script[src="/static/js/app.js"]'));
+   assert.equal(d.querySelectorAll('.page-language-links a').length,20);
    if(page==='home'){
     assert.equal(d.querySelector('h1').textContent,'One Pick Game');assert.equal(d.querySelector('.platform-hero h1'),null);assert.equal(d.querySelectorAll('.platform-section').length,5);assert.equal(d.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com'+(lang==='en'?'/':'/'+lang));assert.equal(d.querySelector('.platform-section-worldcup h2 a').getAttribute('href'),`/${lang}/ideal-type-world-cup`);assert.equal(JSON.parse(d.getElementById('platform-home-data').textContent).lang,lang);
    }else{

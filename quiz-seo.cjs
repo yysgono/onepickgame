@@ -1,3 +1,4 @@
+const {renderLanguageLinks} = require('./src/seo/languageLinks.js');
 const contentTitle = require('./src/utils/contentTitle.js');
 const discoverySeo = require('./content-discovery.cjs');
 const { getListSeo } = require("./src/seo/listSeo.js");
@@ -44,7 +45,7 @@ html.quiz-booting .quiz-boot-spinner{display:flex;align-items:center;justify-con
 @keyframes quiz-boot-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.quiz-boot-spinner span{animation:none}}
 </style><script>document.documentElement.classList.add('quiz-booting');setTimeout(function(){document.documentElement.classList.remove('quiz-booting')},8000);</script>`;
-  const root = () => '<div id="root"><div class="quiz-seo-content">' + body + '</div><div class="quiz-boot-spinner" role="status" aria-label="Loading" lang="en"><span aria-hidden="true"></span></div></div>';
+  const root = () => '<div id="root"><div class="quiz-seo-content">' + body + (indexable ? renderLanguageLinks(seo.canonical, seo.languages, seo.lang) : '') + '</div><div class="quiz-boot-spinner" role="status" aria-label="Loading" lang="en"><span aria-hidden="true"></span></div></div>';
   if (rootPattern.test(html)) html = html.replace(rootPattern, root);
   else if (emptyRootPattern.test(html)) html = html.replace(emptyRootPattern, root);
   else throw new Error('Unexpected SPA root; refusing to serve another page as quiz HTML');
