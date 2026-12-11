@@ -96,6 +96,10 @@ export async function downloadTierListImage({
     const height = Math.max(230, rowPadding * 2 + lines * cardHeight + (lines - 1) * gap);
     return { tier, items, height };
   });
+  // Keep gaps between populated tiers, but omit empty rows at the bottom.
+  while (rows.length && rows[rows.length - 1].items.length === 0) {
+    rows.pop();
+  }
 
   const canvas = document.createElement('canvas');
   const titleHeight = 170;
