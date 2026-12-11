@@ -1,4 +1,4 @@
-import {categoryValues} from './categoryGroups.cjs';
+import {categoryValues} from './categoryGroups';
 import { supabase } from '../../utils/supabaseClient';
 import { hasCandidateMedia } from '../../utils/worldcupCandidateMedia';
 export async function sourcePage(term='',offset=0,recommended=false,options={}) {
@@ -24,7 +24,7 @@ export async function listTemplates(admin=false) {
 }
 export async function searchSources(term,offset=0,options={}){return sourcePage(term,offset,false,options);}
 export async function loadSource(id) {
- const {data,error}=await supabase.from('worldcups').select('id,title,title_translations,data').eq('id',id).is('deleted_at',null).maybeSingle();
+ const {data,error}=await supabase.from('worldcups').select('id,title,title_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
  if(error)throw error;if(!data)throw new Error('NOT_FOUND');return data;
 }
 export async function loadTemplatePage(id){

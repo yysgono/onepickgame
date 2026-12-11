@@ -1,5 +1,5 @@
 import CategoryNav from './CategoryNav';
-import {categoryValues} from './categoryGroups.cjs';
+import {categoryValues} from './categoryGroups';
 import {searchCategoryBoards} from './searchCategoryBoards';
 import searchCopy from './searchCopy.json';
 import {guestPhotoBlob,beginGuestImageUpload,completeGuestImageUpload,cancelGuestImageUpload,guestUploadCopy} from '../../utils/guestContentUpload';

@@ -241,7 +241,7 @@ test('canonical sitemap generation preserves cups/tiers without fabricated updat
   const index = generator.generateSitemapIndex();
   assert.match(index, /\/sitemap-quizzes\.xml/);
   assert.match(index, /\/sitemaps\/sitemap-blog\.xml/);
-  assert.equal((index.match(/<sitemap>/g) || []).length, shared.LANGS.length + 2);
+  assert.equal((index.match(/<sitemap>/g) || []).length, shared.LANGS.length + 6);
   const blogXml = generator.generateBlogSitemap([
     { language: 'ko', slug: 'hello-blog', created_at: '2026-09-20T00:00:00Z' },
     { language: 'xx', slug: 'hidden-blog', created_at: '2026-09-20T00:00:00Z' },
@@ -319,7 +319,7 @@ test('template fetch coalesces concurrent requests and retries after failure', a
   const { loadSeoTemplate } = require('../seo-template.cjs');
   t.mock.method(require('node:fs/promises'), 'readFile', async () => { throw Object.assign(new Error('fixture'), { code: 'ENOENT' }); });
   let calls = 0;
-  t.mock.method(global, 'fetch', async () => { calls += 1; return { ok: true, text: async () => template }; });
+  t.mock.method(global, 'fetch', async () => { calls += 1; return { ok: true, headers:new Headers(), text: async () => template }; });
   const [first, second] = await Promise.all([loadSeoTemplate('https://fixture.example'), loadSeoTemplate('https://fixture.example')]);
   assert.equal(first, second);
   assert.equal(calls, 1);

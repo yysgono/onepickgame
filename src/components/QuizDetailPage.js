@@ -1,3 +1,4 @@
+import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
 import SocialShareButtons from './sharing/SocialShareButtons';
 import trashCopy from "../utils/contentTrashCopy.json";
@@ -489,7 +490,7 @@ export default function QuizDetailPage() {
 
   const title = useMemo(
 
-    () => localize(quiz?.title_translations, quiz?.title, lang),
+    () => contentTitle.workTitle(quiz, lang),
 
     [quiz, lang]
 
@@ -1545,13 +1546,13 @@ export default function QuizDetailPage() {
 
                       <div style={{ aspectRatio: "16/9", background: "#f3f6fb", overflow: "hidden" }}>
 
-                        {item.thumbnail_url ? <MediaRenderer url={item.thumbnail_url} alt={localize(item.title_translations, item.title, lang) || item.title || "Quiz"} playable={false} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ display: "grid", placeItems: "center", height: "100%", fontSize: 36 }}>?</div>}
+                        {item.thumbnail_url ? <MediaRenderer url={item.thumbnail_url} alt={contentTitle.workTitle(item, lang) || item.title || "Quiz"} playable={false} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ display: "grid", placeItems: "center", height: "100%", fontSize: 36 }}>?</div>}
 
                       </div>
 
                       <div style={{ padding: 12 }}>
 
-                        <div style={{ fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{localize(item.title_translations, item.title, lang)}</div>
+                        <div style={{ fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{contentTitle.workTitle(item, lang)}</div>
 
                         <div style={{ marginTop: 5, fontSize: 13, color: "#667085" }}>▶ {item.play_count || 0} · {c.questionWord} {item.question_count || 0}</div>
 

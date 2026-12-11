@@ -9,7 +9,7 @@ function localizedBoardTitle(board,sources,lang) {
  for(const id of board.source_worldcup_ids||board.sourceIds||[]){
   const source=(sources||[]).find(item=>String(item.id)===String(id));if(!source)continue;
   const own=translations(source.top_nine_title_translations),original=translations(source.title_translations);
-  const rawTarget=own[lang]||own.en||original[lang]||original.en||source.title;
+  const rawTarget=String(own[lang]||'').trim()||require('../../utils/contentTitle.js').translatedTitle(source,lang);
   if(!rawTarget)continue;
   const target=rawTarget;
   const variants=Object.values(own).concat(Object.values(original),[source.title]).filter(value=>typeof value==='string'&&value.trim()).flatMap(value=>{const text=value.trim();return [text,text.replace(/구절판(?! 취향표)/g,'구절판 취향표'),text.replace(/구절판 취향표/g,'구절판')];}).sort((a,b)=>b.length-a.length);

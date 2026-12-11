@@ -8,7 +8,7 @@ const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const map=v=>{if(typeof v==='string'){try{return JSON.parse(v)||{};}catch{return {};}}return v||{};};
 const media=v=>typeof v==='string'&&/^https?:\/\//i.test(v)?v:'';
 const image=c=>media(c?.image||c?.image_url||c?.url);
-function title(row,kind,lang){const own=map(kind==='tier'?row.tier_preset_title_translations:row.top_nine_title_translations),base=map(row.title_translations);return String(own[lang]||own.en||base[lang]||row.title||base.en||'').trim();}
+function title(row,kind,lang){return require('../utils/contentTitle.js').templateTitle(row,kind,lang);}
 function homeLinks(rows,kind,lang){return (rows||[]).filter(r=>UUID.test(String(r.id))).slice(0,48).map(r=>({href:`/${lang}/${kind==='tier'?'tier-list/create':'mytop9/templates'}/${r.id}`,label:title(r,kind,lang),image:media(r.tier_preset_thumbnail_url||r.thumbnail)})).filter(r=>r.label);}
 async function load(client,cup,kind,lang){
  const c=COPY[lang]||COPY.en,id=String(cup?.id||'');if(!UUID.test(id))return null;
@@ -36,7 +36,7 @@ async function load(client,cup,kind,lang){
   const related=templates.filter(r=>String(r.id)!==id&&UUID.test(String(r.id))).sort((a,b)=>Number(b.category===cup.category)-Number(a.category===cup.category)).slice(0,12);
   const ids=related.map(r=>r.id);
   const [previews,thumbs,topicWorks]=await Promise.all([
-   ids.length?read(client.from('worldcups').select('id,title,title_translations,preview:data->0,second:data->1').is('deleted_at',null).in('id',ids)):Promise.resolve([]),
+   ids.length?read(client.from('worldcups').select('id,title,title_translations,original_language,preview:data->0,second:data->1').is('deleted_at',null).in('id',ids)):Promise.resolve([]),
    related.length?read(client.from(kind==='tier'?'tier_preset_thumbnails':'top_nine_thumbnails').select('source_worldcup_id,image_url').in('source_worldcup_id',related.map(r=>r.id))):Promise.resolve([]),
    kind==='nine'&&works.length<12&&cup.category?read(popular(worksBase().eq('category',kind==='tier'?({anime_manga:'animation',person:'entertainment',korea:'entertainment',music:'entertainment',etc:'other'}[cup.category]||cup.category):cup.category))):Promise.resolve([])
   ]);
@@ -50,7 +50,7 @@ async function load(client,cup,kind,lang){
    const missing=sourceIds.filter(value=>!Object.keys(map(titleSources.get(String(value))?.top_nine_title_translations)).length);
    if(missing.length&&!controller.signal.aborted){
     const [sources,settings]=await Promise.all([
-     read(client.from('worldcups').select('id,title,title_translations').is('deleted_at',null).in('id',missing)),
+     read(client.from('worldcups').select('id,title,title_translations,original_language').is('deleted_at',null).in('id',missing)),
      read(client.from('top_nine_templates').select('source_worldcup_id,title_translations').in('source_worldcup_id',missing))
     ]);
     sources.forEach(row=>titleSources.set(String(row.id),Object.assign({},titleSources.get(String(row.id)),row)));

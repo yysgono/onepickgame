@@ -1,3 +1,4 @@
+import contentTitle from "./contentTitle";
 import worldcupMetadata from "../seo/worldcupMetadata";
 export const SUPPORTED_LANGS = [
   "en",
@@ -56,7 +57,7 @@ export function getLocalizedField(
 }
 
 export function getWorldcupTitle(cup, lang) {
-  return getLocalizedField(cup, lang, "title", "title_translations");
+  return contentTitle.worldcupTitle(cup, lang);
 }
 
 export function getWorldcupDescription(cup, lang) {

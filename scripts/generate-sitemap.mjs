@@ -387,31 +387,6 @@ export function generateLanguageSitemap(
   for (const tierList of tierLists) {
     if (!tierList?.id) continue;
 
-    const parseMap = (value) => {
-      if (!value) return {};
-      if (typeof value === "object" && !Array.isArray(value)) return value;
-      try {
-        const parsed = JSON.parse(value);
-        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-      } catch {
-        return {};
-      }
-    };
-
-    const tierLabels = parseMap(tierList.tier_labels);
-    const titleMap = {
-      ...parseMap(tierLabels._titleTranslations),
-      ...parseMap(tierList.title_translations),
-    };
-    const descriptionMap = parseMap(tierList.description_translations);
-    const availableLanguages = new Set([
-      ...Object.keys(titleMap),
-      ...Object.keys(descriptionMap),
-      String(tierLabels._originalLanguage || tierList.original_language || "").toLowerCase().split(/[-_]/)[0],
-    ].filter(Boolean));
-
-    if (availableLanguages.size > 0 && !availableLanguages.has(lang)) continue;
-
     xml += makeUrlEntry({
       loc:
         `${BASE_URL}/${lang}` +
@@ -524,7 +499,7 @@ export function generateSitemapIndex() {
     <loc>${BASE_URL}/sitemap-worldcups.xml</loc>
   </sitemap>`;
 
-  for (const sitemap of ['sitemap-tier-lists.xml', 'sitemap-top-nine.xml']) {
+  for (const sitemap of ['sitemap-tier-lists.xml', 'sitemap-top-nine.xml', 'sitemap-top-nine-templates.xml']) {
     xml += `
   <sitemap>
     <loc>${BASE_URL}/${sitemap}</loc>

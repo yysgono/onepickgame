@@ -26,7 +26,7 @@ function makePopularLoader(client, now = Date.now) {
         if (countError) throw countError;
         const ids = [...new Set((counts || []).map(row=>String(row.cup_id || '')).filter(id=>/^[0-9a-f-]{36}$/i.test(id)))];
         if (!ids.length) { rows=[];expires=now()+300000;return rows; }
-        const {data,error} = await client.from('worldcups').select('id,title,title_translations')
+        const {data,error} = await client.from('worldcups').select('id,title,title_translations,original_language')
           .is('deleted_at',null).in('id',ids).limit(24).abortSignal(signal);
         if (error) throw error;
         const byId = new Map((data || []).map(row=>[String(row.id),row]));
@@ -46,9 +46,7 @@ function renderHomeBody(rows, lang, copy, latest = '') {
   const icons = ['🏆', '?', '▥', '⚄', '▦'];
   const navLabels = [ui.modes[0], ui.modes[2], ui.modes[1], ui.modes[3], (TOP_NINE_COPY[lang] || TOP_NINE_COPY.en).nav];
   const links = rows.filter(row => /^[0-9a-f-]{36}$/i.test(row.id)).map(row => {
-    let translations = row.title_translations;
-    if (typeof translations === 'string') { try { translations = JSON.parse(translations); } catch { translations = {}; } }
-    const title = translations?.[lang] || translations?.en || row.title;
+    const title = require('./src/utils/contentTitle.js').worldcupTitle(row,lang);
     return title ? `<li><a href="/${lang}/select-round/${row.id}"><span class="home-shell-card-preview" aria-hidden="true">🏆</span><strong>${escape(title)}</strong></a></li>` : '';
   }).join('');
   return `<div id="seo-content" class="home-shell" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">

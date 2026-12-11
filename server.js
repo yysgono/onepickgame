@@ -1622,7 +1622,7 @@ app.use(async (req, res, next) => {
     }
     if(tierList.source_worldcup_id){
       try{
-        const source=await supabase.from('worldcups').select('id,title,title_translations,tier_preset_title_translations').eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle();
+        const source=await supabase.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle();
         if(!source.error)tierList._sourcePreset=source.data;
       }catch{}
     }
@@ -1912,24 +1912,9 @@ app.use(async (req, res, next) => {
 
     /*
  * 언어별 제목
- * 해당 언어 번역 → 영어 번역 → 기본 제목 → 기본값
+ * 현재 언어 제목 → 원본 제목 → 기본값
  */
-const translatedTitle =
-  worldcup.title_translations &&
-  typeof worldcup.title_translations === "object"
-    ? worldcup.title_translations[lang] ||
-      worldcup.title_translations.en
-    : "";
-
-const worldcupTitle =
-  String(
-    translatedTitle ||
-    worldcup.title ||
-    worldcup.name ||
-    "Tournament Bracket Games"
-  )
-    .replace(/\s+/g, " ")
-    .trim();
+const worldcupTitle = require('./src/utils/contentTitle.js').worldcupTitle(worldcup,lang) || 'Tournament Bracket Games';
 
 /*
  * 언어별 설명
@@ -2446,6 +2431,7 @@ ${safeJson(jsonLd)}
 require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL);
+require("./top-nine-template-sitemap.cjs").install(app, homePublicClient || supabase, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
 require("./top-nine-routes.cjs")(app, SITE_URL, supabase, contentDiscovery);
 require("./top-nine-youtube-routes.cjs")(app);

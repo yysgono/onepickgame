@@ -28,9 +28,8 @@ function getTierTitleTranslations(tier) {
 function getTierPresetTitleTranslations(source) {
   const original = map(source?.title_translations);
   const preset = map(source?.tier_preset_title_translations);
-  const hasEnglishFallback = Boolean(text(preset.en));
   return Object.fromEntries(Object.keys(COPY).flatMap(code => {
-    const title = text(preset[code]) || (!hasEnglishFallback ? text(original[code]) : '');
+    const title = text(preset[code]) || text(original[code]);
     return title ? [[code, title]] : [];
   }));
 }
@@ -63,8 +62,8 @@ function getTierListTitle(tier, language, fallback = 'Tier List') {
 }
 function getTierPresetName(tier, language) {
  const lang=normalizeLanguage(language),source=tier?._sourcePreset;
- const own=map(source?.tier_preset_title_translations),original=map(source?.title_translations);
- return text(own[lang]||own.en||original[lang]||original.en||source?.title||metadata(tier)._sourcePresetName);
+ const own=map(source?.tier_preset_title_translations);
+ return text(own[lang])||require('../utils/contentTitle.js').translatedTitle(source,lang);
 }
 function getTierPublicTitle(tier, language, nickname='', fallback='Tier List') {
  const copy=COPY[normalizeLanguage(language)]||COPY.en;
@@ -73,24 +72,20 @@ function getTierPublicTitle(tier, language, nickname='', fallback='Tier List') {
  if(customTitle)return getTierListTitle(Object.assign({},tier,{title:customTitle}),language,fallback);
  if(!tier?.source_worldcup_id&&!text(metadata(tier)._sourcePresetName))return getTierListTitle(tier,language,fallback);
  const author=text(nickname)||text(tier?.guest_nickname)||(tier?.user_id?copy.unknownAuthor:copy.guestAuthor);
- const lang=normalizeLanguage(language),meta=metadata(tier),translations=getTierTitleTranslations(tier);
+ const lang=normalizeLanguage(language),translations=getTierTitleTranslations(tier);
+ const meta=metadata(tier);
  const original=normalizeLanguage(meta._originalLanguage||tier?.original_language);
  let base=getTierListTitle(tier,language,fallback);
  // A saved title or its explicit translation belongs to this work, not the source preset.
  // Only legacy automatic names without a translation may use a localized source name.
- if(!meta._presetTitleTranslationsSaved&&!text(translations[lang])&&lang!==original&&hasAutomaticPresetTitle(tier,tier?._sourcePreset)){
+ if(!text(translations[lang])&&lang!==original&&hasAutomaticPresetTitle(tier,tier?._sourcePreset)){
   base=getTierPresetName(tier,language)||base;
  }
  if(base.endsWith(' - '+author))base=base.slice(0,-author.length-3);
  return base+' - '+author;
 }
 function getTierListDetailLanguages(tier, language) {
-  const meta = metadata(tier);
-  const fields = tierDescriptionFields(Object.assign({}, tier, { tier_labels: meta }));
-  return [...new Set([normalizeLanguage(language), normalizeLanguage(meta._originalLanguage || tier?.original_language),
-    ...Object.keys(getTierTitleTranslations(tier)).map(normalizeLanguage),
-    ...Object.entries(map(fields.description_translations)).filter(([, value]) => text(value)).map(([key]) => normalizeLanguage(key))])]
-    .filter(lang => Object.prototype.hasOwnProperty.call(COPY, lang));
+  return Object.keys(COPY);
 }
 function fill(template, values) { return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? ''); }
 function getTierListDetailSeo(tier, language, nickname = '') {

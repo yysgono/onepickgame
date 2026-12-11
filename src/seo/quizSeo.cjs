@@ -1,3 +1,4 @@
+const contentTitle = require('../utils/contentTitle.js');
 const contentDescription = require("./contentDescription.js");
 // One source for server HTML, client metadata and quiz sitemap languages.
 const COPY = require('./quizSeoData.json');
@@ -51,7 +52,7 @@ function getQuizSeo(language, quiz, origin = SITE_URL) {
   const requested = normalizeLanguage(language);
   const lang = LANGS.includes(requested) ? requested : 'en';
   const copy = COPY[lang];
-  const name = quiz ? localized(quiz.title_translations, quiz.title, lang) || copy.name : copy.name;
+  const name = quiz ? plainText(contentTitle.workTitle(quiz, lang)) || copy.name : copy.name;
   const slug = quiz ? `quiz/${encodeURIComponent(quiz.id)}` : 'quiz';
   return {
     lang, slug, name,

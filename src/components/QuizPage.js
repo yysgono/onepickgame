@@ -1,3 +1,4 @@
+import contentTitle from '../utils/contentTitle';
 import contentCategories from "../utils/contentCategories";
 import {loadRecentContentActivity,formatRecentActivity} from '../utils/recentContentActivity';
 import ContentLanguageSelect from "./ContentLanguageSelect";
@@ -1257,23 +1258,7 @@ export default function QuizPage({ user = null }) {
 
 
 
-            localized(
-
-
-
-              q.title_translations,
-
-
-
-              q.title,
-
-
-
-              lang
-
-
-
-            ),
+            contentTitle.workTitle(q, lang),
 
 
 
@@ -1391,7 +1376,7 @@ export default function QuizPage({ user = null }) {
     return () => { alive = false; };
   }, [showRecentCreatedQuizzes, contentLanguage, category]);
   const recentCreatedQuizItems = useMemo(() => recentCreatedQuizRows.map(quiz => ({
-    ...quiz, displayTitle: localized(quiz.title_translations, quiz.title, lang),
+    ...quiz, displayTitle: contentTitle.workTitle(quiz, lang),
   })), [recentCreatedQuizRows, lang]);
 
   const [recentPlayedQuizItems, setRecentPlayedQuizItems] = useState([]);
@@ -1407,7 +1392,7 @@ export default function QuizPage({ user = null }) {
 
       try {
         const rows=await loadRecentContentActivity(supabase,'quiz',4);
-        if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:localized(cup.title_translations,cup.title,lang)})));
+        if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
       }catch(error){console.warn('Failed to load recent quiz plays',error);if(alive)setRecentPlayedQuizItems([]);}
 
     }
@@ -2888,7 +2873,7 @@ return (
 
 
 
-                            alt={localized(q.title_translations, q.title, lang) || q.title || "Quiz"}
+                            alt={contentTitle.workTitle(q, lang) || q.title || "Quiz"}
 
 
 
@@ -3307,23 +3292,7 @@ return (
 
 
 
-                          {localized(
-
-
-
-                            q.title_translations,
-
-
-
-                            q.title,
-
-
-
-                            lang
-
-
-
-                          )}
+                          {contentTitle.workTitle(q, lang)}
 
 
 
@@ -4690,7 +4659,7 @@ return (
 
 
 
-                          alt={localized(q.title_translations, q.title, lang) || q.title || "Quiz"}
+                          alt={contentTitle.workTitle(q, lang) || q.title || "Quiz"}
 
 
 

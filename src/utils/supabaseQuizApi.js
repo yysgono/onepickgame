@@ -1,3 +1,4 @@
+import contentTitle from './contentTitle';
 import {currentActivityLanguage} from './activityLanguage';
 import {trashContent,contentRevision} from "./contentTrashApi";
 import { supabase } from "./supabaseClient";
@@ -89,7 +90,7 @@ export async function getQuizzes({
     let query = supabase
       .from("quizzes")
       .select(
-        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published"
+        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids"
       ).is("deleted_at", null)
       .eq("is_published", true)
       .order(sort === "latest" ? "created_at" : "play_count", {
@@ -122,7 +123,7 @@ export async function getQuizzes({
 
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    return contentTitle.enrichWorkTitles(supabase, data || []);
   });
 }
 
@@ -164,7 +165,7 @@ export async function getFeaturedQuizzes({
     let query = supabase
       .from("quizzes")
       .select(
-        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published"
+        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids"
       ).is("deleted_at", null)
       .eq("is_published", true)
       .eq("is_featured", true)
@@ -178,7 +179,7 @@ export async function getFeaturedQuizzes({
 
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    return contentTitle.enrichWorkTitles(supabase, data || []);
   });
 }
 
@@ -191,7 +192,7 @@ export async function getQuiz(id) {
     .eq("is_published", true)
     .single();
   if (error) throw error;
-  return data;
+  return (await contentTitle.enrichWorkTitles(supabase, [data]))[0];
 }
 
 export async function getQuizQuestions(quizId) {

@@ -1,4 +1,4 @@
-import {categoryValues} from './categoryGroups.cjs';
+import {categoryValues} from './categoryGroups';
 
 export async function searchCategoryBoards(client,{keyword,category,sort,page,signal}) {
   const categories = categoryValues(category);

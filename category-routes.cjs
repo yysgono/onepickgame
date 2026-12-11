@@ -74,7 +74,7 @@ module.exports = (app, supabase, origin) => {
       const links = (data || []).map(cup => {
         let translations = cup.title_translations || {};
         if (typeof translations === 'string') { try { translations = JSON.parse(translations); } catch { translations = {}; } }
-        const title = translations[lang] || translations.en || cup.title || 'World Cup';
+        const title = require('./src/utils/contentTitle.js').worldcupTitle(cup,lang) || 'World Cup';
         return `<li><a href="${origin}/${lang}/select-round/${encodeURIComponent(cup.id)}">${escape(title)}</a></li>`;
       }).join('');
       const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="${canonical}">`

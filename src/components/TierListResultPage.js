@@ -653,7 +653,7 @@ if (mounted) {
   useEffect(()=>{
     let live=true;setSourceTitleCup(null);
     if(tierList?.source_worldcup_id){
-      supabase.from('worldcups').select('id,title,title_translations,tier_preset_title_translations').eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle()
+      supabase.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle()
         .then(({data,error})=>{if(live&&!error)setSourceTitleCup(data);}).catch(()=>{});
     }
     return()=>{live=false;};

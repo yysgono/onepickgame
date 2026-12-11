@@ -1,3 +1,4 @@
+const contentTitle = require('./src/utils/contentTitle.js');
 const discoverySeo = require('./content-discovery.cjs');
 const { getListSeo } = require("./src/seo/listSeo.js");
 
@@ -7,7 +8,7 @@ const { COPY, LANGS, UUID, DEFAULT_QUIZ_LANGUAGE, getQuizSeo, quizLanguages, loc
 
 const { loadSeoTemplate } = require('./seo-template.cjs');
 
-const fields = 'id,title,title_translations,description,description_translations,original_language,content_languages,thumbnail_url,question_count,category';
+const fields = 'id,title,title_translations,description,description_translations,original_language,content_languages,thumbnail_url,question_count,category,source_worldcup_ids';
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -21,7 +22,7 @@ function renderHtml(template, seo, body, indexable = true) {
     .replace(/<html\b[^>]*>/i, '<html lang="' + seo.lang + '" dir="' + (seo.lang === 'ar' ? 'rtl' : 'ltr') + '">');
   const meta = (attribute, key, value) => '<meta data-rh="true" ' + attribute + '="' + key + '" content="' + esc(value) + '">';
   const jsonLd = { '@context': 'https://schema.org', '@type': seo.slug === 'quiz' ? 'CollectionPage' : 'WebPage', name: seo.title, description: seo.description, url: seo.canonical, inLanguage: seo.lang, primaryImageOfPage: { '@type': 'ImageObject', url: seo.image }, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: new URL(seo.canonical).origin } };
-  if (seo.items) jsonLd.mainEntity = { '@type': 'ItemList', itemListElement: seo.items.map((q, index) => ({ '@type': 'ListItem', position: index + 1, name: localized(q.title_translations, q.title, seo.lang), url: new URL('/' + seo.lang + '/quiz/' + encodeURIComponent(q.id), seo.canonical).href })) };
+  if (seo.items) jsonLd.mainEntity = { '@type': 'ItemList', itemListElement: seo.items.map((q, index) => ({ '@type': 'ListItem', position: index + 1, name: contentTitle.workTitle(q, seo.lang), url: new URL('/' + seo.lang + '/quiz/' + encodeURIComponent(q.id), seo.canonical).href })) };
   const head = [
     '<title data-rh="true">' + esc(seo.title) + '</title>',
     meta('name', 'description', seo.description),
@@ -203,6 +204,10 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       }
 
+      if (data) {
+        const enriched = await contentTitle.enrichWorkTitles(db, detail ? [data] : data);
+        data = detail ? enriched[0] : enriched;
+      }
       const seo = getQuizSeo(lang, detail ? data : undefined, origin);
 
       if (!detail && !creator) { Object.assign(seo, listMeta); seo.canonical = origin + '/' + lang + '/' + listMeta.slug; seo.items = data || []; }
@@ -215,7 +220,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
         ? '<a href="' + origin + '/' + lang + '/quiz">' + esc(COPY[lang].name) + '</a>'
 
-        : '<ul>' + (data || []).map(q => '<li><a href="' + origin + '/' + lang + '/quiz/' + encodeURIComponent(q.id) + '">' + esc(localized(q.title_translations, q.title, lang)) + '</a></li>').join('') + '</ul>';
+        : '<ul>' + (data || []).map(q => '<li><a href="' + origin + '/' + lang + '/quiz/' + encodeURIComponent(q.id) + '">' + esc(contentTitle.workTitle(q, lang)) + '</a></li>').join('') + '</ul>';
 
       const visibleHeading = detail ? seo.name : (seo.heading || seo.name);
 

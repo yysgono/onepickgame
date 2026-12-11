@@ -1,0 +1,68 @@
+// Shared by Node metadata and React. A missing translation never implies English.
+function translationMap(value) {
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return {}; }
+  }
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+function language(value) {
+  return String(value || '').toLowerCase().split(/[-_]/)[0];
+}
+function originalLanguage(record) {
+  return language(record?.original_language) || language(Object.entries(translationMap(record?.title_translations))
+    .find(([, value]) => text(value) && text(value) === text(record?.title))?.[0]);
+}
+function originalTitle(record, translations = record?.title_translations) {
+  const titles = translationMap(translations);
+  return text(record?.title) || text(titles[originalLanguage(record)]) ||
+    Object.values(titles).map(text).find(Boolean) || '';
+}
+function translatedTitle(record, lang) {
+  const requested = language(lang);
+  if (requested && requested === originalLanguage(record)) {
+    return text(record?.title) || text(translationMap(record?.title_translations)[requested]);
+  }
+  return text(translationMap(record?.title_translations)[requested]);
+}
+function worldcupTitle(record, lang) {
+  return translatedTitle(record, lang) || originalTitle(record);
+}
+function templateTitle(source, kind, lang) {
+  const own = translationMap(kind === 'tier'
+    ? source?.tier_preset_title_translations : source?.top_nine_title_translations);
+  const original = originalLanguage(source);
+  // Legacy template maps have no separate original-language column. Prefer the
+  // source's original language, then the first stored nonempty template title.
+  const ownOriginal = text(own[original]) || Object.values(own).map(text).find(Boolean) || '';
+  return text(own[language(lang)]) || translatedTitle(source, lang) ||
+    ownOriginal || originalTitle(source);
+}
+function workTitle(record, lang) {
+  const own = text(translationMap(record?.title_translations)[language(lang)]) || translatedTitle(record, lang);
+  if (own) return own;
+  const source = (record?._titleSources || []).map(value => translatedTitle(value, lang)).find(Boolean);
+  return source || originalTitle(record) || (record?._titleSources || []).map(value => originalTitle(value)).find(Boolean) || '';
+}
+async function enrichWorkTitles(client, records) {
+  const rows = Array.isArray(records) ? records : [];
+  const ids = [...new Set(rows.flatMap(row => Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : []))]
+    .filter(id => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(String(id)));
+  if (!ids.length) return rows;
+  const sources = [];
+  try {
+    for (let start = 0; start < ids.length; start += 100) {
+      const {data, error} = await client.from('worldcups')
+        .select('id,title,title_translations,original_language').is('deleted_at', null)
+        .in('id', ids.slice(start, start + 100));
+      if (error) return rows;
+      sources.push(...(data || []));
+    }
+  } catch { return rows; }
+  const byId = new Map(sources.map(source => [String(source.id), source]));
+  return rows.map(row => Object.assign({}, row, {_titleSources:
+    (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : []).map(id => byId.get(String(id))).filter(Boolean)}));
+}
+module.exports = {translationMap, originalTitle, translatedTitle, worldcupTitle, templateTitle, workTitle, enrichWorkTitles};

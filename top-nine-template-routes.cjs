@@ -34,7 +34,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
  if(!COPY[lang]||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return res.status(404).send('Not found');
  try{
   const [cup,settings,intro]=await Promise.all([
-   supabase.from('worldcups').select(isTier?'id,title,title_translations,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
+   supabase.from('worldcups').select(isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
    isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
    supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
   ]);

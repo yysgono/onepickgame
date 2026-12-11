@@ -220,6 +220,10 @@
       "dest": "/server.js?seo=tier-list-sitemap"
     },
     {
+      "src": "/sitemap-top-nine-templates[.]xml$",
+      "dest": "/server.js?seo=top-nine-template-sitemap"
+    },
+    {
       "src": "/sitemap-top-nine[.]xml$",
       "dest": "/server.js?seo=top-nine-sitemap"
     },

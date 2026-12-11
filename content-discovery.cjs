@@ -35,7 +35,7 @@ const SITEMAPS = {
   blog: { file: 'sitemaps/sitemap-blog.xml', seo: 'blog-sitemap', aliases: ['/api/sitemap-blog'], table: 'blog_posts', fields: 'id,language,slug' },
 };
 // Only read the preview URLs. A full candidate array can be large.
-const WORLDCUP_LATEST_FIELDS = 'id,title,title_translations,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url';
+const WORLDCUP_LATEST_FIELDS = 'id,title,title_translations,original_language,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url';
 const TIER_PREVIEW_FIELDS = 'thumbnail_url,first_image:candidates->0->>image';
 const SITEMAP_PAGE_SIZE = 500;
 const SITEMAP_URL_LIMIT = 50000;
@@ -47,7 +47,7 @@ function map(value) {
 }
 function label(row, lang) {
   const titles = { ...map(map(row.tier_labels)._titleTranslations), ...map(row.title_translations) };
-  return String(titles[lang] || titles.en || row.title || '').trim();
+  return require('./src/utils/contentTitle.js').workTitle(Object.assign({},row,{title_translations:titles}),lang);
 }
 function sources(kind, row = {}) {
   const list = kind === 'worldcup' ? [row.id] : kind === 'tier' ? [row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId] : row.source_worldcup_ids;

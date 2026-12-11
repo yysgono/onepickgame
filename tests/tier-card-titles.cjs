@@ -6,11 +6,11 @@ const id='11111111-1111-4111-8111-111111111111',work='22222222-2222-4222-8222-22
 const source={id,title:'원신 캐릭터 이상형 월드컵',title_translations:{ko:'원신 캐릭터 이상형 월드컵',en:'Genshin Impact Character Bracket'},tier_preset_title_translations:{ko:'원신 캐릭터 티어표 만들기',en:'Genshin Impact Character Tier List',ja:'原神キャラクターティア表'}};
 const row={id:work,source_worldcup_id:id,title:'원신 캐릭터 티어표 만들기 - admin',tier_labels:{_sourcePresetName:'원신 캐릭터 티어표 만들기',_originalLanguage:'ko',_titleTranslations:{ko:'원신 캐릭터 티어표 만들기 - admin'}}};
 const presetTitles=getTierPresetTitleTranslations({...source,title_translations:{...source.title_translations,de:'Genshin Rangliste'}});
-assert.deepEqual(presetTitles,source.tier_preset_title_translations);
-assert.deepEqual(getTierListDetailLanguages(row),['ko']);
+assert.deepEqual(presetTitles,{...source.tier_preset_title_translations,de:'Genshin Rangliste'});
+assert.deepEqual(getTierListDetailLanguages(row),Object.keys(require('../src/seo/tierDetailSeoCopy.json')));
 const restoredTitles=recoverTierPresetTitleTranslations({...row,title_translations:{en:'My translated ranking'}},source);
-assert.deepEqual(restoredTitles,{...presetTitles,ko:row.title,en:'My translated ranking'});
-assert.deepEqual(getTierListDetailLanguages({...row,title_translations:restoredTitles}).sort(),['en','ja','ko']);
+assert.deepEqual(restoredTitles,{...source.tier_preset_title_translations,ko:row.title,en:'My translated ranking'});
+assert.deepEqual(getTierListDetailLanguages({...row,title_translations:restoredTitles}).sort(),Object.keys(require('../src/seo/tierDetailSeoCopy.json')).sort());
 assert.deepEqual(recoverTierPresetTitleTranslations({...row,tier_labels:{...row.tier_labels,_customPublicTitle:'Custom title'}},source),{ko:row.title});
 assert.deepEqual(recoverTierPresetTitleTranslations({...row,tier_labels:{...row.tier_labels,_presetTitleTranslationsSaved:true}},source),{ko:row.title});
 assert.deepEqual(recoverTierPresetTitleTranslations({...row,title:'직접 만든 티어표'},source),{ko:row.title});
@@ -43,6 +43,6 @@ let calls=[], tierRows=[row];const client={from(table){const q={table,filters:[]
   assert(xml.includes(url));
   assert(generateLanguageSitemap(lang,[],[translatedRow]).includes(url));
  }
- assert(!xml.includes('/de/tier-list/'+work));
+ assert(xml.includes('/de/tier-list/'+work));
  console.log('PASS: automatic tier-card titles use template translations and preserve authors; custom/original and explicit translations are respected; batched metadata only; first HTML and card titles agree.');
 })().catch(e=>{console.error(e);process.exitCode=1});

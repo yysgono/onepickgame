@@ -1,3 +1,4 @@
+import contentTitle from '../utils/contentTitle';
 import contentDescription from "./contentDescription";
 // Browser-safe quiz SEO helpers.
 // IMPORTANT: this is the client-side ESM version.
@@ -133,7 +134,7 @@ export function getQuizSeo(language, quiz, origin = SITE_URL) {
   const lang = LANGS.includes(requested) ? requested : "en";
   const copy = COPY[lang];
   const name = quiz
-    ? localized(quiz.title_translations, quiz.title, lang) || copy.name
+    ? plainText(contentTitle.workTitle(quiz, lang)) || copy.name
     : copy.name;
   const slug = quiz ? `quiz/${encodeURIComponent(quiz.id)}` : "quiz";
 

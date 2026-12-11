@@ -78,7 +78,7 @@ function quizDescription(quiz, questions, language) {
   // Use the same bounded sample as the server, without reading answer fields.
   const rows = list(questions).slice(0, 20);
   const copy = QUIZ_INTRO[lang] || QUIZ_INTRO.en;
-  const title = localized(quiz?.title_translations, quiz?.title, lang) || copy[0];
+  const title = text(require('../utils/contentTitle.js').workTitle(quiz,lang)) || copy[0];
   const rawCount = Number(quiz?.question_count);
   const count = Number.isInteger(rawCount) && rawCount > 0 ? rawCount : list(questions).length;
   const types = new Set(rows.map(q => q?.question_type).filter(Boolean));
