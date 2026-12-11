@@ -1,6 +1,7 @@
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
 import CategoryNav from './topNine/CategoryNav';
 import categoryLabels from './topNine/categoryLabels.json';
+import {normalizeCategory} from './topNine/categoryGroups.cjs';
 import useTopNineLiveSearch from '../hooks/useTopNineLiveSearch';
 import searchCopy from './topNine/searchCopy.json';
 import TemplateDiscovery from './templates/TemplateDiscovery';
@@ -107,7 +108,7 @@ function YoutubeCandidateForm({lang,disabled,onAdd}) {
 export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
- const requestedCategory=new URLSearchParams(location.search).get('category');
+ const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
  const activeCategory=Object.prototype.hasOwnProperty.call(categoryLabels.en,requestedCategory)?requestedCategory:'all';
  const categoryLabel=(categoryLabels[lang]||categoryLabels.en)[activeCategory];
  const fetchCategorySources=useCallback((term,offset,options)=>activeCategory==='all'?searchSources(term,offset,options):categorySourcePage(activeCategory,term,offset,options),[activeCategory]);

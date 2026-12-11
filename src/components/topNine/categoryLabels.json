@@ -8,10 +8,9 @@
     "sports": "Sports",
     "music": "Music",
     "kpop": "K-pop",
-    "celebrities": "Celebrities",
+    "celebrities": "People / Celebrities",
     "brands": "Brands / Products",
     "animals_plants": "Animals / Plants",
-    "person": "People",
     "other": "Other"
   },
   "ko": {
@@ -23,10 +22,9 @@
     "sports": "스포츠",
     "music": "음악",
     "kpop": "K-pop",
-    "celebrities": "셀럽",
+    "celebrities": "인물·셀럽",
     "brands": "브랜드 / 제품",
     "animals_plants": "동물 / 식물",
-    "person": "인물",
     "other": "기타"
   },
   "ja": {
@@ -38,10 +36,9 @@
     "sports": "スポーツ",
     "music": "音楽",
     "kpop": "K-pop",
-    "celebrities": "有名人",
+    "celebrities": "人物 / 有名人",
     "brands": "ブランド / 製品",
     "animals_plants": "動物 / 植物",
-    "person": "人物",
     "other": "その他"
   },
   "zh": {
@@ -53,10 +50,9 @@
     "sports": "体育",
     "music": "音乐",
     "kpop": "K-pop",
-    "celebrities": "名人",
+    "celebrities": "人物 / 名人",
     "brands": "品牌 / 产品",
     "animals_plants": "动物 / 植物",
-    "person": "人物",
     "other": "其他"
   },
   "es": {
@@ -68,10 +64,9 @@
     "sports": "Deportes",
     "music": "Música",
     "kpop": "K-pop",
-    "celebrities": "Celebridades",
+    "celebrities": "Personas / Celebridades",
     "brands": "Marcas / Productos",
     "animals_plants": "Animales / Plantas",
-    "person": "Personas",
     "other": "Otros"
   },
   "fr": {
@@ -83,10 +78,9 @@
     "sports": "Sports",
     "music": "Musique",
     "kpop": "K-pop",
-    "celebrities": "Célébrités",
+    "celebrities": "Personnalités / Célébrités",
     "brands": "Marques / Produits",
     "animals_plants": "Animaux / Plantes",
-    "person": "Personnalités",
     "other": "Autres"
   },
   "de": {
@@ -98,10 +92,9 @@
     "sports": "Sport",
     "music": "Musik",
     "kpop": "K-pop",
-    "celebrities": "Prominente",
+    "celebrities": "Personen / Prominente",
     "brands": "Marken / Produkte",
     "animals_plants": "Tiere / Pflanzen",
-    "person": "Personen",
     "other": "Sonstiges"
   },
   "vi": {
@@ -113,10 +106,9 @@
     "sports": "Thể thao",
     "music": "Âm nhạc",
     "kpop": "K-pop",
-    "celebrities": "Người nổi tiếng",
+    "celebrities": "Nhân vật / Người nổi tiếng",
     "brands": "Thương hiệu / Sản phẩm",
     "animals_plants": "Động vật / Thực vật",
-    "person": "Nhân vật",
     "other": "Khác"
   },
   "ru": {
@@ -128,10 +120,9 @@
     "sports": "Спорт",
     "music": "Музыка",
     "kpop": "K-pop",
-    "celebrities": "Знаменитости",
+    "celebrities": "Люди / Знаменитости",
     "brands": "Бренды / Товары",
     "animals_plants": "Животные / Растения",
-    "person": "Люди",
     "other": "Другое"
   },
   "id": {
@@ -143,10 +134,9 @@
     "sports": "Olahraga",
     "music": "Musik",
     "kpop": "K-pop",
-    "celebrities": "Selebritas",
+    "celebrities": "Tokoh / Selebritas",
     "brands": "Merek / Produk",
     "animals_plants": "Hewan / Tumbuhan",
-    "person": "Tokoh",
     "other": "Lainnya"
   },
   "pt": {
@@ -158,10 +148,9 @@
     "sports": "Esportes",
     "music": "Música",
     "kpop": "K-pop",
-    "celebrities": "Celebridades",
+    "celebrities": "Pessoas / Celebridades",
     "brands": "Marcas / Produtos",
     "animals_plants": "Animais / Plantas",
-    "person": "Pessoas",
     "other": "Outros"
   },
   "hi": {
@@ -173,10 +162,9 @@
     "sports": "खेल",
     "music": "संगीत",
     "kpop": "K-pop",
-    "celebrities": "हस्तियाँ",
+    "celebrities": "लोग / हस्तियाँ",
     "brands": "ब्रांड / उत्पाद",
     "animals_plants": "जानवर / पौधे",
-    "person": "लोग",
     "other": "अन्य"
   },
   "tr": {
@@ -188,10 +176,9 @@
     "sports": "Spor",
     "music": "Müzik",
     "kpop": "K-pop",
-    "celebrities": "Ünlüler",
+    "celebrities": "Kişiler / Ünlüler",
     "brands": "Markalar / Ürünler",
     "animals_plants": "Hayvanlar / Bitkiler",
-    "person": "Kişiler",
     "other": "Diğer"
   },
   "th": {
@@ -203,10 +190,9 @@
     "sports": "กีฬา",
     "music": "เพลง",
     "kpop": "K-pop",
-    "celebrities": "คนดัง",
+    "celebrities": "บุคคล / คนดัง",
     "brands": "แบรนด์ / ผลิตภัณฑ์",
     "animals_plants": "สัตว์ / พืช",
-    "person": "บุคคล",
     "other": "อื่นๆ"
   },
   "ar": {
@@ -218,10 +204,9 @@
     "sports": "رياضة",
     "music": "موسيقى",
     "kpop": "K-pop",
-    "celebrities": "مشاهير",
+    "celebrities": "شخصيات / مشاهير",
     "brands": "العلامات التجارية / المنتجات",
     "animals_plants": "الحيوانات / النباتات",
-    "person": "شخصيات",
     "other": "أخرى"
   },
   "bn": {
@@ -233,10 +218,9 @@
     "sports": "খেলাধুলা",
     "music": "সংগীত",
     "kpop": "K-pop",
-    "celebrities": "তারকা",
+    "celebrities": "ব্যক্তিত্ব / তারকা",
     "brands": "ব্র্যান্ড / পণ্য",
     "animals_plants": "প্রাণী / উদ্ভিদ",
-    "person": "ব্যক্তিত্ব",
     "other": "অন্যান্য"
   },
   "it": {
@@ -248,10 +232,9 @@
     "sports": "Sport",
     "music": "Musica",
     "kpop": "K-pop",
-    "celebrities": "Celebrità",
+    "celebrities": "Persone / Celebrità",
     "brands": "Marchi / Prodotti",
     "animals_plants": "Animali / Piante",
-    "person": "Persone",
     "other": "Altri"
   },
   "pl": {
@@ -263,10 +246,9 @@
     "sports": "Sport",
     "music": "Muzyka",
     "kpop": "K-pop",
-    "celebrities": "Celebryci",
+    "celebrities": "Ludzie / Celebryci",
     "brands": "Brands / Produkty",
     "animals_plants": "Zwierzęta / Rośliny",
-    "person": "Ludzie",
     "other": "Inne"
   },
   "nl": {
@@ -278,10 +260,9 @@
     "sports": "Sport",
     "music": "Muziek",
     "kpop": "K-pop",
-    "celebrities": "Beroemdheden",
+    "celebrities": "Mensen / Beroemdheden",
     "brands": "Merken / Producten",
     "animals_plants": "Dieren / Planten",
-    "person": "Mensen",
     "other": "Overige gevallen"
   },
   "cs": {
@@ -293,10 +274,9 @@
     "sports": "Sport",
     "music": "Hudba",
     "kpop": "K-pop",
-    "celebrities": "Celebrity",
+    "celebrities": "Lidé / Celebrity",
     "brands": "Značky / produkty",
     "animals_plants": "Zvířata / rostliny",
-    "person": "Lidé",
     "other": "Ostatní"
   }
 }

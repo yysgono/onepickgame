@@ -1,4 +1,6 @@
 import CategoryNav from './CategoryNav';
+import {categoryValues} from './categoryGroups.cjs';
+import {searchCategoryBoards} from './searchCategoryBoards';
 import searchCopy from './searchCopy.json';
 import {guestPhotoBlob,beginGuestImageUpload,completeGuestImageUpload,cancelGuestImageUpload,guestUploadCopy} from '../../utils/guestContentUpload';
 import collageLayout from './collageLayout.js';
@@ -101,9 +103,9 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
  const t=copy[lang]||copy.en,ko=lang==='ko',[guestDelete,setGuestDelete]=useState(null),[deletePassword,setDeletePassword]=useState(''),[deleting,setDeleting]=useState(false),[rows,setRows]=useState([]),[more,setMore]=useState(false),[error,setError]=useState(false),[retry,setRetry]=useState(0),[actor,setActor]=useState(null),[busy,setBusy]=useState(false);
  useEffect(()=>{let live=true;supabase.auth.getUser().then(({data})=>{if(live)setActor(data.user?.id);});return()=>{live=false;};},[]);
  useEffect(()=>{let live=true;const controller=new AbortController(),request=q=>q.abortSignal?q.abortSignal(controller.signal):q;setBusy(true);setError(false);if(page===0)setRows([]);(async()=>{
- if(keyword)return request(supabase.rpc('search_top_nine_public_boards',{p_query:keyword,p_category:category,p_sort:sort,p_offset:page*12}));
+ if(keyword)return searchCategoryBoards(supabase,{keyword,category,sort,page,signal:controller.signal});
  let query=supabase.from('top_nine_public_boards').select('id,title,slots,show_names,show_ranks,created_at,author_id,guest_nickname,source_worldcup_ids,category,view_count,title_is_custom,design');
- if(category!=='all')query=query.eq('category',category);
+ if(category!=='all')query=query.in('category',categoryValues(category));
  if(sort==='popular')query=query.order('view_count',{ascending:false,nullsFirst:false});
  return request(query.order('created_at',{ascending:false}).order('id').range(page*12,page*12+11));
  })().then(async({data,error})=>{if(!live)return;if(error){setError(true);return;}if(keyword&&data?.length){const flags=await supabase.from('top_nine_public_boards').select('id,title_is_custom,design').in('id',data.map(row=>row.id));if(!live)return;if(flags.error){setError(true);return;}const byId=new Map((flags.data||[]).map(row=>[String(row.id),row]));data=data.map(row=>({...row,title_is_custom:byId.get(String(row.id))?.title_is_custom===true,design:byId.get(String(row.id))?.design}));}const titleSources=await loadBoardTitleSources(supabase,data);if(!live)return;const enriched=data.map(row=>({...row,titleSources}));setRows(old=>page?[...old,...enriched]:enriched);setMore(data.length===12);}).catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setBusy(false);});return()=>{live=false;controller.abort();};},[page,tick,retry,category,sort,keyword]);

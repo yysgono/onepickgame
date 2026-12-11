@@ -1,3 +1,4 @@
+import {categoryValues} from './categoryGroups.cjs';
 import { supabase } from '../../utils/supabaseClient';
 import { hasCandidateMedia } from '../../utils/worldcupCandidateMedia';
 export async function sourcePage(term='',offset=0,recommended=false,options={}) {
@@ -38,7 +39,7 @@ export async function loadTemplatePage(id){
 }
 
 export async function categorySourcePage(category,term='',offset=0,options={}) {
- let query=supabase.from('top_nine_category_cards').select('id,title,title_translations,top_nine_title_translations,category,sort_order').eq('category',category);
+ let query=supabase.from('top_nine_category_cards').select('id,title,title_translations,top_nine_title_translations,category,sort_order').in('category',categoryValues(category));
  const keyword=String(term||'').trim().slice(0,100);
  if(keyword){
   const pattern='"%'+keyword.replace(/[\\%_]/g,'\\$&').replace(/"/g,'\\"')+'%"';
