@@ -50,7 +50,11 @@ function Preview({row,index}){
  if(row.tierPreview)return <TierCardPreview item={row.tierPreview}/>;
  if(row.mode)return <ToolArt mode={row.mode}/>;
  if(row.slots)return <div className="platform-collage" dir="ltr">{row.slots.map((slot,i)=><div key={i} className="platform-collage-cell" style={layout.layouts[i]?.style}>{slot&&<BoardThumbnail candidate={slot} index={i}/>}</div>)}<svg viewBox="0 0 100 100" aria-hidden="true"><path d={layout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>;
- if(row.images?.length)return <div className={'platform-duel'+(row.images.length===1?' platform-single':'')}>{row.images.map((src,i)=><MediaRenderer key={i+':'+src} url={src} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>)}{row.images.length>1&&<img className="platform-vs" src="/ui/vs-badge-v78.webp" alt="" width="72" height="72"/>}</div>;
+ if(row.images?.length)return <div className={'platform-duel'+(row.images.length===1?' platform-single':'')}>
+  {row.images.map((src,i)=><div className="platform-contender" key={i+':'+src}>
+   <MediaRenderer url={src} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+  </div>)}
+  {row.images.length>1&&<img className="platform-vs" src="/ui/vs-badge-v78.webp" alt="" width="72" height="72"/>}</div>;
  return row.image?<MediaRenderer url={row.image} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span className="platform-placeholder" aria-hidden="true">{icons[index]}</span>;
 }
 function Card({row,group,index,copy,lang}){
@@ -85,7 +89,7 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
  const onScroll=()=>{const node=track.current;if(node&&hasMore&&!busy&&!pageError&&node.scrollWidth-Math.abs(node.scrollLeft)-node.clientWidth<=2)onLoadMore(group.kind);};
  return <><div className="platform-rail"><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' ←'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(-1)}>{lang==='ar'?'›':'‹'}</button><div className="platform-cards" ref={track} onScroll={onScroll} aria-busy={!current||current.loading||paging}>{group.rows.length?group.rows.map(row=><Card row={row} group={group} index={index} copy={copy} lang={lang} key={row.href}/>):<p role="status">{!current||current.loading||paging?copy.loading:current.error||group.unavailable?copy.failed:copy.empty}</p>}</div><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' →'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(1)}>{lang==='ar'?'‹':'›'}</button></div>{paging&&<p className="platform-page-status" role="status">{copy.loading}</p>}{pageError&&<button className="platform-retry" onClick={()=>onLoadMore(group.kind,true)}>{copy.retry}</button>}</>;
 }
-export default function PlatformHome({language}){
+export default function PlatformHome({language,listingAd=null}){
  const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=platformCopy[lang];
  const modeNav=useRef(null);
  const [retry,setRetry]=useState(0),[state,setState]=useState(()=>({lang,data:bootstrap(lang),loading:false,error:false}));
@@ -175,12 +179,15 @@ export default function PlatformHome({language}){
    <HomeSearch key={lang} lang={lang} popular={current?.data?.popularSearches}/>
    <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>
-  {groups.map((group,index)=><section key={group.kind} className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
+  {groups.map((group,index)=><React.Fragment key={group.kind}>
+  {group.kind==='quiz' && listingAd}
+  <section className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
    <p className="platform-section-intro">{copy.descriptionLines[index].map((line,i)=><span key={i}>{line}{i<copy.descriptionLines[index].length-1?' ':''}</span>)}</p>
    {group.kind==='nine'&&<FeaturedTemplates group={group} lang={lang}/>}
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
-  </section>)}
+  </section>
+  </React.Fragment>)}
  </main>;
 }

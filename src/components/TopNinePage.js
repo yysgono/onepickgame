@@ -118,7 +118,7 @@ function YoutubeCandidateForm({lang,disabled,onAdd}) {
   {invalid&&<p role="alert">{ko?'유튜브 영상 링크를 입력해 주세요.':'Enter a valid YouTube video link.'}</p>}
  </form>;
 }
-export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false}={}){
+export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false,listingAd=null}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
  const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
@@ -586,6 +586,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {shareURL&&<div className="tn-share"><span>{t.share}</span><div className="tn-share-row"><input ref={shareInputRef} aria-label={t.share} type="text" readOnly value={shareURL} onFocus={e=>e.target.select()}/><button type="button" onClick={copyShareLink}>{t.copyLink}</button></div>{copyStatus&&<p className="tn-copy-status" role="status">{copyStatus==='copied'?t.linkCopied:t.copyLinkFailed}</p>}</div>}
  </>}
  {stage==='home'&&<>
+ {listingAd}
  <CategoryNav lang={lang} category={activeCategory}/>
  <form className="tn-search" onSubmit={search}><input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100} value={query} onChange={e=>setQuery(e.target.value)} onCompositionStart={()=>setSearchComposing(true)} onCompositionEnd={e=>{setQuery(e.currentTarget.value);setSearchComposing(false);}}/><button type="submit">{searchText.search}</button></form>
  <h2>{searched?searchText.templates:t.templates}</h2>

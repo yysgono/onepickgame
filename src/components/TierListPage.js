@@ -184,6 +184,7 @@ function getLocalizedWorldcupTitle(cup, lang) {
 
 function TierListPage({
   worldcupList = [],
+  listingAd = null,
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -1192,6 +1193,7 @@ maxWidth: isMobile ? 430 : 1780,
   {presetHasMore && tierPresetLoaded && <div className="tier-load-more-wrap" style={{ textAlign: "center", margin: 20 }}><button className="tier-presets-more tier-load-more" type="button" onClick={() => setPresetPage(previous => previous + 1)} style={{ border: "2px solid #2563eb", borderRadius: 8, padding: "12px 24px", color: "#1d4ed8", background: "#fff", fontWeight: 800 }}>{t("tierList.common.loadMore", { defaultValue: lang === "ko" ? "더 보기" : localizeExtraUi("Load more") })}</button></div>}
 </section>}
 
+{listingAd}
 <section className="tier-community-filters" aria-label={t("tierList.page.title")}>
 <h2
   style={{

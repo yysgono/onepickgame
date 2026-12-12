@@ -267,7 +267,7 @@ function localized(
 
 
 
-export default function QuizPage({ user = null }) {
+export default function QuizPage({ user = null, listingAd = null }) {
   useClickTargetDebug();
 
 
@@ -1310,6 +1310,7 @@ export default function QuizPage({ user = null }) {
           ))}
         </nav>
         {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
+        {listingAd}
 
         {showCategoryOverview ? (
           <>

@@ -1,33 +1,47 @@
-// src/ads/AdSense.jsx
 import React, { useEffect, useRef } from "react";
 import { useAdsAllowed } from "./AdExclusionProvider";
 
-/**
- * Google AdSense 수동 광고 컴포넌트
- * - index.html에 adsbygoogle.js가 이미 로드되어 있어야 함
- * - 광고가 안 뜨는 페이지는 AdGuard에서 CSS로 차단됨
- */
 export default function AdSense({
   slot,
   format = "auto",
   responsive = true,
+  lazy = false,
   style = {},
   className = "",
 }) {
   const adRef = useRef(null);
+  const requested = useRef(null);
   const adsAllowed = useAdsAllowed();
 
   useEffect(() => {
-    if (!adsAllowed || !adRef.current) return;
+    const element = adRef.current;
+    if (!adsAllowed || !element) return;
 
-    try {
-      // 광고 요청
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      // AdSense는 종종 에러를 던지므로 무시
-      console.warn("Adsense error", e);
+    function requestAd() {
+      if (requested.current === element || element.hasAttribute("data-adsbygoogle-status")) return;
+      if (!element.isConnected || !element.clientWidth) return;
+      requested.current = element;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        console.warn("AdSense error", error);
+      }
     }
-  }, [adsAllowed]);
+
+    if (!lazy || !window.IntersectionObserver) {
+      requestAd();
+      return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        requestAd();
+      }
+    }, { rootMargin: "400px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [adsAllowed, lazy]);
 
   if (!adsAllowed) return null;
 

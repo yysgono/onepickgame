@@ -39,6 +39,7 @@ import FindPwBox from "./components/FindPwBox";
 import Footer from "./components/Footer";
 import SEOManager from "./seo/SEOManager";
 import AdGuard from "./ads/AdGuard";
+import AdSense from "./ads/AdSense";
 import { AdExclusionProvider } from "./ads/AdExclusionProvider";
 import {
   getWorldcupTitle,
@@ -504,6 +505,16 @@ function AppRoutes() {
     const currentLang = sitePaths.languageInPath(location.pathname)
       || (location.pathname === "/" ? sitePaths.DEFAULT_LANGUAGE : sitePaths.language(i18n.language));
 
+    // 첫 문서는 자동 광고에 맡기고, 경로 이동 후 공개 목록에만 한 자리를 보완한다.
+    const [landingPath, setLandingPath] = useState(location.pathname);
+    useEffect(() => {
+      if (landingPath && location.pathname !== landingPath) setLandingPath(null);
+    }, [landingPath, location.pathname]);
+    const listingAd = landingPath || isAdmin || nicknameLoading ? null : (
+      <AdSense slot="3294216783" format="horizontal" responsive={false} lazy
+        className="listing-ad" style={{ width: "100%", minHeight: 1, margin: "32px auto" }} />
+    );
+
     const titleMap = {
       en: "Bracket Game | Ideal Type World Cup | One Pick Game",
       ko: "이상형 월드컵 | One Pick Game",
@@ -723,16 +734,16 @@ function handleMakeWorldcup() {
 />
 <Route path="/:lang/mytop9/templates/:templateId" element={<TopNineTemplatePage />}/>
 <Route path="/:lang/mytop9/:id" element={<PublicBoardPage />} />
-<Route path="/:lang/mytop9" element={<TopNinePage />} />
+<Route path="/:lang/mytop9" element={<TopNinePage listingAd={listingAd} />} />
 <Route path="/:lang/top-nine" element={<LegacyTopNineRedirect />} />
-<Route path="/:lang/random-pick" element={<RandomPickPage user={user} />} />
+<Route path="/:lang/random-pick" element={<RandomPickPage user={user} listingAd={listingAd} />} />
 <Route path="/:lang/random-pick/:mode" element={<RandomPickPage user={user} />} />
 <Route
   path="/:lang/tier-list"
   element={
     new URLSearchParams(location.search).get('mine') === '1'
       ? <PrivateContentCards kind="tier-list" user={user} />
-      : <TierListPage worldcupList={worldcupList} />
+      : <TierListPage worldcupList={worldcupList} listingAd={listingAd} />
   }
 />
 <Route
@@ -758,7 +769,7 @@ function handleMakeWorldcup() {
 />
 <Route
   path="/:lang/quiz"
-  element={new URLSearchParams(location.search).get('mine')==='1'?<PrivateContentCards kind="quiz" user={user}/>:<QuizPage user={user} />}
+  element={new URLSearchParams(location.search).get('mine')==='1'?<PrivateContentCards kind="quiz" user={user}/>:<QuizPage user={user} listingAd={listingAd} />}
 />
 <Route
   path="/:lang/quiz/create"
@@ -768,7 +779,7 @@ function handleMakeWorldcup() {
   path="/:lang/quiz/:id"
   element={<QuizDetailPage />}
 />
-<Route path="/:lang" element={Object.prototype.hasOwnProperty.call(categoryLabels,location.pathname.split("/")[1])?<PlatformHome/>:<NotFoundPage/>}/>
+<Route path="/:lang" element={Object.prototype.hasOwnProperty.call(categoryLabels,location.pathname.split("/")[1])?<PlatformHome listingAd={listingAd}/>:<NotFoundPage/>}/>
 <Route
   path="/:lang/ideal-type-world-cup"
   element={Object.prototype.hasOwnProperty.call(categoryLabels, location.pathname.split("/")[1]) ? (
@@ -1012,7 +1023,7 @@ function handleMakeWorldcup() {
 
             <Route
               path="/"
-              element={<PlatformHome language={sitePaths.DEFAULT_LANGUAGE} />}
+              element={<PlatformHome language={sitePaths.DEFAULT_LANGUAGE} listingAd={listingAd} />}
             />
 
             <Route
