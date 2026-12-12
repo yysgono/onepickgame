@@ -13,22 +13,21 @@ function initialImage(cup) {
   }
   return { id: String(cup.id), image: '', fromServer: false };
 }
-export default function WorldcupDetailSeo({ cup, ...props }) {
-  const [selected, setSelected] = useState(() => initialImage(cup));
+export default function WorldcupDetailSeo({ cup, image, ...props }) {
+  const [selected, setSelected] = useState(() => image ? null : initialImage(cup));
   const id = String(cup.id);
-  const fromServer = selected.id === id && selected.fromServer;
+  const current = selected?.id === id ? selected : null;
+  const fromServer = current?.fromServer;
   useEffect(() => {
-    if (fromServer) return;
+    // The round screen owns both its ranking and its preview image.
+    if (image || fromServer) return;
     let live = true;
-    // The round page already reads this cached, in-flight-deduplicated RPC.
-    // Reuse it instead of calling the unimplemented SEO image endpoint.
     fetchWinnerStatsFromDB(id)
       .then(stats => {
         if (live) setSelected({ id, image: metadata.winnerImage(cup, stats), fromServer: false });
       })
       .catch(() => {});
     return () => { live = false; };
-  }, [id, fromServer, cup]);
-  const image = selected.id === id && selected.image ? selected.image : metadata.fallbackImage(cup);
-  return <Seo {...props} image={image} />;
+  }, [id, image, fromServer, cup]);
+  return <Seo {...props} image={image || current?.image || metadata.fallbackImage(cup)} />;
 }

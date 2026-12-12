@@ -1,4 +1,6 @@
-import { topWinners, rankingLabels } from '../utils/worldcupRanking';
+import { entryRanking, rankingLabels } from '../utils/worldcupRanking';
+import worldcupMetadata from '../seo/worldcupMetadata';
+import WorldcupDetailSeo from '../seo/WorldcupDetailSeo';
 import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
@@ -23,13 +25,7 @@ import { fetchWinnerStatsFromDB, pushRecentWorldcup } from "../utils.js"; // ✅
 import { supabase } from "../utils/supabaseClient";
 import { hasFreshWorldcupTags } from "../utils/supabaseWorldcupApi";
 
-import {
-
-  getWorldcupDescription,
-
-  getWorldcupTitle,
-
-} from "../utils/localization";
+import { getWorldcupTitle } from "../utils/localization";
 
 function useIsMobile() {
 
@@ -79,6 +75,22 @@ function useViewportWidth() {
 
 }
 
+function initialRanking(id, lang) {
+  if (typeof document === 'undefined') return null;
+  const node = document.getElementById('worldcup-entry-ranking');
+  if (!node) return null;
+  try {
+    const ranking = JSON.parse(node.textContent);
+    if (ranking.id === id && ranking.lang === lang && Number.isFinite(ranking.totalPlays)
+        && Array.isArray(ranking.leaders) && ranking.leaders.every(row => row?.id && Number.isFinite(row.win_count))) {
+      return ranking;
+    }
+  } catch {
+    // A previously cached page may not have a usable ranking snapshot.
+  }
+  return null;
+}
+
 export default function SelectRoundPage({
 
   cup,
@@ -101,9 +113,7 @@ export default function SelectRoundPage({
 
   const [chosenRound, setSelectedRound] = useState(null);
 
-  const [winStats, setWinStats] =
-
-    useState([]);
+  const [winStats, setWinStats] = useState(null);
 
     const [creatorNickname, setCreatorNickname] =
 
@@ -192,62 +202,15 @@ const visibleDetailTags = detailTags.id === cup?.id ? detailTags.tags : (Array.i
 
   const currentUserEmail = user?.email || "";
 
-  // ✅ 통계 가져오기
-
   useEffect(() => {
-
+    if (!cup?.id) return;
     let mounted = true;
-
-    async function run() {
-
-      try {
-
-        if (cup?.id) {
-
-          const statsArr =
-
-            await fetchWinnerStatsFromDB(cup.id);
-
-          if (mounted) {
-
-            setWinStats(
-
-              Array.isArray(statsArr)
-
-                ? statsArr
-
-                : []
-
-            );
-
-          }
-
-        } else {
-
-          setWinStats([]);
-
-        }
-
-      } catch {
-
-        if (mounted) {
-
-          setWinStats([]);
-
-        }
-
-      }
-
-    }
-
-    run();
-
-    return () => {
-
-      mounted = false;
-
-    };
-
+    fetchWinnerStatsFromDB(cup.id).then(rows => {
+      if (mounted && Array.isArray(rows)) setWinStats(rows);
+    }).catch(() => {
+      // Keep the server's ranking when a live update fails.
+    });
+    return () => { mounted = false; };
   }, [cup?.id]);
 
   // ✅ 이 페이지로 바로 들어와도 최근본 기록
@@ -384,9 +347,15 @@ useEffect(() => {
 
   // ======================================================
 
-  const translatedDescription =
-
-    getWorldcupDescription(cup, normalizedLang);
+  const {leaders, totalPlays} = useMemo(() => {
+    const snapshot = winStats === null && initialRanking(cup.id, normalizedLang);
+    return snapshot || entryRanking(cup, winStats, normalizedLang);
+  }, [cup, winStats, normalizedLang]);
+  const translatedDescription = useMemo(() =>
+    worldcupMetadata.worldcupDescription(cup, normalizedLang, 'entry', leaders),
+    [cup, normalizedLang, leaders]
+  );
+  const previewImage = useMemo(() => worldcupMetadata.rankedImage(cup, leaders), [cup, leaders]);
 
   const possibleRounds = useMemo(() => worldcupRounds(candidates.length), [candidates.length]);
 
@@ -768,19 +737,10 @@ const remainingCandidateCount = Math.max(
 
   // ======================================================
 
-const leaders = useMemo(() => topWinners(cup, winStats, normalizedLang), [cup, winStats, normalizedLang]);
 const rankLabels = rankingLabels(normalizedLang, leaders.length);
 const preview = leaders.map(leader => candidates.find(c => String(c?.id) === leader.id));
 const first = preview[0] || candidates[0];
 const second = preview[1] || candidates.find(candidate => candidate !== first);
-
-const totalPlays = winStats.reduce(
-
-  (sum, row) => sum + (row.win_count || 0),
-
-  0
-
-);
 
 // ======================================================
 
@@ -867,6 +827,15 @@ const creatorOtherWorldcups =
       }}
 
     >
+
+      <WorldcupDetailSeo
+        cup={cup}
+        lang={normalizedLang}
+        slug={`select-round/${cup.id}`}
+        title={worldcupMetadata.worldcupPageTitle(translatedTitle, normalizedLang)}
+        description={translatedDescription}
+        image={previewImage}
+      />
 
       {/* 가운데 콘텐츠 */}
 

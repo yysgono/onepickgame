@@ -1926,173 +1926,23 @@ app.use(async (req, res, next) => {
  */
 const worldcupTitle = require('./src/utils/contentTitle.js').worldcupTitle(worldcup,lang) || 'Tournament Bracket Games';
 
-/*
- * 언어별 설명
- * 입력된 해당 언어 설명이 없으면 후보 정보로 구성
- */
-const worldcupDescription = worldcupMetadataRules.worldcupDescription(worldcup, lang);
-
-    /*
-     * Canonical
-     */
-
-    const canonical =
-      `${SITE_URL}/${lang}/select-round/` +
-      encodeURIComponent(id);
-
-/*
- * 후보 이미지 / YouTube 썸네일 찾기
- */
-
-let candidates = [];
-
-if (Array.isArray(worldcup.data)) {
-  candidates = worldcup.data;
-} else if (Array.isArray(worldcup.candidates)) {
-  candidates = worldcup.candidates;
-}
-
-/*
- * YouTube URL에서 video ID 추출
- */
-function extractYouTubeId(url = "") {
-  try {
-    const value = String(url || "").trim();
-
-    if (!value) return "";
-
-    // youtu.be/VIDEO_ID
-    let match = value.match(
-      /youtu\.be\/([a-zA-Z0-9_-]{6,})/i
-    );
-
-    if (match?.[1]) {
-      return match[1];
+    const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
+    const candidates = worldcupMetadataRules.candidatesOf(worldcup);
+    let rows = [];
+    try {
+      const {data, error: statsError} = await supabase.rpc('get_winner_stats', {
+        p_cup_id: id, p_from: null, p_to: null
+      });
+      if (statsError) throw statsError;
+      rows = data;
+    } catch (statsError) {
+      console.warn('Failed to load world cup ranking for entry page', statsError);
     }
 
-    // youtube.com/watch?v=VIDEO_ID
-    match = value.match(
-      /[?&]v=([a-zA-Z0-9_-]{6,})/i
-    );
-
-    if (match?.[1]) {
-      return match[1];
-    }
-
-    // youtube.com/embed/VIDEO_ID
-    match = value.match(
-      /youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{6,})/i
-    );
-
-    if (match?.[1]) {
-      return match[1];
-    }
-
-    // youtube.com/shorts/VIDEO_ID
-    match = value.match(
-      /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/i
-    );
-
-    if (match?.[1]) {
-      return match[1];
-    }
-
-    return "";
-  } catch {
-    return "";
-  }
-}
-
-/*
- * 일반 이미지인지 YouTube 영상인지 판단해서
- * 실제 OG 이미지 URL 반환
- */
-function getOgImageFromCandidate(candidate) {
-  if (!candidate) return "";
-
-  const source =
-    candidate.image ||
-    candidate.url ||
-    candidate.videoUrl ||
-    candidate.video_url ||
-    candidate.youtubeUrl ||
-    candidate.youtube_url ||
-    "";
-
-  if (!source) return "";
-
-  const youtubeId = extractYouTubeId(source);
-
-  if (youtubeId) {
-    return `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
-  }
-
-  return String(source).trim();
-}
-
-/*
- * 누적 우승 횟수가 가장 많은 현재 후보를 SEO 이미지로 사용합니다.
- * 통계가 없거나 조회에 실패하면 기존 후보 이미지로 대체합니다.
- */
-let image = "";
-let leaders = [];
-
-try {
-  const { data: winnerStats, error: winnerStatsError } = await supabase.rpc(
-    "get_winner_stats",
-    { p_cup_id: id, p_from: null, p_to: null }
-  );
-
-  if (winnerStatsError) throw winnerStatsError;
-
-  leaders = require('./src/utils/worldcupRanking.js').topWinners(worldcup, winnerStats, lang);
-  const topCandidate = leaders.length && candidates.find(item => String(item?.id) === leaders[0].id);
-  image = getOgImageFromCandidate(topCandidate || null);
-} catch (winnerStatsError) {
-  console.warn("Failed to load world cup winner for SEO image", winnerStatsError);
-}
-
-if (!image) {
-  for (const candidate of candidates) {
-    const candidateImage = getOgImageFromCandidate(candidate);
-    if (candidateImage) {
-      image = candidateImage;
-      break;
-    }
-  }
-}
-
-/*
- * 후보에서 못 찾았으면 월드컵 대표 이미지 사용
- */
-if (!image) {
-  image =
-    worldcup.image ||
-    worldcup.thumbnail ||
-    "/ogimg.png";
-}
-
-/*
- * worldcup.image 자체가 YouTube URL일 수도 있으므로
- * 한 번 더 체크
- */
-const youtubeId =
-  extractYouTubeId(image);
-
-if (youtubeId) {
-  image =
-    `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
-}
-
-/*
- * 상대 경로라면 절대 URL로 변환
- */
-if (!/^https?:\/\//i.test(image)) {
-  image =
-    `${SITE_URL}${
-      image.startsWith("/") ? "" : "/"
-    }${image}`;
-}
+    const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
+    const {leaders} = ranking;
+    const worldcupDescription = worldcupMetadataRules.worldcupDescription(worldcup, lang, 'entry', leaders);
+    const image = new URL(worldcupMetadataRules.rankedImage(worldcup, leaders), SITE_URL).href;
 
     /*
      * hreflang
@@ -2280,7 +2130,8 @@ ${hreflangTags}
   )}"
 />
 
-<script type="application/ld+json">
+<script id="worldcup-entry-ranking" type="application/json">${safeJson({id, lang, ...ranking})}</script>
+<script data-rh="true" type="application/ld+json">
 ${safeJson(jsonLd)}
 </script>
 `;

@@ -12,8 +12,6 @@ import WorldcupRouteDataLoader from "./components/WorldcupRouteDataLoader";
 import { subscribeToAuthProfile } from "./utils/authSession";
 import categoryLabels from "./seo/categoryLabels.json";
 import NotFoundPage from "./components/NotFoundPage";
-import WorldcupDetailSeo from "./seo/WorldcupDetailSeo";
-import worldcupMetadata from "./seo/worldcupMetadata.js";
 import sitePaths from "./seo/sitePaths";
 import "./i18n";
 import "./App.css";
@@ -41,9 +39,6 @@ import SEOManager from "./seo/SEOManager";
 import AdGuard from "./ads/AdGuard";
 import AdSense from "./ads/AdSense";
 import { AdExclusionProvider } from "./ads/AdExclusionProvider";
-import {
-  getWorldcupTitle,
-} from "./utils/localization";
 
 
 import {
@@ -1043,11 +1038,7 @@ function SelectRoundPageWrapper() {
   const { handleWorldcupDelete, isAdmin, relatedWorldcupsById, t, user, worldcupList } = useContext(AppShellContext);
 
   const { i18n, navigate } = useContext(AppRoutesContext);
-
-      const {
-        id,
-        lang,
-      } = useParams();
+  const { id } = useParams();
 
       const cup =
         worldcupList.find(
@@ -1076,38 +1067,15 @@ function SelectRoundPageWrapper() {
         );
       }
 
-      const normalizedLang =
-        sitePaths.language(lang);
-
- const translatedTitle =
-  getWorldcupTitle(cup, normalizedLang) ||
-  "";
-
-const pageSeoTitle = worldcupMetadata.worldcupPageTitle(translatedTitle, normalizedLang);
-const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang);
       return (
-        <>
-          <WorldcupDetailSeo cup={cup}
-            lang={
-              normalizedLang
-            }
-            slug={`select-round/${cup.id}`}
-       title={pageSeoTitle}
-            description={
-              translatedDescription
-            }
-          />
-
-  <SelectRoundPage
-  key={cup.id}
-  cup={cup}
-  worldcupList={relatedWorldcupsById[id] || worldcupList}
-  user={user}
-  isAdmin={isAdmin}
-  onDelete={handleWorldcupDelete}
-            candidates={
-              cup.data
-            }
+          <SelectRoundPage
+            key={cup.id}
+            cup={cup}
+            worldcupList={relatedWorldcupsById[id] || worldcupList}
+            user={user}
+            isAdmin={isAdmin}
+            onDelete={handleWorldcupDelete}
+            candidates={cup.data}
             onSelect={(
               roundOrCandidate
             ) => {
@@ -1135,7 +1103,6 @@ const translatedDescription = worldcupMetadata.worldcupDescription(cup, normaliz
               }
             }}
           />
-        </>
       );
     }
 

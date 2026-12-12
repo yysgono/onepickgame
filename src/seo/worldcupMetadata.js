@@ -1,4 +1,5 @@
 const contentTitle = require('../utils/contentTitle.js');
+const {candidateMedia, publicCandidateMedia} = require('../utils/worldcupCandidateMedia.js');
 const worldCupKeywordMap = {
   ko: "이상형 월드컵",
   en: "Tournament Bracket",
@@ -81,7 +82,7 @@ function translationMap(value) {
  if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return {}; } }
  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
-function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
+function worldcupDescription(cup = {}, language = 'en', view = 'entry', leaders = []) {
  cup = cup || {};
  const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
  const original = String(cup.original_language || '').toLowerCase().split(/[-_]/)[0];
@@ -101,7 +102,9 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
  if (saved && cleanText(saved) !== legacyDescription && !isCandidateList) return saved;
  const title = cleanText(contentTitle.worldcupTitle(cup, lang) || 'OnePickGame');
  const names = [];
- const displayNames = candidates.map(candidate => candidateName(candidate, lang));
+ const displayNames = leaders.length
+  ? leaders.map(leader => cleanText(leader.name))
+  : candidates.map(candidate => candidateName(candidate, lang));
  for (const name of new Set(displayNames.filter(Boolean))) {
   if (names.length >= 3) break;
   if ([...names, name].join(', ').length > 160) continue;
@@ -114,7 +117,29 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
    : title + ' · ' + (viewCopy[lang] || viewCopy.en).result;
  }
  const copy = introCopy[lang] || introCopy.en;
- return [copy[0].replace('{title}', title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', names.join(', ')) : ''].filter(Boolean).join(' ');
+ return [copy[0].replace('{title}', () => title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', () => names.join(', ')) : ''].filter(Boolean).join(' ');
+}
+
+function previewImage(value) {
+  const url = value.trim();
+  if (/\.(mp4|webm|mov|m4v|avi|mkv|m3u8)(?:[?#]|$)/i.test(url) ||
+      /(?:^|\/)default-thumb\.png(?:[?#]|$)/i.test(url)) return '';
+  if (/^\/(?!\/)/.test(url)) return url;
+  return publicCandidateMedia(url);
+}
+
+function rankedImage(cup, leaders) {
+  const candidates = candidatesOf(cup);
+  for (const leader of leaders) {
+    const candidate = candidates.find(item => String(item?.id) === leader.id);
+    const image = candidateMedia(candidate, previewImage);
+    if (image) return image;
+  }
+  for (const candidate of candidates) {
+    const image = candidateMedia(candidate, previewImage);
+    if (image) return image;
+  }
+  return candidateMedia({image: cup.image, url: cup.thumbnail}, previewImage) || '/ogimg.png';
 }
 function imageOf(candidate) {
   const source = String(candidate?.image || candidate?.url || candidate?.videoUrl || candidate?.video_url || candidate?.youtubeUrl || candidate?.youtube_url || '').trim();
@@ -134,4 +159,4 @@ function winnerImage(cup, stats) {
   }
   return imageOf(winner) || fallbackImage(cup);
 }
-module.exports = { worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, imageOf, fallbackImage, winnerImage };
+module.exports = { worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };

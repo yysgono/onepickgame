@@ -58,6 +58,17 @@ function topWinners(cup, rows, lang) {
   }
 }
 
+// Keep just the public fields needed by the round screen, including on first paint.
+function entryRanking(cup, rows, lang) {
+  const leaders = topWinners(cup, rows, lang).map(({id, name, win_count}) => ({
+    id, name: name.replace(/\s+/g, ' ').trim(), win_count
+  }));
+  const totalPlays = Array.isArray(rows)
+    ? rows.reduce((total, row) => total + (Number(row?.win_count) || 0), 0)
+    : 0;
+  return {leaders, totalPlays};
+}
+
 function rankingLabels(lang, count) {
   return {
     heading: (popular[lang] || popular.en) + (count === 3 ? ' TOP 3' : ''),
@@ -66,4 +77,4 @@ function rankingLabels(lang, count) {
   };
 }
 
-module.exports = {rankPublicStats, topWinners, rankingLabels};
+module.exports = {rankPublicStats, topWinners, entryRanking, rankingLabels};
