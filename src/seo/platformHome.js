@@ -208,7 +208,7 @@ function render(data, lang, css = '') {
   const hint = escape(searchCopy.placeholder);
   const search = '<form class="home-search" role="search" method="get"><input type="search" name="q" maxlength="100" enterkeyhint="search" placeholder="'+hint+'" aria-label="'+hint+'"><button type="submit">'+escape(searchCopy.submit)+'</button></form>';
   const suggestions = searchSuggestions(lang, data?.popularSearches);
-  const terms = '<form class="home-search-terms" method="get"><strong>' + escape(suggestions.label) + '</strong>' +
+  const terms = '<form class="home-search-terms" data-ranked="' + suggestions.ranked + '" method="get"><strong>' + escape(suggestions.label) + '</strong>' +
     '<div>' + suggestions.terms.map(term => '<button type="submit" name="q" value="' + escape(term) +
       '"><bdi>' + escape(term) + '</bdi></button>').join('') + '</div></form>';
   const language = '<div class="platform-language"><div class="content-language-select"><label><span class="content-language-label">🌐 '+escape((languageCopy[lang]||languageCopy.en).language)+'</span><select aria-label="'+escape((languageCopy[lang]||languageCopy.en).language)+'">'+LANGUAGES.map(([code,label])=>'<option value="'+code+'"'+(code===lang?' selected':'')+'>'+escape(label)+'</option>').join('')+'</select></label></div></div>';

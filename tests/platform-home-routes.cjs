@@ -10,6 +10,11 @@ global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.h
  const data=[
    {query:p_language+' Soccer',search_count:10},
    {query:p_language+' soccer',search_count:7},
+   {query:p_language+' Chess',search_count:4},
+   {query:p_language+' Games',count:'15'},
+   {query:p_language+' Books',search_count:9},
+   {query:p_language+' Music',search_count:9},
+   {query:p_language+' Movies',search_count:'101'},
    {query:'private@example.com',search_count:5},
    {query:'rare',search_count:1},
    {query:'wrong language',language:'xx',search_count:12},
@@ -43,7 +48,9 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
    assert.equal(d.querySelectorAll('link[rel=icon]').length, 1);
    assert.equal(d.querySelector('link[rel=icon]').getAttribute('href'), '/favicon_512x512.png');
    if (page === 'home') {
-    assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),[lang+' Soccer']);
+    assert.equal(d.querySelector('.home-search-terms').dataset.ranked,'true');
+    assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),
+      ['Movies','Soccer','Games','Books','Music'].map(word=>lang+' '+word));
     assert.equal(d.querySelector('.home-search-terms strong').textContent,require('../src/seo/homeSearchCopy.json')[lang].popular);
     if (lang === 'ko') {
      const sites = [...d.querySelectorAll('script[type="application/ld+json"]')]
@@ -113,7 +120,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  const q=await original(`${base}/?seo=home&lang=ko&search=football&creator=admin&focus=search`,{redirect:'manual'});assert.equal(q.status,302);assert.equal(q.headers.get('location'),'https://www.onepickgame.com/ko/ideal-type-world-cup?search=football&creator=admin&focus=search');
  const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
  const homeData = await api.json();
- assert.deepEqual(homeData.popularSearches,['ko Soccer']);
+ assert.deepEqual(homeData.popularSearches,['ko Movies','ko Soccer','ko Games','ko Books','ko Music']);
  const countPopular=()=>calls.filter(c=>c.table==='get_popular_searches').length;
  assert.equal(countPopular(),20);
  const pageData=await original(base+'/api/platform-home?lang=ko&kind=nine&offset=5').then(res=>res.json());

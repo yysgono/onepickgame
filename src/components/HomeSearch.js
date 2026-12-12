@@ -10,11 +10,12 @@ import ToolArt from './randomPick/ToolArt';
 
 function SearchPreview({ row, kind }) {
   const [failed, setFailed] = useState([]);
-  const images = (row.images || [row.image]).filter(src => src && !failed.includes(src));
+  const images = (row.images || [row.image]).concat(row.backups || [])
+    .filter(src => src && !failed.includes(src)).slice(0, 2);
   const duel = images.length > 1;
   return <div className={'home-search-preview' + (duel ? ' home-search-duel' : '')} aria-hidden="true">
-    {row.mode ? <ToolArt mode={row.mode}/> : images.length ? images.map((src, index) =>
-      <img key={index + src} src={src} alt="" loading="lazy" decoding="async"
+    {row.mode ? <ToolArt mode={row.mode}/> : images.length ? images.map(src =>
+      <img key={src} src={src} alt="" loading="lazy" decoding="async"
         onError={() => setFailed(previous => previous.concat(src))}/>
     ) : modes.MODES.find(item => item.kind === kind)?.icon}
     {duel && <img className="home-search-vs" src="/ui/vs-badge-v78.webp" alt="" loading="lazy" decoding="async"/>}
@@ -155,7 +156,7 @@ export default function HomeSearch({lang, popular}) {
         }}/>
       <button type="submit">{copy.submit}</button>
     </form>
-    <div className="home-search-terms">
+    <div className="home-search-terms" data-ranked={suggestions.ranked}>
       <strong>{suggestions.label}</strong>
       <div>
         {suggestions.terms.map(word =>

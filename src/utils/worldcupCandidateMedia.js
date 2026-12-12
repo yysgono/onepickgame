@@ -18,9 +18,11 @@ function publicCandidateMedia(value) {
   }
 }
 
+const candidateMediaFields = ['image', 'image_url', 'url', 'videoUrl', 'video_url', 'youtubeUrl', 'youtube_url'];
+
 function candidateMedia(candidate, normalize = publicCandidateMedia) {
-  const { image, image_url, url, videoUrl, video_url, youtubeUrl, youtube_url } = candidate || {};
-  for (const value of [image, image_url, url, videoUrl, video_url, youtubeUrl, youtube_url]) {
+  for (const field of candidateMediaFields) {
+    const value = candidate?.[field];
     if (typeof value !== 'string' || !value.trim()) continue;
     const source = normalize(value);
     if (source) return source;
@@ -45,4 +47,4 @@ function youtubeThumbnailVideoId(value) {
   }
 }
 
-module.exports = { candidateMedia, hasCandidateMedia, publicCandidateMedia, youtubeThumbnail, youtubeThumbnailVideoId };
+module.exports = { candidateMedia, candidateMediaFields, hasCandidateMedia, publicCandidateMedia, youtubeThumbnail, youtubeThumbnailVideoId };

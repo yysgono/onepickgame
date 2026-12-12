@@ -19,6 +19,7 @@ const assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),home=require
   assert.equal(search.querySelector('button').textContent,text.submit);
   assert(Object.values(text).flat().every(value=>value.trim().length));
   assert.equal(d.querySelector('.home-search-terms strong').textContent, text.recommended);
+  assert.equal(d.querySelector('.home-search-terms').dataset.ranked,'false');
   assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),text.topics);
   assert.equal(new Set(text.topics).size,5);
   assert.equal(d.querySelectorAll('.platform-language option').length,20);assert.equal(d.querySelectorAll('.platform-section').length,5);assert.equal(d.querySelectorAll('.platform-section-main-link').length,5);assert.equal(d.querySelectorAll('a a').length,0);const titles=[...d.querySelectorAll('.platform-section h2 a')].map(e=>e.textContent.trim().replace(/^\S+\s/,''));assert.equal(d.querySelectorAll('.platform-section-heading>a').length,5);assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelectorAll('.platform-section-nine .platform-collage-cell').length,9);assert([...d.querySelectorAll('.platform-section-nine .platform-collage-cell')].every(cell=>cell.style.clipPath.startsWith('polygon(')));assert(d.querySelector('.platform-section-nine .platform-collage path'));assert.equal(d.querySelector('.platform-section-nine .platform-nine'),null);

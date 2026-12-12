@@ -10,6 +10,7 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
     const offset = Number(u.searchParams.get('offset') || 0);
     const rows = Array.from({length: offset ? 1 : 5},(_,i)=>({
       images:['https://example.com/a.jpg','https://example.com/b.jpg'],
+      backups:i===1?['https://example.com/c.jpg']:[],
       label:label+' '+(offset+i+1),href:'/'+lang+'/select-round/'+(offset+i+1)
     }));
     value={groups:u.searchParams.get('q')==='empty' ? [] : [{kind:'worldcup',label,href:home.hrefs(lang)[0],total:6,rows}],partial:false};
@@ -44,6 +45,7 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    assert.equal(search.querySelector('button').textContent,searchText.submit);
    assert.equal(calls.filter(c=>c.path==='/api/home-search').length,0);
    const terms=d.querySelector('.home-search-terms');
+   assert.equal(terms.dataset.ranked,String(lang==='ko'));
    const keyword=lang==='ko'?'여자 아이돌':searchText.topics[0];
    assert.equal(terms.querySelector('strong').textContent,lang==='ko'?searchText.popular:searchText.recommended);
    const tag=terms.querySelector('button');
@@ -65,6 +67,11 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    firstCard.querySelector('img').dispatchEvent(new w.Event('error'));
    await wait(()=>!firstCard.querySelector('.home-search-vs'));
    assert.equal(firstCard.querySelector('img').src,'https://example.com/b.jpg');
+   const secondCard = d.querySelectorAll('.home-search-item')[1];
+   assert(!secondCard.querySelector('img[src$="c.jpg"]'));
+   secondCard.querySelector('img').dispatchEvent(new w.Event('error'));
+   await wait(()=>secondCard.querySelector('img[src$="c.jpg"]'));
+   assert(secondCard.querySelector('.home-search-vs'));
    assert.equal(d.querySelector('.home-search-group h3 a').getAttribute('href'),home.hrefs(lang)[0]);
    assert(d.querySelector('.home-search-group h3 a').textContent.includes(home.COPY[lang].titles[0]));
    d.querySelector('.home-search-group button').click();

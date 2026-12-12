@@ -11,7 +11,7 @@ const tier = (n, cup, extra = {}) => ({...worldcup(n),title:'티어표 '+n,origi
 const nine = (n, cup, extra = {}) => ({...worldcup(n),title:'구절판 '+n,source_worldcup_ids:[cup],...extra});
 function fixture(initial, absent = {}) {
  const calls=[], tables=structuredClone(initial);
- const db={from(table){
+ const db={rpc(name){return this.from(name);},from(table){
   let fields='', offset=0, size=1000, overlapsUsed=false;
   const where=[], sorts=[];
   const q={
@@ -192,6 +192,75 @@ test('deployed configuration links the same existing sitemap index to the new ro
  const generator=fs.readFileSync('scripts/generate-sitemap.mjs','utf8');
  assert.match(generator,/sitemap_index-v2\.xml/);
  assert.match(generator,/sitemap-quizzes\.xml/);
+});
+
+test('search ranks public matches before pagination and reuses play counts across languages', async () => {
+  const cups = Array.from({length:7}, (_, index) => worldcup(index + 1, {
+    title: index ? '최애 아이돌 ' + index : '아이돌', is_tier_preset: index < 2
+  }));
+  cups[6].preview_0_image = 'https://example.com/missing.mp4';
+  cups[6].preview_0_url = 'https://example.com/image?token=private';
+  cups[6].preview_1_image_url = 'https://example.com/second.jpg';
+  cups[6].preview_2_youtube_url = 'https://youtu.be/12345678901';
+  cups[6].preview_3_image = 'https://example.com/backup.jpg';
+  const plays = Array.from({length:1001}, (_, index) => ({
+    cup_id: uuid(index + 1), play_count: String(index + 1)
+  }));
+  cups.push(worldcup(1001,{title:'해외 아이돌'}));
+  const f = fixture({
+    worldcups: cups,
+    get_worldcup_play_counts: plays,
+    random_pick_play_counts: [{mode:'wheel', play_count:12}, {mode:'lotto', play_count:90}],
+    quizzes: [
+      quiz(1,uuid(1),{title:'아이돌',play_count:8}),
+      quiz(2,uuid(2),{title:'최애 아이돌',play_count:'100'}),
+      quiz(3,uuid(3),{title:'아이돌',play_count:900,is_published:false})
+    ],
+    tier_lists: [
+      tier(1,uuid(1),{title:'아이돌',view_count:8}),
+      tier(2,uuid(2),{title:'내 아이돌',view_count:6}),
+      tier(3,uuid(2),{title:'다른 제목',view_count:7}),
+      tier(4,uuid(1),{title:'아이돌',view_count:900,is_public:false})
+    ],
+    top_nine_category_cards: cups.slice(0,2).map(cup=>({id:cup.id})),
+    top_nine_public_boards: [
+      nine(1,uuid(1),{title:'아이돌 모음',view_count:7,source_worldcup_ids:[uuid(1),uuid(1)]}),
+      nine(2,uuid(2),{title:'아이돌',view_count:12})
+    ]
+  });
+  let now = 0;
+  const service = createDiscovery(f.db, () => now);
+  const search = params => service.search({query:{q:'아이돌',lang:'ko',...params}}, {setHeader(){},json:data=>data});
+  const {groups,partial} = await search();
+  assert.equal(partial,false);
+  const [cupsGroup,quizzes,tiers,boards] = groups;
+  const next = await search({kind:'worldcup',offset:'5'});
+  const combined = [...cupsGroup.rows, ...next.groups[0].rows];
+  assert.deepEqual(combined.map(row=>row.href),[1001,7,6,5,4,3,2,1].map(id=>'/ko/select-round/'+uuid(id)));
+  assert.deepEqual(combined[1].images,['https://example.com/second.jpg','https://i.ytimg.com/vi/12345678901/hqdefault.jpg']);
+  assert.deepEqual(combined[1].backups,['https://example.com/backup.jpg']);
+  assert(!JSON.stringify(groups).includes('private'));
+  assert.equal(quizzes.rows[0].href,'/ko/quiz/'+uuid(2));
+  assert.equal(tiers.rows[0].href,'/ko/tier-list/create/'+uuid(2));
+  assert.equal(tiers.rows.find(row=>!row.template).href,'/ko/tier-list/'+uuid(1));
+  assert.equal(boards.rows[0].href,'/ko/mytop9/'+uuid(2),'exact title wins a view-count tie');
+  assert.equal(boards.rows[1].href,'/ko/mytop9/templates/'+uuid(2));
+  assert(!f.calls.some(call=>call.table==='random_pick_play_counts'));
+  assert(f.calls.some(call=>call.fields.includes('preview_1_image_url:data->1->>image_url')));
+  assert(f.calls.some(call=>call.table==='quizzes' && call.fields.includes('play_count')));
+  assert(f.calls.some(call=>call.table==='tier_lists' && call.fields.includes('view_count')));
+  assert(f.calls.some(call=>call.table==='top_nine_public_boards' && call.fields.includes('view_count')));
+  assert.equal((await search({kind:'random',q:'뽑기'})).groups[0].rows[0].mode,'lotto');
+  await search({lang:'en',kind:'worldcup'});
+  assert.equal(f.calls.filter(call=>call.table==='get_worldcup_play_counts').length,2);
+  now += 120001;
+  f.tables.get_worldcup_play_counts[0].play_count = 2000;
+  assert.equal((await search({kind:'worldcup'})).groups[0].rows[0].href,'/ko/select-round/'+uuid(1));
+  now += 120001;
+  f.db.rpc = () => {throw Error('offline');};
+  const offline = await search({kind:'worldcup'});
+  assert.equal(offline.groups[0].total,8);
+  assert.equal(offline.groups[0].rows[0].label,'아이돌');
 });
 
 test('home search shares paged public titles across locales and honours quiz restrictions', async () => {

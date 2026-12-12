@@ -29,16 +29,21 @@ function popularTerms(rows, lang) {
     const topic = copy[lang].topics.find(word => word.toLowerCase() === key);
     if (count == null && !topic) continue;
     if (count != null && (!Number.isFinite(Number(count)) || Number(count) < 3)) continue;
-    if (!terms.has(key)) terms.set(key, topic || name);
-    if (terms.size === 5) break;
+    const current = terms.get(key) || {name: topic || name, count: 0};
+    current.count += Number(count ?? 0);
+    terms.set(key, current);
   }
-  return [...terms.values()];
+  // Preserve the RPC's ordering for ties and legacy responses without counts.
+  return [...terms.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5)
+    .map(term => term.name);
 }
 
 function searchSuggestions(lang, popular) {
   const words = copy[lang];
-  if (popular?.length) return {label: words.popular, terms: popular};
-  return {label: words.recommended, terms: words.topics};
+  if (popular?.length) return {label: words.popular, terms: popular, ranked: true};
+  return {label: words.recommended, terms: words.topics, ranked: false};
 }
 
 module.exports = {searchTerm, popularTerms, searchSuggestions};

@@ -179,6 +179,16 @@
   overflow-wrap: anywhere;
 }
 .home-search-terms button:hover { border-color: #9370de; color: #5632ac; }
+.home-search-terms[data-ranked="true"] > div { counter-reset: search-rank; }
+.home-search-terms[data-ranked="true"] button::before {
+  counter-increment: search-rank;
+  content: counter(search-rank);
+  margin-inline-end: 0.4em;
+  color: #7042bf;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.home-search-terms button[aria-pressed="true"]::before { color: inherit; }
 .home-search-terms button[aria-pressed="true"] {
   color: #fff;
   border-color: #6141bf;

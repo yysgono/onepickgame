@@ -1,4 +1,5 @@
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
+const {candidateMediaFields, publicCandidateMedia} = require('./src/utils/worldcupCandidateMedia.js');
 const { boardImage } = require('./src/components/topNine/boardImage.js');
 const { originalStorageImageUrl } = require('./src/utils/originalStorageImageUrl.js');
 const { imageOf } = require('./src/seo/worldcupMetadata.js');
@@ -40,6 +41,11 @@ const SITEMAPS = {
 // Only read the preview URLs. A full candidate array can be large.
 const WORLDCUP_LATEST_FIELDS = 'id,title,title_translations,original_language,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url';
 const TIER_PREVIEW_FIELDS = 'thumbnail_url,first_image:candidates->0->>image';
+const searchCupSlots = [0, 1, 2, 3].map(index => candidateMediaFields.map(field => ({
+  key: 'preview_' + index + '_' + field,
+  path: 'data->' + index + '->>' + field
+})));
+const searchCupFields = ['id', ...searchCupSlots.flat().map(({key, path}) => key + ':' + path)].join(',');
 const SITEMAP_PAGE_SIZE = 500;
 const SITEMAP_URL_LIMIT = 50000;
 const SITEMAP_CACHE_HEADERS = 'public, max-age=0, s-maxage=300';
@@ -333,6 +339,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   const previewCache = makeCache(now, 64, 120000);
   async function searchPreviews(groups) {
     const ids = new Set();
+    const duels = new Set();
     const jobs = [];
     const covers = new Map();
     const projection = {
@@ -361,6 +368,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       const works = [], templates = [];
       for (const {media} of rows) {
         if (media.sourceId) ids.add(media.sourceId);
+        if (kind === 'worldcup') duels.add(media.sourceId);
         if (media.id) works.push(media.id);
         else if (kind !== 'worldcup') templates.push(media.sourceId);
       }
@@ -371,20 +379,26 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     async function loadPairs() {
       const cards = await sharedCards.loadCards(client, [...ids], 900);
       for (const card of cards) {
-        const images = card.images.map(searchCover).filter(Boolean);
+        const images = [...new Set(card.images.map(searchCover).filter(Boolean))];
         if (images.length) pairs.set(card.cup_id, images);
       }
-      const missing = [...ids].filter(id => !pairs.has(id)).sort();
+      const missing = [...ids].filter(id => !pairs.has(id) || (duels.has(id) && pairs.get(id).length < 2)).sort();
       if (!missing.length || signal.aborted) return;
       const fallback = await previewCache('cup:' + missing.join(','), () =>
-        read('worldcup', 'id,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url',
-          q => q.in('id', missing), signal));
+        read('worldcup', searchCupFields, q => q.in('id', missing), signal));
       for (const row of fallback) {
-        const images = [
-          searchCover(row.first_image) || searchCover(row.first_url),
-          searchCover(row.second_image) || searchCover(row.second_url)
-        ].filter(Boolean);
-        pairs.set(row.id, images);
+        const images = new Set(pairs.get(row.id));
+        for (const slot of searchCupSlots) {
+          for (const {key} of slot) {
+            if (!row[key]) continue;
+            const image = searchCover(publicCandidateMedia(row[key]));
+            if (image) {
+              images.add(image);
+              break;
+            }
+          }
+        }
+        pairs.set(row.id, [...images]);
       }
     }
     if (ids.size) jobs.push(loadPairs());
@@ -392,10 +406,35 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     return (kind, {id, sourceId, mode}) => {
       if (kind === 'random') return {mode};
       const images = pairs.get(sourceId) || [];
-      if (kind === 'worldcup') return {images};
+      if (kind === 'worldcup') return {images: images.slice(0, 2), backups: images.length > 2 ? images.slice(2) : undefined};
       return {image: covers.get([kind, !id, id || sourceId].join(':')) || images[0]};
     };
   }
+  function loadSearchPlayCounts(kind) {
+    return cache('home-search:plays:' + kind, async () => {
+      const signal = AbortSignal.timeout(1500);
+      if (kind === 'random') {
+        const {data, error} = await client.from('random_pick_play_counts').select('mode,play_count').abortSignal(signal);
+        if (error) throw error;
+        return new Map(data.map(row => [row.mode, row.play_count]));
+      }
+      const counts = new Map();
+      const limit = 1000;
+      let after = null;
+      for (;;) {
+        let query = client.rpc('get_worldcup_play_counts').order('cup_id', {ascending: true}).limit(limit);
+        if (after) query = query.gt('cup_id', after);
+        const {data, error} = await query.abortSignal(signal);
+        if (error) throw error;
+        for (const row of data) counts.set(row.cup_id, row.play_count);
+        if (data.length < limit) return counts;
+        const next = data[data.length - 1].cup_id;
+        if (!next || (after && next <= after)) throw Error('INVALID_PLAY_COUNT_CURSOR');
+        after = next;
+      }
+    });
+  }
+  const searchCounters = {quiz: 'play_count', tier: 'view_count', nine: 'view_count'};
   const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal) => {
     const page = query => {
       query = query.order('id', {ascending: true}).limit(limit);
@@ -407,6 +446,14 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       const {data, error} = await query.abortSignal(signal);
       if (error || !Array.isArray(data)) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
       rows = data;
+    } else if (searchCounters[kind]) {
+      const column = searchCounters[kind];
+      try {
+        rows = await readRows(kind, select + ',' + column, page, signal);
+      } catch (error) {
+        if (!['42703','PGRST204'].includes(error.code) || !error.message?.includes(column)) throw error;
+        rows = await readRows(kind, select, page, signal);
+      }
     } else {
       rows = await readRows(kind, select, page, signal);
     }
@@ -414,7 +461,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       rows: rows.filter(isPublicRow),
       next: rows.length === limit ? rows[rows.length - 1].id : null
     };
-  }, cache, searchPreviews);
+  }, cache, searchPreviews, loadSearchPlayCounts);
   return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
