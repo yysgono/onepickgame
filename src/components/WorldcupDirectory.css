@@ -1,0 +1,62 @@
+.cup-directory-page { max-width: 1320px; margin: auto; padding: 12px; }
+.cup-directory-page h1 { text-align: center; font-size: clamp(22px, 4vw, 36px); }
+.cup-directory-page h1 a { color: inherit; text-decoration: none; }
+.cup-directory {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1320px;
+  margin: 30px auto;
+  padding: 0 12px;
+  color: #1e293b;
+  text-align: start;
+  line-height: 1.45;
+}
+.cup-directory h2 { font-size: 24px; margin: 0 0 14px; }
+.cup-directory h2 span { color: #b8440b; font-size: .8em; }
+.cup-directory ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cup-directory a {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+.cup-directory .cup-directory-popular a { background: #fff8ef; border-color: #fed7aa; }
+.cup-directory a:hover, .cup-directory a:focus-visible { border-color: #ea580c; color: #9a3412; }
+.cup-directory strong { display: block; font-size: 16px; }
+.cup-directory:lang(ko) strong { word-break: keep-all; }
+.cup-directory-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #526176;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.cup-directory-leader { display: block; font-size: 14px; color: #9a3412; margin-top: 6px; }
+.cup-directory nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+.cup-directory nav a { padding: 9px 11px; text-align: center; font-weight: 700; min-width: 42px; }
+.cup-directory nav a[aria-current] { color: white; border-color: #c2410c; background: #c2410c; }
+@media (max-width: 900px) {
+  .cup-directory ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .cup-directory { margin: 20px auto; padding: 0 4px; }
+  .cup-directory h2 { font-size: 20px; }
+  .cup-directory ul { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cup-directory li a { border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; padding: 10px; }
+  .cup-directory strong { font-size: 15px; }
+  .cup-directory nav a[rel] { order: 1; flex: 1 0 42%; }
+}

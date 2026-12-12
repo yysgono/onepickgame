@@ -28,11 +28,14 @@ export default function useTemplateListing(category, page, enabled) {
     initial.current = null;
     const request = new AbortController();
     controller.current = request;
-    setListing(null);
+    setListing(previous => previous?.category === category && previous.page === page
+      ? {...previous, loading: true, error: false} : null);
     readListing(supabase, category, page, request.signal).then(result => {
       if (!request.signal.aborted) setListing({...result, category, page});
     }).catch(() => {
-      if (!request.signal.aborted) setListing({category, page, templates: [], error: true});
+      if (!request.signal.aborted) setListing(previous => ({
+        ...(previous || {category, page, templates: []}), loading: false, error: true
+      }));
     });
     return () => request.abort();
   }, [category, page, enabled, retry]);

@@ -23,4 +23,4 @@ async function loadTierSourcePage(client,{filter='',category='all',offset=0,page
  const fallback=new Map(previews.map(row=>[String(row.cup_id),row.images[0]]));
  return rows.map(row=>Object.assign({},row,{tier_preset_thumbnail_url:images.get(String(row.id))||row.tier_preset_thumbnail_url||fallback.get(String(row.id))}));
 }
-module.exports={loadTierSourcePage};
+module.exports={loadTierSourcePage, categoryGroups};

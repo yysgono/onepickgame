@@ -55,7 +55,9 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
     (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');
-  const initial = presets.length && !links.partial ? '<script id="top-nine-list-data" type="application/json">' +
+  // Community boards and thumbnails are optional. Keep usable template links
+  // even when one of those independent requests failed.
+  const initial = presets.length ? '<script id="top-nine-list-data" type="application/json">' +
     JSON.stringify({templates: presets, category, page, hasNext}).replace(/</g,'\\u003c') + '</script>' : '';
   return html.replace('</head>', () => head + preloadHead() + '</head>')
     .replace('</body>', () => initial + '</body>')
@@ -82,15 +84,15 @@ async function loadHomeLinks(supabase, category = 'all', page = 1) {
   const [listing, community] = await Promise.allSettled([
     readListing(supabase, category, page, signal), boardLinks()
   ]);
-  if (listing.status === 'rejected' && page > 1) throw listing.reason;
   const {boards, titleSources} = community.value || {boards: [], titleSources: []};
+  if (listing.status === 'rejected' && !boards.length) throw listing.reason;
   return {category, page, boards, titleSources, templates: [], ...listing.value,
     partial: listing.status === 'rejected' || community.status === 'rejected' || Boolean(listing.value?.partial)};
 }
 
 module.exports = function(app, origin, supabase, discovery) {
   // Public, multilingual metadata only. Localize the page after reading the shared rows.
-  const cache = discoverySeo.makeCache(Date.now, 8, 60000, rows => !rows.partial && rows.templates.length > 0);
+  const cache = discoverySeo.makeCache(Date.now, 8, 60000, rows => !rows.partial && rows.templates.length > 0, 300000);
   app.use(async (req, res, next) => {
     const path = String(req.query?.path || req.path || '').replace(/^\//,'');
     const match = path.match(/^([a-z]{2})\/(mytop9|top-nine)\/?$/);
@@ -120,6 +122,7 @@ module.exports = function(app, origin, supabase, discovery) {
       res.setHeader('Cache-Control',links.partial ? 'no-store' : 'public,s-maxage=300,stale-while-revalidate=3600');
       return res.type('html').send(renderTopNineHtml(shell, origin, lang, {...links, recent}));
     } catch {
+      res.setHeader('Cache-Control', 'no-store');
       return res.status(503).send('Please try again');
     }
   });

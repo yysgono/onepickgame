@@ -93,12 +93,15 @@ function categoryLinks(lang) {
  }));
 }
 function pageLinks(lang, slug, page, total) {
- const last = Math.ceil(total / CATEGORY_PAGE_SIZE);
+ return pagination(lang, page, Math.ceil(total / CATEGORY_PAGE_SIZE),
+  number => '/' + lang + '/' + categorySlug(slug, number));
+}
+function pagination(lang, page, last, hrefFor) {
  if (last < 2) return [];
  const copy = navigation[lang];
  const links = [];
  function add(number, label, rel) {
-  links.push({href:'/'+lang+'/'+categorySlug(slug, number), label, rel, current:number === page});
+  links.push({href:hrefFor(number), label, rel, current:number === page});
  }
  if (page > 1) add(page - 1, copy.previous, 'prev');
  const start = Math.max(1, Math.min(page - 2, last - 4));
@@ -118,5 +121,5 @@ function getCategorySeo(lang, slug, page = 1) {
   slug:categorySlug(slug,page)};
 }
 module.exports = {CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,
- parseCategoryPage, categoryLinks, pageLinks, navigation};
+ parseCategoryPage, categoryLinks, pageLinks, pagination, navigation};
 

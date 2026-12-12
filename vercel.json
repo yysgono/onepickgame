@@ -7,6 +7,7 @@
       "config": {
         "includeFiles": [
           "src/components/PlatformHome.css",
+          "src/components/WorldcupDirectory.css",
           "src/components/tierList/TierCardPreview.css",
           "src/components/QuizCategorySections.css"
         ]

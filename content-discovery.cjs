@@ -105,18 +105,26 @@ function boardPreviewSlot(slot) {
     return {src:url.href,zoom:Number(slot.zoom)||1,x:Number(slot.x)||0,y:Number(slot.y)||0};
   } catch { return null; }
 }
-function makeCache(now, capacity = 96, ttl = 120000, cacheable = () => true) {
+function makeCache(now, capacity = 96, ttl = 120000, cacheable = () => true, staleOnError = 0) {
   const cache = new Map(), pending = new Map();
   return async (key, load) => {
     const entry = cache.get(key);
     if (entry && entry.until > now()) return entry.data;
     if (pending.has(key)) return pending.get(key);
     const work = Promise.resolve().then(load).then(data => {
-      if (!cacheable(data)) return data;
+      if (!cacheable(data)) {
+        cache.delete(key);
+        return data;
+      }
       cache.delete(key);
       cache.set(key, { data, until: now() + ttl });
       while (cache.size > capacity) cache.delete(cache.keys().next().value);
       return data;
+    }).catch(error => {
+      // Only opt-in public listings may reuse an expired page during an outage.
+      // Never extend its deadline or serve a previous list after a successful empty read.
+      if (staleOnError && entry && now() < entry.until + staleOnError) return entry.data;
+      throw error;
     }).finally(() => pending.delete(key));
     pending.set(key, work);
     return work;
@@ -411,9 +419,9 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       return {image: covers.get([kind, !id, id || sourceId].join(':')) || images[0]};
     };
   }
-  function loadPlayCounts(kind) {
+  function loadPlayCounts(kind, timeout = 1500) {
     return cache('home-search:plays:' + kind, async () => {
-      const signal = AbortSignal.timeout(1500);
+      const signal = AbortSignal.timeout(timeout);
       if (kind === 'random') {
         const {data, error} = await client.from('random_pick_play_counts').select('mode,play_count').abortSignal(signal);
         if (error) throw error;
@@ -499,7 +507,10 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     const start = (page - 1) * size;
     return {items: sorted.slice(start, start + size), total: sorted.length};
   }
-  return {latest,latestWorldcups,worldcupCategory,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
+  const directory = require('./worldcup-directory.cjs').createDirectory({
+    client, read, loadPlayCounts, makeCache, now
+  });
+  return {latest,latestWorldcups,worldcupCategory,directory,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];

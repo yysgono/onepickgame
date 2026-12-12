@@ -1,3 +1,4 @@
+import PublicListLinks from './PublicListLinks';
 import contentTitle from '../utils/contentTitle';
 import contentCategories from "../utils/contentCategories";
 import {loadRecentContentActivity,formatRecentActivity} from '../utils/recentContentActivity';
@@ -496,6 +497,7 @@ export default function QuizPage({ user = null }) {
     ownerId: mineOnly ? user?.id || "" : "",
   });
   const { rows, loading, error } = quizPages;
+  const showPublicLinks = quizSeoIndexable && !mineOnly && !search.trim() && !debounced;
 
 
 
@@ -1310,7 +1312,11 @@ export default function QuizPage({ user = null }) {
         {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
 
         {showCategoryOverview ? (
-          <QuizCategorySections lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
+          <>
+            <QuizCategorySections lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
+            {showPublicLinks && <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}
+              heading={sort === "latest" ? c.latest : c.popular}/>}
+          </>
         ) : <>
           <header className="quiz-list-heading">
             <h2>{categoryListHeading}</h2>
@@ -1431,6 +1437,8 @@ export default function QuizPage({ user = null }) {
 
 
 
+        {showPublicLinks && !cards.length && (loading || error) &&
+          <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}/>}
         {loading && !cards.length ? (
 
 
@@ -1511,11 +1519,7 @@ export default function QuizPage({ user = null }) {
 
 
 
-        ) : cards.length ===
-
-
-
-          0 ? (
+        ) : error && !cards.length ? null : cards.length === 0 ? (
 
 
 

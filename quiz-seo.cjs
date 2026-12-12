@@ -58,6 +58,7 @@ html.quiz-booting .quiz-boot-spinner{display:flex;align-items:center;justify-con
 
 module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
+  const listCache = discoverySeo.makeCache(Date.now, 32, 60000, rows => rows.length > 0, 300000);
   const templateLoader = options.loadTemplate || (() => loadSeoTemplate(origin));
 
   async function sitemap(req, res) {
@@ -144,36 +145,37 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
     try {
 
-      const listMeta = getListSeo('quiz', lang, new URLSearchParams({ ...Object.fromEntries(new URL(req.originalUrl || '/', origin).searchParams), ...req.query }));
+      const params = new URLSearchParams({...Object.fromEntries(new URL(req.originalUrl || '/', origin).searchParams), ...req.query});
+      const listMeta = getListSeo('quiz', lang, params);
+      const sort = params.get('sort') === 'latest' ? 'latest' : 'popular';
 
       let data = null;
       let latestLinks = [];
 
       if (!creator && (detail || listMeta.indexable)) {
 
-        let query = db.from('quizzes').select(fields).is("deleted_at", null).eq('is_published', true);
-
-        if (!detail && listMeta.category !== 'all') query = query.eq('category', listMeta.category);
-
-        if (detail) query = query.eq('id', id).maybeSingle();
-        else {
-          const params = new URL(req.originalUrl || '/', origin).searchParams;
-          const sort = String(req.query?.sort || params.get('sort') || 'popular');
-          query = filterPlayable(query, lang)
-            .order(sort === 'latest' ? 'created_at' : 'play_count', { ascending: false })
-            .order('id', { ascending: true }).limit(10);
-        }
-
-        const latest = !detail && options.discovery
-          ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category))
-          : [];
-        const [result, recentlyAdded] = await Promise.all([query, latest]);
-
-        if (result.error) throw result.error;
-
-        data = result.data;
-        if (!detail) {
-          const listed = new Set((data || []).map(quiz => '/' + lang + '/quiz/' + quiz.id));
+        const client = detail ? db : options.publicClient || db;
+        const query = client.from('quizzes').select(detail ? fields :
+          'id,title,title_translations,original_language,source_worldcup_ids').is('deleted_at', null).eq('is_published', true);
+        if (detail) {
+          const result = await query.eq('id', id).maybeSingle();
+          if (result.error) throw result.error;
+          data = result.data;
+        } else {
+          const key = [lang, listMeta.category, sort].join(':');
+          const list = listCache(key, async () => {
+            if (listMeta.category !== 'all') query.eq('category', listMeta.category);
+            const request = filterPlayable(query, lang)
+              .order(sort === 'latest' ? 'created_at' : 'play_count', {ascending:false})
+              .order('id', {ascending:true}).limit(10);
+            const result = await (request.abortSignal ? request.abortSignal(AbortSignal.timeout(5500)) : request);
+            if (result.error || !Array.isArray(result.data)) throw result.error || Error('INVALID_QUIZ_LIST');
+            return contentTitle.enrichWorkTitles(client, result.data);
+          });
+          const latest = options.discovery ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category)) : [];
+          const [rows, recentlyAdded] = await Promise.all([list, latest]);
+          data = rows;
+          const listed = new Set(rows.map(quiz => '/' + lang + '/quiz/' + quiz.id));
           latestLinks = recentlyAdded.filter(quiz => !listed.has(quiz.href));
         }
 
@@ -209,10 +211,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       }
 
-      if (data) {
-        const enriched = await contentTitle.enrichWorkTitles(db, detail ? [data] : data);
-        data = detail ? enriched[0] : enriched;
-      }
+      if (detail && data) [data] = await contentTitle.enrichWorkTitles(db, [data]);
       const seo = getQuizSeo(lang, detail ? data : undefined, origin);
 
       if (!detail && !creator) { Object.assign(seo, listMeta); seo.canonical = origin + '/' + lang + '/' + listMeta.slug; seo.items = data || []; }
@@ -225,7 +224,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
         ? '<a href="' + origin + '/' + lang + '/quiz">' + esc(COPY[lang].name) + '</a>'
 
-        : '<ul>' + (data || []).map(q => '<li><a href="' + origin + '/' + lang + '/quiz/' + encodeURIComponent(q.id) + '">' + esc(contentTitle.workTitle(q, lang)) + '</a></li>').join('') + '</ul>';
+        : `<ul data-public-list="quiz" data-lang="${lang}" data-category="${listMeta.category}" data-sort="${sort}">` + (data || []).map(q => '<li><a href="' + origin + '/' + lang + '/quiz/' + encodeURIComponent(q.id) + '">' + esc(contentTitle.workTitle(q, lang)) + '</a></li>').join('') + '</ul>';
 
       const categories = !detail && !creator && indexable
         ? '<nav>' + ['all', ...QUIZ_HOME_CATEGORIES].map(category => {

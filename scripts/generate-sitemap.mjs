@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 import quizSeo from "../src/seo/quizLanguages.js";
 import contentCategories from "../src/utils/contentCategories.js";
 import sitePaths from "../src/seo/sitePaths.js";
+import directory from "../src/seo/worldcupDirectory.js";
 import templateSitemap from "../top-nine-template-sitemap.cjs";
 import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
 dotenv.config();
@@ -255,7 +256,14 @@ export function generateLanguageSitemap(
     priority: "1.0",
   });
 
-  xml += makeUrlEntry({loc: `${BASE_URL}/${lang}/ideal-type-world-cup`, changefreq: "daily", priority: "0.9"});
+  const total = worldcups.filter(cup => cup?.id).length;
+  const pageCount = Math.max(1, Math.ceil(total / directory.PAGE_SIZE));
+  for (let page = 1; page <= pageCount; page++) {
+    xml += makeUrlEntry({
+      loc: `${BASE_URL}/${lang}/${directory.directorySlug(page)}`,
+      changefreq: "daily", priority: page === 1 ? "0.9" : "0.6"
+    });
+  }
 
   for (const slug of ["privacy-policy", "terms-of-service"]) {
     xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/${slug}`, changefreq: "yearly", priority: "0.5" });
