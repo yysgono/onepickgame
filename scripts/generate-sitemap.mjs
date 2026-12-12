@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 import quizSeo from "../src/seo/quizLanguages.js";
 import contentCategories from "../src/utils/contentCategories.js";
 import sitePaths from "../src/seo/sitePaths.js";
+import templateSitemap from "../top-nine-template-sitemap.cjs";
 import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
 dotenv.config();
 import { createClient } from "@supabase/supabase-js";
@@ -175,7 +176,7 @@ async function fetchWorldcups() {
 
   return fetchAllRows({
     table: "worldcups",
-    select: "id, created_at, updated_at, is_tier_preset",
+    select: "id, created_at, updated_at, is_tier_preset," + templateSitemap.firstImage,
     applyFilters: (query) => query.is("deleted_at", null),
     label: "활성 월드컵",
   });
@@ -542,7 +543,15 @@ async function generateSitemaps() {
       table: "top_nine_public_boards", select: "id,created_at", label: "공개 구절판"
     });
 
-    const topNineTemplates=await fetchAllRows({table:'top_nine_templates',select:'source_worldcup_id,enabled',label:'구절판 템플릿',orderColumns:['source_worldcup_id']});
+    const templates = await fetchAllRows({
+      table: "top_nine_templates", select: "source_worldcup_id,enabled",
+      label: "구절판 템플릿", orderColumns: ["source_worldcup_id"]
+    });
+    const featured = new Set(templates.filter(row => row.enabled).map(row => row.source_worldcup_id));
+    const usable = await templateSitemap.eligibleTemplateIds(
+      getSupabase(), worldcups.filter(cup => featured.has(cup.id)), AbortSignal.timeout(15000)
+    );
+    const topNineTemplates = templates.filter(row => usable.has(row.source_worldcup_id));
 
     // 언어별 sitemap 생성
     for (const lang of LANGS) {

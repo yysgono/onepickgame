@@ -2389,7 +2389,7 @@ ${safeJson(jsonLd)}
 require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL);
-require("./top-nine-template-sitemap.cjs").install(app, homePublicClient || supabase, SITE_URL);
+require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery);
 require("./top-nine-youtube-routes.cjs")(app);

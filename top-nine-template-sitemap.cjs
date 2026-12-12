@@ -1,31 +1,64 @@
 const languages = Object.keys(require('./src/components/topNine/copy.json'));
+const {hasCandidateMedia} = require('./src/utils/worldcupCandidateMedia.js');
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const pageSize = 30;
+const pageSize = 500;
+const firstImage = 'image:data->0->image';
 const escape = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+async function readSources(query, signal) {
+  const {data, error} = await query.abortSignal(signal);
+  if (error) throw error;
+  if (!Array.isArray(data)) throw Error('Invalid template catalogue');
+  return data;
+}
+
+// Match the template route without loading every cup's entire candidate array.
+// A missing first photo can still mean a usable video or a later candidate.
+async function eligibleTemplateIds(client, sources, signal) {
+  const ids = new Set();
+  const unresolved = [];
+  for (const source of sources) {
+    if (!uuid.test(source.id)) continue;
+    if (hasCandidateMedia(source)) ids.add(source.id);
+    else unresolved.push(source.id);
+  }
+  const batchSize = 20;
+  for (let i = 0; i < unresolved.length; i += batchSize) {
+    const batch = unresolved.slice(i, i + batchSize);
+    const rows = await readSources(client.from('worldcups').select('id,data')
+      .is('deleted_at', null).in('id', batch), signal);
+    for (const row of rows) {
+      if (batch.includes(row.id) && Array.isArray(row.data) && row.data.some(hasCandidateMedia)) {
+        ids.add(row.id);
+      }
+    }
+  }
+  return ids;
+}
 
 function createTemplateSitemap(client, origin) {
   let snapshot = null;
   let expires = 0;
   let pending = null;
   async function build() {
-    const ids = new Set();
+    if (!client) throw Error('Public database client unavailable');
     const signal = AbortSignal.timeout(15000);
-    for (let offset = 0; ; offset += pageSize) {
-      // Reuse the public source catalogue, which also serves the creator UI.
-      // This includes eligible sources beyond the curated "recommended" list.
-      let query = client.rpc('search_top_nine_sources', {
-        p_query:'', p_offset:offset, p_recommended:false,
-      });
-      if (query.abortSignal) query = query.abortSignal(signal);
-      const {data, error} = await query;
-      if (error) throw error;
-      if (!Array.isArray(data)) throw Error('Invalid template catalogue');
-      const before = ids.size;
-      data.forEach(row => { if (uuid.test(String(row.id))) ids.add(String(row.id)); });
-      if (ids.size * languages.length > 50000) throw Error('Template sitemap requires splitting');
-      if (data.length < pageSize) break;
-      if (before === ids.size) throw Error('Template sitemap pagination did not advance');
+    const sources = [];
+    let after = null;
+    for (;;) {
+      // Read the same active public cups as the language sitemaps, including non-featured cups.
+      let query = client.from('worldcups').select('id,' + firstImage)
+        .is('deleted_at', null).order('id', {ascending: true}).limit(pageSize);
+      if (after !== null) query = query.gt('id', after);
+      const rows = await readSources(query, signal);
+      sources.push(...rows);
+      if (rows.length < pageSize) break;
+      const last = rows.at(-1).id;
+      if (!uuid.test(last) || (after !== null && last <= after)) throw Error('Invalid template cursor');
+      after = last;
     }
+    const ids = await eligibleTemplateIds(client, sources, signal);
+    if (ids.size * languages.length > 50000) throw Error('Template sitemap requires splitting');
     const urls = [...ids].flatMap(id => languages.map(lang =>
       '<url><loc>' + escape(origin+'/'+lang+'/mytop9/templates/'+id) + '</loc></url>'));
     return '<?xml version="1.0" encoding="UTF-8"?>\n'+
@@ -55,4 +88,4 @@ function install(app, client, origin) {
     }
   });
 }
-module.exports = {createTemplateSitemap, install};
+module.exports = {createTemplateSitemap, install, firstImage, eligibleTemplateIds};
