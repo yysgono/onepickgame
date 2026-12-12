@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{JSDOM,ResourceLoader,VirtualConsole}=require('jsdom'),fixture=require('./platform-home-fixtures.cjs'),home=require('../src/seo/platformHome');
 const build=path.resolve(process.argv[2]||'../platform-home-build');
 class Local extends ResourceLoader{fetch(url){const p=new URL(url).pathname;if(!p.startsWith('/static/'))return null;const promise=Promise.resolve(fs.readFileSync(path.join(build,p)));promise.abort=()=>{};return promise;}}
-async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(e.type!=='not implemented')errors.push(e.message)});const data=await home.load(fixture.client(),lang);if(lang==='ko'&&!legacy){const first=data.groups[0].rows[0];data.groups[0].rows=Array.from({length:8},(_,i)=>Object.assign({},first,{href:first.href+'?card='+i}));}let html=fs.readFileSync(path.join(build,'index.html'),'utf8');if(!legacy)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+JSON.stringify(data)+'</script></body>');let commits=0;
+async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(e.type!=='not implemented')errors.push(e.message)});const data=await home.load(fixture.client(),lang);if(lang==='ko')data.popularSearches=['여자 아이돌','축구'];if(lang==='ko'&&!legacy){const first=data.groups[0].rows[0];data.groups[0].rows=Array.from({length:8},(_,i)=>Object.assign({},first,{href:first.href+'?card='+i}));}let html=fs.readFileSync(path.join(build,'index.html'),'utf8');if(!legacy)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+JSON.stringify(data)+'</script></body>');let commits=0;
  const dom=new JSDOM(html,{url:'https://www.onepickgame.com/'+(lang==='ko'?'':lang)+(legacy?'?search=football&focus=search':''),runScripts:'dangerously',resources:new Local(),pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
  w.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:()=>{commits++},onCommitFiberUnmount:()=>{}};
  Object.defineProperty(w,'crypto',{value:require('crypto').webcrypto});w.innerWidth=1900;w.fetch=async(input,init)=>{const u=new URL(String(input),'https://www.onepickgame.com');calls.push({path:u.pathname,query:u.searchParams,body:init?.body});let value=[];
@@ -43,7 +43,20 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    assert.equal(field.placeholder,searchText.placeholder);
    assert.equal(search.querySelector('button').textContent,searchText.submit);
    assert.equal(calls.filter(c=>c.path==='/api/home-search').length,0);
+   const terms=d.querySelector('.home-search-terms');
+   const keyword=lang==='ko'?'여자 아이돌':searchText.topics[0];
+   assert.equal(terms.querySelector('strong').textContent,lang==='ko'?searchText.popular:searchText.recommended);
+   const tag=terms.querySelector('button');
+   assert.equal(tag.textContent,keyword);
+   tag.click();
+   await wait(()=>d.querySelectorAll('.home-search-item').length===5 && field.value===keyword);
+   assert.equal(new URL(w.location.href).searchParams.get('q'),keyword);
+   assert.equal(tag.getAttribute('aria-pressed'),'true');
+   const records=()=>calls.filter(c=>c.path.endsWith('/rpc/record_search'));
+   assert.equal(records().length,0);
    submit('축구 선수');
+   await wait(()=>records().length===1);
+   assert.deepEqual(JSON.parse(records()[0].body),{p_query:'축구 선수',p_language:lang});
    await wait(()=>d.querySelectorAll('.home-search-item').length===5);
    assert.equal(new URL(w.location.href).searchParams.get('q'),'축구 선수');
    const firstCard = d.querySelector('.home-search-item');
@@ -59,6 +72,12 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    assert.equal(d.querySelectorAll('.home-search-item')[5].getAttribute('href'),'/'+lang+'/select-round/6');
    submit('empty');
    await wait(()=>d.querySelector('.home-search-results')?.textContent.includes(searchText.empty));
+   d.querySelector('.home-search-results header button').click();
+   await wait(()=>!d.querySelector('.home-search-results'));
+   assert.equal(records().length,1);
+   submit('축구 선수');
+   await wait(()=>d.querySelectorAll('.home-search-item').length===5);
+   assert.equal(records().length,1);
    d.querySelector('.home-search-results header button').click();
    await wait(()=>!d.querySelector('.home-search-results'));
    assert.equal(field.value,'');

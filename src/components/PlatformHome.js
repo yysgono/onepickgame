@@ -172,7 +172,7 @@ export default function PlatformHome({language}){
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <Seo lang={lang} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
   <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p>
-   <HomeSearch key={lang} lang={lang}/>
+   <HomeSearch key={lang} lang={lang} popular={current?.data?.popularSearches}/>
    <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>
   {groups.map((group,index)=><section key={group.kind} className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>

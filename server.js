@@ -1154,7 +1154,23 @@ ko: {
  */
 
 const loadPopularHome = homePublicClient ? makePopularLoader(homePublicClient) : async () => [];
-const loadPlatformHome = homePublicClient ? platformHome.makeLoader(homePublicClient) : async lang => platformHome.empty(lang);
+const loadHomeCards = homePublicClient ? platformHome.makeLoader(homePublicClient) : async lang => platformHome.empty(lang);
+const { popularTerms } = require('./src/seo/homeSearchTerms.js');
+const searchTermCache = discoverySeo.makeCache(Date.now, SUPPORTED_LANGS.length, 5 * 60 * 1000);
+async function loadSearchTerms(lang) {
+  return searchTermCache(lang, async () => {
+    const request = homePublicClient.rpc('get_popular_searches', {p_language: lang, p_limit: 20});
+    const {data, error} = await request.abortSignal(AbortSignal.timeout(500));
+    if (error || !Array.isArray(data)) return [];
+    return popularTerms(data, lang);
+  }).catch(() => []);
+}
+async function loadPlatformHome(lang, options = {}) {
+  const cards = loadHomeCards(lang, options);
+  if (!homePublicClient || options.kind || options.offset) return cards;
+  const [home, popularSearches] = await Promise.all([cards, loadSearchTerms(lang)]);
+  return {...home, popularSearches};
+}
 // Optional presentation files must not prevent the function from starting.
 function readHomeStyles(read) {
   try { return read(); }

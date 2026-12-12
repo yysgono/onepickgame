@@ -4,7 +4,20 @@ const fs = require('node:fs');
 const shell = fs.readFileSync(process.argv[2] || 'public/index.html', 'utf8')
   .replace('</body>', '<script src="/static/js/app.js"></script></body>');
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};const original=global.fetch,calls=[];
-global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');const table=u.pathname.split('/').at(-1);calls.push({table,fields:u.searchParams.get('select'),method:init?.method||'GET'});let data=table==='get_worldcup_play_counts'?[{cup_id:fixture.id,play_count:99}]:fixture.tables[table]||[];return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}})};
+global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');const table=u.pathname.split('/').at(-1);calls.push({table,fields:u.searchParams.get('select'),method:init?.method||'GET'});if(table==='get_popular_searches'){
+ const {p_language,p_limit}=JSON.parse(init.body);
+ assert.equal(p_limit,20);
+ const data=[
+   {query:p_language+' Soccer',search_count:10},
+   {query:p_language+' soccer',search_count:7},
+   {query:'private@example.com',search_count:5},
+   {query:'rare',search_count:1},
+   {query:'wrong language',language:'xx',search_count:12},
+   {query:'<script>example</script>',search_count:4}
+ ];
+ return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}});
+}
+let data=table==='get_worldcup_play_counts'?[{cup_id:fixture.id,play_count:99}]:fixture.tables[table]||[];return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}})};
 const home=require('../src/seo/platformHome'),app=require('../server');const server=app.listen(0,'127.0.0.1',async()=>{try{
  const base='http://127.0.0.1:'+server.address().port;
  for(const lang of Object.keys(home.COPY)){
@@ -30,6 +43,8 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
    assert.equal(d.querySelectorAll('link[rel=icon]').length, 1);
    assert.equal(d.querySelector('link[rel=icon]').getAttribute('href'), '/favicon_512x512.png');
    if (page === 'home') {
+    assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),[lang+' Soccer']);
+    assert.equal(d.querySelector('.home-search-terms strong').textContent,require('../src/seo/homeSearchCopy.json')[lang].popular);
     if (lang === 'ko') {
      const sites = [...d.querySelectorAll('script[type="application/ld+json"]')]
        .map(tag => JSON.parse(tag.textContent)).filter(value => value['@type'] === 'WebSite');
@@ -98,6 +113,12 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  const q=await original(`${base}/?seo=home&lang=ko&search=football&creator=admin&focus=search`,{redirect:'manual'});assert.equal(q.status,302);assert.equal(q.headers.get('location'),'https://www.onepickgame.com/ko/ideal-type-world-cup?search=football&creator=admin&focus=search');
  const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
  const homeData = await api.json();
+ assert.deepEqual(homeData.popularSearches,['ko Soccer']);
+ const countPopular=()=>calls.filter(c=>c.table==='get_popular_searches').length;
+ assert.equal(countPopular(),20);
+ const pageData=await original(base+'/api/platform-home?lang=ko&kind=nine&offset=5').then(res=>res.json());
+ assert.equal(pageData.popularSearches,undefined);
+ assert.equal(countPopular(),20);
  assert.equal(homeData.lang, 'ko');assert.equal(homeData.groups.length,5);assert.equal((await original(base+'/api/platform-home?lang=invalid')).status,400);
  assert.equal((await original(base+'/api/platform-home?lang=ko&kind=wrong')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&offset=-1')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&limit=41')).status,400);
  const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');for(const lang of Object.keys(home.COPY)){const xml=generateLanguageSitemap(lang,[fixture.cup],[{id:fixture.other,created_at:'2026-11-18'}],[{id:fixture.other,created_at:'2026-11-18',content_languages:[lang]}],[{id:fixture.other,created_at:'2026-11-18'}]);for(const part of ['/ideal-type-world-cup','/select-round/'+fixture.id,'/result/'+fixture.id,'/tier-list/'+fixture.other,'/quiz/'+fixture.other,'/mytop9/'+fixture.other])assert(xml.includes('/'+lang+part),lang+part);
@@ -107,6 +128,6 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
   assert(xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=music</loc>`));
   assert(!xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=person</loc>`));
  }
- assert(!calls.some(c=>!['GET','POST'].includes(c.method)));assert(calls.filter(c=>c.method==='POST').every(c=>c.table==='get_worldcup_play_counts'));
+ assert(!calls.some(c=>!['GET','POST'].includes(c.method)));assert(calls.filter(c=>c.method==='POST').every(c=>['get_worldcup_play_counts','get_popular_searches'].includes(c.table)));
  console.log('PASS: server home/listing canonicals and hreflangs in 20 languages, five sections and source URLs, legacy query redirects, public API, existing detail sitemap URLs and read-only requests.');
  }catch(e){console.error(e);process.exitCode=1;}finally{server.close();global.fetch=original;}});

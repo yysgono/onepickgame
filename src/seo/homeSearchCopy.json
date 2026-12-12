@@ -8,7 +8,16 @@
     "close": "검색 닫기",
     "partial": "일부 결과를 불러오지 못했어요.",
     "more": "더보기",
-    "templates": "추천 템플릿"
+    "templates": "추천 템플릿",
+    "popular": "인기 검색어",
+    "recommended": "추천 검색어",
+    "topics": [
+      "아이돌",
+      "포켓몬",
+      "음식",
+      "애니",
+      "축구"
+    ]
   },
   "en": {
     "placeholder": "Search games and templates",
@@ -19,7 +28,16 @@
     "close": "Close search",
     "partial": "Some results could not be loaded.",
     "more": "Load more",
-    "templates": "Recommended templates"
+    "templates": "Recommended templates",
+    "popular": "Popular searches",
+    "recommended": "Suggested searches",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Food",
+      "Anime",
+      "Football"
+    ]
   },
   "ja": {
     "placeholder": "ゲーム・テンプレートを検索",
@@ -30,7 +48,16 @@
     "close": "検索を閉じる",
     "partial": "一部の結果を読み込めませんでした。",
     "more": "もっと見る",
-    "templates": "おすすめテンプレート"
+    "templates": "おすすめテンプレート",
+    "popular": "人気の検索",
+    "recommended": "おすすめの検索ワード",
+    "topics": [
+      "アイドル",
+      "ポケモン",
+      "食べ物",
+      "アニメ",
+      "サッカー"
+    ]
   },
   "zh": {
     "placeholder": "搜索游戏和模板",
@@ -41,7 +68,16 @@
     "close": "关闭搜索",
     "partial": "部分结果加载失败。",
     "more": "加载更多",
-    "templates": "推荐模板"
+    "templates": "推荐模板",
+    "popular": "热门搜索",
+    "recommended": "推荐搜索",
+    "topics": [
+      "偶像",
+      "宝可梦",
+      "美食",
+      "动漫",
+      "足球"
+    ]
   },
   "es": {
     "placeholder": "Buscar juegos y plantillas",
@@ -52,7 +88,16 @@
     "close": "Cerrar búsqueda",
     "partial": "No se pudieron cargar algunos resultados.",
     "more": "Ver más",
-    "templates": "Plantillas recomendadas"
+    "templates": "Plantillas recomendadas",
+    "popular": "Búsquedas populares",
+    "recommended": "Búsquedas sugeridas",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Comida",
+      "Anime",
+      "Fútbol"
+    ]
   },
   "fr": {
     "placeholder": "Rechercher des jeux et modèles",
@@ -63,7 +108,16 @@
     "close": "Fermer la recherche",
     "partial": "Certains résultats n’ont pas pu être chargés.",
     "more": "Voir plus",
-    "templates": "Modèles recommandés"
+    "templates": "Modèles recommandés",
+    "popular": "Recherches populaires",
+    "recommended": "Recherches suggérées",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Cuisine",
+      "Anime",
+      "Football"
+    ]
   },
   "vi": {
     "placeholder": "Tìm trò chơi và mẫu",
@@ -74,7 +128,16 @@
     "close": "Đóng tìm kiếm",
     "partial": "Không tải được một số kết quả.",
     "more": "Xem thêm",
-    "templates": "Mẫu đề xuất"
+    "templates": "Mẫu đề xuất",
+    "popular": "Tìm kiếm phổ biến",
+    "recommended": "Gợi ý tìm kiếm",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Món ăn",
+      "Anime",
+      "Bóng đá"
+    ]
   },
   "de": {
     "placeholder": "Spiele und Vorlagen suchen",
@@ -85,7 +148,16 @@
     "close": "Suche schließen",
     "partial": "Einige Ergebnisse konnten nicht geladen werden.",
     "more": "Mehr laden",
-    "templates": "Empfohlene Vorlagen"
+    "templates": "Empfohlene Vorlagen",
+    "popular": "Beliebte Suchanfragen",
+    "recommended": "Suchvorschläge",
+    "topics": [
+      "K-Pop",
+      "Pokémon",
+      "Essen",
+      "Anime",
+      "Fußball"
+    ]
   },
   "ru": {
     "placeholder": "Поиск игр и шаблонов",
@@ -96,7 +168,16 @@
     "close": "Закрыть поиск",
     "partial": "Часть результатов не загрузилась.",
     "more": "Ещё",
-    "templates": "Рекомендуемые шаблоны"
+    "templates": "Рекомендуемые шаблоны",
+    "popular": "Популярные запросы",
+    "recommended": "Рекомендуемые запросы",
+    "topics": [
+      "K-pop",
+      "Покемоны",
+      "Еда",
+      "Аниме",
+      "Футбол"
+    ]
   },
   "id": {
     "placeholder": "Cari game dan templat",
@@ -107,7 +188,16 @@
     "close": "Tutup pencarian",
     "partial": "Sebagian hasil gagal dimuat.",
     "more": "Muat lagi",
-    "templates": "Templat rekomendasi"
+    "templates": "Templat rekomendasi",
+    "popular": "Pencarian populer",
+    "recommended": "Saran pencarian",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Makanan",
+      "Anime",
+      "Sepak bola"
+    ]
   },
   "pt": {
     "placeholder": "Buscar jogos e modelos",
@@ -118,7 +208,16 @@
     "close": "Fechar busca",
     "partial": "Não foi possível carregar alguns resultados.",
     "more": "Ver mais",
-    "templates": "Modelos recomendados"
+    "templates": "Modelos recomendados",
+    "popular": "Pesquisas populares",
+    "recommended": "Pesquisas sugeridas",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Comida",
+      "Anime",
+      "Futebol"
+    ]
   },
   "hi": {
     "placeholder": "गेम और टेम्पलेट खोजें",
@@ -129,7 +228,16 @@
     "close": "खोज बंद करें",
     "partial": "कुछ नतीजे लोड नहीं हो सके।",
     "more": "और देखें",
-    "templates": "सुझाए गए टेम्पलेट"
+    "templates": "सुझाए गए टेम्पलेट",
+    "popular": "लोकप्रिय खोजें",
+    "recommended": "सुझाई गई खोजें",
+    "topics": [
+      "के-पॉप",
+      "पोकेमॉन",
+      "खाना",
+      "एनीमे",
+      "फ़ुटबॉल"
+    ]
   },
   "tr": {
     "placeholder": "Oyun ve şablon ara",
@@ -140,7 +248,16 @@
     "close": "Aramayı kapat",
     "partial": "Bazı sonuçlar yüklenemedi.",
     "more": "Daha fazla",
-    "templates": "Önerilen şablonlar"
+    "templates": "Önerilen şablonlar",
+    "popular": "Popüler aramalar",
+    "recommended": "Arama önerileri",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Yemek",
+      "Anime",
+      "Futbol"
+    ]
   },
   "th": {
     "placeholder": "ค้นหาเกมและเทมเพลต",
@@ -151,7 +268,16 @@
     "close": "ปิดการค้นหา",
     "partial": "โหลดผลลัพธ์บางรายการไม่ได้",
     "more": "ดูเพิ่มเติม",
-    "templates": "เทมเพลตแนะนำ"
+    "templates": "เทมเพลตแนะนำ",
+    "popular": "การค้นหายอดนิยม",
+    "recommended": "คำค้นหาแนะนำ",
+    "topics": [
+      "เคป๊อป",
+      "โปเกมอน",
+      "อาหาร",
+      "อนิเมะ",
+      "ฟุตบอล"
+    ]
   },
   "ar": {
     "placeholder": "ابحث عن الألعاب والقوالب",
@@ -162,7 +288,16 @@
     "close": "إغلاق البحث",
     "partial": "تعذّر تحميل بعض النتائج.",
     "more": "المزيد",
-    "templates": "قوالب مقترحة"
+    "templates": "قوالب مقترحة",
+    "popular": "عمليات البحث الشائعة",
+    "recommended": "عمليات بحث مقترحة",
+    "topics": [
+      "كيبوب",
+      "بوكيمون",
+      "طعام",
+      "أنمي",
+      "كرة القدم"
+    ]
   },
   "bn": {
     "placeholder": "গেম ও টেমপ্লেট খুঁজুন",
@@ -173,7 +308,16 @@
     "close": "অনুসন্ধান বন্ধ করুন",
     "partial": "কিছু ফলাফল লোড করা যায়নি।",
     "more": "আরও দেখুন",
-    "templates": "প্রস্তাবিত টেমপ্লেট"
+    "templates": "প্রস্তাবিত টেমপ্লেট",
+    "popular": "জনপ্রিয় অনুসন্ধান",
+    "recommended": "প্রস্তাবিত অনুসন্ধান",
+    "topics": [
+      "কে-পপ",
+      "পোকেমন",
+      "খাবার",
+      "অ্যানিমে",
+      "ফুটবল"
+    ]
   },
   "it": {
     "placeholder": "Cerca giochi e modelli",
@@ -184,7 +328,16 @@
     "close": "Chiudi ricerca",
     "partial": "Impossibile caricare alcuni risultati.",
     "more": "Carica di più",
-    "templates": "Modelli consigliati"
+    "templates": "Modelli consigliati",
+    "popular": "Ricerche popolari",
+    "recommended": "Ricerche suggerite",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Cibo",
+      "Anime",
+      "Calcio"
+    ]
   },
   "pl": {
     "placeholder": "Szukaj gier i szablonów",
@@ -195,7 +348,16 @@
     "close": "Zamknij wyszukiwanie",
     "partial": "Nie udało się wczytać części wyników.",
     "more": "Wczytaj więcej",
-    "templates": "Polecane szablony"
+    "templates": "Polecane szablony",
+    "popular": "Popularne wyszukiwania",
+    "recommended": "Proponowane wyszukiwania",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Jedzenie",
+      "Anime",
+      "Piłka nożna"
+    ]
   },
   "nl": {
     "placeholder": "Zoek games en sjablonen",
@@ -206,7 +368,16 @@
     "close": "Zoeken sluiten",
     "partial": "Sommige resultaten konden niet worden geladen.",
     "more": "Meer laden",
-    "templates": "Aanbevolen sjablonen"
+    "templates": "Aanbevolen sjablonen",
+    "popular": "Populaire zoekopdrachten",
+    "recommended": "Zoeksuggesties",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Eten",
+      "Anime",
+      "Voetbal"
+    ]
   },
   "cs": {
     "placeholder": "Hledat hry a šablony",
@@ -217,6 +388,15 @@
     "close": "Zavřít hledání",
     "partial": "Některé výsledky se nepodařilo načíst.",
     "more": "Načíst více",
-    "templates": "Doporučené šablony"
+    "templates": "Doporučené šablony",
+    "popular": "Oblíbené vyhledávání",
+    "recommended": "Doporučená vyhledávání",
+    "topics": [
+      "K-pop",
+      "Pokémon",
+      "Jídlo",
+      "Anime",
+      "Fotbal"
+    ]
   }
 }

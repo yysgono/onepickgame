@@ -1,3 +1,4 @@
+import { recordSearch } from '../utils/recordSearch';
 import worldcupCardContent from '../seo/worldcupCardContent';
 import sharedCards from '../utils/sharedWorldcupCards';
 import cardPreview from '../utils/worldcupCardPreview';
@@ -647,12 +648,6 @@ if (focusParam === "search") {
 
 
 
-  const SEARCH_COOLDOWN =
-
-  30 * 60 * 1000;
-
-
-
 const normalizeSearchQuery = (value) =>
 
   String(value || "")
@@ -812,156 +807,6 @@ const cupMatchesSearch = (cup, keyword, lang) => {
   );
 
 };
-
-
-
-const loadPopularSearches = async () => {
-
-  try {
-
-    const { data, error } = await supabase.rpc(
-
-      "get_popular_searches",
-
-      {
-
-        p_language: lang,
-
-        p_limit: 4,
-
-      }
-
-    );
-
-
-
-    if (error) {
-
-      throw error;
-
-    }
-
-
-
-    setPopularSearches(
-
-      Array.isArray(data) ? data : []
-
-    );
-
-  } catch (error) {
-
-    console.error(
-
-      "인기 검색어 조회 실패:",
-
-      error
-
-    );
-
-  }
-
-};
-
-
-
-const recordSearch = async (value) => {
-
-  const query =
-
-    normalizeSearchQuery(value);
-
-
-
-  if (!query) return;
-
-
-
-  try {
-
-    const storageKey =
-
-      `onepick_search_${lang}_${encodeURIComponent(query)}`;
-
-
-
-    const lastRecorded =
-
-      Number(
-
-        localStorage.getItem(storageKey) || 0
-
-      );
-
-
-
-    const now = Date.now();
-
-
-
-    if (
-
-      now - lastRecorded <
-
-      SEARCH_COOLDOWN
-
-    ) {
-
-      return;
-
-    }
-
-
-
-    const { error } = await supabase.rpc(
-
-      "record_search",
-
-      {
-
-        p_query: query,
-
-        p_language: lang,
-
-      }
-
-    );
-
-
-
-    if (error) {
-
-      throw error;
-
-    }
-
-
-
-    localStorage.setItem(
-
-      storageKey,
-
-      String(now)
-
-    );
-
-
-
-      } catch (error) {
-
-    console.error(
-
-      "검색 통계 기록 실패:",
-
-      error
-
-    );
-
-  }
-
-};
-
-
 
 
 
@@ -3654,7 +3499,7 @@ return (
 
             if (e.key === "Enter") {
 
-              recordSearch(search);
+              recordSearch(search, lang);
 
             }
 

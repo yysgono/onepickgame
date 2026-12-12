@@ -1,4 +1,6 @@
 import { countAction } from '../utils/gameMetrics';
+import { recordSearch } from '../utils/recordSearch';
+import { searchSuggestions } from '../seo/homeSearchTerms';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
@@ -19,7 +21,7 @@ function SearchPreview({ row, kind }) {
   </div>;
 }
 
-function Results({ lang, term, close }) {
+function Results({ lang, term, close, submitted }) {
   const copy = searchCopy[lang];
   const home = homeCopy[lang];
   const [groups, setGroups] = useState([]);
@@ -50,6 +52,10 @@ function Results({ lang, term, close }) {
           if (!recorded.current && !data.partial) {
             recorded.current = true;
             countAction(data.groups.length ? 'search_hit' : 'search_empty');
+            if (submitted.current === term && data.groups.some(group => group.rows.length)) {
+              recordSearch(term, lang);
+            }
+            submitted.current = '';
           }
           setGroups(data.groups);
           setPartial(data.partial);
@@ -67,7 +73,7 @@ function Results({ lang, term, close }) {
       .catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [lang, term, request]);
+  }, [lang, term, request, submitted]);
 
   return <section className="home-search-results" aria-busy={loading}>
     <header>
@@ -104,17 +110,20 @@ function Results({ lang, term, close }) {
   </section>;
 }
 
-export default function HomeSearch({lang}) {
+export default function HomeSearch({lang, popular}) {
   const location = useLocation();
   const navigate = useNavigate();
   const input = useRef(null);
+  const submitted = useRef('');
+  const suggestions = searchSuggestions(lang, popular);
   const params = new URLSearchParams(location.search);
   const term = (params.get('q') || '').slice(0, 100).trim();
   const copy = searchCopy[lang];
   const [draft, setDraft] = useState(term);
   useEffect(() => setDraft(term), [term]);
 
-  function change(value) {
+  function change(value, typed = false) {
+    submitted.current = typed ? value : '';
     if (value) params.set('q', value);
     else params.delete('q');
     navigate({pathname: location.pathname, search: params.toString(), hash: location.hash}, {replace: Boolean(term)});
@@ -123,7 +132,7 @@ export default function HomeSearch({lang}) {
   function submit(event) {
     event.preventDefault();
     const value = input.current.value.trim();
-    if (value !== term) change(value);
+    if (value !== term) change(value, true);
   }
 
   function close() {
@@ -146,6 +155,17 @@ export default function HomeSearch({lang}) {
         }}/>
       <button type="submit">{copy.submit}</button>
     </form>
-    {term && <Results key={term} lang={lang} term={term} close={close}/>}
+    <div className="home-search-terms">
+      <strong>{suggestions.label}</strong>
+      <div>
+        {suggestions.terms.map(word =>
+          <button type="button" key={word} aria-pressed={word === term}
+            onClick={() => { setDraft(word); if (word !== term) change(word); }}>
+            <bdi>{word}</bdi>
+          </button>
+        )}
+      </div>
+    </div>
+    {term && <Results key={term} lang={lang} term={term} close={close} submitted={submitted}/>}
   </>;
 }
