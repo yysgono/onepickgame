@@ -1,4 +1,3 @@
-const {renderLanguageLinks} = require('./src/seo/languageLinks.js');
 const {renderLegalPolicy}=require('./legal-policy-render.cjs');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { preloadHead, preloadBody } = require('./seo-preload.cjs');
@@ -81,7 +80,7 @@ module.exports = (app, supabase, origin) => {
       const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="${canonical}">`
         + languages.map(language => `<link rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
         + `<link rel="alternate" hreflang="x-default" href="${origin}/en/${meta.slug}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${image}">`;
-      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${lang === 'en' ? '/' : `/${lang}`}">OnePickGame</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul>${renderLanguageLinks(canonical, languages, lang)}</main>`;
+      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${lang === 'en' ? '/' : `/${lang}`}">OnePickGame</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul></main>`;
       const html = inject(await loadSeoTemplate(origin), head + preloadHead(), preloadBody(body, lang), lang);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.send(html);

@@ -122,7 +122,7 @@ test('localized details use declared languages, safe image and a real list link'
     assert.equal(d.title, shared.getQuizSeo(lang, row).title);
     assert.equal(d.querySelector('meta[property="og:image"]').content, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
     assert.equal(d.querySelectorAll('link[rel=alternate]').length, 4);
-    assert.deepEqual([...d.querySelectorAll('.page-language-links a')].map(link => link.hreflang), ['en', 'ko', 'ja']);
+    assert.equal(d.querySelector('.page-language-links'), null);
     assert.equal(d.querySelector('main a').href, origin + '/' + lang + '/quiz');
   }
   const d = parse(await (await request('/fr/quiz/' + id)).text());
@@ -267,9 +267,6 @@ function loadJsx(relative) {
   const instance = new Module(filename, module);
   instance.filename = filename;
   instance.paths = Module._nodeModulePaths(path.dirname(filename));
-  instance.require = request => request === '../components/PageLanguageLinks'
-    ? { __esModule: true, default: loadJsx('src/components/PageLanguageLinks.js') }
-    : Module.prototype.require.call(instance, request);
   instance._compile(result.code, filename);
   return instance.exports.default;
 }
@@ -283,14 +280,31 @@ test('actual client Seo component matches the server in all languages', () => {
     const seo = shared.getQuizSeo(lang);
     const context = {};
     const body = renderToString(React.createElement(HelmetProvider, { context }, React.createElement(Seo, { lang, slug: seo.slug, title: seo.title, description: seo.description, image: seo.image, hreflangLangs: seo.languages })));
-    const links = parse(body).querySelectorAll('.page-language-links a');
-    assert.equal(links.length, 20);
-    for (const link of links) assert.equal(link.href, origin + '/' + link.hreflang + '/quiz');
+    assert.equal(parse(body).querySelector('.page-language-links'), null);
     const d = parse('<html><head>' + context.helmet.title.toString() + context.helmet.meta.toString() + context.helmet.link.toString() + '</head></html>');
     assert.equal(d.title, seo.title);
     assert.equal(d.querySelector('link[rel=canonical]').href, seo.canonical);
     assert.equal(d.querySelector('meta[name=description]').content, seo.description);
     assert.equal(d.querySelector('meta[property="og:image"]').content, seo.image);
+  }
+});
+
+test('shared SEO adds no visible language menu on any page in all 20 languages', () => {
+  const React = require('react');
+  const { renderToString } = require('react-dom/server');
+  const { HelmetProvider } = require('react-helmet-async');
+  const Seo = loadJsx('src/seo/Seo.js');
+  const paths = ['', 'ideal-type-world-cup', 'quiz', 'quiz/'+id, 'tier-list/'+id,
+    'mytop9', 'mytop9/'+id, 'mytop9/templates/'+id, 'result/'+id, 'category/game'];
+  for (const lang of shared.LANGS) {
+    for (const slug of paths) {
+      const context = {};
+      const body = renderToString(React.createElement(HelmetProvider, { context },
+        React.createElement(Seo, {lang, slug, title:'OnePickGame'})));
+      assert.equal(body, '');
+      const head = parse('<html><head>' + context.helmet.link.toString() + '</head></html>');
+      assert.equal(head.querySelectorAll('link[rel=alternate][hreflang]').length, 21);
+    }
   }
 });
 

@@ -1,4 +1,3 @@
-const {renderLanguageLinks} = require('./src/seo/languageLinks.js');
 const siteBrand = require('./src/seo/siteBrand.js');
 const { boardDescription } = require('./src/components/topNine/boardDescription.cjs');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
@@ -51,8 +50,7 @@ function renderBoardHtml(template, origin, lang, board) {
   ].join('');
   const content = '<article><h1>' + escape(displayTitle) + '</h1><p>' + escape(description).replace(/\n/g, '<br>') +
     '</p><ul>' + slots.map(candidate => '<li>' + escape(candidate.name) + '</li>').join('') +
-    '</ul><a href="' + origin + '/' + lang + '/mytop9">' + escape(COPY[lang].title) + '</a>' +
-    (board.unlisted ? '' : renderLanguageLinks(url, Object.keys(COPY), lang)) + '</article>';
+    '</ul><a href="' + origin + '/' + lang + '/mytop9">' + escape(COPY[lang].title) + '</a></article>';
   const bootstrap = board.unlisted ? '' : '<script id="top-nine-board-data" type="application/json">' +
     JSON.stringify({ lang, board }).replace(/</g, '\\u003c') + '</script>';
   return html.replace(/<\/head>/i, () => head + bootstrap + preloadHead() + '</head>')

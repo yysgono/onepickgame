@@ -1,7 +1,6 @@
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const {JSDOM} = require('jsdom');
-const {pageLanguageLinks, renderLanguageLinks} = require('../src/seo/languageLinks.js');
 const {renderTemplateHtml} = require('../top-nine-template-routes.cjs');
 const {renderBoardHtml} = require('../top-nine-board-routes.cjs');
 const {renderWorldcupViewHtml} = require('../worldcup-view-routes.cjs');
@@ -14,35 +13,18 @@ const board = {id, title:'한국어 원본 구절판', slots:[], titleSources:[]
 const documentOf = html => new JSDOM(html).window.document;
 
 function checkLinks(document, path, current) {
-  const links = [...document.querySelectorAll('.page-language-links a')];
+  const links = [...document.querySelectorAll('link[rel=alternate][hreflang]')]
+    .filter(link => link.hreflang !== 'x-default');
   assert.equal(links.length, 20);
-  assert.deepEqual(links.map(link => link.hreflang), languages);
+  assert.deepEqual(new Set(links.map(link => link.hreflang)), new Set(languages));
   for (const link of links) {
     assert.equal(link.href, origin + '/' + link.hreflang + '/' + path);
-    assert.equal(link.lang, link.hreflang);
   }
-  assert.equal(document.querySelector('.page-language-links a[aria-current=page]').hreflang, current);
+  assert.equal(document.querySelector('link[rel=canonical]').href, origin+'/'+current+'/'+path);
+  assert.equal(document.querySelector('.page-language-links'), null);
 }
 
-test('every supported language gets reciprocal, real links to the same content', () => {
-  for (const current of languages) {
-    for (const path of ['select-round/'+id, 'tier-list/'+id, 'mytop9/'+id, 'mytop9/templates/'+id]) {
-      const canonical = origin + '/' + current + '/' + path;
-      checkLinks(documentOf(renderLanguageLinks(canonical, languages, current)), path, current);
-      assert.equal(pageLanguageLinks(canonical+'?edit=private#draft', languages)[0].href.includes('?'), false);
-    }
-    const home = pageLanguageLinks(origin + '/' + current);
-    assert.equal(home.find(link => link.language === 'en').href, origin+'/');
-    assert.equal(home.find(link => link.language === 'ja').href, origin+'/ja');
-  }
-  assert.equal(pageLanguageLinks(origin + '/').length, 20);
-  assert.deepEqual(pageLanguageLinks('javascript:alert(1)'), []);
-  assert.deepEqual(pageLanguageLinks(origin + '/admin'), []);
-  assert.equal(pageLanguageLinks(origin+'/ko/quiz/'+id, ['ko','fr','xx','ko']).length, 2);
-  assert.equal(renderLanguageLinks(origin+'/ko/quiz/'+id, ['ko'], 'ko'), '');
-});
-
-test('untranslated templates, public boards and worldcup results expose all languages in their first HTML', () => {
+test('all template, board and result languages have matching head metadata without auxiliary menus', () => {
   for (const current of languages) {
     for (const kind of ['nine', 'tier']) {
       const path = (kind === 'nine' ? 'mytop9/templates/' : 'tier-list/create/') + id;

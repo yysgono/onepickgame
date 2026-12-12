@@ -13,7 +13,8 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
  for(const lang of langs){
   const r=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`),html=await r.text(),d=new JSDOM(html).window.document;
   assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
-  const languageLinks=[...d.querySelectorAll('.page-language-links a')];
+  assert.equal(d.querySelector('.page-language-links'),null);
+  const languageLinks=[...d.querySelectorAll('link[rel=alternate][hreflang]')].filter(link=>link.hreflang!=='x-default');
   assert.equal(languageLinks.length,20);
   assert.deepEqual(new Set(languageLinks.map(link=>link.hreflang)),new Set(langs));
   for(const link of languageLinks)assert.equal(link.href,`https://www.onepickgame.com/${link.hreflang}/select-round/${id}`);

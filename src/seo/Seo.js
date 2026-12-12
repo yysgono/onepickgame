@@ -3,7 +3,6 @@
 import React from "react";
 import siteBrand from "./siteBrand";
 import { Helmet } from "react-helmet-async";
-import PageLanguageLinks from '../components/PageLanguageLinks';
 
 const SITE_URL = "https://www.onepickgame.com";
 
@@ -183,7 +182,7 @@ export default function Seo({
   };
 
   return (
-    <><Helmet>
+    <Helmet>
       {/* 기본 SEO */}
       <html lang={normalizedLang} dir={normalizedLang === "ar" ? "rtl" : "ltr"} />
 
@@ -320,8 +319,5 @@ export default function Seo({
         {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
       </script>
     </Helmet>
-    {indexable && langPrefix && <PageLanguageLinks canonical={canonical}
-      languages={langsForHreflang} language={normalizedLang} />}
-    </>
   );
 }
