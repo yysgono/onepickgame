@@ -1,6 +1,5 @@
 // Public home cards and bounded pages, shared by the server and the anonymous browser reader.
 const COPY = require('./platformHomeCopy.json');
-const nineCopy = require('../components/topNine/copy.json');
 const SEARCH_COPY = require('./homeSearchCopy.json');
 const SITE_HOME_COPY = require('./siteHomeCopy.json');
 const PATHS = require('./sitePaths.js');
@@ -14,7 +13,7 @@ const languageCopy = require('../components/communityUiCopy.json');
 const sharedCards = require('../utils/sharedWorldcupCards.js');
 const { localizedBoardTitle } = require('../components/topNine/localizedBoardTitleCore.js');
 const randomCopy = require('../components/randomPick/randomPickCopy.json');
-const VERSION = 6, LIMIT = 5;
+const { VERSION, LIMIT, empty, featuredTemplates } = modeConfig;
 const LANGUAGES = require('../utils/siteLanguages.json');
 const RANDOM_MODES = ['wheel','lotto','pinball','ladder','boxes','cards','order','dice','teams'];
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -29,7 +28,6 @@ function optionsFor(options = {}) {
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 40) throw Error('INVALID_HOME_PAGE');
   return { kind, offset, limit };
 }
-function empty(lang) { return { version: VERSION, lang, groups: hrefs(lang).map((href, i) => ({ kind: modeConfig.MODES[i].kind, href, rows: [], unavailable: true, hasMore: false, nextOffset: 0 })) }; }
 function homeTierTitle(row, sources, lang) {
   // These are game/topic captions on the home, so use the administrator's configured preset title.
   // Stored result titles and authored translations are left untouched on result pages.
@@ -74,16 +72,22 @@ async function loadRaw(client, page, quizLang) {
       ...quiz.rows.flatMap(row => row.source_worldcup_ids || []),
     ])).filter(id => uuid.test(String(id)));
     const worldcupIds = counts.rows.map(row => String(row.cup_id)).filter(id => uuid.test(id));
-    const [cups, sources, settings, originals] = await Promise.all([
+    const [cups, sources, settings, originals, previews] = await Promise.all([
       worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
       sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
       boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations,enabled').in('source_worldcup_id', boardIds)) : skip(),
       originalIds.length ? read(client.from('tier_lists').select('id,original_language').is('deleted_at', null).in('id', originalIds)) : skip(),
+      sharedCards.loadCards(client, worldcupIds),
     ]);
+    // Only a couple of lines fit on a home card. Keep the true pool size but
+    // avoid retaining hundreds of candidates in every translated home response.
+    cups.rows = cups.rows.map(cup => {
+      const pool = Array.isArray(cup.data) ? cup.data : [];
+      return Object.assign({}, cup, {candidateCount: pool.length, data: pool.slice(0, 12)});
+    });
     const originalById = new Map(originals.rows.map(row => [String(row.id), row.original_language]));
     const byId = new Map(cups.rows.map(row => [String(row.id), row]));
     const ordered = counts.rows.filter(row => byId.has(String(row.cup_id))).slice(0, limit);
-    const previews = await sharedCards.loadCards(client, ordered.map(row => row.cup_id));
     const byPreview = new Map(previews.map(row => [String(row.cup_id), row.images]));
     const featured = new Set(settings.rows.filter(row => row.enabled).map(row => row.source_worldcup_id));
     const titleSources = sources.rows.map(row => Object.assign({}, row, { featured: featured.has(row.id), top_nine_title_translations: settings.rows.find(setting => String(setting.source_worldcup_id) === String(row.id))?.title_translations }));
@@ -118,7 +122,7 @@ async function localize(client, raw, lang, page) {
       worldcup: ordered.map(row => {
         const cup = byId.get(String(row.cup_id)), candidates = Array.isArray(cup.data) ? cup.data : [];
         return { href: `/${lang}/select-round/${cup.id}`, label: contentTitle.worldcupTitle(cup, lang), plays: Number(row.play_count) || 0,
-          description: worldcupContent.candidateLine(cup, [], lang), candidateCount: candidates.length, date: cup.created_at || '', accent: worldcupContent.accent(cup.category),
+          description: worldcupContent.candidateLine(cup, [], lang), candidateCount: cup.candidateCount, date: cup.created_at || '', accent: worldcupContent.accent(cup.category),
           images: byPreview.get(String(cup.id)) || candidates.slice(0, 2).map(candidate => media(candidate.image || candidate.image_url)).filter(Boolean) };
       }),
       tier: tierRows.map(row => {
@@ -180,18 +184,13 @@ function makeLoader(client) {
   };
 }
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-function featuredTemplates(group) {
-  if (group.kind !== 'nine') return [];
-  const rows = group.rows.map(row => row.template).filter(row => row?.label);
-  return [...new Map(rows.map(row => [row.href, row])).values()].slice(0, 5);
-}
 function render(data, lang, css = '') {
   const copy = COPY[lang] || COPY.en, groups = data?.groups || empty(lang).groups, meta = worldcupContent.COPY[lang] || worldcupContent.COPY.en, quiz = quizCopy[lang] || quizCopy.en;
   const image = (url, name = '') => media(url) ? '<img src="'+escape(url)+'" alt="'+escape(name)+'" loading="lazy">' : '';
   const card = (row, index) => {
     const kind = modeConfig.MODES[index].kind;
     if (kind === 'quiz') return '<a class="quiz-category-card platform-card platform-card--quiz" href="'+escape(row.href)+'"><div class="quiz-category-image">'+(image(row.image, row.label)||'❓')+'</div><div class="quiz-category-card-body"><h3>'+escape(row.label)+'</h3><p>'+escape(row.questionCount)+' '+escape(quiz.questions)+' · '+escape(row.plays)+' '+escape(quiz.plays)+'</p><span class="quiz-category-play">'+escape(quiz.playNow)+' →</span></div></a>';
-    const preview = row.tierPreview ? tierPreview.render(row.tierPreview) : row.images?.length ? '<div class="platform-duel">'+row.images.map(url => image(url)).join('')+(row.images.length>1?'<img class="platform-vs" src="/ui/vs-badge-v78.webp" alt="">':'')+'</div>' : row.slots ? '<div class="platform-collage" dir="ltr">'+row.slots.map((slot,i)=>{const style=collageLayout.layouts[i].style;return '<div class="platform-collage-cell" style="left:'+style.left+';top:'+style.top+';width:'+style.width+';height:'+style.height+';clip-path:'+style.clipPath+'">'+image(slot?.src)+'</div>';}).join('')+'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+collageLayout.boundaryPath+'" vector-effect="non-scaling-stroke"/></svg></div>' : image(row.image)||'<span class="platform-placeholder" aria-hidden="true">'+modeConfig.MODES[index].icon+'</span>';
+    const preview = row.tierPreview ? tierPreview.render(row.tierPreview, {coverOnly: true}) : row.images?.length ? '<div class="platform-duel">'+row.images.map(url => image(url)).join('')+(row.images.length>1?'<img class="platform-vs" src="/ui/vs-badge-v78.webp" alt="">':'')+'</div>' : row.slots ? '<div class="platform-collage" dir="ltr">'+row.slots.map((slot,i)=>{const style=collageLayout.layouts[i].style;return '<div class="platform-collage-cell" style="left:'+style.left+';top:'+style.top+';width:'+style.width+';height:'+style.height+';clip-path:'+style.clipPath+'">'+(i === 4 ? image(slot?.src) : '')+'</div>';}).join('')+'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+collageLayout.boundaryPath+'" vector-effect="non-scaling-stroke"/></svg></div>' : image(row.image)||'<span class="platform-placeholder" aria-hidden="true">'+modeConfig.MODES[index].icon+'</span>';
     const content = '<div class="platform-card-media">'+preview+'</div><strong><span>'+escape(row.label)+'</span></strong>';
     if (kind === 'worldcup') return '<article class="platform-card platform-card--worldcup" style="--card-accent:'+escape(row.accent||'#F97316')+'"><a class="platform-card-link" href="'+escape(row.href)+'">'+content+'<p class="platform-card-candidates"><span>'+escape(row.description)+'</span></p><div class="platform-card-meta"><span>👤 '+escape(meta.candidates)+' '+escape(row.candidateCount)+'</span><span>▶ '+escape(meta.plays)+' '+escape(row.plays)+'</span><span>🕒 '+escape(meta.updated)+' '+escape(worldcupContent.formatDate(row.date))+'</span></div></a><a class="platform-card-start" href="'+escape(row.href)+'">'+escape(copy.start)+'</a></article>';
     return '<a class="platform-card platform-card--'+kind+'" href="'+escape(row.href)+'">'+content+'</a>';
@@ -199,7 +198,7 @@ function render(data, lang, css = '') {
   const templateLinks = group => {
     const links = featuredTemplates(group);
     if (!links.length) return '';
-    return '<nav class="platform-templates"><strong>' + escape(nineCopy[lang].templates) + '</strong>' +
+    return '<nav class="platform-templates"><strong>' + escape(SEARCH_COPY[lang].templates) + '</strong>' +
       links.map(row => '<a href="' + escape(row.href) + '">' + escape(row.label) + '</a>').join('') + '</nav>';
   };
   const modeIcon = (index, size) => modeConfig.MODES[index].kind === 'nine' ? '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="1" fill="white"/><rect x="17" y="17" width="14" height="14" fill="#a34eac"/><path d="M3 3H45V45H3ZM17 3V45M31 3V45M3 17H45M3 31H45" fill="none" stroke="#28222d" stroke-width="2"/></svg>' : modeConfig.MODES[index].icon;

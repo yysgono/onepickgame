@@ -6,7 +6,9 @@
     "empty": "일치하는 제목이 없어요. 다른 검색어로 찾아보세요.",
     "template": "템플릿",
     "close": "검색 닫기",
-    "partial": "일부 결과를 불러오지 못했어요."
+    "partial": "일부 결과를 불러오지 못했어요.",
+    "more": "더보기",
+    "templates": "추천 템플릿"
   },
   "en": {
     "placeholder": "Search games and templates",
@@ -15,7 +17,9 @@
     "empty": "No matching titles. Try another search.",
     "template": "Template",
     "close": "Close search",
-    "partial": "Some results could not be loaded."
+    "partial": "Some results could not be loaded.",
+    "more": "Load more",
+    "templates": "Recommended templates"
   },
   "ja": {
     "placeholder": "ゲーム・テンプレートを検索",
@@ -24,7 +28,9 @@
     "empty": "一致するタイトルがありません。別の言葉で検索してください。",
     "template": "テンプレート",
     "close": "検索を閉じる",
-    "partial": "一部の結果を読み込めませんでした。"
+    "partial": "一部の結果を読み込めませんでした。",
+    "more": "もっと見る",
+    "templates": "おすすめテンプレート"
   },
   "zh": {
     "placeholder": "搜索游戏和模板",
@@ -33,7 +39,9 @@
     "empty": "没有匹配的标题。请尝试其他关键词。",
     "template": "模板",
     "close": "关闭搜索",
-    "partial": "部分结果加载失败。"
+    "partial": "部分结果加载失败。",
+    "more": "加载更多",
+    "templates": "推荐模板"
   },
   "es": {
     "placeholder": "Buscar juegos y plantillas",
@@ -42,7 +50,9 @@
     "empty": "No hay títulos que coincidan. Prueba otra búsqueda.",
     "template": "Plantilla",
     "close": "Cerrar búsqueda",
-    "partial": "No se pudieron cargar algunos resultados."
+    "partial": "No se pudieron cargar algunos resultados.",
+    "more": "Ver más",
+    "templates": "Plantillas recomendadas"
   },
   "fr": {
     "placeholder": "Rechercher des jeux et modèles",
@@ -51,7 +61,9 @@
     "empty": "Aucun titre trouvé. Essayez un autre mot-clé.",
     "template": "Modèle",
     "close": "Fermer la recherche",
-    "partial": "Certains résultats n’ont pas pu être chargés."
+    "partial": "Certains résultats n’ont pas pu être chargés.",
+    "more": "Voir plus",
+    "templates": "Modèles recommandés"
   },
   "vi": {
     "placeholder": "Tìm trò chơi và mẫu",
@@ -60,7 +72,9 @@
     "empty": "Không có tiêu đề phù hợp. Hãy thử từ khóa khác.",
     "template": "Mẫu",
     "close": "Đóng tìm kiếm",
-    "partial": "Không tải được một số kết quả."
+    "partial": "Không tải được một số kết quả.",
+    "more": "Xem thêm",
+    "templates": "Mẫu đề xuất"
   },
   "de": {
     "placeholder": "Spiele und Vorlagen suchen",
@@ -69,7 +83,9 @@
     "empty": "Keine passenden Titel. Versuche es mit einem anderen Suchbegriff.",
     "template": "Vorlage",
     "close": "Suche schließen",
-    "partial": "Einige Ergebnisse konnten nicht geladen werden."
+    "partial": "Einige Ergebnisse konnten nicht geladen werden.",
+    "more": "Mehr laden",
+    "templates": "Empfohlene Vorlagen"
   },
   "ru": {
     "placeholder": "Поиск игр и шаблонов",
@@ -78,7 +94,9 @@
     "empty": "Подходящих названий нет. Попробуйте другой запрос.",
     "template": "Шаблон",
     "close": "Закрыть поиск",
-    "partial": "Часть результатов не загрузилась."
+    "partial": "Часть результатов не загрузилась.",
+    "more": "Ещё",
+    "templates": "Рекомендуемые шаблоны"
   },
   "id": {
     "placeholder": "Cari game dan templat",
@@ -87,7 +105,9 @@
     "empty": "Judul tidak ditemukan. Coba kata kunci lain.",
     "template": "Templat",
     "close": "Tutup pencarian",
-    "partial": "Sebagian hasil gagal dimuat."
+    "partial": "Sebagian hasil gagal dimuat.",
+    "more": "Muat lagi",
+    "templates": "Templat rekomendasi"
   },
   "pt": {
     "placeholder": "Buscar jogos e modelos",
@@ -96,7 +116,9 @@
     "empty": "Nenhum título encontrado. Tente outra busca.",
     "template": "Modelo",
     "close": "Fechar busca",
-    "partial": "Não foi possível carregar alguns resultados."
+    "partial": "Não foi possível carregar alguns resultados.",
+    "more": "Ver mais",
+    "templates": "Modelos recomendados"
   },
   "hi": {
     "placeholder": "गेम और टेम्पलेट खोजें",
@@ -105,7 +127,9 @@
     "empty": "कोई शीर्षक नहीं मिला। दूसरे शब्दों से खोजें।",
     "template": "टेम्पलेट",
     "close": "खोज बंद करें",
-    "partial": "कुछ नतीजे लोड नहीं हो सके।"
+    "partial": "कुछ नतीजे लोड नहीं हो सके।",
+    "more": "और देखें",
+    "templates": "सुझाए गए टेम्पलेट"
   },
   "tr": {
     "placeholder": "Oyun ve şablon ara",
@@ -114,7 +138,9 @@
     "empty": "Eşleşen başlık yok. Başka bir sözcük deneyin.",
     "template": "Şablon",
     "close": "Aramayı kapat",
-    "partial": "Bazı sonuçlar yüklenemedi."
+    "partial": "Bazı sonuçlar yüklenemedi.",
+    "more": "Daha fazla",
+    "templates": "Önerilen şablonlar"
   },
   "th": {
     "placeholder": "ค้นหาเกมและเทมเพลต",
@@ -123,7 +149,9 @@
     "empty": "ไม่พบชื่อที่ตรงกัน ลองใช้คำค้นอื่น",
     "template": "เทมเพลต",
     "close": "ปิดการค้นหา",
-    "partial": "โหลดผลลัพธ์บางรายการไม่ได้"
+    "partial": "โหลดผลลัพธ์บางรายการไม่ได้",
+    "more": "ดูเพิ่มเติม",
+    "templates": "เทมเพลตแนะนำ"
   },
   "ar": {
     "placeholder": "ابحث عن الألعاب والقوالب",
@@ -132,7 +160,9 @@
     "empty": "لا توجد عناوين مطابقة. جرّب كلمات أخرى.",
     "template": "قالب",
     "close": "إغلاق البحث",
-    "partial": "تعذّر تحميل بعض النتائج."
+    "partial": "تعذّر تحميل بعض النتائج.",
+    "more": "المزيد",
+    "templates": "قوالب مقترحة"
   },
   "bn": {
     "placeholder": "গেম ও টেমপ্লেট খুঁজুন",
@@ -141,7 +171,9 @@
     "empty": "কোনো শিরোনাম মেলেনি। অন্য শব্দ দিয়ে খুঁজুন।",
     "template": "টেমপ্লেট",
     "close": "অনুসন্ধান বন্ধ করুন",
-    "partial": "কিছু ফলাফল লোড করা যায়নি।"
+    "partial": "কিছু ফলাফল লোড করা যায়নি।",
+    "more": "আরও দেখুন",
+    "templates": "প্রস্তাবিত টেমপ্লেট"
   },
   "it": {
     "placeholder": "Cerca giochi e modelli",
@@ -150,7 +182,9 @@
     "empty": "Nessun titolo trovato. Prova altre parole.",
     "template": "Modello",
     "close": "Chiudi ricerca",
-    "partial": "Impossibile caricare alcuni risultati."
+    "partial": "Impossibile caricare alcuni risultati.",
+    "more": "Carica di più",
+    "templates": "Modelli consigliati"
   },
   "pl": {
     "placeholder": "Szukaj gier i szablonów",
@@ -159,7 +193,9 @@
     "empty": "Brak pasujących tytułów. Wpisz inne słowo.",
     "template": "Szablon",
     "close": "Zamknij wyszukiwanie",
-    "partial": "Nie udało się wczytać części wyników."
+    "partial": "Nie udało się wczytać części wyników.",
+    "more": "Wczytaj więcej",
+    "templates": "Polecane szablony"
   },
   "nl": {
     "placeholder": "Zoek games en sjablonen",
@@ -168,7 +204,9 @@
     "empty": "Geen passende titels. Probeer een andere zoekterm.",
     "template": "Sjabloon",
     "close": "Zoeken sluiten",
-    "partial": "Sommige resultaten konden niet worden geladen."
+    "partial": "Sommige resultaten konden niet worden geladen.",
+    "more": "Meer laden",
+    "templates": "Aanbevolen sjablonen"
   },
   "cs": {
     "placeholder": "Hledat hry a šablony",
@@ -177,6 +215,8 @@
     "empty": "Žádné odpovídající názvy. Zkuste jiný výraz.",
     "template": "Šablona",
     "close": "Zavřít hledání",
-    "partial": "Některé výsledky se nepodařilo načíst."
+    "partial": "Některé výsledky se nepodařilo načíst.",
+    "more": "Načíst více",
+    "templates": "Doporučené šablony"
   }
 }

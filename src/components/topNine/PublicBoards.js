@@ -16,8 +16,9 @@ import copy from './copy.json';
 import {guestSalt,guestProof,normalizeGuestSalt} from './guestProof';
 import React,{useEffect,useState} from 'react';
 import {supabase} from '../../utils/supabaseClient';
-import {makeShareHash,readShared,isShareable,cropRect} from './core';
-import {isVideo} from './media';
+import {makeShareHash,readShared,isShareable} from './core';
+import {BoardThumbnail} from './BoardThumbnail';
+export {BoardThumbnail};
 import {hasBadword} from '../../badwords-multilang';
 // The public RPC stores nine image records. Use one shared static tile for empty positions.
 const emptyTile={id:'tn-empty-cell',name:'',src:'https://www.onepickgame.com/top-nine-empty.png',zoom:1,x:50,y:50};
@@ -72,16 +73,6 @@ export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLoca
   await saveBoard({guest,nickname,salt,proof});
  }catch(error){if(existingId)clearGuestEditSession(existingId);const c=guestUploadCopy[lang]||guestUploadCopy.en;setMessage(error.message==='GUEST_UPLOAD_RATE'?c.rate:/^GUEST_IMAGE/.test(error.message)?c.type:/^GUEST_UPLOAD/.test(error.message)?c.failed:t.publishFailed);}finally{setBusy(false);}}
  return <><button className={label?"tn-publish-button tn-primary":"tn-publish-button"} disabled={busy||disabled} onClick={begin}>{existingId?t.saveChanges:(label||t.publish)}</button>{!open&&message&&!onNotice&&<div className="tn-publish-status" role="status"><p>{message}</p>{message===t.localShare&&<a href={`/${lang}/login`}>{t.memberAccess}</a>}</div>}{open&&createPortal(<div className="top-nine tn-picker-overlay tn-public-overlay" dir={lang==='ar'?'rtl':'ltr'}><section className="tn-publish-dialog" role="dialog" aria-modal="true" aria-label={existingId?t.saveChanges:(label||t.publish)}><h2>{existingId?t.saveChanges:(label||t.publish)}</h2><form onSubmit={publish}>{guest&&<>{!existingId&&<label>{t.nickname}<input required minLength={2} maxLength={30} value={nickname} onChange={e=>setNickname(e.target.value)}/></label>}<label>{t.password}<input type="password" required minLength={4} maxLength={100} autoComplete={existingId?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)}/></label>{!existingId&&<label>{t.confirmPassword}<input type="password" required minLength={4} maxLength={100} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}</>}{message&&<p role="alert">{message}</p>}<div className="tn-actions"><button className="tn-primary" disabled={busy}>{existingId?t.saveChanges:(label||t.publish)}</button><button type="button" disabled={busy} onClick={()=>{setOpen(false);setPassword('');setConfirm('');setMessage('');}}>{t.close}</button></div></form></section></div>,document.body)}</>;
-}
-export function BoardThumbnail({candidate,index=4,cardDesign=false}){
- const [dimensions,setDimensions]=useState(null);
- const measure=event=>{const node=event.currentTarget;const w=node.naturalWidth||node.videoWidth,h=node.naturalHeight||node.videoHeight;if(w&&h)setDimensions({src:candidate.src,w,h});};
- let style={display:'block',position:'absolute',width:'100%',height:'100%',objectFit:'cover',maxWidth:'none',aspectRatio:'auto'};
- if(dimensions?.src===candidate.src){
-  const {w,h}=dimensions,[x,y,cw,ch]=cardDesign?cropRect(w,h,candidate.zoom,candidate.x,candidate.y):collageLayout.cropForSlot(w,h,index,candidate.zoom,candidate.x,candidate.y);
-  style={...style,objectFit:'fill',width:`${w/cw*100}%`,height:`${h/ch*100}%`,left:`${-x/cw*100}%`,top:`${-y/ch*100}%`};
- }
- return <span style={{display:'block',position:'relative',width:'100%',height:'100%',overflow:'hidden',background:'#fff'}}>{isVideo(candidate.src)?<video src={candidate.src} muted playsInline preload="metadata" onLoadedMetadata={measure} style={style}/>:<img src={candidate.src} alt="" loading="lazy" onLoad={measure} style={style}/>}</span>;
 }
 export function PublicBoardPreview({slots,design}) {
  const cardDesign=design==='cards';

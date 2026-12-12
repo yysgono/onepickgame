@@ -3,25 +3,49 @@ import {Link,Navigate,useLocation,useParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import Seo from '../seo/Seo';
 import homeCopy from '../seo/siteHomeCopy.json';
-import home from '../seo/platformHome';
+import home from '../seo/platformModes';
+import platformCopy from '../seo/platformHomeCopy.json';
 import paths from '../seo/sitePaths';
 import homeData from '../seo/platformHomeData';
-import loadPublicPlatformHome from '../utils/publicPlatformHome';
+
 import worldcupContent from '../seo/worldcupCardContent';
 import quizCopy from '../seo/quizCardCopy.json';
 import MediaRenderer from './MediaRenderer';
-import {BoardThumbnail} from './topNine/PublicBoards';
+import {BoardThumbnail} from './topNine/BoardThumbnail';
 import layout from './topNine/collageLayout';
 import ToolArt from './randomPick/ToolArt';
 import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
 import HomeSearch from './HomeSearch';
 import ContentLanguageSelect from './ContentLanguageSelect';
-import nineCopy from './topNine/copy.json';
+import searchCopy from '../seo/homeSearchCopy.json';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
 const icons=home.MODES.map(mode=>mode.icon);
 function bootstrap(lang){try{const value=JSON.parse(document.getElementById('platform-home-data')?.textContent||'null');return homeData.valid(value,lang)?value:null;}catch{return null;}}
+async function loadPublicPlatformHome(lang, options) {
+  const {default: load} = await import('../utils/publicPlatformHome');
+  return load(lang, options);
+}
+
+// Wait for the card to approach the viewport before mounting the miniature
+// images in a ranking or collage, including cards off to the side of a rail.
+function DeferredPreview({row, index}) {
+ const ref = useRef(null);
+ const [visible, setVisible] = useState(() => typeof IntersectionObserver !== 'function');
+ useEffect(() => {
+   if (visible) return undefined;
+   const observer = new IntersectionObserver(entries => {
+     if (entries.some(entry => entry.isIntersecting)) {
+       setVisible(true);
+       observer.disconnect();
+     }
+   }, {rootMargin:'180px 80px'});
+   observer.observe(ref.current);
+   return () => observer.disconnect();
+ }, [visible]);
+ return <div ref={ref} className="platform-card-media">{visible && <Preview row={row} index={index}/>}</div>;
+}
 function Preview({row,index}){
  if(row.tierPreview)return <TierCardPreview item={row.tierPreview}/>;
  if(row.mode)return <ToolArt mode={row.mode}/>;
@@ -31,7 +55,7 @@ function Preview({row,index}){
 }
 function Card({row,group,index,copy,lang}){
  if(group.kind==='quiz')return <QuizCard className="platform-card platform-card--quiz" href={row.href} title={row.label} image={row.image} questionCount={row.questionCount} plays={row.plays} copy={quizCopy[lang]||quizCopy.en}/>;
- const content=<><div className="platform-card-media"><Preview row={row} index={index}/></div><strong title={row.label}><span>{row.label}</span></strong></>;
+ const content=<>{row.slots || row.tierPreview ? <DeferredPreview row={row} index={index}/> : <div className="platform-card-media"><Preview row={row} index={index}/></div>}<strong title={row.label}><span>{row.label}</span></strong></>;
  if(group.kind==='worldcup'){
   const meta=worldcupContent.COPY[lang]||worldcupContent.COPY.en;
   return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href}>{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {meta.updated} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href}>{copy.start}</Link></article>;
@@ -41,7 +65,7 @@ function Card({row,group,index,copy,lang}){
 function FeaturedTemplates({group, lang}) {
  const templates = home.featuredTemplates(group);
  if (!templates.length) return null;
- return <nav className="platform-templates"><strong>{nineCopy[lang].templates}</strong>
+ return <nav className="platform-templates"><strong>{searchCopy[lang].templates}</strong>
   {templates.map(row => <Link key={row.href} to={row.href}>{row.label}</Link>)}
  </nav>;
 }
@@ -62,7 +86,7 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
  return <><div className="platform-rail"><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' ←'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(-1)}>{lang==='ar'?'›':'‹'}</button><div className="platform-cards" ref={track} onScroll={onScroll} aria-busy={!current||current.loading||paging}>{group.rows.length?group.rows.map(row=><Card row={row} group={group} index={index} copy={copy} lang={lang} key={row.href}/>):<p role="status">{!current||current.loading||paging?copy.loading:current.error||group.unavailable?copy.failed:copy.empty}</p>}</div><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' →'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(1)}>{lang==='ar'?'‹':'›'}</button></div>{paging&&<p className="platform-page-status" role="status">{copy.loading}</p>}{pageError&&<button className="platform-retry" onClick={()=>onLoadMore(group.kind,true)}>{copy.retry}</button>}</>;
 }
 export default function PlatformHome({language}){
- const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=home.COPY[lang];
+ const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=platformCopy[lang];
  const modeNav=useRef(null);
  const [retry,setRetry]=useState(0),[state,setState]=useState(()=>({lang,data:bootstrap(lang),loading:false,error:false}));
  const stateRef=useRef(state);stateRef.current=state;
@@ -132,8 +156,12 @@ export default function PlatformHome({language}){
  useEffect(()=>{if(i18n.language!==lang)i18n.changeLanguage(lang);},[lang,i18n]);
  useEffect(()=>{
   if(legacy)return;
-  const initial=retry===0?bootstrap(lang):null;
-  if(initial&&!initial.groups.some(group=>group.unavailable)){setState({lang,data:initial,loading:false,error:false});return;}
+  const cached = stateRef.current.lang === lang ? stateRef.current.data : bootstrap(lang);
+  const initial = retry === 0 ? cached : null;
+  if(initial&&!initial.groups.some(group=>group.unavailable)){
+    if(stateRef.current.lang!==lang)setState({lang,data:initial,loading:false,error:false});
+    return;
+  }
   const controller=new AbortController();let live=true;
   setState({lang,data:initial,loading:true,error:false});
   homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:retry>0}).then(data=>{if(live)setState({lang,data,loading:false,error:false});}).catch(error=>{if(live&&error.name!=='AbortError')setState({lang,data:initial,loading:false,error:true});});

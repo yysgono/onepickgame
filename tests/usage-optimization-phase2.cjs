@@ -3,14 +3,21 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const ts=require('typescript');
 const {injectInitialTranslations}=require('../initial-translations.cjs');
+const {translationAsset}=require('../translation-assets.cjs');
+const {createHash}=require('node:crypto');
 const metadata=require('../src/seo/worldcupMetadata.js');
 const shell='<html><head><title>Keep</title></head><body></body></html>';
 const langs='ko ja zh es fr vi de ru id pt hi tr th ar bn it pl nl cs'.split(' ');
-test('all initial translations retain byte-identical escaped JSON and do not duplicate',()=>{
+test('initial translations use one reusable asset with the correct hash and escaped language data',()=>{
  for(const language of langs){
   const messages=require('../src/locales/'+language+'/translation.json');
-  const payload=JSON.stringify({language,messages}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  const expected=shell.replace('</head>',()=>'<script type="application/json" id="onepick-initial-translations">'+payload+'</script></head>');
+  const asset=translationAsset(language);
+  const hash=createHash('sha256').update(asset.source).digest('hex').slice(0,20);
+  assert.equal(asset.url,`/static/initial-translations/${language}.${hash}.js`);
+  assert.doesNotMatch(asset.source,/[<\u2028\u2029]/);
+  const payload=asset.source.match(/^globalThis\.__onepickInitialTranslations=JSON\.parse\((.*)\);\s*$/);
+  assert.deepEqual(JSON.parse(JSON.parse(payload[1])),{language,messages});
+  const expected=shell.replace('</head>',`<script id="onepick-initial-translations" data-language="${language}" src="${asset.url}"></script></head>`);
   assert.equal(injectInitialTranslations(shell,language),expected);
   assert.equal(injectInitialTranslations(shell,language),expected);
   assert.equal(injectInitialTranslations(expected,language),expected);

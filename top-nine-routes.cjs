@@ -72,12 +72,16 @@ async function loadHomeLinks(supabase, category = 'all', page = 1) {
     if (error || !Array.isArray(data)) throw Error('BOARD_LIST_UNAVAILABLE');
     return data;
   }
+  async function boardLinks() {
+    const boards = await readBoards();
+    const titleSources = await loadBoardTitleSources(supabase, boards, signal);
+    return {boards, titleSources};
+  }
   const [listing, community] = await Promise.allSettled([
-    readListing(supabase, category, page, signal), readBoards()
+    readListing(supabase, category, page, signal), boardLinks()
   ]);
   if (listing.status === 'rejected' && page > 1) throw listing.reason;
-  const boards = community.value || [];
-  const titleSources = await loadBoardTitleSources(supabase, boards, AbortSignal.timeout(2200));
+  const {boards, titleSources} = community.value || {boards: [], titleSources: []};
   return {category, page, boards, titleSources, templates: [], ...listing.value,
     partial: listing.status === 'rejected' || community.status === 'rejected' || Boolean(listing.value?.partial)};
 }

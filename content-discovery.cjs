@@ -1,3 +1,6 @@
+const sharedCards = require('./src/utils/sharedWorldcupCards.js');
+const { boardImage } = require('./src/components/topNine/boardImage.js');
+const { originalStorageImageUrl } = require('./src/utils/originalStorageImageUrl.js');
 const { imageOf } = require('./src/seo/worldcupMetadata.js');
 const tierCardPreview = require('./src/seo/tierCardPreview.js');
 const collageLayout = require('./src/components/topNine/collageLayoutCore.js');
@@ -77,6 +80,11 @@ function previewImage(row) {
     } catch { /* Try the next candidate URL. */ }
   }
   return '';
+}
+function searchCover(value) {
+  if (typeof value !== 'string' || value.endsWith('/top-nine-empty.png')) return undefined;
+  const url = previewImage({thumbnail_url: value});
+  return url ? boardImage([{src: originalStorageImageUrl(url)}]) : undefined;
 }
 const boardVideo = /\.(mp4|webm|mov)(?:[?#]|$)/i;
 function boardPreviewSlot(slot) {
@@ -320,6 +328,74 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     }).finally(() => { entry.pending = null; });
     return entry.pending;
   }
+  // The catalogue stays text-only. Fetch covers only for this page, in batches
+  // shared across locales. Missing or slow thumbnails must not break search.
+  const previewCache = makeCache(now, 64, 120000);
+  async function searchPreviews(groups) {
+    const ids = new Set();
+    const jobs = [];
+    const covers = new Map();
+    const projection = {
+      quiz: 'id,thumbnail_url',
+      tier: 'id,' + TIER_PREVIEW_FIELDS + ',second_image:candidates->0->>image_url',
+      nine: 'id,thumbnail_url:slots->4->>src,first_image:slots->0->>src,second_image:slots->1->>src'
+    };
+    const signal = AbortSignal.timeout(1200);
+    async function batch(kind, keys, template) {
+      const key = [kind, template, ...keys.sort()].join(':');
+      const items = await previewCache(key, async () => {
+        if (!template) return read(kind, projection[kind], q => q.in('id', keys), signal);
+        const table = kind === 'nine' ? 'top_nine_thumbnails' : 'tier_preset_thumbnails';
+        const {data, error} = await client.from(table).select('source_worldcup_id,image_url')
+          .in('source_worldcup_id', keys).abortSignal(signal);
+        if (error) throw error;
+        return data.map(item => ({id: item.source_worldcup_id, thumbnail_url: item.image_url}));
+      });
+      for (const item of items) {
+        const cover = searchCover(item.thumbnail_url) || searchCover(item.first_image) || searchCover(item.second_image);
+        if (cover) covers.set([kind, template, item.id].join(':'), cover);
+      }
+    }
+    for (const {kind, rows} of groups) {
+      if (kind === 'random') continue;
+      const works = [], templates = [];
+      for (const {media} of rows) {
+        if (media.sourceId) ids.add(media.sourceId);
+        if (media.id) works.push(media.id);
+        else if (kind !== 'worldcup') templates.push(media.sourceId);
+      }
+      if (works.length) jobs.push(batch(kind, works, false));
+      if (templates.length) jobs.push(batch(kind, templates, true));
+    }
+    const pairs = new Map();
+    async function loadPairs() {
+      const cards = await sharedCards.loadCards(client, [...ids], 900);
+      for (const card of cards) {
+        const images = card.images.map(searchCover).filter(Boolean);
+        if (images.length) pairs.set(card.cup_id, images);
+      }
+      const missing = [...ids].filter(id => !pairs.has(id)).sort();
+      if (!missing.length || signal.aborted) return;
+      const fallback = await previewCache('cup:' + missing.join(','), () =>
+        read('worldcup', 'id,first_image:data->0->>image,first_url:data->0->>url,second_image:data->1->>image,second_url:data->1->>url',
+          q => q.in('id', missing), signal));
+      for (const row of fallback) {
+        const images = [
+          searchCover(row.first_image) || searchCover(row.first_url),
+          searchCover(row.second_image) || searchCover(row.second_url)
+        ].filter(Boolean);
+        pairs.set(row.id, images);
+      }
+    }
+    if (ids.size) jobs.push(loadPairs());
+    await Promise.allSettled(jobs);
+    return (kind, {id, sourceId, mode}) => {
+      if (kind === 'random') return {mode};
+      const images = pairs.get(sourceId) || [];
+      if (kind === 'worldcup') return {images};
+      return {image: covers.get([kind, !id, id || sourceId].join(':')) || images[0]};
+    };
+  }
   const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal) => {
     const page = query => {
       query = query.order('id', {ascending: true}).limit(limit);
@@ -338,7 +414,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       rows: rows.filter(isPublicRow),
       next: rows.length === limit ? rows[rows.length - 1].id : null
     };
-  }, cache);
+  }, cache, searchPreviews);
   return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {

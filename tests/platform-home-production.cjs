@@ -9,6 +9,7 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
     const label = home.COPY[lang].titles[0];
     const offset = Number(u.searchParams.get('offset') || 0);
     const rows = Array.from({length: offset ? 1 : 5},(_,i)=>({
+      images:['https://example.com/a.jpg','https://example.com/b.jpg'],
       label:label+' '+(offset+i+1),href:'/'+lang+'/select-round/'+(offset+i+1)
     }));
     value={groups:u.searchParams.get('q')==='empty' ? [] : [{kind:'worldcup',label,href:home.hrefs(lang)[0],total:6,rows}],partial:false};
@@ -29,7 +30,7 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
   if(!legacy){await wait(()=>d.querySelectorAll('.platform-section').length===5);assert.equal(d.querySelector('.platform-hero h1'),null);assert.equal(d.querySelector('h1').textContent.trim(),'One Pick Game');assert.equal(calls.filter(c=>c.path==='/api/platform-home').length,0,'reuse SSR data');const sections=[...d.querySelectorAll('.platform-section')];for(const s of sections)assert.equal(s.querySelector('h2 a').href,s.querySelector('.platform-section-heading>a').href);assert.equal(d.querySelector('.platform-section-worldcup .platform-card-link').getAttribute('href'),`/${lang}/select-round/${fixture.id}`+(lang==='ko'?'?card=0':''));assert.equal(d.querySelector('.platform-section-tier .platform-card').getAttribute('href'),`/${lang}/tier-list/${fixture.other}`);assert.equal(d.querySelector('.platform-section-nine .platform-card').getAttribute('href'),`/${lang}/mytop9/${fixture.other}`);
    assert(d.querySelector('.onepick-header--platform'));assert.equal(d.querySelector('.onepick-header-modes'),null);assert(d.querySelector('.header-language-control select'));assert.equal(d.querySelector('.platform-language select').value,lang);assert.equal(d.querySelectorAll('.platform-language option').length,20);assert(d.querySelector('.onepick-login-link'));
    assert.deepEqual(sections.map(s=>s.className.split(' ').find(c=>c.startsWith('platform-section-'))),['platform-section-worldcup','platform-section-quiz','platform-section-tier','platform-section-nine','platform-section-random']);
-   assert.equal(d.querySelectorAll('.platform-section-tier .tier-card-preview-label').length,4);
+   await wait(()=>d.querySelectorAll('.platform-section-tier .tier-card-preview-label').length===4);
    assert.equal(d.querySelector('.platform-section-tier .platform-card>strong').textContent,fixture.cup.tier_preset_title_translations[lang] || fixture.tables.tier_lists[0].title);
    const search = d.querySelector('form[role="search"].home-search');
    const field = search.querySelector('input');
@@ -45,6 +46,12 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    submit('축구 선수');
    await wait(()=>d.querySelectorAll('.home-search-item').length===5);
    assert.equal(new URL(w.location.href).searchParams.get('q'),'축구 선수');
+   const firstCard = d.querySelector('.home-search-item');
+   assert.equal(firstCard.querySelectorAll('img[loading=lazy]').length,3);
+   assert.equal(firstCard.querySelector('.home-search-vs').getAttribute('src'),'/ui/vs-badge-v78.webp');
+   firstCard.querySelector('img').dispatchEvent(new w.Event('error'));
+   await wait(()=>!firstCard.querySelector('.home-search-vs'));
+   assert.equal(firstCard.querySelector('img').src,'https://example.com/b.jpg');
    assert.equal(d.querySelector('.home-search-group h3 a').getAttribute('href'),home.hrefs(lang)[0]);
    assert(d.querySelector('.home-search-group h3 a').textContent.includes(home.COPY[lang].titles[0]));
    d.querySelector('.home-search-group button').click();

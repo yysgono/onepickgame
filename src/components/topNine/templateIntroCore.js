@@ -33,10 +33,16 @@ function templateSearchTitle(cup, lang) {
 
 function introCandidates(cup, lang) {
   const all = [];
+  const distinct = new Set();
+  const hasSelection = Array.isArray(cup?.intro_sources) && cup.intro_sources.length;
   for (const item of Array.isArray(cup?.data) ? cup.data : []) {
     const src = candidateMedia(item);
     const name = candidateName(item, lang);
-    if (name && src) all.push({src, name: Array.from(name).slice(0,48).join('')});
+    if (!name || !src) continue;
+    const shortName = Array.from(name).slice(0,48).join('');
+    all.push({src, name: shortName});
+    distinct.add(shortName);
+    if (!hasSelection && distinct.size === 3) break;
   }
   const selected = Array.isArray(cup?.intro_sources) ? cup.intro_sources
     .map(src => all.find(c => c.src === src || c.src === candidateMedia({image:src}))).filter(Boolean) : [];

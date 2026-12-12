@@ -5,6 +5,7 @@ const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components
 const COPY = require('./src/components/topNine/copy.json');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { preloadHead, preloadBody } = require('./seo-preload.cjs');
+const { makeCache } = require('./content-discovery.cjs');
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -65,6 +66,14 @@ function renderBoardHtml(template, origin, lang, board) {
 }
 
 module.exports = function (app, supabase, origin, publicClient = supabase) {
+  // A template's public titles cover every locale. Always recheck the board itself.
+  const sourceTitles = makeCache(Date.now, 64, 60000, rows => rows.length > 0);
+  function boardSources(board) {
+    const ids = board.source_worldcup_ids;
+    if (board.unlisted || !Array.isArray(ids) || !ids.length) return [];
+    return sourceTitles(JSON.stringify(ids), () => loadBoardTitleSources(publicClient, [board]));
+  }
+
   app.use(async (req, res, next) => {
     const path = String(req.query?.path || req.path || '').replace(/^\//, '');
     const match = path.match(/^([a-z]{2})\/mytop9\/([^/]+)\/?$/);
@@ -86,8 +95,8 @@ module.exports = function (app, supabase, origin, publicClient = supabase) {
       }
       if (!board) return res.status(404).send('Not found');
       if (board.unlisted) res.setHeader('X-Robots-Tag', 'noindex,follow');
-      const titleSources = board.unlisted ? [] : await loadBoardTitleSources(publicClient, [board]);
-      const html = renderBoardHtml(await loadSeoTemplate(origin), origin, lang, { ...board, titleSources });
+      const [shell, titleSources] = await Promise.all([loadSeoTemplate(origin), boardSources(board)]);
+      const html = renderBoardHtml(shell, origin, lang, { ...board, titleSources });
       return res.type('html').send(html);
     } catch { return res.status(503).send('Please try again'); }
   });

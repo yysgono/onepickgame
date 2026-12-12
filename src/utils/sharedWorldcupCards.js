@@ -2,13 +2,13 @@
 const clients=new WeakMap(),TTL=60000,LIMIT=160;
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 function getStore(client){let store=clients.get(client);if(!store){store={rows:new Map(),pending:new Map()};clients.set(client,store);}return store;}
-async function loadCards(client,values){
+async function loadCards(client,values,timeoutMs=3000){
  const ids=Array.from(new Set((values||[]).map(String).filter(id=>uuid.test(id))));if(!ids.length)return [];
  const store=getStore(client),now=Date.now(),available=new Map(ids.map(id=>[id,store.rows.get(id)]).filter(([,value])=>value&&now-value.at<TTL).map(([id,value])=>[id,value.row])),missing=ids.filter(id=>!store.pending.has(id)&&!(store.rows.has(id)&&now-store.rows.get(id).at<TTL));
  const batches=[];for(let i=0;i<missing.length;i+=100)batches.push(missing.slice(i,i+100));
  batches.forEach(batch=>{
   const request=Promise.resolve().then(async()=>{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
    try{
     let q=client.from('worldcup_card_previews').select('cup_id,candidate_ids,image_urls,updated_at').in('cup_id',batch);if(q.abortSignal)q=q.abortSignal(controller.signal);
     const {data,error}=await q;if(error||!Array.isArray(data))return;

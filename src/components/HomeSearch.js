@@ -3,7 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
 import homeCopy from '../seo/platformHomeCopy.json';
-import randomCopy from './randomPick/randomPickCopy.json';
+import modes from '../seo/platformModes';
+import ToolArt from './randomPick/ToolArt';
+
+function SearchPreview({ row, kind }) {
+  const [failed, setFailed] = useState([]);
+  const images = (row.images || [row.image]).filter(src => src && !failed.includes(src));
+  const duel = images.length > 1;
+  return <div className={'home-search-preview' + (duel ? ' home-search-duel' : '')} aria-hidden="true">
+    {row.mode ? <ToolArt mode={row.mode}/> : images.length ? images.map((src, index) =>
+      <img key={index + src} src={src} alt="" loading="lazy" decoding="async"
+        onError={() => setFailed(previous => previous.concat(src))}/>
+    ) : modes.MODES.find(item => item.kind === kind)?.icon}
+    {duel && <img className="home-search-vs" src="/ui/vs-badge-v78.webp" alt="" loading="lazy" decoding="async"/>}
+  </div>;
+}
 
 function Results({ lang, term, close }) {
   const copy = searchCopy[lang];
@@ -66,17 +80,23 @@ function Results({ lang, term, close }) {
         <button type="button" onClick={() => setRequest(failed ? {...request} : {})}>{home.retry}</button>
       </> : !groups.length && copy.empty}
     </div>
-    <div className="home-search-grid">
+    <div className="home-search-grid" data-groups={groups.length}>
       {groups.map(group => {
         const offset = group.offset ?? group.rows.length;
         return <div key={group.kind} className={'home-search-group home-search-' + group.kind}>
           <h3><Link to={group.href} onClick={() => countAction('search_open')}>{group.label} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link></h3>
-          {group.rows.map(row => <Link key={row.href} to={row.href} className="home-search-item" onClick={() => countAction('search_open')}>
-            {row.template && <span>{copy.template}</span>}<bdi>{row.label}</bdi>
-          </Link>)}
+          {group.rows.length > 0 && <div className="home-search-cards">
+            {group.rows.map(row => <Link key={row.href} to={row.href} className="home-search-item"
+              onClick={() => countAction('search_open')}>
+              <SearchPreview row={row} kind={group.kind}/>
+              <div className="home-search-caption">
+                {row.template && <span>{copy.template}</span>}<bdi>{row.label}</bdi>
+              </div>
+            </Link>)}
+          </div>}
           {offset < group.total && <button type="button" disabled={loading}
             onClick={() => setRequest({kind: group.kind, offset})}>
-            {randomCopy[lang].more} ({group.rows.length}/{group.total})
+            {copy.more} ({group.rows.length}/{group.total})
           </button>}
         </div>;
       })}

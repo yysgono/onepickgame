@@ -204,11 +204,14 @@ test('home search shares paged public titles across locales and honours quiz res
       cup, worldcup(2,{title:'축구 비공개',visibility:'private'}), worldcup(3,{title:'축구 삭제',deleted_at:'2026-11-02'}),
       ...Array.from({length:501},(_,i)=>worldcup(i+5,{title:'축구 클럽 '+i}))
     ],
+    worldcup_card_previews: [{cup_id:cup.id,image_urls:['https://example.com/first.png','https://example.com/second.png']}],
+    top_nine_thumbnails: [{source_worldcup_id:cup.id,image_url:'https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/render/image/public/covers/nine.png?width=480'}],
+    tier_preset_thumbnails: [{source_worldcup_id:cup.id,image_url:'https://example.com/tier.png'}],
     top_nine_category_cards: [{id:cup.id,top_nine_title_translations:{ko:'축구 선수 구절판 만들기'}}],
-    top_nine_public_boards: [nine(1,cup.id,{title:'축구 선수 구절판 만들기 - test'})],
-    tier_lists: [tier(1,cup.id,{title:'축구 선수 티어표 만들기 - test'}),tier(2,cup.id,{title:'축구 비공개',is_public:false})],
+    top_nine_public_boards: [nine(1,cup.id,{title:'축구 선수 구절판 만들기 - test',thumbnail_url:'https://example.com/center.jpg'})],
+    tier_lists: [tier(1,cup.id,{title:'축구 선수 티어표 만들기 - test',thumbnail_url:'https://example.com/rank.jpg'}),tier(2,cup.id,{title:'축구 비공개',is_public:false})],
     quizzes: [
-      quiz(1,cup.id,{title:'축구 퀴즈',title_translations:{},content_languages:['fr']}),
+      quiz(1,cup.id,{title:'축구 퀴즈',thumbnail_url:'https://example.com/quiz.jpg',title_translations:{},content_languages:['fr']}),
       quiz(2,cup.id,{title:'축구 미게시',is_published:false})
     ]
   });
@@ -234,10 +237,20 @@ test('home search shares paged public titles across locales and honours quiz res
     assert.equal(en.groups.some(group=>group.kind==='quiz'),false);
     const next = await request({lang:'ko',q:'축구',kind:'worldcup',offset:500}).then(r=>r.json());
     assert.equal(next.groups[0].rows.length,2);
-    assert.equal(f.calls.length,6);
+    assert.equal(f.calls.filter(call=>call.fields.includes('title')).length,6,'one paged title catalogue across searches');
+    assert.deepEqual(next.groups[0].rows.at(-1).images,['https://example.com/first.png','https://example.com/second.png']);
+    assert.equal(ko.groups[1].rows[0].image,'https://example.com/quiz.jpg');
+    assert.equal(ko.groups[2].rows[0].image,'https://example.com/tier.png');
+    assert.equal(ko.groups[2].rows[1].image,'https://example.com/rank.jpg');
+    assert.equal(ko.groups[3].rows[0].image,'https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/object/public/covers/nine.png');
+    assert.equal(ko.groups[3].rows[1].image,'https://example.com/center.jpg');
+    assert.equal(f.calls.filter(call=>call.table==='top_nine_thumbnails').length,1);
+    assert.equal(f.calls.filter(call=>call.table==='tier_preset_thumbnails').length,1);
+    assert.equal(f.calls.filter(call=>call.table==='quizzes' && call.fields.includes('thumbnail_url')).length,1);
     assert(f.calls.every(call=>!/(^|,)(data|slots|candidates|user_id|email|password)(,|$)/.test(call.fields)));
     const game = await request({lang:'ko',q:'사다리타기'}).then(r=>r.json());
     assert.equal(game.groups[0].rows[0].href,'/ko/random-pick/ladder');
+    assert.equal(game.groups[0].rows[0].mode,'ladder');
     const translated = await request({lang:'en',q:'football'}).then(r=>r.json());
     assert.equal(translated.groups[0].rows[0].label,'Football players');
     assert.deepEqual((await request({lang:'ko',q:'<script>'}).then(r=>r.json())).groups,[]);

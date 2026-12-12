@@ -14,8 +14,8 @@ function snapshot(item) {
   return { previewImage: media(item.thumbnail_url) || media(ranked?.image || ranked?.image_url) || media(first?.image || first?.image_url), tierPreview, hasTierPreview: tierPreview.some(row => row.candidates.length > 0 || row.remaining > 0) };
 }
 const escape = value => String(value || '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-function render(item) {
+function render(item, {coverOnly = false} = {}) {
   const img = (src, name = '') => media(src) ? '<img src="'+escape(src)+'" alt="'+escape(name)+'" loading="lazy">' : '';
-  return '<div class="tier-card-preview'+(item.hasTierPreview?' tier-card-preview--ranked':'')+'"><div class="tier-card-preview-cover">'+(img(item.previewImage)||'<span>TIER LIST</span>')+'</div>'+(item.hasTierPreview?'<div class="tier-card-preview-rows">'+item.tierPreview.map(row=>'<div class="tier-card-preview-row"><span class="tier-card-preview-label" data-tier="'+escape(row.tier)+'">'+escape(row.tier)+'</span><div class="tier-card-preview-candidates">'+row.candidates.map(candidate=>'<span class="tier-card-preview-candidate" title="'+escape(candidate.name)+'">'+img(candidate.image,candidate.name)+'</span>').join('')+'</div></div>').join('')+'</div>':'')+'</div>';
+  return '<div class="tier-card-preview'+(item.hasTierPreview?' tier-card-preview--ranked':'')+'"><div class="tier-card-preview-cover">'+(img(item.previewImage)||'<span>TIER LIST</span>')+'</div>'+(item.hasTierPreview?'<div class="tier-card-preview-rows">'+item.tierPreview.map(row=>'<div class="tier-card-preview-row"><span class="tier-card-preview-label" data-tier="'+escape(row.tier)+'">'+escape(row.tier)+'</span><div class="tier-card-preview-candidates">'+row.candidates.map(candidate=>'<span class="tier-card-preview-candidate" title="'+escape(candidate.name)+'">'+(coverOnly ? '' : img(candidate.image,candidate.name))+'</span>').join('')+'</div></div>').join('')+'</div>':'')+'</div>';
 }
 module.exports = { snapshot, render };

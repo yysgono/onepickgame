@@ -1,4 +1,4 @@
-const home = require('./platformHome');
+const home = require('./platformModes');
 const KINDS = home.MODES.map(mode => mode.kind);
 
 function valid(value, lang) {

@@ -20,10 +20,11 @@ const fixture=()=>{
  route({use:fn=>handler=fn},client,origin);
  return {calls,mode:v=>mode=v,row:v=>row=v,request:async(lang='ko')=>{const res={headers:{},statusCode:200,setHeader(k,v){this.headers[k]=v},status(v){this.statusCode=v;return this},type(){return this},send(v){this.body=v;return this}};await handler({path:`/${lang}/mytop9/${id}`,query:{}},res,()=>assert.fail('route not handled'));return res;}};
 };
-test('custom titles keep exactly the same HTML across all 20 languages while avoiding two title queries',async()=>{
+test('custom titles keep localized template links and reuse source titles across all 20 languages',async()=>{
  const f=fixture();const sources=[{...source,top_nine_title_translations:{ko:'템플릿',en:'Source'}}];
  for(const lang of Object.keys(require('../src/components/topNine/copy.json'))){const res=await f.request(lang);const old={...board,titleSources:sources,title:titles.localizedBoardTitle(board,sources,lang)};assert.equal(res.body,route.renderBoardHtml(shell,origin,lang,old));assert.equal(res.headers['Cache-Control'],'no-store');}
- assert.deepEqual([...new Set(f.calls)],['top_nine_public_boards']);
+ assert.equal(f.calls.filter(name=>name==='top_nine_public_boards').length,20);
+ assert.deepEqual(f.calls.filter(name=>name!=='top_nine_public_boards'),['worldcups','top_nine_templates']);
 });
 test('automatic titles still localize, and public visibility is rechecked on every request',async()=>{
  const f=fixture();f.row({...board,title_is_custom:false});let res=await f.request();assert.match(res.body,/템플릿 - Nick/);assert.deepEqual(f.calls,['top_nine_public_boards','worldcups','top_nine_templates']);

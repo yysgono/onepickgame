@@ -1204,7 +1204,11 @@ app.use(async (req, res, next) => {
   const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...((isWorldcupHome?worldcupHomeCopy:SITE_HOME_COPY)[lang]) };
 
   try {
-    let html = await loadSeoTemplate(SITE_URL);
+    const [shell, platformData] = await Promise.all([
+      loadSeoTemplate(SITE_URL),
+      isWorldcupHome ? null : loadPlatformHome(lang)
+    ]);
+    let html = shell;
 
 /*
  * 기존 기본 SEO 제거
@@ -1424,7 +1428,6 @@ ${safeJson(jsonLd)}
      * =====================================================
      */
 
-let platformData=null;
 let seoBody;
 if (isWorldcupHome) {
   const [popular, latest] = await Promise.all([
@@ -1432,7 +1435,7 @@ if (isWorldcupHome) {
   ]);
   seoBody = renderHomeBody(popular, lang, seo, discoverySeo.block(latest, lang, 'latest-worldcups'));
 } else {
-  seoBody = platformHome.render(platformData=await loadPlatformHome(lang),lang,platformHomeCss);
+  seoBody = platformHome.render(platformData,lang,platformHomeCss);
 }
 html = insertRoot(html, seoBody);
 if(platformData)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+safeJson(platformData)+'</script></body>');

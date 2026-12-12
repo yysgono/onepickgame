@@ -40,11 +40,11 @@ function searchTitles(rows, lang, term, kind, offset) {
       groups.set(name, {kind: name, href: links[index], label: copy[lang].titles[index], rows: []});
     }
   });
-  function add(type, path, label, original, template = false) {
+  function add(type, path, label, original, media, template = false) {
     const group = groups.get(type);
     if (!group || !label) return;
     const rank = score(label, term) || (original && score(original, term) ? 0.5 : 0);
-    if (rank) group.rows.push({ href: '/' + lang + '/' + path, label, template, rank });
+    if (rank) group.rows.push({ href: '/' + lang + '/' + path, label, template, rank, media });
   }
 
   const templates = new Map(rows.templates.map(item => [item.id, item.top_nine_title_translations]));
@@ -52,32 +52,37 @@ function searchTitles(rows, lang, term, kind, offset) {
   for (const cup of rows.worldcup) {
     const source = { ...cup, top_nine_title_translations: templates.get(cup.id) };
     sources.set(cup.id, source);
-    add('worldcup', 'select-round/' + cup.id, titles.worldcupTitle(cup, lang), cup.title);
+    add('worldcup', 'select-round/' + cup.id, titles.worldcupTitle(cup, lang), cup.title, {sourceId:cup.id});
     if (cup.is_tier_preset) {
-      add('tier', 'tier-list/create/' + cup.id, titles.templateTitle(source, 'tier', lang), cup.title, true);
+      add('tier', 'tier-list/create/' + cup.id, titles.templateTitle(source, 'tier', lang), cup.title, {sourceId:cup.id}, true);
     }
     if (templates.has(cup.id)) {
-      add('nine', 'mytop9/templates/' + cup.id, titles.templateTitle(source, 'nine', lang), cup.title, true);
+      add('nine', 'mytop9/templates/' + cup.id, titles.templateTitle(source, 'nine', lang), cup.title, {sourceId:cup.id}, true);
     }
   }
   const linked = row => (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : [])
     .map(id => sources.get(id)).filter(Boolean);
   for (const row of rows.quiz) {
     if (!quizLanguages(row).includes(lang)) continue;
-    add('quiz', 'quiz/' + row.id, titles.workTitle({...row, _titleSources: linked(row)}, lang), row.title);
+    const cups = linked(row);
+    add('quiz', 'quiz/' + row.id, titles.workTitle({...row, _titleSources: cups}, lang), row.title,
+      {id: row.id, sourceId: cups[0]?.id});
   }
   for (const row of rows.tier) {
     const source = sources.get(row.source_worldcup_id || titles.translationMap(row.tier_labels)._sourceWorldcupId);
-    add('tier', 'tier-list/' + row.id, localizedTierCardTitle(row, source ? [source] : [], lang), row.title);
+    add('tier', 'tier-list/' + row.id, localizedTierCardTitle(row, source ? [source] : [], lang), row.title,
+      {id: row.id, sourceId: source?.id});
   }
   for (const row of rows.nine) {
-    add('nine', 'mytop9/' + row.id, localizedBoardTitle(row, linked(row), lang), row.title);
+    const cups = linked(row);
+    add('nine', 'mytop9/' + row.id, localizedBoardTitle(row, cups, lang), row.title,
+      {id: row.id, sourceId: cups[0]?.id});
   }
   for (const [mode, label] of Object.entries(random[lang].modes)) {
-    add('random', 'random-pick/' + mode, label, random.en.modes[mode]);
+    add('random', 'random-pick/' + mode, label, random.en.modes[mode], {mode});
   }
   for (const [slug, topic] of Object.entries(randomTopics)) {
-    add('random', 'random-pick/' + slug, randomLabels[lang][topic.index], randomLabels.en[topic.index], true);
+    add('random', 'random-pick/' + slug, randomLabels[lang][topic.index], randomLabels.en[topic.index], {mode:topic.mode}, true);
   }
   const result = [];
   for (const group of groups.values()) {
@@ -88,14 +93,14 @@ function searchTitles(rows, lang, term, kind, offset) {
     if (total || alias || score(group.label, term)) {
       result.push({
         kind: group.kind, href: group.href, label: group.label,
-        total, rows: group.rows.slice(offset, offset + pageSize).map(({href,label,template}) => ({href,label,template}))
+        total, rows: group.rows.slice(offset, offset + pageSize)
       });
     }
   }
   return result;
 }
 
-function createSearch(readPage, cache) {
+function createSearch(readPage, cache, previews) {
   // Only title metadata is shared across queries and languages. Never read media or candidates.
   function catalogue(type) {
     return cache('home-search:' + type, async () => {
@@ -120,11 +125,21 @@ function createSearch(readPage, cache) {
         typeof offset !== 'string' || !/^\d{1,7}$/.test(offset) || (!kind && offset !== '0')) {
       return res.status(400).json({error: 'INVALID_SEARCH'});
     }
-    const types = Object.keys(fields);
+    const types = !kind ? Object.keys(fields) : {
+      worldcup: ['worldcup'], quiz: ['worldcup', 'quiz'], tier: ['worldcup', 'tier'],
+      nine: ['worldcup', 'templates', 'nine'], random: []
+    }[kind];
     const responses = await Promise.allSettled(types.map(catalogue));
-    const rows = Object.fromEntries(types.map((type, i) => [type, responses[i].value || []]));
+    const rows = {worldcup: [], quiz: [], tier: [], nine: [], templates: []};
+    types.forEach((type, i) => { rows[type] = responses[i].value || []; });
     const partial = responses.some(item => item.status === 'rejected');
     const groups = searchTitles(rows, lang, normalize(q), kind, Number(offset));
+    const media = await previews(groups);
+    for (const group of groups) {
+      group.rows = group.rows.map(({href, label, template, media: ref}) => ({
+        href, label, template, ...media(group.kind, ref)
+      }));
+    }
     return res.json({groups, partial});
   };
 }
