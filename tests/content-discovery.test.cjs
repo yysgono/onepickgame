@@ -263,6 +263,44 @@ test('search ranks public matches before pagination and reuses play counts acros
   assert.equal(offline.groups[0].rows[0].label,'아이돌');
 });
 
+test('home search matches template display titles before ranking, including inherited titles', async () => {
+  const voice = worldcup(1, {
+    title:'남자 여자 성우 이상형 월드컵', original_language:'ko',
+    title_translations:{en:'Male and female voice actors'},
+    is_tier_preset:true, tier_preset_title_translations:{ko:'성우 티어표'}
+  });
+  const singer = worldcup(2, {
+    title:'가수 월드컵', original_language:'ko', is_tier_preset:true,
+    tier_preset_title_translations:{ko:'남자 가수 티어표'}
+  });
+  const actor = worldcup(3, {title:'남자 배우 월드컵', original_language:'ko', is_tier_preset:true});
+  const f = fixture({
+    worldcups:[voice, singer, actor],
+    top_nine_category_cards:[
+      {id:voice.id, top_nine_title_translations:{ko:'최애 성우 취향표 구절판'}},
+      {id:singer.id, top_nine_title_translations:{ko:'남자 최애 가수 구절판'}},
+      {id:actor.id, top_nine_title_translations:{ko:' '}}
+    ],
+    top_nine_public_boards:[nine(1,voice.id,{title:'내 성우 모음', view_count:10000})],
+    tier_lists:[tier(1,voice.id,{title:'내 성우 순위', view_count:10000})]
+  });
+  const service = createDiscovery(f.db);
+  const search = params => service.search({query:{lang:'ko',q:'남자',...params}}, {setHeader(){},json:data=>data});
+  const results = await search();
+  assert.equal(results.partial,false);
+  const labels = (data,kind) => data.groups.find(group=>group.kind===kind).rows.map(row=>row.label);
+  assert(labels(results,'worldcup').includes(voice.title));
+  assert.deepEqual(labels(results,'nine'),['남자 최애 가수 구절판', actor.title]);
+  assert.deepEqual(labels(results,'tier'),['남자 가수 티어표', actor.title]);
+  for (const kind of ['nine','tier']) {
+    const page = await search({kind,offset:'1'});
+    assert.equal(page.groups[0].total,2);
+    assert.deepEqual(labels(page,kind),[actor.title]);
+    assert.equal(labels(await search({kind,q:'성우'}),kind)[0],kind==='nine'?'최애 성우 취향표 구절판':'성우 티어표');
+    assert.deepEqual(labels(await search({kind,lang:'en',q:'voice'}),kind),[voice.title_translations.en]);
+  }
+});
+
 test('home search shares paged public titles across locales and honours quiz restrictions', async () => {
   const cup = worldcup(1, {
     title: '최애 축구 선수', original_language: 'ko', title_translations: {en: 'Football players'},

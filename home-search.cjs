@@ -59,11 +59,13 @@ function searchTitles(rows, lang, term, kind) {
     const source = { ...cup, top_nine_title_translations: templates.get(cup.id) };
     sources.set(cup.id, source);
     add('worldcup', 'select-round/' + cup.id, titles.worldcupTitle(cup, lang), cup.title, {sourceId:cup.id});
+    // templateTitle already inherits the cup title when appropriate. A separate
+    // cup-title match would surface unrelated templates with their own titles.
     if (cup.is_tier_preset) {
-      add('tier', 'tier-list/create/' + cup.id, titles.templateTitle(source, 'tier', lang), cup.title, {sourceId:cup.id}, {template:true});
+      add('tier', 'tier-list/create/' + cup.id, titles.templateTitle(source, 'tier', lang), null, {sourceId:cup.id}, {template:true});
     }
     if (templates.has(cup.id)) {
-      add('nine', 'mytop9/templates/' + cup.id, titles.templateTitle(source, 'nine', lang), cup.title, {sourceId:cup.id}, {template:true});
+      add('nine', 'mytop9/templates/' + cup.id, titles.templateTitle(source, 'nine', lang), null, {sourceId:cup.id}, {template:true});
     }
   }
   const linked = row => (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : [])
