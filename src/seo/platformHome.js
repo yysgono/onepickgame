@@ -1,5 +1,7 @@
 // Public home cards and bounded pages, shared by the server and the anonymous browser reader.
 const COPY = require('./platformHomeCopy.json');
+const nineCopy = require('../components/topNine/copy.json');
+const SEARCH_COPY = require('./homeSearchCopy.json');
 const SITE_HOME_COPY = require('./siteHomeCopy.json');
 const PATHS = require('./sitePaths.js');
 const modeConfig = require('./platformModes.js');
@@ -75,7 +77,7 @@ async function loadRaw(client, page, quizLang) {
     const [cups, sources, settings, originals] = await Promise.all([
       worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
       sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
-      boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations').in('source_worldcup_id', boardIds)) : skip(),
+      boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations,enabled').in('source_worldcup_id', boardIds)) : skip(),
       originalIds.length ? read(client.from('tier_lists').select('id,original_language').is('deleted_at', null).in('id', originalIds)) : skip(),
     ]);
     const originalById = new Map(originals.rows.map(row => [String(row.id), row.original_language]));
@@ -83,7 +85,8 @@ async function loadRaw(client, page, quizLang) {
     const ordered = counts.rows.filter(row => byId.has(String(row.cup_id))).slice(0, limit);
     const previews = await sharedCards.loadCards(client, ordered.map(row => row.cup_id));
     const byPreview = new Map(previews.map(row => [String(row.cup_id), row.images]));
-    const titleSources = sources.rows.map(row => Object.assign({}, row, { top_nine_title_translations: settings.rows.find(setting => String(setting.source_worldcup_id) === String(row.id))?.title_translations }));
+    const featured = new Set(settings.rows.filter(row => row.enabled).map(row => row.source_worldcup_id));
+    const titleSources = sources.rows.map(row => Object.assign({}, row, { featured: featured.has(row.id), top_nine_title_translations: settings.rows.find(setting => String(setting.source_worldcup_id) === String(row.id))?.title_translations }));
     const sourcesById = new Map(titleSources.map(source => [source.id, source]));
     quiz.rows = quiz.rows.map(row => Object.assign({}, row, {
       _titleSources: (row.source_worldcup_ids || []).map(id => sourcesById.get(id)).filter(Boolean)
@@ -108,6 +111,9 @@ async function localize(client, raw, lang, page) {
     const { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, ordered, byPreview, titleSources, cupsError } = raw;
     const countsByMode = new Map(random.rows.map(row => [row.mode, Number(row.play_count) || 0]));
     const randomModes = RANDOM_MODES.slice().sort((a, b) => (countsByMode.get(b) || 0) - (countsByMode.get(a) || 0) || RANDOM_MODES.indexOf(a) - RANDOM_MODES.indexOf(b));
+    const templates = new Map(titleSources.filter(row => row.featured).map(row => [row.id, {
+      href: '/' + lang + '/mytop9/templates/' + row.id, label: contentTitle.templateTitle(row, 'nine', lang)
+    }]));
     const rows = {
       worldcup: ordered.map(row => {
         const cup = byId.get(String(row.cup_id)), candidates = Array.isArray(cup.data) ? cup.data : [];
@@ -120,7 +126,7 @@ async function localize(client, raw, lang, page) {
         return { href: `/${lang}/tier-list/${row.id}`, label: homeTierTitle(item, titleSources, lang), image: media(row.thumbnail_url), tierPreview: tierPreview.snapshot(row) };
       }),
       quiz: quiz.rows.slice(0, limit).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: contentTitle.workTitle(row, lang), image: media(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
-      nine: nineRows.map(row => ({ href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
+      nine: nineRows.map(row => ({ template: (row.source_worldcup_ids || []).map(id => templates.get(id)).find(Boolean), href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
       random: active('random') ? randomModes.slice(offset, offset + limit).map(mode => ({ href: `/${lang}/random-pick/${mode}`, label: (randomCopy[lang] || randomCopy.en).modes[mode], mode })) : [],
     };
     const errors = { worldcup: counts.error || cupsError, tier: tier.error, quiz: quiz.error, nine: nine.error, random: random.error };
@@ -174,6 +180,11 @@ function makeLoader(client) {
   };
 }
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+function featuredTemplates(group) {
+  if (group.kind !== 'nine') return [];
+  const rows = group.rows.map(row => row.template).filter(row => row?.label);
+  return [...new Map(rows.map(row => [row.href, row])).values()].slice(0, 5);
+}
 function render(data, lang, css = '') {
   const copy = COPY[lang] || COPY.en, groups = data?.groups || empty(lang).groups, meta = worldcupContent.COPY[lang] || worldcupContent.COPY.en, quiz = quizCopy[lang] || quizCopy.en;
   const image = (url, name = '') => media(url) ? '<img src="'+escape(url)+'" alt="'+escape(name)+'" loading="lazy">' : '';
@@ -185,9 +196,18 @@ function render(data, lang, css = '') {
     if (kind === 'worldcup') return '<article class="platform-card platform-card--worldcup" style="--card-accent:'+escape(row.accent||'#F97316')+'"><a class="platform-card-link" href="'+escape(row.href)+'">'+content+'<p class="platform-card-candidates"><span>'+escape(row.description)+'</span></p><div class="platform-card-meta"><span>👤 '+escape(meta.candidates)+' '+escape(row.candidateCount)+'</span><span>▶ '+escape(meta.plays)+' '+escape(row.plays)+'</span><span>🕒 '+escape(meta.updated)+' '+escape(worldcupContent.formatDate(row.date))+'</span></div></a><a class="platform-card-start" href="'+escape(row.href)+'">'+escape(copy.start)+'</a></article>';
     return '<a class="platform-card platform-card--'+kind+'" href="'+escape(row.href)+'">'+content+'</a>';
   };
+  const templateLinks = group => {
+    const links = featuredTemplates(group);
+    if (!links.length) return '';
+    return '<nav class="platform-templates"><strong>' + escape(nineCopy[lang].templates) + '</strong>' +
+      links.map(row => '<a href="' + escape(row.href) + '">' + escape(row.label) + '</a>').join('') + '</nav>';
+  };
   const modeIcon = (index, size) => modeConfig.MODES[index].kind === 'nine' ? '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="1" fill="white"/><rect x="17" y="17" width="14" height="14" fill="#a34eac"/><path d="M3 3H45V45H3ZM17 3V45M31 3V45M3 17H45M3 31H45" fill="none" stroke="#28222d" stroke-width="2"/></svg>' : modeConfig.MODES[index].icon;
   const brand = '<header class="onepick-header onepick-header--platform"><div class="onepick-header-main"><h1 class="onepick-header-brand-area"><a class="onepick-header-brand" href="'+PATHS.siteHome(lang)+'"><span class="onepick-logo-frame"><img src="/ui/onepick-logo-v78.webp" alt="" width="80" height="80"></span><span style="font-style:italic;font-size:1.14em;font-weight:900;white-space:nowrap">One Pick Game</span></a></h1></div></header>';
+  const searchCopy = SEARCH_COPY[lang] || SEARCH_COPY.en;
+  const hint = escape(searchCopy.placeholder);
+  const search = '<form class="home-search" role="search" method="get"><input type="search" name="q" maxlength="100" enterkeyhint="search" placeholder="'+hint+'" aria-label="'+hint+'"><button type="submit">'+escape(searchCopy.submit)+'</button></form>';
   const language = '<div class="platform-language"><div class="content-language-select"><label><span class="content-language-label">🌐 '+escape((languageCopy[lang]||languageCopy.en).language)+'</span><select aria-label="'+escape((languageCopy[lang]||languageCopy.en).language)+'">'+LANGUAGES.map(([code,label])=>'<option value="'+code+'"'+(code===lang?' selected':'')+'>'+escape(label)+'</option>').join('')+'</select></label></div></div>';
-  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p><nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></header>'+language+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p><div class="platform-cards">'+(group.rows.length?group.rows.map(row=>card(row,index)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+'</div>'+'</section>').join('')+'</main></div>';
+  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p>'+search+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></header>'+language+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+templateLinks(group)+'<div class="platform-cards">'+(group.rows.length?group.rows.map(row=>card(row,index)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+'</div>'+'</section>').join('')+'</main></div>';
 }
-module.exports = { load, makeLoader, render, COPY, hrefs, empty, homeTierTitle, optionsFor, VERSION, MODES: modeConfig.MODES, LIMIT, LANGUAGES };
+module.exports = { featuredTemplates, load, makeLoader, render, COPY, hrefs, empty, homeTierTitle, optionsFor, VERSION, MODES: modeConfig.MODES, LIMIT, LANGUAGES };

@@ -1,3 +1,4 @@
+import { countAction } from './gameMetrics';
 import { TIER_COLORS, TIER_ROW_FILLS } from './tierRows';
 
 function roundedRect(ctx, x, y, width, height, radius = 12) {
@@ -169,6 +170,7 @@ export async function downloadTierListImage({
   document.body.appendChild(link);
   try {
     link.click();
+    countAction('tier_png');
   } finally {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);

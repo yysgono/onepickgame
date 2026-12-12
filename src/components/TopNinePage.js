@@ -1,3 +1,4 @@
+import { startMetric, finishMetric, countAction } from '../utils/gameMetrics';
 import boardMedia from './topNine/boardImage';
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
 import CategoryNav from './topNine/CategoryNav';
@@ -23,7 +24,9 @@ import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
 import {createShortLink} from './topNine/shortLinks';
 import {createPrivateCompletionTracker} from './topNine/privateCompletions';
-import {templatePageTitle,templatePageIntro,templateChoiceGuide} from './topNine/templateIntro';
+import useTemplateListing from './topNine/useTemplateListing';
+import {pageNumber, listSlug, listText} from './topNine/templateListing';
+import {templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
 import {supabase} from '../utils/supabaseClient';
 import {boardDescription} from './topNine/boardDescription';
@@ -42,7 +45,7 @@ import Seo from '../seo/Seo';
 import {templateTitle} from '../utils/templateTitles';
 import copy from './topNine/copy.json';
 import PublicBoards,{PublishBoard,DeleteBoard,PublicBoardPreview} from './topNine/PublicBoards';
-import {categorySourcePage,listTemplates,sourcePage,searchSources,loadSource} from './topNine/api';
+import {categorySourcePage,searchSources,loadSource} from './topNine/api';
 import {insertUploadedCandidates,normalizeCandidates,candidateMatches,toggleCandidate,placeCandidate,clearSlot,swapSlots,normalizeZoom,normalizeCaptionPosition,readShared,safeMedia,cropRect,normalizeBoardDesign} from './topNine/core';
 import {importFile,mediaFrame,exportPNG,downloadBlob,isVideo} from './topNine/media';
 import {draftStore} from './topNine/draft';
@@ -111,7 +114,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
  const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
  const activeCategory=Object.prototype.hasOwnProperty.call(categoryLabels.en,requestedCategory)?requestedCategory:'all';
- const categoryLabel=(categoryLabels[lang]||categoryLabels.en)[activeCategory];
+ const page = pageNumber(new URLSearchParams(location.search).get('page')) || 1;
  const fetchCategorySources=useCallback((term,offset,options)=>activeCategory==='all'?searchSources(term,offset,options):categorySourcePage(activeCategory,term,offset,options),[activeCategory]);
  const registration=registrationCopy[lang]||registrationCopy.en;
  const [titleIsCustom,setTitleIsCustom]=useState(publicBoard?.titleIsCustom===true);
@@ -119,16 +122,18 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const restoredAuth=useRef(false);
  const shared=useMemo(()=>publicBoard||readShared(location.hash),[publicBoard,location.hash]);
  const [rankPreference,setShowRanks]=useState(shared?.showRanks===true);
- const [sitePicker,setSitePicker]=useState(false),[galleryTick]=useState(0),[templateMore,setTemplateMore]=useState(false),[templateOffset,setTemplateOffset]=useState(0),[stage,setStage]=useState(shared?'preview':templateSource?'pick':'home'),[slots,setSlots]=useState(shared?.slots||blank),[title,setTitle]=useState(shared?.title||(templateSource?templatePageTitle(templateSource,lang):'')),[baseTitle,setBaseTitle]=useState(shared?null:templateSource?templatePageTitle(templateSource,lang):''),[namePreference,setNames]=useState(shared?.names??null);
+ const [sitePicker,setSitePicker]=useState(false),[galleryTick]=useState(0),[stage,setStage]=useState(shared?'preview':templateSource?'pick':'home'),[slots,setSlots]=useState(shared?.slots||blank),[title,setTitle]=useState(shared?.title||(templateSource?templatePageTitle(templateSource,lang):'')),[baseTitle,setBaseTitle]=useState(shared?null:templateSource?templatePageTitle(templateSource,lang):''),[namePreference,setNames]=useState(shared?.names??null);
  const [design,setDesign]=useState(()=>normalizeBoardDesign(shared?.design));
  const cardDesign=design==='cards';
  const showRanks=cardDesign&&rankPreference;
  const CardSection=cardDesign?'div':React.Fragment;
  const names=namePreference??cardDesign;
- const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[templates,setTemplates]=useState([]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
+ const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
+ const listing = useTemplateListing(activeCategory, page, stage === 'home');
+ const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
  const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
- const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[templateError,setTemplateError]=useState(false),[templateTick,setTemplateTick]=useState(0),[focus,setFocus]=useState(null),[draft,setDraft]=useState(null),[draftError,setDraftError]=useState(false),[shareURL,setShareURL]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[focus,setFocus]=useState(null),[draft,setDraft]=useState(null),[draftError,setDraftError]=useState(false),[shareURL,setShareURL]=useState('');
  const [editRequest,setEditRequest]=useState(null),[draftNotice,setDraftNotice]=useState(''),[draftBusy,setDraftBusy]=useState(false),[noticeTick,setNoticeTick]=useState(0);
  const shareNoticeRef=useRef(null),shareInputRef=useRef(null);
  const [copyStatus,setCopyStatus]=useState('');
@@ -171,6 +176,17 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  },[stage]);
  const languageRef=useRef(lang);languageRef.current=lang;
  const count=slots.filter(Boolean).length;
+ const creation = useRef(null);
+ const lastCount = useRef(count);
+ useEffect(() => {
+  const previous = lastCount.current;
+  lastCount.current = count;
+  if (shared || publicId || editingId || stage === 'preview') return;
+  if (!creation.current && (stage === 'game' || count > previous)) {
+   creation.current = startMetric('nine');
+  }
+  if (count === 9) finishMetric(creation.current);
+ }, [count, stage, shared, publicId, editingId]);
  useEffect(()=>{setMessage('');setShareNotice('');},[lang]);
  // Candidates are available in the first render; category lookup must not delay picking.
  useEffect(()=>{
@@ -188,7 +204,6 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  useEffect(()=>{if(poolListRef.current)poolListRef.current.scrollTop=0;},[candidateQuery]);
  useEffect(()=>{alive.current=true;Promise.all([draftStore(),readAuthDraft(location.search)]).then(([d,authDraft])=>{if(!alive.current)return;if(authDraft&&!publicId&&!shared){restoredAuth.current=true;setDraft(authDraft);resume(authDraft);clearAuthReturn();navigate(location.pathname,{replace:true});setDraftNotice(t.draftLoaded);return;}if(d?.v===1)setDraft(d);if(publicBoard&&canEdit&&new URLSearchParams(location.search).get('edit')==='1')requestEdit(d?.v===1?d:null);}).catch(()=>{if(alive.current&&publicBoard&&canEdit&&new URLSearchParams(location.search).get('edit')==='1')requestEdit(null);}).finally(()=>{draftReady.current=true;});return()=>{alive.current=false;operation.current++;};},[]);
  useEffect(()=>{if(!shared)return;setSlots(shared.slots);setTitle(shared.title);setTitleIsCustom(publicBoard?.titleIsCustom===true);setBaseTitle(publicBoard?.titleIsCustom===true?null:shared.title);setNames(shared.names);setShowRanks(shared.showRanks===true);setDesign(normalizeBoardDesign(shared.design));setStage('preview');setFocus(null);setShareURL('');},[shared]);
- useEffect(()=>{let live=true;setTemplateError(false);setTemplates([]);setTemplateMore(false);(activeCategory==='all'?listTemplates():categorySourcePage(activeCategory)).then(rows=>{if(live){setTemplates(rows);setTemplateOffset(0);setTemplateMore(rows.length===30);}}).catch(()=>{if(live)setTemplateError(true);});return()=>{live=false;};},[templateTick,activeCategory]);
  useEffect(()=>{
   if(stage==='home'||stage==='choose'||(templateSource&&!templatePoolLoaded&&!count&&!candidates.length)||!draftReady.current||shared)return;
   const timer=setTimeout(()=>draftStore({v:1,boardId:editingId,slots,title,titleIsCustom,baseTitle,names,design,showRanks,candidates,sourceIds,category},true).catch(()=>{if(alive.current)setDraftError(true);}),600);
@@ -210,7 +225,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  },[location.search,shared,publicId]);
 
  async function work(fn,quiet=false){if(lock.current)return;lock.current=true;setQuietOperation(quiet);setBusy(true);setMessage('');const op=++operation.current;try{await fn(()=>alive.current&&op===operation.current);}catch(e){if(alive.current&&op===operation.current)setMessage((copy[languageRef.current]||copy.en).error);}finally{if(alive.current&&op===operation.current){lock.current=false;setBusy(false);}}}
- function resume(restoredDraft=draft){const record=restoredDraft?.v===1?restoredDraft:draft;if(!record)return;const pool=(record.candidates||[]).slice(0,2048).map(restoreCandidateMedia).filter(Boolean);const restored=Array.isArray(record.slots)&&record.slots.length===9?record.slots.map(restoreCandidateMedia).map(c=>c?{...c,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))}:null):blank();setSlots(restored);setCandidates(pool);setTitle(String(record.title||'').slice(0,100));setTitleIsCustom(record.titleIsCustom===true);setBaseTitle(typeof record.baseTitle==='string'?record.baseTitle:null);setNames(!!record.names);setShowRanks(record.showRanks===true);setDesign(normalizeBoardDesign(record.design));setSourceIds(record.sourceIds||[]);setCategory(record.category||'');setEditingId(record.boardId||'');setStage('pick');setFocus(null);}
+ function resume(restoredDraft=draft){const record=restoredDraft?.v===1?restoredDraft:draft;if(!record)return;const pool=(record.candidates||[]).slice(0,2048).map(restoreCandidateMedia).filter(Boolean);const restored=Array.isArray(record.slots)&&record.slots.length===9?record.slots.map(restoreCandidateMedia).map(c=>c?{...c,zoom:normalizeZoom(c.zoom),x:Math.max(0,Math.min(100,Number(c.x)||0)),y:Math.max(0,Math.min(100,Number(c.y)||0))}:null):blank();
+  lastCount.current = restored.filter(Boolean).length;
+  creation.current = null;
+  setSlots(restored);setCandidates(pool);setTitle(String(record.title||'').slice(0,100));setTitleIsCustom(record.titleIsCustom===true);setBaseTitle(typeof record.baseTitle==='string'?record.baseTitle:null);setNames(!!record.names);setShowRanks(record.showRanks===true);setDesign(normalizeBoardDesign(record.design));setSourceIds(record.sourceIds||[]);setCategory(record.category||'');setEditingId(record.boardId||'');setStage('pick');setFocus(null);}
  function privateView(){setUploadGate(false);setStage('preview');setFocus(null);if(!editingId&&!publicId&&!shared)privateCompletionTracker(slots,title,names).catch(()=>{});}
  function requireUploadLogin(){setAuthSaveError(false);setUploadGate(true);}
  async function continueToAuth(destination){
@@ -347,6 +365,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    if(!current())return;
    if(preview)setDownloadImage(blob);
    else downloadBlob(blob);
+   countAction('nine_png');
   });
  }
  async function share(){
@@ -361,6 +380,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
 
  async function copyShareLink(){
   if(!shareURL)return;
+  countAction('share_copy');
   try{
    if(!navigator.clipboard?.writeText)throw Error('CLIPBOARD_UNAVAILABLE');
    await navigator.clipboard.writeText(shareURL);setCopyStatus('copied');
@@ -424,7 +444,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   poolWasReset.current=true;
   setCandidates([]);setSourceIds([]);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);setFocus(null);
  }
- function reset(){setShareNotice('');if((count||candidates.length)&&!window.confirm(t.confirmReset))return;if(onHome){onHome();return;}setStage('home');setSlots(blank());setCandidates([]);setSourceIds([]);setCategory('');setEditingId('');setTitle('');setTitleIsCustom(false);setBaseTitle('');setNames(null);setShowRanks(false);setDesign('classic');setGame(null);setFocus(null);setShareURL('');setMessage('');setDraft(null);draftStore(null,true).catch(()=>{});}
+ function reset(){setShareNotice('');if((count||candidates.length)&&!window.confirm(t.confirmReset))return;creation.current=null;if(onHome){onHome();return;}setStage('home');setSlots(blank());setCandidates([]);setSourceIds([]);setCategory('');setEditingId('');setTitle('');setTitleIsCustom(false);setBaseTitle('');setNames(null);setShowRanks(false);setDesign('classic');setGame(null);setFocus(null);setShareURL('');setMessage('');setDraft(null);draftStore(null,true).catch(()=>{});}
  const selectedIds=new Set(slots.filter(Boolean).map(candidate=>candidate.id));
  const visibleCandidates=candidates.filter(c=>candidateMatches(c,candidateQuery)).sort((a,b)=>{
   const aSelected=selectedIds.has(a.id),bSelected=selectedIds.has(b.id);
@@ -434,16 +454,38 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   if(aYoutube||bYoutube)return Number(bYoutube)-Number(aYoutube);
   return candidateNameOrder.compare(a.name,b.name);
  });
- const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all');
+ const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all'&&page===1);
  const templateGuide=templateChoiceGuide(templateSource,lang);
  const showNames=stage==='preview'?(previewNames??names):names;
  const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
  const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
  const changedSinceSave=savedBoard.current!==JSON.stringify({slots,title,titleIsCustom,names,design,showRanks,sourceIds,category});
  const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
+ const list = listText(lang, activeCategory, page, templates);
+ const heading = templateSource ? templatePageTitle(templateSource,lang) : list.title;
+ const seoTitle = publicId ? displayTitle : templateSource ? templateSearchTitle(templateSource,lang) : list.title;
+ const templateInfo = useMemo(() => templateSource ? {
+   intro: templatePageIntro(templateSource,lang), image: templateImage(templateSource,lang)
+ } : null, [templateSource, lang]);
+ const description = publicId ? publicDescription.replace(/\n/g,' ') :
+   templateInfo?.intro || list.intro;
+ const slug = publicId ? 'mytop9/'+publicId : templateSource ? 'mytop9/templates/'+templateSource.id : listSlug(activeCategory,page);
+ const previewImage = publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots)
+   : templateInfo?.image;
+ const lines = !templateSource && activeCategory==='all' && page===1 ? t.introLines : [description];
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
- <Seo image={publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots) : undefined} title={`${publicId?displayTitle:templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title} | One Pick Game`} description={publicId?publicDescription.replace(/\n/g,' '):templateSource?templatePageIntro(templateSource,lang):activeCategory==='all'?t.subtitle:categoryLabel+': '+t.subtitle} lang={lang} slug={publicId?'mytop9/'+publicId:templateSource?'mytop9/templates/'+templateSource.id:'mytop9'+(activeCategory==='all'?'':'?category='+activeCategory)} indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
- {!publicId&&<header className="tn-heading"><div className="tn-hero-icon"><TopNineIcon size={52}/></div><h1>{templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title}</h1><p>{(templateSource?[templatePageIntro(templateSource,lang)]:(t.introLines||[t.subtitle])).map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p><ContentLanguageSelect /></header>}
+ <Seo image={previewImage} title={seoTitle+' | One Pick Game'} description={description} lang={lang} slug={slug}
+   indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
+ {!publicId&&<header className="tn-heading">
+  {templateSource&&<>
+   <Link to={'/'+lang+'/mytop9'}>{lang==='ar'?'→':'←'} {t.title}</Link>
+   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:breadcrumbJson('https://www.onepickgame.com',templateSource,lang)}}/>
+  </>}
+  <div className="tn-hero-icon"><TopNineIcon size={52}/></div>
+  <h1>{heading}</h1>
+  <p>{lines.map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p>
+  <ContentLanguageSelect />
+ </header>}
  {templateSource&&!publicId&&<SocialShareButtons lang={lang} title={templatePageTitle(templateSource,lang)} url={`${window.location.origin}/${lang}/mytop9/templates/${encodeURIComponent(templateSource.id)}`}/>}
  {templateSource&&stage==='pick'&&<div className="tn-template-modes">
   <div>
@@ -525,12 +567,16 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  <form className="tn-search" onSubmit={search}><input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100} value={query} onChange={e=>setQuery(e.target.value)} onCompositionStart={()=>setSearchComposing(true)} onCompositionEnd={e=>{setQuery(e.currentTarget.value);setSearchComposing(false);}}/><button type="submit">{searchText.search}</button></form>
  <h2>{searched?searchText.templates:t.templates}</h2>
  {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
- {templateError&&!searched&&<div className="tn-message">{t.error} <button onClick={()=>setTemplateTick(v=>v+1)}>{t.retry}</button></div>}
+ {!searched&&page>1&&<Link rel="prev" to={'/'+lang+'/'+listSlug(activeCategory,page-1)}>{t.back} · {page-1}</Link>}
+ {!searched&&listing.loading&&<p role="status">{t.loading}</p>}
+ {!searched&&listing.error&&<div className="tn-message">{t.error} {!templates.length&&<button onClick={listing.retry}>{t.retry}</button>}</div>}
  <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{(searched?sources:templates).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
- {searched?moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>:templateMore&&<button className="tn-more-button" disabled={busy} onClick={()=>work(async current=>{const offset=templateOffset+30;const rows=await (activeCategory==='all'?sourcePage('',offset,true):categorySourcePage(activeCategory,'',offset));if(current()){setTemplates(old=>[...old,...rows]);setTemplateOffset(offset);setTemplateMore(rows.length===30);}})}>{t.more}</button>}
- <PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>
- {activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
+ {searched ? moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button> :
+   listing.hasNext&&<Link className="tn-more-button" rel="next" aria-disabled={listing.loading}
+     to={'/'+lang+'/'+listSlug(activeCategory,listing.nextPage)} onClick={listing.more}>{listing.error?t.retry:t.more}</Link>}
+ {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>}
+ {page===1&&activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
  </>}
  {draftNotice&&<p className="tn-draft-notice" role="status">{draftNotice}</p>}
  {editRequest&&<GuestEditPrompt id={publicId} nickname={publicBoard?.authorNickname} lang={lang} onClose={()=>setEditRequest(null)} onVerified={()=>{const request=editRequest;setEditRequest(null);if(request.loadDraft)loadDraft();else editBoard(request.draft);}}/>}

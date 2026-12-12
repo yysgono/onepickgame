@@ -3,7 +3,7 @@ let fixtures={},calls=[],fail='';
 const client={from(table){const call={table};calls.push(call);let filter=()=>true;let limit=Infinity;
  const q={select(fields){call.fields=fields;return q},order(){return q},limit(n){limit=n;call.limit=n;return q},is(key,value){const before=filter;filter=r=>before(r)&&(r[key]??null)===value;return q},in(key,values){const before=filter;filter=r=>before(r)&&values.includes(r[key]);return q},then(resolve,reject){const data=(fixtures[table]||[]).filter(filter).slice(0,limit);return Promise.resolve({data,error:table===fail?{message:'fixture failure'}:null}).then(resolve,reject)}};return q;}};
 const code=babel.transformSync(fs.readFileSync('src/utils/adminReadApi.js','utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false}).code;
-const load=(file)=>{const mod={exports:{}};const compiled=babel.transformSync(fs.readFileSync(file,'utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false}).code;new Function('require','module','exports',compiled)(require,mod,mod.exports);return mod.exports;};
+const load=(file)=>{const mod={exports:{}};const compiled=babel.transformSync(fs.readFileSync(file,'utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false}).code;new Function('require','module','exports',compiled)(require('module').createRequire(require('path').resolve(file)),mod,mod.exports);return mod.exports;};
 const languageApi=load('src/utils/activityLanguage.js'),titleApi=load('src/utils/adminDisplayTitle.js');
 const m={exports:{}};new Function('require','module','exports',code)(path=>path.includes('adminDisplayTitle')?titleApi:path.includes('activityLanguage')?languageApi:path.includes('tierDetailSeo')?require('../src/seo/tierDetailSeo.js'):{supabase:client},m,m.exports);
 (async()=>{
@@ -20,7 +20,7 @@ const m={exports:{}};new Function('require','module','exports',code)(path=>path.
  assert.equal(languageApi.currentActivityLanguage('pt-BR'),'pt');assert.equal(languageApi.currentActivityLanguage('invalid'),null);assert.equal(Object.keys(languageApi.ACTIVITY_LANGUAGE_LABELS).length,20);
  global.window={location:{pathname:'/en/quiz/q'}};assert.equal(languageApi.currentActivityLanguage('ko'),'en');
  window.location.pathname='/ja/tier-list/t';assert.equal(languageApi.currentActivityLanguage('ko'),'ja');
- window.location.pathname='/';assert.equal(languageApi.currentActivityLanguage('ko'),'en');
+ window.location.pathname='/';assert.equal(languageApi.currentActivityLanguage('en'),'ko');
  window.location.pathname='/admin';assert.equal(languageApi.currentActivityLanguage('fr'),'fr');delete global.window;
  calls=[];fixtures={};assert.deepEqual(await m.exports.getAdminRecentContentActivity('quiz'),[]);assert.equal(calls.length,1);
  fail='quiz_attempts';await assert.rejects(m.exports.getAdminRecentContentActivity('quiz'),e=>e?.message==='fixture failure');

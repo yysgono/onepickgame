@@ -93,13 +93,15 @@ function setDevice(userAgent, platform, touches) {
   });
   assert(handler);
   const run = new Function('needsImageSavePreview', 'work', 'frames', 'exportPNG', 'slots', 'displayTitle', 'stage',
-    'previewNames', 'names', 'design', 'showRanks', 'setDownloadImage', 'downloadBlob', handler + '\nreturn download();');
+    'previewNames', 'names', 'design', 'showRanks', 'setDownloadImage', 'downloadBlob', 'countAction', handler + '\nreturn download();');
   for (const mobile of [false, true]) {
     let preview, downloads = 0, workDone;
+    const actions = [];
     run(() => mobile, fn => { workDone = fn(() => true); }, {}, async () => blob,
       Array(9).fill(null), 'Title', 'preview', null, true, 'cards', false,
-      value => { preview = value; }, () => { downloads++; });
+      value => { preview = value; }, () => { downloads++; }, kind => actions.push(kind));
     await workDone;
+    assert.deepEqual(actions, ['nine_png']);
     assert.equal(downloads, mobile ? 0 : 1);
     assert.equal(preview, mobile ? blob : undefined);
   }

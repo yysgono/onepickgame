@@ -1,0 +1,53 @@
+.admin-game-metrics {
+  margin: 24px 0;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid #dce1f0;
+  border-radius: 16px;
+  text-align: start;
+  background: #fff;
+  color: #202a42;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.admin-game-metrics .metrics-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.admin-game-metrics h3, .admin-game-metrics h4 { margin: 0; }
+.admin-game-metrics .metrics-toolbar button {
+  background: #f0effa;
+  color: #44328e;
+  border: 0;
+  padding: 10px 13px;
+  font-size: 14px;
+  margin-right: 4px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.admin-game-metrics .metrics-toolbar button[aria-pressed=true] { background: #543bb7; color: white; }
+.admin-game-metrics p { font-size: 14px; color: #52607b; line-height: 1.6; }
+.admin-game-metrics .metrics-cards, .admin-game-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-game-metrics .metrics-cards > div { padding: 16px; border-radius: 12px; background: #f5f6fc; }
+.admin-game-metrics strong { display: block; margin: 6px 0; color: #5138ab; font-size: 26px; }
+.admin-game-metrics span { display: block; font-size: 14px; margin-top: 5px; }
+.admin-game-metrics table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+.admin-game-metrics caption { font-size: 16px; text-align: start; font-weight: 750; margin-bottom: 8px; }
+.admin-game-metrics th, .admin-game-metrics td { padding: 10px 5px; border-bottom: 1px solid #e1e5f3; text-align: right; }
+.admin-game-metrics th:first-child { text-align: left; }
+.admin-game-metrics .metrics-focus { background: #f0ecff; color: #44328e; font-weight: 750; }
+.admin-game-metrics dl > div { display: flex; justify-content: space-between; gap: 6px; padding: 8px 0; border-bottom: 1px solid #e1e5f3; font-size: 14px; }
+.admin-game-metrics dd { margin: 0; font-weight: 800; }
+.admin-game-metrics summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+@media (max-width: 740px) {
+  .admin-game-metrics .metrics-cards, .admin-game-metrics dl { grid-template-columns: 1fr; gap: 6px; }
+  .admin-game-metrics strong { float: right; margin: 0 0 6px 10px; font-size: 22px; }
+  .admin-game-metrics table { font-size: 13px; }
+}

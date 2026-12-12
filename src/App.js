@@ -1071,14 +1071,12 @@ const translatedDescription = worldcupMetadata.worldcupDescription(cup, normaliz
           />
 
   <SelectRoundPage
+  key={cup.id}
   cup={cup}
   worldcupList={relatedWorldcupsById[id] || worldcupList}
   user={user}
   isAdmin={isAdmin}
   onDelete={handleWorldcupDelete}
-            maxRound={
-              cup.data.length
-            }
             candidates={
               cup.data
             }

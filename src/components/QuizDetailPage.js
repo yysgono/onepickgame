@@ -1,3 +1,4 @@
+import { startMetric, finishMetric } from '../utils/gameMetrics';
 import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
 import SocialShareButtons from './sharing/SocialShareButtons';
@@ -307,6 +308,7 @@ export default function QuizDetailPage() {
 
   );
 
+  const gameMetric = useRef(null);
   const timerRef = useRef(null);
 
   const isQuizMobile = quizViewportWidth < 700;
@@ -608,6 +610,7 @@ export default function QuizDetailPage() {
 
     setPhase("playing");
 
+    gameMetric.current = startMetric('quiz', id);
     incrementQuizPlay(id);
 
   }
@@ -753,7 +756,7 @@ export default function QuizDetailPage() {
   function moveNext() {
 
     if (index + 1 >= sessionQuestions.length) {
-
+      finishMetric(gameMetric.current);
       setPhase("result");
 
       setLocked(false);

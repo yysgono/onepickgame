@@ -9,12 +9,17 @@ const read=moduleShim.exports.readTemplateBootstrap;
 for(const lang of Object.keys(copy)){
  const dom=new JSDOM(renderTemplateHtml(shell,'https://www.onepickgame.com',lang,source));global.document=dom.window.document;
  assert.equal(document.querySelectorAll('article img').length,12);
- assert.equal(document.querySelectorAll('script').length,1);
+ assert.equal(document.querySelectorAll('script').length,2);
+ const breadcrumb = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+ assert.equal(breadcrumb['@type'],'BreadcrumbList');
+ assert.equal(breadcrumb.itemListElement[1].name,source.title);
+ assert.equal(breadcrumb.itemListElement[1].item,document.querySelector('link[rel=canonical]').href);
+ assert.equal(document.querySelector('meta[property="og:image"]').content,source.data[0].image);
  assert.equal(document.querySelector('.loading-screen'),null);
  assert.deepEqual(read(source.id),source);assert.equal(read('other-id'),null);
  assert.equal(document.querySelector('meta[name=robots]').content,'index,follow');
  assert(document.querySelector('link[rel=canonical]').href.includes('/'+lang+'/mytop9/templates/'));
- document.querySelector('script').textContent='invalid json';assert.equal(read(source.id),null);dom.window.close();
+ document.getElementById('top-nine-template-data').textContent='invalid json';assert.equal(read(source.id),null);dom.window.close();
 }
 const videoSource={...source,data:[{name:'직캠',videoUrl:'https://www.youtube.com/shorts/dQw4w9WgXcQ'}]};
 const videoDom=new JSDOM(renderTemplateHtml(shell,'https://www.onepickgame.com','ko',videoSource));

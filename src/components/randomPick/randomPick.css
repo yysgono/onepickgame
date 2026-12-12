@@ -188,7 +188,7 @@
 .rp-home-recommendations{border:1px solid #111;border-radius:12px;padding:20px;background:#fff;min-width:0}
 .rp-home-recommendations h2{font-size:21px;margin:0 0 16px}
 .rp-recommendation-links{display:flex;flex-direction:column;gap:8px}
-.rp-recommendation-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;padding:14px 8px;background:#fff;color:#111;border:0;border-bottom:1px solid #eee}
+.rp-recommendation-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;padding:14px 8px;background:#fff;color:#111;border:0;border-bottom:1px solid #eee}
 .rp-recommendation-links small{font-size:12px;color:#68756d;white-space:nowrap}
 .rp-home-recommendations details{margin-top:20px}.rp-home-recommendations select{width:100%}
 .rp-current-home .rp-home-candidates>label{font-size:18px;font-weight:900;color:#087a4b;background:#e8f8ef;padding:10px;border-radius:8px}
@@ -197,23 +197,23 @@
 
 /* v131 centered recommendation keywords */
 .rp-home-recommendations h2{text-align:center;font-size:23px}
-.rp-recommendation-links button{justify-content:center;text-align:center;font-size:18px;min-height:56px}
-.rp-recommendation-links button strong{font-size:18px;line-height:1.5}
+.rp-recommendation-links a{justify-content:center;text-align:center;font-size:18px;min-height:56px}
+.rp-recommendation-links a strong{font-size:18px;line-height:1.5}
 
 /* v132: use the panel height for large recommendation rows. */
 .rp-home-recommendations{display:flex;flex-direction:column;min-height:600px;align-self:stretch}
 .rp-home-recommendations h2{flex:0 0 auto;font-size:25px;margin-bottom:12px}
 .rp-home-recommendations .rp-recommendation-links{flex:1 0 480px;display:grid;grid-template-rows:repeat(8,minmax(60px,1fr));gap:4px}
-.rp-home-recommendations .rp-recommendation-links button{height:100%;min-height:60px;padding:14px 8px;justify-content:center;text-align:center}
-.rp-home-recommendations .rp-recommendation-links button strong{font-size:clamp(20px,1.65vw,26px);font-weight:900;line-height:1.45;overflow-wrap:anywhere}
+.rp-home-recommendations .rp-recommendation-links a{height:100%;min-height:60px;padding:14px 8px;justify-content:center;text-align:center}
+.rp-home-recommendations .rp-recommendation-links a strong{font-size:clamp(20px,1.65vw,26px);font-weight:900;line-height:1.45;overflow-wrap:anywhere}
 .rp-home-recommendations>details{flex:0 0 auto;margin-top:12px}
 .rp-home-recommendations>details>summary{display:list-item;box-sizing:border-box;min-height:44px;padding:12px 4px;font-size:14px;line-height:20px;cursor:pointer;font-weight:800}
 .rp-home-recommendations>details[open]{padding-bottom:12px}
 .rp-home-recommendations>details[open]>p{font-size:14px;line-height:1.7}
 .rp-home-recommendations>details[open]>select,.rp-home-recommendations>details[open]>button{display:block;width:100%;margin-top:10px}
-@media(max-width:720px){.rp-home-recommendations{min-height:0}.rp-home-recommendations .rp-recommendation-links{flex-basis:auto;grid-template-rows:repeat(8,minmax(62px,auto))}.rp-home-recommendations .rp-recommendation-links button strong{font-size:22px}}
+@media(max-width:720px){.rp-home-recommendations{min-height:0}.rp-home-recommendations .rp-recommendation-links{flex-basis:auto;grid-template-rows:repeat(8,minmax(62px,auto))}.rp-home-recommendations .rp-recommendation-links a strong{font-size:22px}}
 
-.rp-home-recommendations{border-color:#078657}.rp-home-recommendations:hover{box-shadow:0 0 0 2px #078657}.rp-recommendation-links button{border:1px solid transparent}.rp-recommendation-links button:hover{border-color:#078657}
+.rp-home-recommendations{border-color:#078657}.rp-home-recommendations:hover{box-shadow:0 0 0 2px #078657}.rp-recommendation-links a{border:1px solid transparent}.rp-recommendation-links a:hover{border-color:#078657}
 
 /* v140: ten recommendations */
 .rp-home-recommendations .rp-recommendation-links{grid-template-rows:repeat(10,minmax(60px,1fr))}
@@ -223,18 +223,18 @@
 .rp-current-home .rp-home-columns{align-items:start}
 .rp-home-recommendations{min-height:0;align-self:start;padding:16px;width:100%;box-sizing:border-box}
 .rp-home-recommendations .rp-recommendation-links{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:auto;gap:3px}
-.rp-home-recommendations .rp-recommendation-links button{height:auto;min-height:46px;padding:9px 6px}
-.rp-home-recommendations .rp-recommendation-links button strong{font-size:18px;line-height:1.4}
+.rp-home-recommendations .rp-recommendation-links a{height:auto;min-height:46px;padding:9px 6px}
+.rp-home-recommendations .rp-recommendation-links a strong{font-size:18px;line-height:1.4}
 .rp-home-recommendations>details{margin-top:8px}
 .rp-home-recommendations>details>summary{min-height:40px;padding:10px 2px}
-@media(max-width:720px){.rp-home-recommendations .rp-recommendation-links{grid-template-rows:none;grid-auto-rows:auto}.rp-home-recommendations .rp-recommendation-links button{min-height:48px}.rp-home-recommendations .rp-recommendation-links button strong{font-size:18px}}
+@media(max-width:720px){.rp-home-recommendations .rp-recommendation-links{grid-template-rows:none;grid-auto-rows:auto}.rp-home-recommendations .rp-recommendation-links a{min-height:48px}.rp-home-recommendations .rp-recommendation-links a strong{font-size:18px}}
 
 /* v142: match both desktop panels without imposing an oversized fixed height. */
 @media(min-width:721px){
  .rp-current-home .rp-home-columns{align-items:stretch}
  .rp-current-home .rp-home-recommendations{align-self:stretch;min-height:0;display:flex;flex-direction:column}
  .rp-current-home .rp-home-recommendations .rp-recommendation-links{flex:1 1 auto;grid-template-rows:repeat(10,minmax(46px,1fr));grid-auto-rows:auto;gap:3px}
- .rp-current-home .rp-home-recommendations .rp-recommendation-links button{height:100%;min-height:46px}
+ .rp-current-home .rp-home-recommendations .rp-recommendation-links a{height:100%;min-height:46px}
  .rp-current-home .rp-home-recommendations>details{flex:0 0 auto;margin-top:8px}
 }
 
@@ -271,11 +271,26 @@
 .rp .rp-heading{margin-bottom:12px}.rp .rp-heading .content-language-select{margin:12px auto 0}.rp .rp-featured-grid{margin-top:12px}
 
 .rp .rp-heading > .rp-intro {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+  max-width: 740px;
+  margin-inline: auto;
   line-height: 1.5;
-  max-height: 3em;
+  text-wrap: pretty;
+}
+
+.rp .rp-recommendation-links a { box-sizing: border-box; text-decoration: none; border-radius: 8px; }
+.rp .rp-recommendation-links a:focus-visible { outline: 2px solid #078657; }
+.rp .rp-related-topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 26px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #d5e7df;
+}
+.rp .rp-related-topics a {
+  padding: 9px 0;
+  color: #16654a;
+  font-size: 14px;
+  text-underline-offset: 3px;
 }

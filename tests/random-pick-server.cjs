@@ -1,7 +1,58 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const copy=require('../src/components/randomPick/randomPickCopy.json');
-(async()=>{let handler;const sandbox={module:{exports:{}},console,require:p=>p.includes('seo-template')?{loadSeoTemplate:async()=>'<html><head><title>old</title><meta name="description" content="old"><link rel="canonical" href="/"></head><body><div id="root"><div class="loading-screen">Loading...</div></div><script src="/static/js/test.js"></script></body></html>'}:copy};vm.runInNewContext(fs.readFileSync('random-pick-routes.cjs','utf8'),sandbox);sandbox.module.exports({use:fn=>handler=fn},'https://www.onepickgame.com');
-for(const [lang,c] of Object.entries(copy))for(const mode of ['',...Object.keys(c.modes)]){let output='',status=200,headers={};const res={setHeader:(k,v)=>headers[k]=v,status:n=>(status=n,res),type:()=>res,send:html=>(output=html,res)};await handler({path:`/${lang}/random-pick${mode?'/'+mode:''}`,query:{}},res,()=>{throw new Error('unhandled')});assert.equal(status,200);assert.equal((output.match(/<title/g)||[]).length,1);assert.equal((output.match(/name="description"/g)||[]).length,1);assert(output.includes(`href="https://www.onepickgame.com/${lang}/random-pick${mode?'/'+mode:''}"`));assert(output.includes('index, follow'));assert(output.includes('<h1>'));assert.equal((output.match(/hreflang=/g)||[]).length,17);assert(output.includes('/static/js/test.js'));}
-for(const path of ['/xx/random-pick','/ko/random-pick/missing']){let code;const res={setHeader(){},status(n){code=n;return this},send(){}};await handler({path,query:{}},res,()=>{});assert.equal(code,404);}
-for(const lang of Object.keys(copy)){let redirected;await handler({path:`/${lang}/random-pick/slots`,query:{}},{redirect:(status,url)=>redirected={status,url}},()=>{});assert.equal(redirected.status,301);assert.equal(redirected.url,`https://www.onepickgame.com/${lang}/random-pick/cards`);}
-console.log('PASS: 160 server pages, unique title/description, canonical, 16 alternates + default, links, script preserved, invalid modes/locales 404');})();
+const assert = require('node:assert/strict');
+const {JSDOM} = require('jsdom');
+const copy = require('../src/components/randomPick/randomPickCopy.json');
+const pages = require('../src/components/randomPick/recommendationPages.json');
+const labels = require('../src/components/randomPick/homeRecommendationLabels.json');
+const routes = require('../vercel.json').routes;
+const origin = 'https://www.onepickgame.com';
+const shell = '<html><head><title>old</title><meta name="description" content="old"><link rel="canonical" href="/"></head>' +
+  '<body><div id="root"><div class="loading-screen">Loading...</div></div><script src="/static/js/test.js"></script></body></html>';
+require('../seo-template.cjs').loadSeoTemplate = async () => shell;
+let handler;
+require('../random-pick-routes.cjs')({use(fn) {handler = fn;}}, origin);
+
+async function request(query) {
+  const res = {
+    statusCode: 200, setHeader() {}, type() {return this;},
+    status(n) {this.statusCode = n;return this;},
+    send(html) {this.html = html;}
+  };
+  await handler({query}, res, () => assert.fail('Unhandled rewrite'));
+  return res;
+}
+
+async function run() {
+  let count = 0;
+  for (const [lang, words] of Object.entries(copy)) {
+    const root = '/' + lang + '/random-pick';
+    for (const mode of ['', ...Object.keys(words.modes), ...Object.keys(pages)]) {
+      const path = root + (mode ? '/' + mode : '');
+      const rule = routes.find(r => r.dest && new RegExp('^' + r.src + '$').test(path));
+      assert.ok(rule, path);
+      const dest = path.replace(new RegExp('^' + rule.src + '$'), rule.dest);
+      const res = await request(Object.fromEntries(new URL(dest, origin).searchParams));
+      assert.equal(res.statusCode, 200);
+      const doc = JSDOM.fragment(res.html);
+      assert.equal(doc.querySelectorAll('title').length, 1);
+      assert.equal(doc.querySelectorAll('meta[name="description"]').length, 1);
+      assert.equal(doc.querySelector('link[rel="canonical"]').href, origin + path);
+      assert.equal(doc.querySelector('meta[name="robots"]').content, 'index,follow');
+      assert.equal(doc.querySelectorAll('link[hreflang]').length, Object.keys(copy).length + 1);
+      assert.equal(doc.querySelector('link[hreflang="x-default"]').href, origin + path.replace('/' + lang + '/', '/ko/'));
+      assert.ok(doc.querySelector('script[src="/static/js/test.js"]'));
+      assert.equal(doc.querySelector('.loading-screen'), null);
+      if (!mode) {
+        for (const [slug, topic] of Object.entries(pages)) {
+          const href = origin + root + '/' + slug;
+          assert.equal(doc.querySelector('a[href="' + href + '"]').textContent, labels[lang][topic.index]);
+        }
+      }
+      count++;
+    }
+  }
+  for (const [lang, mode] of [['xx', ''], ['ko', 'invalid'], ['ko', 'constructor']]) {
+    assert.equal((await request({seo:'random-pick', lang, mode})).statusCode, 404);
+  }
+  console.log('PASS:', count, 'localized random pages, topic links, canonical URLs, hreflang and invalid requests');
+}
+run().catch(error => {console.error(error);process.exitCode = 1;});

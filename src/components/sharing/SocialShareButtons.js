@@ -1,3 +1,4 @@
+import { countAction } from '../../utils/gameMetrics';
 import React,{useEffect,useState} from 'react';
 import {shareLinks,copyShareUrl} from './shareLinks';
 import copy from './copy.json';
@@ -8,6 +9,7 @@ export default function SocialShareButtons({title,url,lang='en',children}){
  let links;try{links=shareLinks(title,url);}catch{return null;}
  async function shareInstagram(){
   if(sharingInstagram)return;
+  countAction('share_instagram');
   setSharingInstagram(true);setStatus(t.instagramHelp);
   try{
    if(typeof navigator.share==='function'){
@@ -18,10 +20,13 @@ export default function SocialShareButtons({title,url,lang='en',children}){
   }finally{setSharingInstagram(false);}
  }
  return <div className="opg-social-share" role="group" aria-label={t.share} dir={lang==='ar'?'rtl':'ltr'}>
-  <a className="opg-share-x" href={links.x} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · X'}>𝕏 X</a>
-  <a href={links.threads} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · Threads'}>＠ Threads</a>
+  <a className="opg-share-x" href={links.x} onClick={() => countAction('share_x')} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · X'}>𝕏 X</a>
+  <a href={links.threads} onClick={() => countAction('share_threads')} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · Threads'}>＠ Threads</a>
   <button type="button" className="opg-share-instagram" disabled={sharingInstagram} onClick={shareInstagram} title={t.instagramHelp}>◎ Instagram</button>
-  <button type="button" onClick={async()=>setStatus(await copyShareUrl(url)?t.copied:t.failed)}>{t.copy}</button>
+  <button type="button" onClick={async () => {
+    countAction('share_copy');
+    setStatus(await copyShareUrl(url) ? t.copied : t.failed);
+  }}>{t.copy}</button>
   {children}
   {status&&<span className="opg-share-status" role="status">{status}</span>}
  </div>;

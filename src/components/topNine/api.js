@@ -33,7 +33,7 @@ export async function loadTemplatePage(id){
   supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
   supabase.from('top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
  ]);
- if(settings.error||intro.error)throw settings.error||intro.error;
+ if(settings.error)throw settings.error;
  if(!Array.isArray(raw.data)||!raw.data.some(hasCandidateMedia))throw new Error('NOT_FOUND');
  return {...raw,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
 }

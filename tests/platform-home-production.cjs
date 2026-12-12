@@ -5,7 +5,15 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
  const dom=new JSDOM(html,{url:'https://www.onepickgame.com/'+(lang==='ko'?'':lang)+(legacy?'?search=football&focus=search':''),runScripts:'dangerously',resources:new Local(),pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
  w.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:()=>{commits++},onCommitFiberUnmount:()=>{}};
  Object.defineProperty(w,'crypto',{value:require('crypto').webcrypto});w.innerWidth=1900;w.fetch=async(input,init)=>{const u=new URL(String(input),'https://www.onepickgame.com');calls.push({path:u.pathname,query:u.searchParams,body:init?.body});let value=[];
-  if(u.pathname==='/api/platform-home')value=await home.load(fixture.client(),u.searchParams.get('lang'));
+  if(u.pathname==='/api/home-search'){
+    const label = home.COPY[lang].titles[0];
+    const offset = Number(u.searchParams.get('offset') || 0);
+    const rows = Array.from({length: offset ? 1 : 5},(_,i)=>({
+      label:label+' '+(offset+i+1),href:'/'+lang+'/select-round/'+(offset+i+1)
+    }));
+    value={groups:u.searchParams.get('q')==='empty' ? [] : [{kind:'worldcup',label,href:home.hrefs(lang)[0],total:6,rows}],partial:false};
+  }
+  else if(u.pathname==='/api/platform-home')value=await home.load(fixture.client(),u.searchParams.get('lang'));
   else if(u.pathname.endsWith('/rpc/get_worldcup_home_rows'))value=fixture.listingRows(JSON.parse(init.body).p_requests);
   else if(u.pathname.endsWith('/rpc/get_worldcup_play_counts'))value=[{cup_id:fixture.id,play_count:99}];
   else if(u.pathname.endsWith('/worldcup_card_previews'))value=fixture.tables.worldcup_card_previews;
@@ -23,6 +31,31 @@ async function run(lang,legacy=false){const errors=[],calls=[],vc=new VirtualCon
    assert.deepEqual(sections.map(s=>s.className.split(' ').find(c=>c.startsWith('platform-section-'))),['platform-section-worldcup','platform-section-quiz','platform-section-tier','platform-section-nine','platform-section-random']);
    assert.equal(d.querySelectorAll('.platform-section-tier .tier-card-preview-label').length,4);
    assert.equal(d.querySelector('.platform-section-tier .platform-card>strong').textContent,fixture.cup.tier_preset_title_translations[lang] || fixture.tables.tier_lists[0].title);
+   const search = d.querySelector('form[role="search"].home-search');
+   const field = search.querySelector('input');
+   const searchText = require('../src/seo/homeSearchCopy.json')[lang];
+   const submit = term => {
+     Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(field,term);
+     field.dispatchEvent(new w.Event('input',{bubbles:true}));
+     search.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+   };
+   assert.equal(field.placeholder,searchText.placeholder);
+   assert.equal(search.querySelector('button').textContent,searchText.submit);
+   assert.equal(calls.filter(c=>c.path==='/api/home-search').length,0);
+   submit('축구 선수');
+   await wait(()=>d.querySelectorAll('.home-search-item').length===5);
+   assert.equal(new URL(w.location.href).searchParams.get('q'),'축구 선수');
+   assert.equal(d.querySelector('.home-search-group h3 a').getAttribute('href'),home.hrefs(lang)[0]);
+   assert(d.querySelector('.home-search-group h3 a').textContent.includes(home.COPY[lang].titles[0]));
+   d.querySelector('.home-search-group button').click();
+   await wait(()=>d.querySelectorAll('.home-search-item').length===6);
+   assert.equal(d.querySelectorAll('.home-search-item')[5].getAttribute('href'),'/'+lang+'/select-round/6');
+   submit('empty');
+   await wait(()=>d.querySelector('.home-search-results')?.textContent.includes(searchText.empty));
+   d.querySelector('.home-search-results header button').click();
+   await wait(()=>!d.querySelector('.home-search-results'));
+   assert.equal(field.value,'');
+   assert.equal(w.location.search,'');
    modeTargets=[...d.querySelectorAll('.platform-modes>a')].map(node=>node.getAttribute('href'));
    if(lang==='ko'){const track=d.querySelector('.platform-section-worldcup .platform-cards'),moves=[];Object.defineProperty(track,'clientWidth',{value:1000});track.scrollBy=options=>moves.push(options.left);const arrows=d.querySelectorAll('.platform-section-worldcup .platform-rail-arrow');assert(!arrows[1].disabled);arrows[1].click();arrows[0].click();assert.deepEqual(moves,[1000,-1000]);assert.equal(w.location.pathname,'/');assert.equal(track.querySelectorAll('.platform-card').length,8);}
    d.querySelector('.platform-section-worldcup h2 a').dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));

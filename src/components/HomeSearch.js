@@ -1,0 +1,131 @@
+import { countAction } from '../utils/gameMetrics';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import searchCopy from '../seo/homeSearchCopy.json';
+import homeCopy from '../seo/platformHomeCopy.json';
+import randomCopy from './randomPick/randomPickCopy.json';
+
+function Results({ lang, term, close }) {
+  const copy = searchCopy[lang];
+  const home = homeCopy[lang];
+  const [groups, setGroups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [partial, setPartial] = useState(false);
+  const [request, setRequest] = useState({});
+  const recorded = useRef(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({lang, q: term});
+    if (request.kind) {
+      params.set('kind', request.kind);
+      params.set('offset', request.offset);
+    }
+    setLoading(true);
+    setFailed(false);
+    fetch('/api/home-search?' + params, {signal: controller.signal})
+      .then(response => {
+        if (!response.ok) throw Error('SEARCH_FAILED');
+        return response.json();
+      })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data.groups)) throw Error('INVALID_RESULTS');
+        if (!request.kind) {
+          if (!recorded.current && !data.partial) {
+            recorded.current = true;
+            countAction(data.groups.length ? 'search_hit' : 'search_empty');
+          }
+          setGroups(data.groups);
+          setPartial(data.partial);
+          return;
+        }
+        const next = data.groups.find(group => group.kind === request.kind);
+        if (data.partial) throw Error('INCOMPLETE_PAGE');
+        setGroups(current => current.map(group => {
+          if (group.kind !== request.kind) return group;
+          const rows = new Map(group.rows.map(row => [row.href, row]));
+          for (const row of next?.rows || []) rows.set(row.href, row);
+          return {...group, total: next?.total || 0, rows: [...rows.values()], offset: request.offset + (next?.rows.length || 0)};
+        }));
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [lang, term, request]);
+
+  return <section className="home-search-results" aria-busy={loading}>
+    <header>
+      <h2>{copy.results} · <bdi>{term}</bdi></h2>
+      <button type="button" aria-label={copy.close} onClick={close}>×</button>
+    </header>
+    <div role="status">
+      {loading ? home.loading : failed || partial ? <>
+        {failed ? home.failed : copy.partial}{' '}
+        <button type="button" onClick={() => setRequest(failed ? {...request} : {})}>{home.retry}</button>
+      </> : !groups.length && copy.empty}
+    </div>
+    <div className="home-search-grid">
+      {groups.map(group => {
+        const offset = group.offset ?? group.rows.length;
+        return <div key={group.kind} className={'home-search-group home-search-' + group.kind}>
+          <h3><Link to={group.href} onClick={() => countAction('search_open')}>{group.label} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link></h3>
+          {group.rows.map(row => <Link key={row.href} to={row.href} className="home-search-item" onClick={() => countAction('search_open')}>
+            {row.template && <span>{copy.template}</span>}<bdi>{row.label}</bdi>
+          </Link>)}
+          {offset < group.total && <button type="button" disabled={loading}
+            onClick={() => setRequest({kind: group.kind, offset})}>
+            {randomCopy[lang].more} ({group.rows.length}/{group.total})
+          </button>}
+        </div>;
+      })}
+    </div>
+  </section>;
+}
+
+export default function HomeSearch({lang}) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const input = useRef(null);
+  const params = new URLSearchParams(location.search);
+  const term = (params.get('q') || '').slice(0, 100).trim();
+  const copy = searchCopy[lang];
+  const [draft, setDraft] = useState(term);
+  useEffect(() => setDraft(term), [term]);
+
+  function change(value) {
+    if (value) params.set('q', value);
+    else params.delete('q');
+    navigate({pathname: location.pathname, search: params.toString(), hash: location.hash}, {replace: Boolean(term)});
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    const value = input.current.value.trim();
+    if (value !== term) change(value);
+  }
+
+  function close() {
+    setDraft('');
+    input.current.focus();
+    change('');
+  }
+
+  return <>
+    <form className="home-search" role="search" onSubmit={submit}>
+      <input type="search" ref={input} name="q" value={draft} maxLength={100}
+        placeholder={copy.placeholder} aria-label={copy.placeholder} enterKeyHint="search"
+        onKeyDown={event => {
+          if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault();
+          if (event.key === 'Escape' && term && !event.nativeEvent.isComposing) close();
+        }}
+        onChange={event => {
+          setDraft(event.target.value);
+          if (!event.target.value && term) change('');
+        }}/>
+      <button type="submit">{copy.submit}</button>
+    </form>
+    {term && <Results key={term} lang={lang} term={term} close={close}/>}
+  </>;
+}

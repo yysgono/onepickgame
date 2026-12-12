@@ -826,3 +826,7 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
   line-height: 1.6;
 }
 .tn-template-direct + .tn-template-mode-help { margin-top: 10px; }
+
+.top-nine a.tn-more-button { width: fit-content; text-decoration: none; }
+.top-nine a.tn-more-button[aria-disabled="true"] { opacity: .6; cursor: wait; }
+.top-nine .tn-heading > a { display: inline-block; color: #6236ad; font-weight: 700; margin-bottom: 10px; }

@@ -1,14 +1,18 @@
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{JSDOM,ResourceLoader,VirtualConsole}=require('jsdom');
 const build=path.resolve(process.argv[2]||'../worldcup-round-progress-build'),lang=process.argv[3]||'en';
-const candidateCount=Number(process.argv[4])||16,selectedRound=candidateCount<8?candidateCount:8,total=selectedRound-1;
+const candidateCount=Number(process.argv[4])||16;
+const useDefault = process.argv[5] === 'recommended';
+const selectedRound = Math.min(candidateCount, useDefault ? 32 : 8);
+const total = selectedRound - 1;
 const id='a1111111-1111-4111-8111-111111111111',cup={id,title:'Test tournament',title_translations:{ko:'테스트 월드컵',en:'Test tournament'},data:Array.from({length:candidateCount},(_,i)=>({id:i+1,name:'Candidate '+i,image:'https://example.com/'+i+'.jpg'}))};
 const errors=[],vc=new VirtualConsole();vc.on('error',(...args)=>errors.push(args.map(String).join(' ')));vc.on('jsdomError',error=>{if(error.type!=='not implemented')errors.push(error.message)});
 class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathname;if(name.startsWith('/static/')){const file=path.join(build,name);if(fs.existsSync(file))return Promise.resolve(fs.readFileSync(file));}return null;}}
 (async()=>{
- const deletes=[];
+ const deletes=[], metrics=[];
  const dom=new JSDOM(fs.readFileSync(path.join(build,'index.html'),'utf8'),{url:`https://www.onepickgame.com/${lang}/select-round/${id}`,runScripts:'dangerously',resources:new LocalBuild(),pretendToBeVisual:true,virtualConsole:vc,beforeParse(window){
   Object.defineProperty(window,'crypto',{value:require('node:crypto').webcrypto,configurable:true});
   window.fetch=async(input,init)=>{const url=new URL(String(input),'https://www.onepickgame.com');if(init?.method==='DELETE')deletes.push(url.pathname);let data=[];
+   if(url.pathname.endsWith('/rpc/record_game_metric_v5'))metrics.push(JSON.parse(init.body));
    if(url.pathname.endsWith('/worldcups')&&url.searchParams.get('id')==='eq.'+id)data=cup;
    return new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
   };
@@ -25,11 +29,23 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
   const picker=document.querySelector('.worldcup-round-selection'),thumbnail=document.querySelector('.worldcup-selection-thumbnail');assert.equal(picker.previousElementSibling.tagName,'H1');assert.equal(thumbnail.previousElementSibling,picker);assert.equal(document.querySelectorAll('.opg-social-share').length,0);
   assert(document.querySelector('h1').compareDocumentPosition(document.querySelector('.worldcup-round-selection'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING,'Round picker follows the title');
   const heading=require('../src/seo/detailCopy.json')[lang][0];assert.equal(document.querySelector('nav[aria-label="'+heading+'"]'),null);
+  const options = [...picker.querySelectorAll('[role=radio]')];
+  const recommended = options[ candidateCount >= 32 ? 2 : options.length - 1 ];
+  assert.equal(recommended.getAttribute('aria-checked'),'true');
+  assert.equal(picker.querySelectorAll('small').length,1);
+  assert(recommended.querySelector('small'));
   if(candidateCount<8)assert.equal(document.querySelectorAll('[role=radio]').length,1);
-  document.querySelector('[role=radiogroup]').querySelectorAll('button')[0].click();
-  await wait(()=>document.querySelector('[role=radiogroup]').querySelectorAll('button')[0].getAttribute('aria-checked')==='true');
+  if (!useDefault) {
+    options[0].click();
+    await wait(() => options[0].getAttribute('aria-checked') === 'true');
+  }
   document.querySelector('.worldcup-round-start').click();
   await wait(()=>document.querySelector('[role=progressbar]'));
+  await wait(() => metrics.length > 0);
+  assert.equal(metrics.length, 1);
+  assert.equal(metrics[0].p_kind, 'worldcup');
+  assert.equal(metrics[0].p_round, selectedRound);
+  assert.equal(metrics[0].p_completed, false);
   assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuenow'),'0');assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));
   assert.equal(dom.window.sessionStorage.getItem('match-language-switch:'+id+':'+selectedRound),null);assert(!dom.window.sessionStorage.getItem('match-state:'+id+':'+selectedRound)?.includes('"old"'));
   await wait(()=>document.querySelector('img[alt^="Candidate"]'));

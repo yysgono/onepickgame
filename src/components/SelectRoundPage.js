@@ -1,3 +1,4 @@
+import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
@@ -146,8 +147,6 @@ export default function SelectRoundPage({
 
   cup,
 
-  maxRound,
-
   candidates,
 
   onSelect,
@@ -164,9 +163,7 @@ export default function SelectRoundPage({
 
   const { t, i18n } = useTranslation();
 
-  const [selectedRound, setSelectedRound] =
-
-    useState(maxRound);
+  const [chosenRound, setSelectedRound] = useState(null);
 
   const [winStats, setWinStats] =
 
@@ -457,37 +454,10 @@ useEffect(() => {
 
   const possibleRounds = useMemo(() => worldcupRounds(candidates.length), [candidates.length]);
 
-  // 선택 라운드 보정
-
-  useEffect(() => {
-
-    const fallback =
-
-      possibleRounds[
-
-        possibleRounds.length -
-
-          1
-
-      ] || 2;
-
-    setSelectedRound(
-
-      (prev) =>
-
-        possibleRounds.includes(
-
-          prev
-
-        )
-
-          ? prev
-
-          : fallback
-
-    );
-
-  }, [possibleRounds]);
+  const recommendedRound = possibleRounds.includes(32)
+    ? 32
+    : possibleRounds[possibleRounds.length - 1] || 2;
+  const selectedRound = possibleRounds.includes(chosenRound) ? chosenRound : recommendedRound;
 
   const hasBye =
 
@@ -646,6 +616,7 @@ textShadow: "none",
       : "";
 
   function handleShare() {
+    countAction('share_copy');
 
     if (
 
@@ -1261,7 +1232,7 @@ boxShadow:
 
               </h1>
 
-      <RoundSelection lang={normalizedLang} rounds={possibleRounds} selected={selectedRound} onChange={setSelectedRound} onStart={handleStart} roundLabel={round=>t('round_of',{count:round})} candidateCount={candidates.length} recommended={possibleRounds.includes(maxRound)?maxRound:possibleRounds[possibleRounds.length-1]}/>
+      <RoundSelection lang={normalizedLang} rounds={possibleRounds} selected={selectedRound} onChange={setSelectedRound} onStart={handleStart} roundLabel={round=>t('round_of',{count:round})} candidateCount={candidates.length} recommended={recommendedRound}/>
 
               {/* 대표 썸네일 */}
 

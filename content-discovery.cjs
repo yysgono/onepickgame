@@ -319,7 +319,26 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     }).finally(() => { entry.pending = null; });
     return entry.pending;
   }
-  return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap};
+  const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal) => {
+    const page = query => {
+      query = query.order('id', {ascending: true}).limit(limit);
+      return after ? query.gt('id', after) : query;
+    };
+    let rows;
+    if (kind === 'templates') {
+      const query = page(client.from('top_nine_category_cards').select(select));
+      const {data, error} = await query.abortSignal(signal);
+      if (error || !Array.isArray(data)) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
+      rows = data;
+    } else {
+      rows = await readRows(kind, select, page, signal);
+    }
+    return {
+      rows: rows.filter(isPublicRow),
+      next: rows.length === limit ? rows[rows.length - 1].id : null
+    };
+  }, cache);
+  return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];
@@ -414,6 +433,13 @@ async function optional(work) {
   try { return await work; } catch { return []; }
 }
 function install(app, discovery, origin) {
+  app.get('/api/home-search', async (req, res) => {
+    try {
+      await discovery.search(req, res);
+    } catch {
+      res.status(503).json({error: 'SEARCH_UNAVAILABLE'});
+    }
+  });
   async function serve(kind,res) {
     try {
       const xml = await discovery.sitemap(origin,kind);

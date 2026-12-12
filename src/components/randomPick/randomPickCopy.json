@@ -1,6 +1,6 @@
 {
   "ko": {
-    "intro": "이름을 입력하거나 월드컵 후보를 불러와 랜덤으로 뽑아보세요.",
+    "intro": "메뉴 추천부터 여행지 선택까지, 주제를 골라 바로 뽑아 보세요. 이름을 입력하거나 월드컵 후보를 불러와 룰렛, 사다리 타기, 팀 나누기도 즐길 수 있어요.",
     "choose": "어떻게 뽑을까요?",
     "import": "추천 후보들 불러오기",
     "search": "월드컵 검색",
@@ -121,7 +121,7 @@
     }
   },
   "en": {
-    "intro": "Enter names or import tournament candidates for a random draw.",
+    "intro": "Pick food or travel ideas, or add names and bracket entries to spin a wheel or make teams.",
     "choose": "How will you pick?",
     "import": "Import recommended candidates",
     "search": "Search World Cups",

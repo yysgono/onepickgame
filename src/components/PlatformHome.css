@@ -104,3 +104,120 @@
     padding: 8px 18px;
   }
 }
+
+.platform-home .home-search {
+  display: flex;
+  align-items: stretch;
+  max-width: 650px;
+  margin: 0 auto 16px;
+  border: 2px solid #8b70df;
+  border-radius: 13px;
+  background: white;
+  padding: 4px;
+}
+.platform-home .home-search:focus-within { box-shadow: 0 0 0 3px #dacffb; }
+.platform-home .home-search input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  padding: 0 12px;
+  color: #25203a;
+  background: white;
+  font-size: 16px;
+  border: 0;
+  border-radius: 9px;
+  outline: none;
+}
+.platform-home .home-search button {
+  padding: 0 22px;
+  min-height: 44px;
+  max-width: 45%;
+  border: 0;
+  border-radius: 9px;
+  background: #6141bf;
+  color: white;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.platform-home .home-search button:hover { background: #4e329f; }
+.home-search-results {
+  max-width: 1200px;
+  margin: 0 auto 18px;
+  padding: 12px 16px 18px;
+  border: 1px solid #ded4f5;
+  background: white;
+  border-radius: 14px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.home-search-results > header { display: flex; align-items: center; justify-content: space-between; }
+.home-search-results h2 { margin: 0; font-size: 18px; }
+.home-search-results button {
+  min-height: 40px;
+  min-width: 40px;
+  border: 0;
+  background: transparent;
+  color: #5032a5;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.home-search-results > header button { font-size: 24px; }
+.home-search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px 22px;
+}
+.home-search-group { min-width: 0; }
+.home-search-group h3 { margin: 8px 0 0; font-size: 16px; }
+.home-search-group h3 a { display: block; color: #5936a6; padding-block: 10px; }
+.home-search-group .home-search-item {
+  display: block;
+  padding-block: 11px;
+  border-top: 1px solid #eeeaf6;
+  font-size: 15px;
+  line-height: 1.5;
+  text-decoration: none;
+  color: #25203a;
+}
+.home-search-item span {
+  display: inline-block;
+  margin-inline-end: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #efe9ff;
+  color: #5630a0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.home-search-item:hover bdi, .home-search-results button:hover { text-decoration: underline; }
+@media (max-width: 540px) {
+  .platform-home .home-search input { padding: 0 7px; }
+  .platform-home .home-search button { padding: 0 12px; font-size: 15px; }
+  .home-search-results { padding: 6px 12px 12px; }
+}
+
+.platform-templates {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  margin: 0 auto 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  color: #5839a3;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.platform-templates a {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border: 1px solid #dcd2f3;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+.platform-templates a:hover { text-decoration: underline; }

@@ -26,7 +26,9 @@ const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v}
   const groups=await discovery.load(client,cup,kind,'en');assert.equal(groups.source.href,'/en/select-round/'+id);assert.equal(groups.works[0].href,'/en/'+(kind==='nine'?'mytop9':'tier-list')+'/'+work);assert.equal(groups.templates.length,1);assert.equal(groups.templates[0].image,'https://example.com/custom.jpg');assert(groups.source.images.length);assert(kind==='nine'?groups.works[0].slots.length===9:!!groups.works[0].image);assert(groups.templates[0].href.endsWith('/'+related));
   for(const lang of Object.keys(discovery.COPY)){
    const html=templateRoute.renderTemplateHtml(shell,'https://www.onepickgame.com',lang,cup,kind,groups),dom=new JSDOM(html),d=dom.window.document;
-   assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('meta[name=robots]').content,'index,follow');assert(d.querySelector('.template-discovery a[href*="select-round"]'));assert(d.querySelector('.template-discovery a[href$="'+work+'"]'));assert.equal(d.querySelectorAll('script:not([type="application/json"])').length,0);assert.equal(JSON.parse(d.getElementById('template-discovery-data').textContent).id,id);dom.window.close();
+   assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('meta[name=robots]').content,'index,follow');assert(d.querySelector('.template-discovery a[href*="select-round"]'));assert(d.querySelector('.template-discovery a[href$="'+work+'"]'));assert.equal(d.querySelectorAll('script:not([type="application/json"]):not([type="application/ld+json"])').length,0);
+   assert.equal(d.querySelectorAll('script[type="application/ld+json"]').length,kind==='nine'?1:0);
+   assert.equal(JSON.parse(d.getElementById('template-discovery-data').textContent).id,id);dom.window.close();
   }
  }
  assert(calls.every(q=>!q.fields.includes('candidates'))); // link queries never load private edit fields or candidate pools.

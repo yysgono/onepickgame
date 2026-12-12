@@ -4,17 +4,20 @@ const dom=new JSDOM('<div id="root"></div>',{url:'https://www.onepickgame.com/ko
 Object.defineProperty(global,'navigator',{value:dom.window.navigator,configurable:true});Object.defineProperty(global,'crypto',{value:require('node:crypto').webcrypto,configurable:true});
 const React=require('react'),{act}=React,{createRoot}=require('react-dom/client'),{Simulate}=require('react-dom/test-utils');
 const links=load('src/components/sharing/shareLinks.js'),copy=require('../src/components/sharing/copy.json');
-const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'./shareLinks':links,'./copy.json':copy,'./socialShare.css':{}}).default;
+const actions=[];
+const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'./shareLinks':links,'./copy.json':copy,'./socialShare.css':{},'../../utils/gameMetrics':{countAction:kind=>actions.push(kind)}}).default;
 (async()=>{
  const root=createRoot(document.getElementById('root')),title='최애 & My Top 9 / 🌟',url='https://www.onepickgame.com/ko/mytop9/a?x=1&y=2';let copied;
  navigator.clipboard={writeText:async text=>{copied=text;}};
  for(const lang of Object.keys(require('../src/components/topNine/copy.json'))){
   await act(async()=>root.render(React.createElement(Social,{title,url,lang})));
   const [x,threads]=document.querySelectorAll('.opg-social-share a');
+  await act(async()=>{Simulate.click(x);Simulate.click(threads);});
+  assert.deepEqual(actions.slice(-2),['share_x','share_threads']);
   assert.equal(new URL(x.href).searchParams.get('text'),title);assert.equal(new URL(x.href).searchParams.get('url'),url);
   assert.equal(new URL(threads.href).searchParams.get('text'),title+'\n'+url);assert.equal(x.target,'_blank');assert(x.rel.includes('noopener'));
   assert.equal(document.querySelector('.opg-share-kakao'),null,'Do not show a broken Kakao button without a key');
-  await act(async()=>Simulate.click(document.querySelector('.opg-social-share>button:not(.opg-share-instagram)')));assert.equal(copied,url);assert.equal(document.querySelector('[role=status]').textContent,copy[lang].copied);
+  await act(async()=>Simulate.click(document.querySelector('.opg-social-share>button:not(.opg-share-instagram)')));assert.equal(actions.at(-1),'share_copy');assert.equal(copied,url);assert.equal(document.querySelector('[role=status]').textContent,copy[lang].copied);
  }
  navigator.clipboard.writeText=async()=>{throw Error('denied');};document.execCommand=()=>true;assert.equal(await links.copyShareUrl(url),true);assert.equal(document.querySelector('textarea'),null);
  document.execCommand=()=>false;assert.equal(await links.copyShareUrl(url),false);assert.throws(()=>links.shareLinks(title,'javascript:alert(1)'));
@@ -30,7 +33,7 @@ const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'.
  // to Instagram. Cancellation never copies or reports a successful post.
  await act(async()=>root.render(React.createElement(Social,{title,url,lang:'ko'})));
  let payload; navigator.share=async value=>{payload=value;};
- await act(async()=>Simulate.click(document.querySelector('.opg-share-instagram')));assert.deepEqual(payload,{title,text:title,url});assert.equal(document.querySelector('[role=status]').textContent,copy.ko.instagramHelp);
+ await act(async()=>Simulate.click(document.querySelector('.opg-share-instagram')));assert.equal(actions.at(-1),'share_instagram');assert.deepEqual(payload,{title,text:title,url});assert.equal(document.querySelector('[role=status]').textContent,copy.ko.instagramHelp);
  navigator.share=async()=>{throw Object.assign(Error('cancelled'),{name:'AbortError'});};copied='untouched';
  await act(async()=>Simulate.click(document.querySelector('.opg-share-instagram')));assert.equal(document.querySelector('[role=status]'),null);assert.equal(copied,'untouched');
  delete navigator.share;navigator.clipboard.writeText=async text=>{copied=text;};
@@ -42,7 +45,9 @@ const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'.
   const q={orders:[],select(){return q},eq(){return q},order(key,options){q.orders.push([key,options]);return q},range(start,end){queries.push({orders:q.orders,start,end});const rows=[...data].sort((a,b)=>{for(const [key,options]of q.orders){const direction=options?.ascending===false?-1:1;if(a[key]!==b[key])return(a[key]<b[key]?-1:1)*direction;}return 0;});return Promise.resolve({data:rows.slice(start,end+1)});}};return q;
  }};
  const noop=()=>null;
- const Gallery=load('src/components/topNine/PublicBoards.js',{'./gallerySortCopy.json':require('../src/components/topNine/gallerySortCopy.json'),'./collageLayout.js':{layouts:Array(9).fill({style:{}}),boundaryPath:''},'./guestEditSession':{},'./guestOwnership':{ownsGuestBoard:()=>false},'./categoryLabels.json':{en:{all:'All'}},'./localizedTitle':{localizedBoardTitle:row=>row.title,loadBoardTitleSources:async()=>[]},'react-router-dom':{Link:p=>React.createElement('a',{href:p.to,className:p.className},p.children)},'react-dom':require('react-dom'),'./publicTitle':{},'./memberImages':{},'./copy.json':require('../src/components/topNine/copy.json'),'./guestProof':{},react:React,'../../utils/supabaseClient':{supabase:db},'./core':{makeShareHash:slots=>slots,readShared:slots=>({slots}),isShareable:()=>true},'./media':{isVideo:()=>false},'../../badwords-multilang':{hasBadword:()=>false}}).default;
+ const Gallery=load('src/components/topNine/PublicBoards.js',{'./CategoryNav':noop, './categoryGroups':require('../src/components/topNine/categoryGroups'),
+ './searchCategoryBoards':{}, './searchCopy.json':require('../src/components/topNine/searchCopy.json'),
+ '../../utils/guestContentUpload':{},'./collageLayout.js':{layouts:Array(9).fill({style:{}}),boundaryPath:''},'./guestEditSession':{},'./guestOwnership':{ownsGuestBoard:()=>false},'./categoryLabels.json':{en:{all:'All'}},'./localizedTitle':{localizedBoardTitle:row=>row.title,loadBoardTitleSources:async()=>[]},'react-router-dom':{Link:p=>React.createElement('a',{href:p.to,className:p.className},p.children)},'react-dom':require('react-dom'),'./publicTitle':{},'./memberImages':{},'./copy.json':require('../src/components/topNine/copy.json'),'./guestProof':{},react:React,'../../utils/supabaseClient':{supabase:db},'./core':{makeShareHash:slots=>slots,readShared:slots=>({slots}),isShareable:()=>true},'./media':{isVideo:()=>false},'../../badwords-multilang':{hasBadword:()=>false}}).default;
  await act(async()=>root.render(React.createElement(Gallery,{lang:'en'})));assert.equal(document.querySelector('.tn-public-card-link strong').textContent,'Board 0');assert.equal(document.querySelectorAll('.tn-public-card-link').length,12);
  await act(async()=>Simulate.click(document.querySelector('.tn-gallery-more')));assert.equal(document.querySelectorAll('.tn-public-card-link').length,15);
  await act(async()=>Simulate.click(document.querySelector('.tn-sort-filters button')));assert.equal(document.querySelector('.tn-public-card-link strong').textContent,'Board 14');assert.equal(document.querySelectorAll('.tn-public-card-link').length,12);assert.equal(queries.at(-1).start,0);assert.deepEqual(queries.at(-1).orders[0],['view_count',{ascending:false,nullsFirst:false}]);

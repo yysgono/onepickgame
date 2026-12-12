@@ -3,7 +3,7 @@ const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
-const {templatePageTitle,templatePageIntro,templateChoiceGuide}=require('./src/components/topNine/templateIntro.cjs');
+const {templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {candidateMedia,hasCandidateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,18 +14,30 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const route=kind==='tier'?'tier-list/create':'mytop9/templates';
  const title=templatePageTitle(cup,lang,kind),description=templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
  const clean=cleanTemplateShell(shell,lang);
+ const searchTitle=kind==='nine'?templateSearchTitle(cup,lang):title;
+ const image=kind==='nine'?new URL(templateImage(cup,lang), origin).href:'';
+ const preview=image ? '<meta data-rh="true" property="og:image" content="'+escape(image)+'">'+
+   '<meta data-rh="true" property="og:type" content="website">'+
+   '<meta data-rh="true" name="twitter:card" content="summary_large_image">'+
+   '<meta data-rh="true" name="twitter:image" content="'+escape(image)+'">' : '';
+ const parent=kind==='nine'?'<a href="'+escape(origin+'/'+lang+'/mytop9')+'">'+escape(COPY[lang].title)+'</a>'+
+    '<script type="application/ld+json">'+breadcrumbJson(origin,cup,lang)+'</script>':'';
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
  const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
- const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(title+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
+ const head=preview+'<title data-rh="true">'+escape(siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
  const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:candidateName(c,lang),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
- const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
+ const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+
+  (kind==='tier'?'<a href="'+origin+'/'+lang+'/tier-list">'+escape(title)+'</a>':'')+'</article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
  const bootstrap=kind==='nine'?'<script id="top-nine-template-data" type="application/json">'+JSON.stringify(cup).replace(/</g,'\\u003c')+'</script>':'';
  const withoutLoading=clean.replace(/<div\b[^>]*class=["']loading-screen["'][^>]*>\s*Loading\.\.\.\s*<\/div>/gi,'');
- return withoutLoading.replace('</head>',()=>head+bootstrap+linksBootstrap+'</head>').replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i,root=>root+body);
+ // Keep the title, summary and links ahead of large candidate arrays in the document.
+ return withoutLoading.replace('</head>', () => head + '</head>')
+   .replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i, root => root + body)
+   .replace('</body>', () => bootstrap + linksBootstrap + '</body>');
 }
 module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'');
@@ -41,7 +53,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
    isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
    supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
   ]);
-  if(cup.error||settings.error||(!isTier&&intro.error))throw Error('LOAD_FAILED');
+  if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
   if(isTier&&(!cup.data.is_tier_preset||req.query?.edit||req.query?.clone)){
    const shell=cleanTemplateShell(await loadSeoTemplate(origin),lang);

@@ -15,7 +15,9 @@ import layout from './topNine/collageLayout';
 import ToolArt from './randomPick/ToolArt';
 import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
+import HomeSearch from './HomeSearch';
 import ContentLanguageSelect from './ContentLanguageSelect';
+import nineCopy from './topNine/copy.json';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
 const icons=home.MODES.map(mode=>mode.icon);
@@ -35,6 +37,13 @@ function Card({row,group,index,copy,lang}){
   return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href}>{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {meta.updated} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href}>{copy.start}</Link></article>;
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href}>{content}</Link>;
+}
+function FeaturedTemplates({group, lang}) {
+ const templates = home.featuredTemplates(group);
+ if (!templates.length) return null;
+ return <nav className="platform-templates"><strong>{nineCopy[lang].templates}</strong>
+  {templates.map(row => <Link key={row.href} to={row.href}>{row.label}</Link>)}
+ </nav>;
 }
 function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
  const track=useRef(null),hasMore=Boolean(group.hasMore),busy=paging||current?.loading;
@@ -134,11 +143,14 @@ export default function PlatformHome({language}){
  const current=state.lang===lang?state:null,groups=current?.data?.groups||home.empty(lang).groups;
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <Seo lang={lang} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
-  <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p><nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
+  <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p>
+   <HomeSearch key={lang} lang={lang}/>
+   <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>
   {groups.map((group,index)=><section key={group.kind} className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
    <p className="platform-section-intro">{copy.descriptionLines[index].map((line,i)=><span key={i}>{line}{i<copy.descriptionLines[index].length-1?' ':''}</span>)}</p>
+   {group.kind==='nine'&&<FeaturedTemplates group={group} lang={lang}/>}
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
   </section>)}

@@ -1,3 +1,4 @@
+import { startMetric, finishMetric } from '../utils/gameMetrics';
 import MatchProgress from './worldcup/MatchProgress';
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import GameBrandLabel from "./GameBrandLabel";
@@ -2114,6 +2115,7 @@ useEffect(() => {
 
     });
 
+  const gameMetric = useRef(null);
   const matchStateKey =
     cup?.id
       ? `match-state:${cup.id}:${selectedCount || "all"}`
@@ -2182,6 +2184,7 @@ useEffect(() => {
               Number(selectedCount) &&
             Array.isArray(savedState.bracket)
           ) {
+            gameMetric.current = savedState.gameMetric || null;
             setBracket(savedState.bracket || []);
             setPendingWinners(savedState.pendingWinners || []);
             setIdx(Number(savedState.idx) || 0);
@@ -2480,6 +2483,7 @@ useEffect(() => {
 
 
 
+        gameMetric.current = startMetric('worldcup', cup.id, selectedCount);
         setBracket(matches);
 
         setPendingWinners(
@@ -2636,6 +2640,7 @@ useEffect(() => {
         matchStateKey,
         JSON.stringify({
           cupId: cup.id,
+          gameMetric: gameMetric.current,
           selectedCount,
           bracket,
           idx,
@@ -3166,6 +3171,7 @@ useEffect(() => {
 
 
 
+      finishMetric(gameMetric.current);
       // Fetch statistics after both result writes have completed.
       invalidateStatsCache(cup.id);
 

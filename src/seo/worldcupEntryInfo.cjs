@@ -10,9 +10,10 @@ function renderWorldcupCreationLinks(cup,language,origin){
  const lang=VIEW[language]?language:'en';
  const base=String(origin).replace(/\/$/,'')+'/'+lang;
  const id=encodeURIComponent(cup.id);
+ const topic=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
  const links=[
   [base+'/tier-list/create/'+id+'?from=source-candidates',TIER[lang]||TIER.en],
-  [base+'/mytop9/templates/'+id,NINE[lang]||NINE.en],
+  [base+'/mytop9/templates/'+id,[topic, NINE[lang]||NINE.en].filter(Boolean).join(' · ')],
  ];
  return '<section class="worldcup-creation-links">'+links.map(([href,label])=>'<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join('')+'</section>';
 }
