@@ -92,10 +92,23 @@ function BoardVideo({video,closeLabel,onClose}) {
  </dialog>,document.body);
 }
 function DesignOptions({lang,design,disabled,onChange}) {
- const ko=lang==='ko';
- return <div className="tn-design-options" role="group" aria-label={ko?'구절판 디자인':'Board design'}>
-  <button type="button" className="tn-design-classic" aria-pressed={design==='classic'} disabled={disabled} onClick={()=>onChange('classic')}>{ko?'기본형':'Classic'}</button>
-  <button type="button" className="tn-design-cards" aria-pressed={design==='cards'} disabled={disabled} onClick={()=>onChange('cards')}>{ko?'카드형':'Cards'}</button>
+ const t=copy[lang];
+ const options=[
+  {id:'classic',label:t.classicDesign,detail:t.classicDetail},
+  {id:'cards',label:t.cardsDesign,detail:t.cardsDetail}
+ ];
+ return <div className="tn-design-options" role="group" aria-label={t.designLabel}>
+  {options.map(({id,label,detail})=>(
+   <button key={id} type="button" className={'tn-design-'+id} aria-label={label} aria-pressed={design===id}
+     disabled={disabled} onClick={()=>onChange(id)}>
+    <span className="tn-design-sample" aria-hidden="true">
+     {collageLayout.layouts.map((cell,i)=>(
+      <span key={i} style={id==='classic'?cell.style:undefined}/>
+     ))}
+    </span>
+    <span className="tn-design-label">{label}<small>{detail}</small></span>
+   </button>
+  ))}
  </div>;
 }
 function YoutubeCandidateForm({lang,disabled,onAdd}) {
@@ -556,10 +569,12 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {showEditor?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
  {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}
  <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label>{cardDesign&&<label className="tn-toggle"><input type="checkbox" checked={showRanks} disabled={busy} onChange={e=>setShowRanks(e.target.checked)}/>{t.showRanks}</label>}</div>
- <div className="tn-caption-help">
-  <p>{lang==='ko'&&!cardDesign?'후보 이름을 누르면 수정할 수 있으며':t.editNameHelp}</p>
-  {!cardDesign&&<p>{t.moveNameHelp.trim()}</p>}
- </div>
+ <p className="tn-caption-help">
+  {cardDesign?<span>{t.editNameHelp}</span>:<>
+   <span className="tn-caption-full">{t.editAndMoveNameHelp}</span>
+   <span className="tn-caption-compact">{t.compactNameHelp}</span>
+  </>}
+ </p>
  </>:<p className="tn-credit">OnePickGame.com</p>}
  {showEditor&&<div className="tn-actions tn-sticky tn-board-complete"><strong aria-live="polite">{count} / 9</strong><PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} design={design} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/></div>}
  </section>

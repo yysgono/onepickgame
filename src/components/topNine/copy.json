@@ -54,9 +54,8 @@
     "memberAccess": "Sign in / Sign up",
     "finalNine": "Finish the game with 9 picks.",
     "doublePhoto": "On PC, click a candidate photo once to select or deselect it. On mobile, tap twice.",
-    "editNameHelp": "Click a displayed candidate name to edit it.",
+    "editNameHelp": "Tap a name to edit it.",
     "showRanks": "Show rankings",
-    "moveNameHelp": " Drag the handle to move it.",
     "moveCandidateName": "Move candidate name",
     "resetCandidates": "Reset candidates",
     "resetCandidatesConfirm": "Clear the candidate list? Photos already on the board will stay.",
@@ -82,7 +81,14 @@
     "editSetupRequired": "Password verification is not ready. Please contact the site administrator.",
     "copyLink": "Copy link",
     "linkCopied": "Link copied.",
-    "copyLinkFailed": "Select the link and copy it manually."
+    "copyLinkFailed": "Select the link and copy it manually.",
+    "designLabel": "Board design",
+    "classicDesign": "Classic",
+    "cardsDesign": "Cards",
+    "classicDetail": "Larger center photo",
+    "cardsDetail": "9 equal tiles",
+    "editAndMoveNameHelp": "Select a name to edit it or drag its handle to move it.",
+    "compactNameHelp": "Tap name to edit · Drag handle to move"
   },
   "ko": {
     "nav": "최애 구절판 취향표",
@@ -141,7 +147,6 @@
     "doublePhoto": "PC에서는 후보 사진을 한 번 클릭하면 선택·해제돼요. 모바일에서는 두 번 눌러주세요.",
     "editNameHelp": "후보 이름을 누르면 수정할 수 있습니다.",
     "showRanks": "순위 매기기",
-    "moveNameHelp": " 옆의 손잡이를 끌어서 위치도 바꿀 수 있습니다.",
     "moveCandidateName": "후보 이름 위치 변경",
     "resetCandidates": "후보 초기화",
     "resetCandidatesConfirm": "후보 목록을 비울까요? 왼쪽에 배치한 사진은 유지돼요.",
@@ -167,7 +172,14 @@
     "editSetupRequired": "비밀번호 확인 기능이 아직 준비되지 않았어요. 운영자에게 문의해 주세요.",
     "copyLink": "링크 복사",
     "linkCopied": "링크를 복사했어요.",
-    "copyLinkFailed": "링크를 선택해 직접 복사해 주세요."
+    "copyLinkFailed": "링크를 선택해 직접 복사해 주세요.",
+    "designLabel": "구절판 디자인",
+    "classicDesign": "기본형",
+    "cardsDesign": "카드형",
+    "classicDetail": "가운데 사진 강조",
+    "cardsDetail": "같은 크기로 9칸",
+    "editAndMoveNameHelp": "후보 이름을 누르면 수정할 수 있으며 옆의 손잡이를 끌어서 위치도 바꿀 수 있습니다.",
+    "compactNameHelp": "이름을 눌러 수정하고 손잡이를 끌어 옮기세요."
   },
   "ja": {
     "nav": "マイトップ9",
@@ -224,9 +236,8 @@
     "memberAccess": "ログイン / 登録",
     "finalNine": "最後に候補を9つ選んでください。",
     "doublePhoto": "PCでは候補の写真を1回クリックすると選択・解除できます。モバイルでは2回タップしてください。",
-    "editNameHelp": "表示された候補名を押すと編集できます。",
+    "editNameHelp": "名前を押して編集できます。",
     "showRanks": "順位を表示",
-    "moveNameHelp": "横のハンドルをドラッグすると位置も変更できます。",
     "moveCandidateName": "候補名を移動",
     "resetCandidates": "候補をリセット",
     "resetCandidatesConfirm": "候補一覧を空にしますか？配置済みの写真は残ります。",
@@ -252,7 +263,14 @@
     "editSetupRequired": "エラーが発生しました。再試行してください。",
     "copyLink": "リンクをコピー",
     "linkCopied": "リンクをコピーしました。",
-    "copyLinkFailed": "リンクを選択してコピーしてください。"
+    "copyLinkFailed": "リンクを選択してコピーしてください。",
+    "designLabel": "レイアウト",
+    "classicDesign": "基本形",
+    "cardsDesign": "カード型",
+    "classicDetail": "中央の写真を大きく",
+    "cardsDetail": "同じ大きさで9枚",
+    "editAndMoveNameHelp": "候補名を押して編集し、横のハンドルをドラッグして位置を変えられます。",
+    "compactNameHelp": "名前を押して編集・ハンドルで移動"
   },
   "zh": {
     "nav": "我的九宫格",
@@ -311,7 +329,6 @@
     "doublePhoto": "电脑上单击候选图片即可选择或取消选择。手机上请轻点两次。",
     "editNameHelp": "点击显示的候选名称即可修改。",
     "showRanks": "显示排名",
-    "moveNameHelp": "拖动旁边的手柄可调整位置。",
     "moveCandidateName": "移动候选名称",
     "resetCandidates": "清空候选项",
     "resetCandidatesConfirm": "清空候选列表？已放入格子的照片会保留。",
@@ -337,7 +354,14 @@
     "editSetupRequired": "发生错误，请重试。",
     "copyLink": "复制链接",
     "linkCopied": "链接已复制。",
-    "copyLinkFailed": "请选择链接并手动复制。"
+    "copyLinkFailed": "请选择链接并手动复制。",
+    "designLabel": "布局样式",
+    "classicDesign": "经典版",
+    "cardsDesign": "卡片版",
+    "classicDetail": "突出中心照片",
+    "cardsDetail": "九张等大卡片",
+    "editAndMoveNameHelp": "点击候选名称即可编辑，拖动旁边的手柄即可调整位置。",
+    "compactNameHelp": "点击名称编辑，拖动手柄移动位置。"
   },
   "es": {
     "nav": "Mis 9 favoritos",
@@ -396,7 +420,6 @@
     "doublePhoto": "En PC, haz un clic en una foto para seleccionarla o deseleccionarla. En móvil, toca dos veces.",
     "editNameHelp": "Haz clic en un nombre para editarlo.",
     "showRanks": "Mostrar puestos",
-    "moveNameHelp": " Arrastra el tirador para moverlo.",
     "moveCandidateName": "Mover el nombre del candidato",
     "resetCandidates": "Vaciar candidatos",
     "resetCandidatesConfirm": "¿Vaciar la lista? Las fotos colocadas se conservarán.",
@@ -422,7 +445,14 @@
     "editSetupRequired": "Ha ocurrido un error. Inténtalo de nuevo.",
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace copiado.",
-    "copyLinkFailed": "Selecciona el enlace y cópialo manualmente."
+    "copyLinkFailed": "Selecciona el enlace y cópialo manualmente.",
+    "designLabel": "Diseño del tablero",
+    "classicDesign": "Clásico",
+    "cardsDesign": "Tarjetas",
+    "classicDetail": "Centro ampliado",
+    "cardsDetail": "9 casillas iguales",
+    "editAndMoveNameHelp": "Pulsa un nombre para editarlo o arrastra el tirador para moverlo.",
+    "compactNameHelp": "Pulsa para editar · Arrastra para mover"
   },
   "fr": {
     "nav": "Mes 9 favoris",
@@ -479,9 +509,8 @@
     "memberAccess": "Connexion / Inscription",
     "finalNine": "Choisissez 9 finalistes pour terminer.",
     "doublePhoto": "Sur PC, cliquez une fois sur une photo pour la sélectionner ou la désélectionner. Sur mobile, touchez deux fois.",
-    "editNameHelp": "Cliquez sur un nom affiché pour le modifier.",
+    "editNameHelp": "Touchez un nom pour le modifier.",
     "showRanks": "Afficher les rangs",
-    "moveNameHelp": " Faites glisser la poignée pour le déplacer.",
     "moveCandidateName": "Déplacer le nom du candidat",
     "resetCandidates": "Vider les candidats",
     "resetCandidatesConfirm": "Vider la liste ? Les photos placées seront conservées.",
@@ -507,7 +536,14 @@
     "editSetupRequired": "Une erreur est survenue. Réessayez.",
     "copyLink": "Copier le lien",
     "linkCopied": "Lien copié.",
-    "copyLinkFailed": "Sélectionnez le lien et copiez-le manuellement."
+    "copyLinkFailed": "Sélectionnez le lien et copiez-le manuellement.",
+    "designLabel": "Disposition",
+    "classicDesign": "Classique",
+    "cardsDesign": "Cartes",
+    "classicDetail": "Centre agrandi",
+    "cardsDetail": "9 cases égales",
+    "editAndMoveNameHelp": "Touchez le nom pour le modifier ou glissez la poignée pour le déplacer.",
+    "compactNameHelp": "Touchez pour éditer, glissez pour déplacer"
   },
   "it": {
     "nav": "I miei 9 preferiti",
@@ -566,7 +602,6 @@
     "doublePhoto": "Su PC, fai un clic sulla foto per selezionarla o deselezionarla. Su mobile, tocca due volte.",
     "editNameHelp": "Clicca su un nome per modificarlo.",
     "showRanks": "Mostra le posizioni",
-    "moveNameHelp": " Trascina la maniglia per spostarlo.",
     "moveCandidateName": "Sposta il nome del candidato",
     "resetCandidates": "Svuota candidati",
     "resetCandidatesConfirm": "Svuotare la lista? Le foto già posizionate resteranno.",
@@ -592,7 +627,14 @@
     "editSetupRequired": "Si è verificato un errore. Riprova.",
     "copyLink": "Copia link",
     "linkCopied": "Link copiato.",
-    "copyLinkFailed": "Seleziona il link e copialo manualmente."
+    "copyLinkFailed": "Seleziona il link e copialo manualmente.",
+    "designLabel": "Disposizione",
+    "classicDesign": "Classico",
+    "cardsDesign": "Schede",
+    "classicDetail": "Centro in risalto",
+    "cardsDetail": "9 riquadri uguali",
+    "editAndMoveNameHelp": "Tocca un nome per modificarlo o trascina la maniglia per spostarlo.",
+    "compactNameHelp": "Tocca per editare, trascina per spostare"
   },
   "pl": {
     "nav": "Moje top 9",
@@ -649,9 +691,8 @@
     "memberAccess": "Logowanie / Rejestracja",
     "finalNine": "Aby zakończyć grę, wybierz 9 finalistów.",
     "doublePhoto": "Na komputerze kliknij zdjęcie raz, aby je zaznaczyć lub odznaczyć. Na telefonie stuknij dwa razy.",
-    "editNameHelp": "Kliknij wyświetloną nazwę, aby ją edytować.",
+    "editNameHelp": "Dotknij nazwy, aby ją edytować.",
     "showRanks": "Pokaż miejsca",
-    "moveNameHelp": " Przeciągnij uchwyt, aby zmienić jej położenie.",
     "moveCandidateName": "Przenieś nazwę kandydata",
     "resetCandidates": "Wyczyść kandydatów",
     "resetCandidatesConfirm": "Wyczyścić listę? Umieszczone zdjęcia pozostaną.",
@@ -677,7 +718,14 @@
     "editSetupRequired": "Wystąpił błąd. Spróbuj ponownie.",
     "copyLink": "Kopiuj link",
     "linkCopied": "Link skopiowany.",
-    "copyLinkFailed": "Zaznacz link i skopiuj go ręcznie."
+    "copyLinkFailed": "Zaznacz link i skopiuj go ręcznie.",
+    "designLabel": "Układ planszy",
+    "classicDesign": "Klasyczny",
+    "cardsDesign": "Karty",
+    "classicDetail": "Większy środek",
+    "cardsDetail": "9 równych pól",
+    "editAndMoveNameHelp": "Naciśnij nazwę, aby ją edytować, lub przeciągnij uchwyt, aby ją przesunąć.",
+    "compactNameHelp": "Dotknij, by edytować · Przesuń uchwyt"
   },
   "nl": {
     "nav": "Mijn top 9",
@@ -736,7 +784,6 @@
     "doublePhoto": "Klik op de computer eenmaal op een foto om deze te selecteren of deselecteren. Tik op mobiel tweemaal.",
     "editNameHelp": "Klik op een naam om deze te bewerken.",
     "showRanks": "Toon rangnummers",
-    "moveNameHelp": " Sleep de greep om de naam te verplaatsen.",
     "moveCandidateName": "Naam van kandidaat verplaatsen",
     "resetCandidates": "Kandidaten wissen",
     "resetCandidatesConfirm": "Lijst wissen? Geplaatste foto’s blijven staan.",
@@ -762,7 +809,14 @@
     "editSetupRequired": "Er is iets misgegaan. Probeer het opnieuw.",
     "copyLink": "Link kopiëren",
     "linkCopied": "Link gekopieerd.",
-    "copyLinkFailed": "Selecteer de link en kopieer deze handmatig."
+    "copyLinkFailed": "Selecteer de link en kopieer deze handmatig.",
+    "designLabel": "Indeling",
+    "classicDesign": "Klassiek",
+    "cardsDesign": "Kaarten",
+    "classicDetail": "Groter middenvak",
+    "cardsDetail": "9 gelijke vakken",
+    "editAndMoveNameHelp": "Tik op een naam om die te bewerken of sleep de naam met de greep.",
+    "compactNameHelp": "Tik om te wijzigen · Sleep de greep"
   },
   "cs": {
     "nav": "Mých top 9",
@@ -819,9 +873,8 @@
     "memberAccess": "Přihlášení / Registrace",
     "finalNine": "Na závěr vyberte 9 favoritů.",
     "doublePhoto": "Na počítači fotku vyberete nebo zrušíte jedním kliknutím. Na mobilu klepněte dvakrát.",
-    "editNameHelp": "Kliknutím na zobrazené jméno ho upravíte.",
+    "editNameHelp": "Klepnutím na jméno ho upravíte.",
     "showRanks": "Zobrazit pořadí",
-    "moveNameHelp": " Přetažením úchytu změníte jeho polohu.",
     "moveCandidateName": "Přesunout jméno kandidáta",
     "resetCandidates": "Vymazat kandidáty",
     "resetCandidatesConfirm": "Vymazat seznam? Umístěné fotky zůstanou.",
@@ -847,7 +900,14 @@
     "editSetupRequired": "Došlo k chybě. Zkuste to znovu.",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován.",
-    "copyLinkFailed": "Vyberte odkaz a zkopírujte ho ručně."
+    "copyLinkFailed": "Vyberte odkaz a zkopírujte ho ručně.",
+    "designLabel": "Rozložení",
+    "classicDesign": "Klasika",
+    "cardsDesign": "Karty",
+    "classicDetail": "Větší střed",
+    "cardsDetail": "9 stejných polí",
+    "editAndMoveNameHelp": "Klepnutím na jméno ho upravíte a přetažením úchytu ho přesunete.",
+    "compactNameHelp": "Klepnutím upravíte, tažením přesunete."
   },
   "de": {
     "nav": "Meine Top 9",
@@ -904,9 +964,8 @@
     "memberAccess": "Anmelden / Registrieren",
     "finalNine": "Wähle zum Abschluss 9 Favoriten aus.",
     "doublePhoto": "Am PC klickst du einmal auf ein Foto, um es auszuwählen oder abzuwählen. Auf dem Handy tippst du zweimal.",
-    "editNameHelp": "Klicke auf einen angezeigten Namen, um ihn zu bearbeiten.",
+    "editNameHelp": "Zum Bearbeiten den Namen antippen.",
     "showRanks": "Platzierungen anzeigen",
-    "moveNameHelp": " Ziehe am Griff, um den Namen zu verschieben.",
     "moveCandidateName": "Kandidatennamen verschieben",
     "resetCandidates": "Kandidaten leeren",
     "resetCandidatesConfirm": "Liste leeren? Platzierte Fotos bleiben erhalten.",
@@ -932,7 +991,14 @@
     "editSetupRequired": "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert.",
-    "copyLinkFailed": "Wähle den Link aus und kopiere ihn manuell."
+    "copyLinkFailed": "Wähle den Link aus und kopiere ihn manuell.",
+    "designLabel": "Anordnung",
+    "classicDesign": "Klassisch",
+    "cardsDesign": "Karten",
+    "classicDetail": "Großes Mittelbild",
+    "cardsDetail": "9 gleiche Felder",
+    "editAndMoveNameHelp": "Zum Bearbeiten auf den Namen tippen, zum Verschieben am Griff ziehen.",
+    "compactNameHelp": "Namen antippen · Am Griff ziehen"
   },
   "pt": {
     "nav": "Meus 9 favoritos",
@@ -991,7 +1057,6 @@
     "doublePhoto": "No PC, clique uma vez na foto para selecionar ou desmarcar. No celular, toque duas vezes.",
     "editNameHelp": "Clique em um nome para editá-lo.",
     "showRanks": "Mostrar posições",
-    "moveNameHelp": " Arraste a alça para mudar a posição do nome.",
     "moveCandidateName": "Mover o nome do candidato",
     "resetCandidates": "Limpar candidatos",
     "resetCandidatesConfirm": "Limpar a lista? As fotos posicionadas serão mantidas.",
@@ -1017,7 +1082,14 @@
     "editSetupRequired": "Ocorreu um erro. Tente novamente.",
     "copyLink": "Copiar link",
     "linkCopied": "Link copiado.",
-    "copyLinkFailed": "Selecione o link e copie manualmente."
+    "copyLinkFailed": "Selecione o link e copie manualmente.",
+    "designLabel": "Layout do quadro",
+    "classicDesign": "Clássico",
+    "cardsDesign": "Cartões",
+    "classicDetail": "Centro em destaque",
+    "cardsDetail": "9 espaços iguais",
+    "editAndMoveNameHelp": "Toque no nome para editar ou arraste a alça para mudar a posição.",
+    "compactNameHelp": "Toque no nome ou arraste a alça."
   },
   "ru": {
     "nav": "Мои топ-9",
@@ -1074,9 +1146,8 @@
     "memberAccess": "Войти / Зарегистрироваться",
     "finalNine": "В конце выберите 9 финалистов.",
     "doublePhoto": "На компьютере нажмите на фото один раз, чтобы выбрать или отменить выбор. На телефоне коснитесь дважды.",
-    "editNameHelp": "Нажмите на имя, чтобы изменить его.",
+    "editNameHelp": "Нажмите на имя для правки.",
     "showRanks": "Показать места",
-    "moveNameHelp": " Перетащите маркер, чтобы переместить имя.",
     "moveCandidateName": "Переместить имя кандидата",
     "resetCandidates": "Очистить кандидатов",
     "resetCandidatesConfirm": "Очистить список? Размещённые фото останутся.",
@@ -1102,7 +1173,14 @@
     "editSetupRequired": "Произошла ошибка. Попробуйте снова.",
     "copyLink": "Копировать ссылку",
     "linkCopied": "Ссылка скопирована.",
-    "copyLinkFailed": "Выделите ссылку и скопируйте её вручную."
+    "copyLinkFailed": "Выделите ссылку и скопируйте её вручную.",
+    "designLabel": "Макет",
+    "classicDesign": "Классика",
+    "cardsDesign": "Карточки",
+    "classicDetail": "Крупный центр",
+    "cardsDetail": "9 равных ячеек",
+    "editAndMoveNameHelp": "Нажмите на имя для правки или тяните за маркер для перемещения.",
+    "compactNameHelp": "Для правки нажмите, для сдвига тяните"
   },
   "vi": {
     "nav": "Top 9 của tôi",
@@ -1159,9 +1237,8 @@
     "memberAccess": "Đăng nhập / Đăng ký",
     "finalNine": "Hãy chọn 9 ứng viên cuối cùng.",
     "doublePhoto": "Trên máy tính, nhấp một lần vào ảnh để chọn hoặc bỏ chọn. Trên điện thoại, chạm hai lần.",
-    "editNameHelp": "Nhấn vào tên được hiển thị để chỉnh sửa.",
+    "editNameHelp": "Chạm vào tên để chỉnh sửa.",
     "showRanks": "Hiện thứ hạng",
-    "moveNameHelp": " Kéo tay nắm để đổi vị trí của tên.",
     "moveCandidateName": "Di chuyển tên ứng viên",
     "resetCandidates": "Xóa danh sách ứng viên",
     "resetCandidatesConfirm": "Xóa danh sách? Ảnh đã xếp vẫn được giữ lại.",
@@ -1187,7 +1264,14 @@
     "editSetupRequired": "Đã xảy ra lỗi. Vui lòng thử lại.",
     "copyLink": "Sao chép liên kết",
     "linkCopied": "Đã sao chép liên kết.",
-    "copyLinkFailed": "Chọn liên kết và sao chép thủ công."
+    "copyLinkFailed": "Chọn liên kết và sao chép thủ công.",
+    "designLabel": "Bố cục",
+    "classicDesign": "Cổ điển",
+    "cardsDesign": "Thẻ",
+    "classicDetail": "Ảnh giữa lớn hơn",
+    "cardsDetail": "9 ô bằng nhau",
+    "editAndMoveNameHelp": "Chạm vào tên để sửa hoặc kéo tay nắm để di chuyển tên.",
+    "compactNameHelp": "Chạm tên để sửa · Kéo nút để di chuyển"
   },
   "id": {
     "nav": "9 Favorit Saya",
@@ -1244,9 +1328,8 @@
     "memberAccess": "Masuk / Daftar",
     "finalNine": "Pilih 9 kandidat terakhir untuk menyelesaikan permainan.",
     "doublePhoto": "Di PC, klik foto sekali untuk memilih atau membatalkan pilihan. Di ponsel, ketuk dua kali.",
-    "editNameHelp": "Klik nama yang ditampilkan untuk mengeditnya.",
+    "editNameHelp": "Ketuk nama untuk mengeditnya.",
     "showRanks": "Tampilkan peringkat",
-    "moveNameHelp": " Seret pegangan untuk memindahkan nama.",
     "moveCandidateName": "Pindahkan nama kandidat",
     "resetCandidates": "Kosongkan kandidat",
     "resetCandidatesConfirm": "Kosongkan daftar? Foto yang sudah ditempatkan tetap ada.",
@@ -1272,7 +1355,14 @@
     "editSetupRequired": "Terjadi kesalahan. Silakan coba lagi.",
     "copyLink": "Salin tautan",
     "linkCopied": "Tautan disalin.",
-    "copyLinkFailed": "Pilih tautan dan salin secara manual."
+    "copyLinkFailed": "Pilih tautan dan salin secara manual.",
+    "designLabel": "Tata letak",
+    "classicDesign": "Klasik",
+    "cardsDesign": "Kartu",
+    "classicDetail": "Foto tengah besar",
+    "cardsDetail": "9 kotak sama besar",
+    "editAndMoveNameHelp": "Ketuk nama untuk mengedit atau seret gagang untuk memindahkannya.",
+    "compactNameHelp": "Ketuk untuk edit, seret untuk geser"
   },
   "hi": {
     "nav": "मेरे टॉप 9",
@@ -1331,7 +1421,6 @@
     "doublePhoto": "कंप्यूटर पर फ़ोटो चुनने या चयन हटाने के लिए एक बार क्लिक करें। मोबाइल पर दो बार टैप करें।",
     "editNameHelp": "दिखाए गए नाम पर क्लिक करके उसे बदलें।",
     "showRanks": "रैंक दिखाएँ",
-    "moveNameHelp": " नाम की जगह बदलने के लिए हैंडल खींचें।",
     "moveCandidateName": "उम्मीदवार का नाम खिसकाएँ",
     "resetCandidates": "उम्मीदवार सूची खाली करें",
     "resetCandidatesConfirm": "सूची खाली करें? बोर्ड पर रखी फ़ोटो बनी रहेंगी।",
@@ -1357,7 +1446,14 @@
     "editSetupRequired": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
     "copyLink": "लिंक कॉपी करें",
     "linkCopied": "लिंक कॉपी हो गया।",
-    "copyLinkFailed": "लिंक चुनकर स्वयं कॉपी करें।"
+    "copyLinkFailed": "लिंक चुनकर स्वयं कॉपी करें।",
+    "designLabel": "बोर्ड का लेआउट",
+    "classicDesign": "क्लासिक",
+    "cardsDesign": "कार्ड",
+    "classicDetail": "बीच में बड़ी फ़ोटो",
+    "cardsDetail": "9 बराबर खाने",
+    "editAndMoveNameHelp": "नाम बदलने के लिए उस पर टैप करें और जगह बदलने के लिए हैंडल खींचें।",
+    "compactNameHelp": "नाम पर टैप करके बदलें · हैंडल खींचकर खिसकाएँ"
   },
   "bn": {
     "nav": "আমার সেরা ৯",
@@ -1416,7 +1512,6 @@
     "doublePhoto": "কম্পিউটারে ছবি নির্বাচন করতে বা নির্বাচন সরাতে একবার ক্লিক করুন। মোবাইলে দুবার ট্যাপ করুন।",
     "editNameHelp": "দেখানো নামে ক্লিক করে সেটি সম্পাদনা করুন।",
     "showRanks": "ক্রম দেখান",
-    "moveNameHelp": " নামের অবস্থান বদলাতে হ্যান্ডেলটি টানুন।",
     "moveCandidateName": "প্রার্থীর নাম সরান",
     "resetCandidates": "প্রার্থী তালিকা খালি করুন",
     "resetCandidatesConfirm": "তালিকা খালি করবেন? বোর্ডে রাখা ছবিগুলো থাকবে।",
@@ -1442,7 +1537,14 @@
     "editSetupRequired": "সমস্যা হয়েছে। আবার চেষ্টা করুন।",
     "copyLink": "লিঙ্ক কপি করুন",
     "linkCopied": "লিঙ্ক কপি হয়েছে।",
-    "copyLinkFailed": "লিঙ্ক নির্বাচন করে নিজে কপি করুন।"
+    "copyLinkFailed": "লিঙ্ক নির্বাচন করে নিজে কপি করুন।",
+    "designLabel": "বোর্ডের বিন্যাস",
+    "classicDesign": "ক্ল্যাসিক",
+    "cardsDesign": "কার্ড",
+    "classicDetail": "মাঝে বড় ছবি",
+    "cardsDetail": "৯টি সমান ঘর",
+    "editAndMoveNameHelp": "নাম সম্পাদনা করতে তাতে চাপুন আর অবস্থান বদলাতে পাশের হাতলটি টানুন।",
+    "compactNameHelp": "নাম বদলাতে চাপুন · সরাতে হাতল টানুন"
   },
   "ar": {
     "nav": "أفضل 9 لديّ",
@@ -1501,7 +1603,6 @@
     "doublePhoto": "على الكمبيوتر، انقر مرة واحدة على الصورة لتحديدها أو إلغاء تحديدها. على الهاتف، المسها مرتين.",
     "editNameHelp": "اضغط على الاسم المعروض لتعديله.",
     "showRanks": "عرض الترتيب",
-    "moveNameHelp": " اسحب المقبض لتغيير موضع الاسم.",
     "moveCandidateName": "نقل اسم المرشح",
     "resetCandidates": "إفراغ قائمة المرشحين",
     "resetCandidatesConfirm": "هل تريد إفراغ القائمة؟ ستبقى الصور الموضوعة في اللوحة.",
@@ -1527,7 +1628,14 @@
     "editSetupRequired": "حدث خطأ. حاول مرة أخرى.",
     "copyLink": "نسخ الرابط",
     "linkCopied": "تم نسخ الرابط.",
-    "copyLinkFailed": "حدد الرابط وانسخه يدويًا."
+    "copyLinkFailed": "حدد الرابط وانسخه يدويًا.",
+    "designLabel": "تصميم اللوحة",
+    "classicDesign": "كلاسيكي",
+    "cardsDesign": "بطاقات",
+    "classicDetail": "صورة وسطى أكبر",
+    "cardsDetail": "٩ خانات متساوية",
+    "editAndMoveNameHelp": "اضغط على الاسم لتعديله أو اسحب المقبض المجاور لتغيير موضعه.",
+    "compactNameHelp": "اضغط على الاسم لتعديله واسحب المقبض لنقله."
   },
   "tr": {
     "nav": "İlk 9 Favorim",
@@ -1584,9 +1692,8 @@
     "memberAccess": "Giriş / Kayıt",
     "finalNine": "Oyunu tamamlamak için 9 finalist seçin.",
     "doublePhoto": "Bilgisayarda seçmek veya seçimi kaldırmak için fotoğrafa bir kez tıklayın. Mobilde iki kez dokunun.",
-    "editNameHelp": "Düzenlemek için gösterilen ada tıklayın.",
+    "editNameHelp": "Düzenlemek için ada dokun.",
     "showRanks": "Sıralamayı göster",
-    "moveNameHelp": " Adı taşımak için tutamacı sürükleyin.",
     "moveCandidateName": "Aday adını taşı",
     "resetCandidates": "Adayları temizle",
     "resetCandidatesConfirm": "Liste temizlensin mi? Yerleştirilen fotoğraflar kalır.",
@@ -1612,7 +1719,14 @@
     "editSetupRequired": "Bir hata oluştu. Lütfen tekrar dene.",
     "copyLink": "Bağlantıyı kopyala",
     "linkCopied": "Bağlantı kopyalandı.",
-    "copyLinkFailed": "Bağlantıyı seçip elle kopyalayın."
+    "copyLinkFailed": "Bağlantıyı seçip elle kopyalayın.",
+    "designLabel": "Pano düzeni",
+    "classicDesign": "Klasik",
+    "cardsDesign": "Kartlar",
+    "classicDetail": "Büyük orta fotoğraf",
+    "cardsDetail": "9 eşit kare",
+    "editAndMoveNameHelp": "Adı düzenlemek için ada dokun, taşımak için yanındaki tutamacı sürükle.",
+    "compactNameHelp": "Dokunarak düzenle, sürükleyerek taşı"
   },
   "th": {
     "nav": "9 อันดับของฉัน",
@@ -1671,7 +1785,6 @@
     "doublePhoto": "บนคอมพิวเตอร์ คลิกรูปหนึ่งครั้งเพื่อเลือกหรือยกเลิกการเลือก บนมือถือให้แตะสองครั้ง",
     "editNameHelp": "กดชื่อที่แสดงเพื่อแก้ไข",
     "showRanks": "แสดงอันดับ",
-    "moveNameHelp": " ลากที่จับเพื่อย้ายตำแหน่งชื่อ",
     "moveCandidateName": "ย้ายชื่อผู้เข้ารอบ",
     "resetCandidates": "ล้างรายชื่อผู้สมัคร",
     "resetCandidatesConfirm": "ล้างรายชื่อหรือไม่? รูปที่วางไว้จะยังอยู่",
@@ -1697,6 +1810,13 @@
     "editSetupRequired": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
     "copyLink": "คัดลอกลิงก์",
     "linkCopied": "คัดลอกลิงก์แล้ว",
-    "copyLinkFailed": "เลือกลิงก์แล้วคัดลอกด้วยตนเอง"
+    "copyLinkFailed": "เลือกลิงก์แล้วคัดลอกด้วยตนเอง",
+    "designLabel": "รูปแบบบอร์ด",
+    "classicDesign": "คลาสสิก",
+    "cardsDesign": "การ์ด",
+    "classicDetail": "เน้นรูปตรงกลาง",
+    "cardsDetail": "9 ช่องเท่ากัน",
+    "editAndMoveNameHelp": "แตะชื่อเพื่อแก้ไข หรือลากที่จับข้างชื่อเพื่อย้ายตำแหน่ง",
+    "compactNameHelp": "แตะชื่อเพื่อแก้ไข ลากที่จับเพื่อย้ายชื่อ"
   }
 }
