@@ -14,7 +14,7 @@ for(language of legal.LANGUAGES){
  for(const page of ['privacy-policy','terms-of-service']){
   const html=renderToStaticMarkup(React.createElement(Page,{page})),doc=new JSDOM(html).window.document;
   assert.equal(doc.querySelector('main').lang,language);assert.equal(doc.querySelector('h1').textContent,legal.getLegalPolicy(language,page).title);
-  assert.equal(doc.querySelectorAll('section').length,page==='privacy-policy'?7:5);assert.ok(doc.body.textContent.includes('윤영석'));
+  assert.equal(doc.querySelectorAll('section').length,page==='privacy-policy'?8:6);assert.ok(doc.body.textContent.includes('윤영석'));
   assert.equal(seo.lang,language);assert.equal(seo.slug,page);assert.equal(seo.hreflangLangs.length,20);
  }
  const html=renderToStaticMarkup(React.createElement(Notice));const doc=new JSDOM(html).window.document;

@@ -1,4 +1,4 @@
-const {QUIZ_CATEGORIES,quizBrowseCategoryLabels}=require('../utils/contentCategories');
+const {QUIZ_CATEGORIES,quizCategoryLabels}=require('../utils/contentCategories');
 const tierCopy = require('./tierListSeoData.json');
 const quizCopy = require('./quizSeoData.json');
 const CATEGORIES = ['all','game','entertainment','animation','food','sports','knowledge','other'];
@@ -9,7 +9,7 @@ function getListSeo(kind, lang, search = '') {
   const requested = params.get('category');
   const category = allowed.includes(requested) ? requested : 'all';
   const base = kind === 'quiz' ? quizCopy[language] || quizCopy.en : tierCopy[language] || tierCopy.en;
-  const label = (kind === 'quiz' ? quizBrowseCategoryLabels(language)[category] : '') || (tierCopy[language]?.categories || {})[category] || (category === 'knowledge' ? ({ko:'상식',en:'Trivia',
+  const label = (kind === 'quiz' ? quizCategoryLabels(language)[category] : '') || (tierCopy[language]?.categories || {})[category] || (category === 'knowledge' ? ({ko:'상식',en:'Trivia',
 "it":"Trivia",
 "pl":"Ciekawostki",
 "nl":"Trivia",
@@ -17,7 +17,10 @@ function getListSeo(kind, lang, search = '') {
 }[language] || 'Trivia') : category);
   const slug = (kind === 'quiz' ? 'quiz' : 'tier-list') + (category === 'all' ? '' : `?category=${category}`);
   const privateView = ['mine','source','preset','tag','search','creator','exclude'].some(key => !!params.get(key));
-  return { category, slug, indexable: !privateView,
+  const heading = kind === 'quiz' && category !== 'all'
+    ? (language === 'ko' ? `${label} 퀴즈 맞히기` : `${label} · ${base.name}`)
+    : base.heading || base.name;
+  return { category, slug, heading, indexable: !privateView,
     title: params.get('mine') === '1' && base.mineTitle ? base.mineTitle : category === 'all' ? base.title : `${label} · ${base.title}`,
     description: category === 'all' ? base.description : base.categoryDescription ? base.categoryDescription.replace('{category}', label) : `${label}: ${base.description}`,
   };

@@ -11,6 +11,7 @@ import categoryLabels from "./seo/categoryLabels.json";
 import NotFoundPage from "./components/NotFoundPage";
 import WorldcupDetailSeo from "./seo/WorldcupDetailSeo";
 import worldcupMetadata from "./seo/worldcupMetadata.js";
+import sitePaths from "./seo/sitePaths";
 import "./i18n";
 import "./App.css";
 import React, { useState, useEffect, useCallback, useRef, createContext, useContext, lazy } from "react";
@@ -30,6 +31,7 @@ import Home from "./components/Home";
 import SignupBox from "./components/SignupBox";
 import LoginBox from "./components/LoginBox";
 import FindIdBox from "./components/FindIdBox";
+import ResetPasswordPage from "./components/ResetPasswordPage";
 import FindPwBox from "./components/FindPwBox";
 import Footer from "./components/Footer";
 import SEOManager from "./seo/SEOManager";
@@ -93,13 +95,17 @@ function useIsMobile() {
 ===================================================== */
 
 function getLangPath(i18n, path = "") {
-  const lang = (i18n.language || "en").split("-")[0];
+  const pathname = typeof window === "undefined" ? "/" : window.location.pathname;
+  const lang = sitePaths.isSiteHome(pathname)
+    ? sitePaths.language(sitePaths.languageInPath(pathname))
+    : sitePaths.languageInPath(pathname) || sitePaths.language(i18n.language);
+  return path ? `/${lang}/${path.replace(/^\/+/, "")}` : sitePaths.siteHome(lang);
+}
 
-  if (path.startsWith("/")) {
-    path = path.slice(1);
-  }
-
-  return `/${lang}${path ? "/" + path : ""}`;
+function LegacyLanguageRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const path = sitePaths.legacyLanguagePath(pathname);
+  return path ? <Navigate to={path + search + hash} replace /> : <NotFoundPage />;
 }
 
 /* =====================================================
@@ -109,40 +115,9 @@ function getLangPath(i18n, path = "") {
 function LanguageWrapper(props) {
   const { lang } = useParams();
   const { i18n } = useTranslation();
-  const navigate = useNavigate();
-
   useEffect(() => {
-    const supportedLangs = [
-      "ko",
-      "en",
-      "ru",
-      "ja",
-      "zh",
-      "pt",
-      "es",
-      "fr",
-      "id",
-      "hi",
-      "de",
-      "vi",
-      "ar",
-      "bn",
-      "th",
-      "tr",
-     "it", "pl", "nl", "cs"];
-
-    if (!supportedLangs.includes(lang)) {
-      navigate("/en", {
-        replace: true,
-      });
-
-      return;
-    }
-
-    if (i18n.language !== lang) {
-      i18n.changeLanguage(lang);
-    }
-  }, [lang, i18n, navigate]);
+    if (sitePaths.LANGUAGES.includes(lang) && i18n.language !== lang) i18n.changeLanguage(lang);
+  }, [lang, i18n]);
 
   const copy=worldcupHomeCopy[lang];
   if(!copy)return <NotFoundPage/>;
@@ -510,17 +485,8 @@ function AppRoutes() {
     const { i18n } =
       useTranslation();
 
-    const langMatch =
-      location.pathname.match(
-        /^\/([a-z]{2})(\/|$)/
-      );
-
-    const currentLang =
-      (
-        langMatch
-          ? langMatch[1]
-          : i18n.language || "en"
-      ).split("-")[0];
+    const currentLang = sitePaths.languageInPath(location.pathname)
+      || (location.pathname === "/" ? sitePaths.DEFAULT_LANGUAGE : sitePaths.language(i18n.language));
 
     const titleMap = {
       en: "Bracket Game | Ideal Type World Cup | One Pick Game",
@@ -708,63 +674,10 @@ function handleMakeWorldcup() {
     <Route path="/:lang/blog/write" element={<BlogEditorPage />} />
     <Route path="/:lang/blog/:slug/edit" element={<BlogEditorPage />} />
             <Route path="/quiz/*" element={<LegacyQuizRedirect />} />
-            <Route
-              path="/privacy-policy"
-              element={
-                <PrivacyPolicy />
-              }
-            />
-
-            <Route
-              path="/terms-of-service"
-              element={
-                <TermsOfService />
-              }
-            />
-
-            <Route
-              path="/suggestions-board"
-              element={
-                <SuggestionsBoard
-                  user={
-                    user
-                  }
-                  isAdmin={
-                    isAdmin
-                  }
-                />
-              }
-            />
-
-            <Route
-              path="/signup"
-              element={
-                <Navigate
-                  to="/en/signup"
-                  replace
-                />
-              }
-            />
-
-            <Route
-              path="/find-id"
-              element={
-                <Navigate
-                  to="/en/find-id"
-                  replace
-                />
-              }
-            />
-
-            <Route
-              path="/find-pw"
-              element={
-                <Navigate
-                  to="/en/find-pw"
-                  replace
-                />
-              }
-            />
+            {sitePaths.LEGACY_PAGES.map(page => (
+              <Route key={page} path={`/${page}`} element={<LegacyLanguageRedirect />} />
+            ))}
+            <Route path="/:lang/notice" element={<LegacyLanguageRedirect />} />
 
             <Route
               path="/:lang/blog"
@@ -1035,14 +948,8 @@ function handleMakeWorldcup() {
               }
             />
 
-            <Route
-              path="/:lang/reset-password"
-              element={
-                <Navigate
-                  to="/en"
-                />
-              }
-            />
+            <Route path="/:lang/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route
               path="/:lang/privacy-policy"
@@ -1088,7 +995,7 @@ function handleMakeWorldcup() {
 
             <Route
               path="/"
-              element={<HomeWrapper />}
+              element={<PlatformHome language={sitePaths.DEFAULT_LANGUAGE} />}
             />
 
             <Route
@@ -1104,8 +1011,6 @@ function handleMakeWorldcup() {
     );
   }
 
-function HomeWrapper() { return <PlatformHome language="en"/>; }
-
 function SelectRoundPageWrapper() {
   const { handleWorldcupDelete, isAdmin, relatedWorldcupsById, t, user, worldcupList } = useContext(AppShellContext);
 
@@ -1113,7 +1018,7 @@ function SelectRoundPageWrapper() {
 
       const {
         id,
-        lang = "en",
+        lang,
       } = useParams();
 
       const cup =
@@ -1144,54 +1049,13 @@ function SelectRoundPageWrapper() {
       }
 
       const normalizedLang =
-        String(
-          lang || "en"
-        )
-          .toLowerCase()
-          .split("-")[0];
+        sitePaths.language(lang);
 
  const translatedTitle =
   getWorldcupTitle(cup, normalizedLang) ||
   "";
 
-const worldCupKeywordMap = {
-  ko: "이상형 월드컵",
-  en: "Ideal Type World Cup",
-  ja: "人気投票トーナメント",
-  zh: "人气投票淘汰赛",
-  es: "Torneo de Votación",
-  fr: "Tournoi de Vote",
-  de: "Abstimmungsturnier",
-  pt: "Torneio de Votação",
-  ru: "Турнир голосований",
-  id: "Turnamen Voting",
-  hi: "वोटिंग टूर्नामेंट",
-  vi: "Giải đấu bình chọn",
-  ar: "بطولة التصويت",
-  bn: "ভোটিং টুর্নামেন্ট",
-  th: "เกมโหวตแบบทัวร์นาเมนต์",
-  tr: "Oylama Turnuvası",
-
-"it":"Torneo delle preferenze",
-"pl":"Turniej ulubieńców",
-"nl":"Voorkeurstoernooi",
-"cs":"Turnaj oblíbených možností"
-};
-
-const worldCupKeyword =
-  worldCupKeywordMap[normalizedLang] ||
-  worldCupKeywordMap.en;
-
-const cleanEnglishTitle = translatedTitle
-  .replace(/\s+(Bracket|Tournament)$/i, "")
-  .trim();
-
-const pageSeoTitle =
-  normalizedLang === "en"
-    ? `${cleanEnglishTitle} Tournament Bracket Game | Ideal Type World Cup | OnePickGame`
-    : normalizedLang === "ko"
-      ? `이상형 월드컵 | ${translatedTitle} | 원픽게임`
-      : `${worldCupKeyword} - ${translatedTitle} | OnePickGame`;
+const pageSeoTitle = worldcupMetadata.worldcupPageTitle(translatedTitle, normalizedLang);
 const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang);
       return (
         <>

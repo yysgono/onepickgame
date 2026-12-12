@@ -1,3 +1,5 @@
+import { recoveryLanguage } from "./utils/passwordRecovery";
+import ResetPasswordPage from "./components/ResetPasswordPage";
 // src/index.js
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -12,7 +14,7 @@ function renderApp() {
   const root = ReactDOM.createRoot(document.getElementById("root"));
   root.render(
     <HelmetProvider>
-      <App />
+      {recoveryLanguage ? <ResetPasswordPage /> : <App />}
     </HelmetProvider>
   );
 }

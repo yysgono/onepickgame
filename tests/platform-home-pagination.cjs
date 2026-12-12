@@ -15,6 +15,25 @@ for(const [table,original]of [['quizzes',fixture.tables.quizzes[0]],['tier_list_
   assert.equal(new Set(seen).size,35);assert.equal(client.calls.filter(q=>q.table===table).length,7);
   assert(!client.calls.some(q=>q.table==='get_worldcup_play_counts'||kind!=='quiz'&&q.table==='quizzes'));
  }
+ const quizzes = overrides.quizzes.map((row,index) => ({
+   ...row, original_language:'ko', content_languages:index%2 ? ['fr'] : ['en'],
+   title:'한국어 퀴즈', title_translations:{en:'English quiz'}, source_worldcup_ids:[fixture.id],
+ }));
+ const source = {...fixture.cup, title_translations:{fr:'Football en français'}};
+ const mixed = home.makeLoader(fixture.client(new Set(),{quizzes,worldcups:[source]}));
+ for (const lang of ['fr','ko','en','ja']) {
+   const expected = quizzes.filter(q=>q.original_language===lang || q.content_languages.includes(lang));
+   const visited = [];
+   let group = (await mixed(lang)).groups[1];
+   for (;;) {
+     visited.push(...group.rows.map(row=>row.href.split('/').pop()));
+     if (lang==='fr') assert(group.rows.every(row=>row.label==='Football en français'));
+     if (!group.hasMore) break;
+     assert(group.rows.length && visited.length<=expected.length);
+     group=(await mixed(lang,{kind:'quiz',offset:group.nextOffset})).groups[1];
+   }
+   assert.deepEqual(visited,expected.map(q=>q.id));
+ }
  const configured=fixture.cup.tier_preset_title_translations.ko;
  const legacy=Object.assign({},fixture.tables.tier_lists[0],{title:'축구 선수 티어표 만들기 – 축구 선수 순위',tier_labels:{_customPublicTitle:'축구 선수 티어표 만들기 – 축구 선수 순위'}});
  assert.equal(home.homeTierTitle(legacy,[fixture.cup],'ko'),configured);

@@ -1,12 +1,16 @@
 // Server-only. Static require paths keep these resources in the server deployment,
 // without putting every language in the browser's initial JavaScript.
 const { translationAsset, languages } = require('./translation-assets.cjs');
+const { DEFAULT_LANGUAGE, languageInPath } = require('./src/seo/sitePaths.js');
 const supported = new Set(['en', ...languages]);
 function languageFor(req, html) {
-  const candidates = [req.query?.lang,
-    String(req.query?.path || req.path || '').replace(/^\//, '').split('/')[0],
-    /<html\b[^>]*\blang=["']([^"']+)/i.exec(html)?.[1]];
-  return candidates.find(value => typeof value === 'string' && supported.has(value)) || 'en';
+  const routeLanguage = languageInPath(req.path)
+    || (req.path === '/' && !req.query?.seo ? DEFAULT_LANGUAGE : undefined);
+  const rewriteLanguage = languageInPath('/' + String(req.query?.path || '').replace(/^\/+/, ''));
+  const documentLanguage = /<html\b[^>]*\slang=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(html);
+  const candidates = [routeLanguage, rewriteLanguage, req.query?.lang,
+    documentLanguage?.[1] || documentLanguage?.[2] || documentLanguage?.[3]];
+  return candidates.find(value => supported.has(value)) || DEFAULT_LANGUAGE;
 }
 // A blocking classic script runs before CRA's deferred application bundle.
 // Its content-hashed URL can be reused across pages without repeating the JSON
@@ -22,7 +26,12 @@ function initialTranslationsMiddleware(req, res, next) {
   res.send = function (body) {
     const contentType = String(this.getHeader('Content-Type') || '');
     if (typeof body === 'string' && (!contentType || /text\/html/i.test(contentType)) && /^\s*(?:<!doctype[^>]*>\s*)?<html\b/i.test(body)) {
-      body = injectInitialTranslations(body, languageFor(req, body));
+      const lang = languageFor(req, body);
+      const dir = lang === 'ar' ? 'rtl' : 'ltr';
+      body = body.replace(/<html\b([^>]*)>/i, (_, attributes) =>
+        `<html lang="${lang}" dir="${dir}"${attributes.replace(/\s+(?:lang|dir)=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')}>`
+      );
+      body = injectInitialTranslations(body, lang);
     }
     return send.call(this, body);
   };

@@ -38,18 +38,13 @@
       "permanent": true
     },
     {
-      "source": "/(ar|bn|de|es|fr|hi|id|ja|ko|pt|ru|th|tr|vi|zh)/notice",
-      "destination": "/en/notice",
-      "permanent": true
-    },
-    {
       "source": "/privacy-policy",
-      "destination": "/en/privacy-policy",
+      "destination": "/ko/privacy-policy",
       "permanent": true
     },
     {
       "source": "/terms-of-service",
-      "destination": "/en/terms-of-service",
+      "destination": "/ko/terms-of-service",
       "permanent": true
     }
   ],
@@ -168,10 +163,6 @@
       "dest": "/seo-shell.html"
     },
     {
-      "src": "/suggestions-board/?$",
-      "dest": "/server.js?seo=private-page&lang=en&page=suggestions-board"
-    },
-    {
       "src": "/(ko|en|ja|zh|ru|pt|es|fr|id|hi|de|vi|ar|bn|th|tr|it|pl|nl|cs)/(notices|community)/?$",
       "dest": "/server.js?seo=community-list&lang=$1&board=$2"
     },
@@ -245,7 +236,7 @@
     },
     {
       "src": "/?$",
-      "dest": "/server.js?seo=home&lang=en"
+      "dest": "/server.js?seo=home&lang=ko"
     },
     {
       "src": "/(ko|en|ja|zh|ru|pt|es|fr|id|hi|de|vi|ar|bn|th|tr|it|pl|nl|cs)/?$",

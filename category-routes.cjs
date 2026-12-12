@@ -4,7 +4,8 @@ const { preloadHead, preloadBody } = require('./seo-preload.cjs');
 const { getCategorySeo } = require('./src/seo/categorySeo.js');
 const { getPrivatePageSeo } = require('./src/seo/privatePageSeo.js');
 const paths = require('./spa-paths.json');
-const languages = Object.keys(require('./src/seo/categoryLabels.json'));
+const sitePaths = require('./src/seo/sitePaths.js');
+const { DEFAULT_LANGUAGE, LANGUAGES: languages } = sitePaths;
 const escape = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const knownPaths = paths.map(path => new RegExp('^' + path.split('/').map(part => part === '*' ? '.*' : part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('/') + '/?$'));
 function isKnownPath(path) {
@@ -29,18 +30,39 @@ function inject(html, head, body, lang) {
 async function notFound(res, origin, lang) {
   const html = await loadSeoTemplate(origin);
   const title = lang === 'ko' ? '페이지를 찾을 수 없습니다' : 'Page not found';
-  const home = lang === 'en' ? '/' : `/${lang}`;
+  const home = sitePaths.siteHome(lang);
   res.setHeader('Cache-Control', 'no-store');
-  return res.status(404).send(inject(html, `<title>${title} | OnePickGame</title><meta name="robots" content="noindex, follow">`, `<main style="max-width:800px;margin:60px auto;padding:24px"><h1>404 · ${title}</h1><a href="${home}">${lang === 'ko' ? '홈으로 돌아가기' : 'Back to home'}</a></main>`, lang));
+  return res.status(404).send(inject(html, `<title>${title} | OnePickGame</title><meta data-rh="true" name="robots" content="noindex, follow">`, `<main style="max-width:800px;margin:60px auto;padding:24px"><h1>404 · ${title}</h1><a href="${home}">${lang === 'ko' ? '홈으로 돌아가기' : 'Back to home'}</a></main>`, lang));
 }
 module.exports = (app, supabase, origin) => {
   app.use(async (req, res, next) => {
     const type = String(req.query?.seo || '');
-    if (type !== 'category' && type !== 'spa') return next();
-    const rawPath = '/' + String(req.query.path || '').replace(/^\/+/, '');
-    const requestedLang = type === 'category' ? String(req.query.lang || 'en') : rawPath.split('/')[1];
-    const lang = languages.includes(requestedLang) ? requestedLang : 'en';
+    if (!['GET', 'HEAD'].includes(req.method)) return next();
+    const rawPath = '/' + String(req.query.path || req.path || '').replace(/^\/+/, '');
+    const legacyPath = (!type || type === 'spa') && sitePaths.legacyLanguagePath(rawPath);
+    if (legacyPath) {
+      const query = new URL(req.originalUrl || rawPath, origin).searchParams;
+      if (type === 'spa') {
+        query.delete('seo');
+        query.delete('path');
+      }
+      return res.redirect(308, legacyPath + (query.size ? '?' + query : ''));
+    }
+    const accountPath = /^\/(?:([a-z]{2})\/)?(find-id|find-pw|reset-password)\/?$/.exec(rawPath);
+    if (type !== 'category' && type !== 'spa' && !(!type && accountPath)) return next();
+    const requestedLang = type === 'category' ? String(req.query.lang || DEFAULT_LANGUAGE) : sitePaths.languageInPath(rawPath);
+    const lang = sitePaths.language(requestedLang);
     try {
+      if (type !== 'category' && accountPath && (!accountPath[1] || languages.includes(accountPath[1]))) {
+        const page = accountPath[2];
+        const copy = require('./src/components/passwordResetCopy.json')[lang];
+        const title = page === 'reset-password' ? copy.save : page === 'find-pw' ? copy.findPw : copy.findId;
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Referrer-Policy', 'no-referrer');
+        const head = `<title data-rh="true">${escape(title)} | OnePickGame</title><meta data-rh="true" name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">`;
+        return res.send(inject(await loadSeoTemplate(origin), head, `<main><h1>${escape(title)}</h1></main>`, lang));
+      }
       if (type === 'spa') {
         const legalMatch = /^\/([a-z]{2})\/(privacy-policy|terms-of-service)\/?$/.exec(rawPath);
         if (legalMatch && languages.includes(legalMatch[1])) {
@@ -77,10 +99,10 @@ module.exports = (app, supabase, origin) => {
         const title = require('./src/utils/contentTitle.js').worldcupTitle(cup,lang) || 'World Cup';
         return `<li><a href="${origin}/${lang}/select-round/${encodeURIComponent(cup.id)}">${escape(title)}</a></li>`;
       }).join('');
-      const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="${canonical}">`
-        + languages.map(language => `<link rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
-        + `<link rel="alternate" hreflang="x-default" href="${origin}/en/${meta.slug}"><meta property="og:type" content="website"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${image}">`;
-      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${lang === 'en' ? '/' : `/${lang}`}">OnePickGame</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul></main>`;
+      const head = `<title>${escape(meta.title)}</title><meta data-rh="true" name="description" content="${escape(meta.description)}"><meta data-rh="true" name="robots" content="index, follow, max-image-preview:large"><link data-rh="true" rel="canonical" href="${canonical}">`
+        + languages.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
+        + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${origin}/${DEFAULT_LANGUAGE}/${meta.slug}"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" property="og:title" content="${escape(meta.title)}"><meta data-rh="true" property="og:description" content="${escape(meta.description)}"><meta data-rh="true" property="og:url" content="${canonical}"><meta data-rh="true" property="og:image" content="${image}"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" name="twitter:title" content="${escape(meta.title)}"><meta data-rh="true" name="twitter:description" content="${escape(meta.description)}"><meta data-rh="true" name="twitter:image" content="${image}">`;
+      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.siteHome(lang)}">OnePickGame</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul></main>`;
       const html = inject(await loadSeoTemplate(origin), head + preloadHead(), preloadBody(body, lang), lang);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.send(html);

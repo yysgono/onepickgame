@@ -1,3 +1,4 @@
+import quizRules from './quizLanguages';
 import contentTitle from '../utils/contentTitle';
 import contentDescription from "./contentDescription";
 // Browser-safe quiz SEO helpers.
@@ -35,9 +36,7 @@ const OG_LOCALES = {
 "cs":"cs_CZ"
 };
 
-export function normalizeLanguage(value) {
-  return String(value || "").toLowerCase().split(/[-_]/)[0];
-}
+export const { normalizeLanguage, quizLanguages } = quizRules;
 
 function translationMap(value) {
   if (typeof value === "string") {
@@ -66,21 +65,6 @@ export function localized(map, fallback, lang) {
     plainText(translations[lang]) ||
     plainText(translations.en) ||
     plainText(fallback)
-  );
-}
-
-export function quizLanguages(quiz) {
-  // 검색 노출 언어는 실제 퀴즈 콘텐츠가 준비된 언어만 사용한다.
-  // 제목 번역만 존재하는 언어를 자동으로 indexable 처리하지 않는다.
-  const configured = [
-    ...(Array.isArray(quiz?.content_languages)
-      ? quiz.content_languages
-      : []),
-    quiz?.original_language,
-  ];
-
-  return [...new Set(configured.map(normalizeLanguage))].filter((language) =>
-    LANGS.includes(language)
   );
 }
 
@@ -131,7 +115,7 @@ export function socialImage(value, origin = SITE_URL) {
 
 export function getQuizSeo(language, quiz, origin = SITE_URL) {
   const requested = normalizeLanguage(language);
-  const lang = LANGS.includes(requested) ? requested : "en";
+  const lang = LANGS.includes(requested) ? requested : DEFAULT_QUIZ_LANGUAGE;
   const copy = COPY[lang];
   const name = quiz
     ? plainText(contentTitle.workTitle(quiz, lang)) || copy.name

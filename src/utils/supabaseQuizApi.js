@@ -1,3 +1,4 @@
+import quizRules from '../seo/quizLanguages';
 import contentTitle from './contentTitle';
 import {currentActivityLanguage} from './activityLanguage';
 import {trashContent,contentRevision} from "./contentTrashApi";
@@ -104,7 +105,7 @@ export async function getQuizzes({
     }
 
     if (contentLanguage) {
-      query = query.contains("content_languages", [contentLanguage]);
+      query = quizRules.filterPlayable(query, contentLanguage);
     }
 
     if (ownerId) {
@@ -140,14 +141,14 @@ export async function getQuizPage({ offset = 0, pageSize = 10, ...filters } = {}
 export async function getRecentCreatedQuizCards({ contentLanguage = "", category = "all" } = {}) {
   const key = JSON.stringify({ type: "recent-created-cards", contentLanguage, category });
   return getCachedQuizList(key, async () => {
-    let query = supabase.from("quizzes").select("id,title,title_translations,created_at").is("deleted_at", null)
+    let query = supabase.from("quizzes").select("id,title,title_translations,original_language,source_worldcup_ids,created_at").is("deleted_at", null)
       .eq("is_published", true).order("created_at", { ascending: false })
       .order("id", { ascending: true }).limit(6);
-    if (contentLanguage) query = query.contains("content_languages", [contentLanguage]);
+    if (contentLanguage) query = quizRules.filterPlayable(query, contentLanguage);
     if (category && category !== "all") query = query.eq("category", category);
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    return contentTitle.enrichWorkTitles(supabase, data || []);
   });
 }
 
@@ -174,7 +175,7 @@ export async function getFeaturedQuizzes({
       .limit(limit);
 
     if (contentLanguage) {
-      query = query.contains("content_languages", [contentLanguage]);
+      query = quizRules.filterPlayable(query, contentLanguage);
     }
 
     const { data, error } = await query;

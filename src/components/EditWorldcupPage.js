@@ -5,9 +5,10 @@ import { removedCandidateImagePaths, removeCandidateImageFiles, notifyImageClean
 import { removedWorldcupCandidateIds } from "../utils/worldcupCandidateChanges";
 import candidateDeleteCopy from "./worldcupCandidateDeleteCopy.json";
 import { resolveOriginalContentLanguage, originalTitleLabel } from "../utils/originalContentLanguage";
+import sitePaths from "../seo/sitePaths";
 import React, { useEffect, useRef, useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { v4 as uuidv4 } from "uuid";
 
@@ -666,6 +667,7 @@ function EditWorldcupPage({
 
 const { t, i18n } = useTranslation();
 const navigate = useNavigate();
+const { lang: routeLanguage } = useParams();
 
 
 
@@ -3965,7 +3967,7 @@ style={{
 
           type="button"
 
-          onClick={() => navigate("/")}
+          onClick={() => navigate(sitePaths.siteHome(routeLanguage || i18n.language))}
 
           style={{
 

@@ -1,3 +1,5 @@
+const { localizedTierCardTitle, loadTierCardTitleSources } = require('./src/seo/tierCardTitles.js');
+const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const discoverySeo = require('./content-discovery.cjs');
 const discovery=require('./src/seo/templateDiscovery.js');
 const { loadSeoTemplate } = require('./seo-template.cjs');
@@ -16,7 +18,7 @@ const LOCALES = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', zh: 'zh_CN', ru: 'ru_RU
 module.exports = (app, supabase, origin, contentDiscovery) => {
   app.use(async (req, res, next) => {
     if (String(req.query?.seo || '') !== 'tier-list-list') return next();
-    const lang = String(req.query?.lang || 'en').trim().toLowerCase();
+    const lang = String(req.query?.lang || DEFAULT_LANGUAGE).trim().toLowerCase();
     if (!LANGS.includes(lang)) return res.status(400).send('Unsupported language');
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(req.query || {})) {
@@ -31,7 +33,7 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
       // Personal or transient filters are rendered by React after auth, never as a public collection.
       if (meta.indexable) {
         let query = supabase.from('tier_lists')
-          .select('id,title,title_translations,original_language,updated_at,candidate_count,category').is("deleted_at", null);
+          .select('id,title,title_translations,original_language,updated_at,candidate_count,category,tier_labels,source_worldcup_id').is("deleted_at", null);
         if (meta.category !== 'all') query = query.eq('category', meta.category);
         const sort = params.get('sort');
         if (sort === 'latest') query = query.order('created_at', { ascending: false });
@@ -41,23 +43,22 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
         if (error) throw error;
         rows = data || [];
       }
+      const sources = await loadTierCardTitleSources(supabase, rows, AbortSignal.timeout(2200));
       const links = rows.filter(item => item?.id).map(item => {
-        let translations = item.title_translations || {};
-        if (typeof translations === 'string') { try { translations = JSON.parse(translations); } catch { translations = {}; } }
-        const title = translations?.[lang] || translations?.en || item.title || 'Tier List';
+        const title = localizedTierCardTitle(item, sources, lang) || 'Tier List';
         return `<li><a href="${origin}/${lang}/tier-list/${encodeURIComponent(item.id)}">${escape(title)}</a></li>`;
       }).join('');
       let presetLinks=[],presetError=false;
       if(meta.indexable){
         try{
-          const query=supabase.from('worldcups').select('id,title,title_translations,tier_preset_title_translations').is('deleted_at',null).eq('is_tier_preset',true).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(48);
+          const query=supabase.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at',null).eq('is_tier_preset',true).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(48);
           const result=await (query.abortSignal?query.abortSignal(AbortSignal.timeout(2200)):query);
           if(!result.error)presetLinks=discovery.homeLinks(result.data,'tier',lang);else presetError=true;
         }catch{presetError=true;/* Keep the public list usable when optional preset metadata is unavailable. */}
       }
       const presetSection=presetLinks.length?'<section><h2>'+escape((discovery.COPY[lang]||discovery.COPY.en).presets)+'</h2><ul>'+presetLinks.map(link=>'<li><a href="'+escape(origin+link.href)+'">'+escape(link.label)+'</a></li>').join('')+'</ul></section>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
-        + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/en/${meta.slug}`)}">` : '';
+        + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/${DEFAULT_LANGUAGE}/${meta.slug}`)}">` : '';
       const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.title, description: meta.description, url: canonical, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: origin } };
       const head = `<title data-rh="true">${escape(meta.title)}</title>
 <meta data-rh="true" name="description" content="${escape(meta.description)}">

@@ -1,3 +1,5 @@
+import sitePaths from '../seo/sitePaths';
+
 export const ACTIVITY_LANGUAGE_LABELS={ko:'한국어',en:'English',ja:'日本語',zh:'中文',es:'Español',fr:'Français',vi:'Tiếng Việt',de:'Deutsch',ru:'Русский',id:'Bahasa Indonesia',pt:'Português',hi:'हिन्दी',tr:'Türkçe',th:'ไทย',ar:'العربية',bn:'বাংলা',it:'Italiano',pl:'Polski',nl:'Nederlands',cs:'Čeština'};
 export function normalizeActivityLanguage(value){
  const lang=typeof value==='string'?value.trim().toLowerCase().split(/[-_]/)[0]:'';
@@ -10,7 +12,7 @@ export function currentActivityLanguage(value){
   const path=window.location?.pathname||'';
   const routeLanguage=normalizeActivityLanguage(path.match(/^\/([a-z]{2})(?:\/|$)/i)?.[1]);
   if(routeLanguage)return routeLanguage;
-  if(path==='/')return 'en';
+  if(path==='/')return sitePaths.DEFAULT_LANGUAGE;
  }
  return normalizeActivityLanguage(value);
 }

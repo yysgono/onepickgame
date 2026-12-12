@@ -1,3 +1,4 @@
+const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const COPY=require('./src/seo/tierMakerSeoCopy.json');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -8,7 +9,8 @@ function renderTierMakerHtml(shell,origin,lang,indexable=true){
  .replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'')
  .replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'')
  .replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">');
- const alternates=indexable?Object.keys(COPY).map(l=>'<link data-rh="true" rel="alternate" hreflang="'+l+'" href="'+escape(origin+'/'+l+'/tier-list/create')+'">').join(''):'';
+ const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/tier-list/create')+'">';
+ const alternates=indexable?[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join(''):'';
  const head='<title data-rh="true">'+escape(copy.title)+'</title><meta data-rh="true" name="description" content="'+escape(copy.description)+'"><meta data-rh="true" name="robots" content="'+(indexable?'index,follow':'noindex,follow')+'"><link data-rh="true" rel="canonical" href="'+escape(canonical)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(copy.title)+'"><meta data-rh="true" property="og:description" content="'+escape(copy.description)+'"><meta data-rh="true" property="og:url" content="'+escape(canonical)+'">';
  const body='<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>'+escape(copy.title.split('|')[0].trim())+'</h1><p>'+escape(copy.description)+'</p><a href="'+escape(origin+'/'+lang+'/tier-list')+'">'+escape(copy.listLabel)+'</a></main>';
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;
@@ -19,7 +21,7 @@ module.exports=function(app,origin){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');
  const match=path.match(/^([a-z]{2})\/tier-list\/create\/?$/);
  if(req.query?.seo!=='tier-maker'&&!match)return next();
- const lang=String(req.query?.lang||match?.[1]||'en');
+ const lang=String(req.query?.lang||match?.[1]||DEFAULT_LANGUAGE);
  if(!COPY[lang])return res.status(404).send('Not found');
  const indexable=!Object.hasOwn(req.query||{},'edit')&&!Object.hasOwn(req.query||{},'clone');
  try{

@@ -53,7 +53,7 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
  return <><div className="platform-rail"><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' ←'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(-1)}>{lang==='ar'?'›':'‹'}</button><div className="platform-cards" ref={track} onScroll={onScroll} aria-busy={!current||current.loading||paging}>{group.rows.length?group.rows.map(row=><Card row={row} group={group} index={index} copy={copy} lang={lang} key={row.href}/>):<p role="status">{!current||current.loading||paging?copy.loading:current.error||group.unavailable?copy.failed:copy.empty}</p>}</div><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' →'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(1)}>{lang==='ar'?'‹':'›'}</button></div>{paging&&<p className="platform-page-status" role="status">{copy.loading}</p>}{pageError&&<button className="platform-retry" onClick={()=>onLoadMore(group.kind,true)}>{copy.retry}</button>}</>;
 }
 export default function PlatformHome({language}){
- const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang||'en'),copy=home.COPY[lang];
+ const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=home.COPY[lang];
  const modeNav=useRef(null);
  const [retry,setRetry]=useState(0),[state,setState]=useState(()=>({lang,data:bootstrap(lang),loading:false,error:false}));
  const stateRef=useRef(state);stateRef.current=state;
@@ -133,7 +133,7 @@ export default function PlatformHome({language}){
  if(legacy)return <Navigate replace to={paths.worldcupHome(lang)+location.search+location.hash}/>;
  const current=state.lang===lang?state:null,groups=current?.data?.groups||home.empty(lang).groups;
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
-  <Seo lang={lang} title={homeCopy[lang].title} description={copy.intro}/>
+  <Seo lang={lang} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
   <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p><nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
   <div className="platform-language"><ContentLanguageSelect/></div>
   {groups.map((group,index)=><section key={group.kind} className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>

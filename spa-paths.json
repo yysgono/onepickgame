@@ -6,6 +6,7 @@
   "/signup",
   "/find-id",
   "/find-pw",
+  "/reset-password",
   "/:lang/blog",
   "/:lang/blog/:slug",
   "/:lang/category/:categorySlug",

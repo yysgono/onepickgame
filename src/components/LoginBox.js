@@ -1,10 +1,11 @@
+import sitePaths from "../seo/sitePaths";
 import {topNineAuthReturn} from './topNine/authDraft';
 import {NaverExistingAccountNotice} from "./NaverAccountLink";
 import NaverLoginButton from "./NaverLoginButton";
 import AccountPolicyNotice from "./AccountPolicyNotice";
 import GoogleLoginButton from "./GoogleLoginButton";
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useParams } from "react-router-dom";
 import { supabase } from "../utils/supabaseClient";
 import { useTranslation } from "react-i18next";
 
@@ -78,7 +79,7 @@ function LoginBox({ setUser, setNickname }) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const lang = (i18n.language || "en").split("-")[0];
+  const lang = sitePaths.language(useParams().lang || i18n.language);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -101,7 +102,7 @@ function LoginBox({ setUser, setNickname }) {
     }
     setEmail("");
     setPassword("");
-    navigate(topNineAuthReturn(`/${lang}`));
+    navigate(topNineAuthReturn(sitePaths.siteHome(lang)));
   }
 
   return (

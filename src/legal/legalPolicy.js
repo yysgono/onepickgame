@@ -1,3 +1,4 @@
+const { language } = require('../seo/sitePaths.js');
 const COPY = require('./legalCopy.json');
 const NAVER_COPY = require('./naverPolicyCopy.json');
 const LANGUAGES = Object.keys(COPY);
@@ -5,8 +6,7 @@ const OPERATOR = '윤영석';
 const EMAIL = 'yysgono@gmail.com';
 const VERSION = '2026-11-04';
 function legalLanguage(value) {
- const lang = String(value || 'en').toLowerCase().split(/[-_]/)[0];
- return Object.prototype.hasOwnProperty.call(COPY,lang) ? lang : 'en';
+ return language(value);
 }
 function getLegalPolicy(language, page) {
  const lang=legalLanguage(language), copy=COPY[lang];

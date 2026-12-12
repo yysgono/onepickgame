@@ -29,6 +29,12 @@ function mockDb(rows = [row], failure = false) {
         select(fields) { call.fields = fields; assert.doesNotMatch(fields, /answers|correct_index|user_id|\*/); return this; },
         is(key, value) { call.filters.push(r => value === null ? r[key] == null : r[key] === value); return this; },
         eq(key, value) { call.filters.push(r => r[key] === value); return this; },
+        or(condition) {
+          const lang = /^content_languages\.cs\.\{([a-z]{2})\},original_language\.eq\.\1$/.exec(condition)?.[1];
+          assert(lang);
+          call.filters.push(r => r.original_language === lang || r.content_languages?.includes(lang));
+          return this;
+        },
         contains(key, values) { call.filters.push(r => values.every(v => (r[key] || []).includes(v))); return this; },
         order() { return this; },
         limit(value) { call.to = value - 1; return this; },
@@ -72,6 +78,7 @@ test('all 20 list locales have distinct, matching HTML/OG/Twitter/canonical meta
     assert.equal(d.querySelectorAll('link[rel=canonical]').length, 1);
     assert.equal(d.querySelectorAll('meta[name=description]').length, 1);
     assert.equal(d.querySelectorAll('link[rel=alternate]').length, shared.LANGS.length + 1);
+    assert.equal(d.querySelector('link[hreflang=x-default]').href, origin + '/ko/quiz');
     assert.equal(d.querySelector('h1').textContent, seo.heading || seo.name);
     assert.ok(d.querySelector('script[src="/static/js/test.js"]'));
     assert.doesNotMatch(html, /Bracket Game|onepick-social\.png|quiz_questions/);
@@ -122,6 +129,7 @@ test('localized details use declared languages, safe image and a real list link'
     assert.equal(d.title, shared.getQuizSeo(lang, row).title);
     assert.equal(d.querySelector('meta[property="og:image"]').content, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
     assert.equal(d.querySelectorAll('link[rel=alternate]').length, 4);
+    assert.equal(d.querySelector('link[hreflang=x-default]').href, origin + '/ko/quiz/' + id);
     assert.equal(d.querySelector('.page-language-links'), null);
     assert.equal(d.querySelector('main a').href, origin + '/' + lang + '/quiz');
   }

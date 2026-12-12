@@ -8,4 +8,15 @@ function localizeTitle(value,language) {
  if(/^one\s*pick\s*game$/i.test(title.trim()))return '원픽게임';
  return title.replace(/([|｜–—-]\s*)one\s*pick\s*game\s*$/i,'$1원픽게임');
 }
-module.exports={brandName,localizeTitle};
+function siteMetadata(origin, language) {
+ const name = brandName(language);
+ return {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name,
+  alternateName: ['원픽게임', 'OnePickGame', 'One Pick Game'].filter(label => label !== name),
+  url: origin + '/',
+  inLanguage: language,
+ };
+}
+module.exports={brandName,localizeTitle,siteMetadata};

@@ -1,3 +1,4 @@
+import boardMedia from './topNine/boardImage';
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
 import CategoryNav from './topNine/CategoryNav';
 import categoryLabels from './topNine/categoryLabels.json';
@@ -441,7 +442,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const changedSinceSave=savedBoard.current!==JSON.stringify({slots,title,titleIsCustom,names,design,showRanks,sourceIds,category});
  const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
- <Seo title={`${publicId?displayTitle:templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title} | One Pick Game`} description={publicId?publicDescription.replace(/\n/g,' '):templateSource?templatePageIntro(templateSource,lang):activeCategory==='all'?t.subtitle:categoryLabel+': '+t.subtitle} lang={lang} slug={publicId?'mytop9/'+publicId:templateSource?'mytop9/templates/'+templateSource.id:'mytop9'+(activeCategory==='all'?'':'?category='+activeCategory)} indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
+ <Seo image={publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots) : undefined} title={`${publicId?displayTitle:templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title} | One Pick Game`} description={publicId?publicDescription.replace(/\n/g,' '):templateSource?templatePageIntro(templateSource,lang):activeCategory==='all'?t.subtitle:categoryLabel+': '+t.subtitle} lang={lang} slug={publicId?'mytop9/'+publicId:templateSource?'mytop9/templates/'+templateSource.id:'mytop9'+(activeCategory==='all'?'':'?category='+activeCategory)} indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
  {!publicId&&<header className="tn-heading"><div className="tn-hero-icon"><TopNineIcon size={52}/></div><h1>{templateSource?templatePageTitle(templateSource,lang):activeCategory==='all'?t.title:categoryLabel+' · '+t.title}</h1><p>{(templateSource?[templatePageIntro(templateSource,lang)]:(t.introLines||[t.subtitle])).map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p><ContentLanguageSelect /></header>}
  {templateSource&&!publicId&&<SocialShareButtons lang={lang} title={templatePageTitle(templateSource,lang)} url={`${window.location.origin}/${lang}/mytop9/templates/${encodeURIComponent(templateSource.id)}`}/>}
  {templateSource&&stage==='pick'&&<div className="tn-template-modes">

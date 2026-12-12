@@ -12,7 +12,7 @@ const OG_LOCALES = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', zh: 'zh_CN', es: 'es
 "nl":"nl_NL",
 "cs":"cs_CZ"
 };
-function normalizeLanguage(value) { return String(value || '').toLowerCase().split(/[-_]/)[0]; }
+const { normalizeLanguage, quizLanguages } = require('./quizLanguages.js');
 function translationMap(value) {
   if (typeof value === 'string') {
     try { value = JSON.parse(value); } catch { return {}; }
@@ -23,14 +23,6 @@ function plainText(value) { return String(value || '').replace(/<[^>]*>/g, ' ').
 function localized(map, fallback, lang) {
   const translations = translationMap(map);
   return plainText(translations[lang]) || plainText(translations.en) || plainText(fallback);
-}
-function quizLanguages(quiz) {
-  // Only languages with actual quiz content are indexable.
-  const configured = [
-    ...(Array.isArray(quiz?.content_languages) ? quiz.content_languages : []),
-    quiz?.original_language,
-  ];
-  return [...new Set(configured.map(normalizeLanguage))].filter(l => LANGS.includes(l));
 }
 function socialImage(value, origin = SITE_URL) {
   const fallback = `${origin}/ogimg.png`;
@@ -50,7 +42,7 @@ function socialImage(value, origin = SITE_URL) {
 }
 function getQuizSeo(language, quiz, origin = SITE_URL) {
   const requested = normalizeLanguage(language);
-  const lang = LANGS.includes(requested) ? requested : 'en';
+  const lang = LANGS.includes(requested) ? requested : DEFAULT_QUIZ_LANGUAGE;
   const copy = COPY[lang];
   const name = quiz ? plainText(contentTitle.workTitle(quiz, lang)) || copy.name : copy.name;
   const slug = quiz ? `quiz/${encodeURIComponent(quiz.id)}` : 'quiz';

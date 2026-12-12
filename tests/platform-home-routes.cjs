@@ -1,28 +1,112 @@
 const assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),fixture=require('./platform-home-fixtures.cjs');
 process.env.SUPABASE_URL=process.env.REACT_APP_SUPABASE_URL=process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';process.env.SUPABASE_ANON_KEY=process.env.REACT_APP_SUPABASE_ANON_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-key';
-const shell='<html lang="en"><head><title>Old</title><meta name="description" content="old"><link rel="canonical" href="/old"></head><body><div id="root"><div>Loading</div></div><script src="/static/js/app.js"></script></body></html>';
+const fs = require('node:fs');
+const shell = fs.readFileSync(process.argv[2] || 'public/index.html', 'utf8')
+  .replace('</body>', '<script src="/static/js/app.js"></script></body>');
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};const original=global.fetch,calls=[];
 global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');const table=u.pathname.split('/').at(-1);calls.push({table,fields:u.searchParams.get('select'),method:init?.method||'GET'});let data=table==='get_worldcup_play_counts'?[{cup_id:fixture.id,play_count:99}]:fixture.tables[table]||[];return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}})};
 const home=require('../src/seo/platformHome'),app=require('../server');const server=app.listen(0,'127.0.0.1',async()=>{try{
  const base='http://127.0.0.1:'+server.address().port;
  for(const lang of Object.keys(home.COPY)){
+  for (const page of ['find-id','find-pw','reset-password']) {
+   const response = await original(`${base}/server.js?seo=spa&path=${lang}/${page}`);
+   const d = new JSDOM(await response.text()).window.document;
+   assert.equal(response.status, 200);
+   assert.match(response.headers.get('cache-control'), /no-store/);
+   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+   assert.match(response.headers.get('x-robots-tag'), /noindex/);
+   assert.equal(d.documentElement.lang,lang);
+   assert.equal(d.querySelector('link[rel=canonical]'),null);
+   assert.equal(d.querySelectorAll('meta[name=robots]').length,1);
+   assert.match(d.querySelector('meta[name=robots]').content,/noindex/);
+   assert(d.querySelector('h1').textContent.length>0);
+  }
   for(const page of ['home','worldcup-home']){
    const r=await original(`${base}/?seo=${page}&lang=${lang}`),html=await r.text(),d=new JSDOM(html).window.document;
    assert.equal(r.status,200,html.slice(0,160));assert.equal(d.querySelectorAll('h1').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert.equal(d.querySelectorAll('title').length,1);assert.equal(d.querySelectorAll('link[rel=alternate][hreflang]').length,21);assert(d.querySelector('script[src="/static/js/app.js"]'));
    assert.equal(d.querySelector('.page-language-links'),null);
+   assert.equal(d.documentElement.lang, lang);
+   assert.equal(d.documentElement.dir, lang === 'ar' ? 'rtl' : 'ltr');
+   assert.equal(d.querySelectorAll('link[rel=icon]').length, 1);
+   assert.equal(d.querySelector('link[rel=icon]').getAttribute('href'), '/favicon_512x512.png');
+   if (page === 'home') {
+    if (lang === 'ko') {
+     const sites = [...d.querySelectorAll('script[type="application/ld+json"]')]
+       .map(tag => JSON.parse(tag.textContent)).filter(value => value['@type'] === 'WebSite');
+     assert.equal(sites.length,1);
+     assert.equal(sites[0].url,'https://www.onepickgame.com/');
+     assert.equal(sites[0].name,'원픽게임');
+     assert(sites[0].alternateName.includes('OnePickGame'));
+     assert.equal(d.querySelector('meta[property="og:site_name"]').content,sites[0].name);
+    }
+    for (const [code, path] of [['ko', '/'], ['en','/en'], ['x-default','/']]) {
+     assert.equal(d.querySelector(`link[hreflang="${code}"]`).href, 'https://www.onepickgame.com' + path);
+    }
+   }
    if(page==='home')assert.equal(d.querySelectorAll('.platform-language select option').length,20);
    if(page==='home'){
-    assert.equal(d.querySelector('h1').textContent,'One Pick Game');assert.equal(d.querySelector('.platform-hero h1'),null);assert.equal(d.querySelectorAll('.platform-section').length,5);assert.equal(d.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com'+(lang==='en'?'/':'/'+lang));assert.equal(d.querySelector('.platform-section-worldcup h2 a').getAttribute('href'),`/${lang}/ideal-type-world-cup`);assert.equal(JSON.parse(d.getElementById('platform-home-data').textContent).lang,lang);
+    assert.equal(d.querySelector('h1').textContent,'One Pick Game');assert.equal(d.querySelector('.platform-hero h1'),null);assert.equal(d.querySelectorAll('.platform-section').length,5);assert.equal(d.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com'+(lang==='ko'?'/':'/'+lang));assert.equal(d.querySelector('.platform-section-worldcup h2 a').getAttribute('href'),`/${lang}/ideal-type-world-cup`);assert.equal(JSON.parse(d.getElementById('platform-home-data').textContent).lang,lang);
    }else{
-    assert.equal(d.querySelector('.home-shell-brand').getAttribute('href'),lang==='en'?'/':'/'+lang);
-    assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/ideal-type-world-cup`);assert.equal(d.querySelector('link[hreflang=x-default]').href,'https://www.onepickgame.com/en/ideal-type-world-cup');assert(html.includes(`/${lang}/select-round/${fixture.id}`));assert(!d.querySelector('.platform-home'));assert.equal(d.querySelector('script#platform-home-data'),null);
+    assert.equal(d.querySelector('.home-shell-brand').getAttribute('href'),lang==='ko'?'/':'/'+lang);
+    assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/ideal-type-world-cup`);assert.equal(d.querySelector('link[hreflang=x-default]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');assert(html.includes(`/${lang}/select-round/${fixture.id}`));assert(!d.querySelector('.platform-home'));assert.equal(d.querySelector('script#platform-home-data'),null);
    }
+  }
+  for (const board of ['notices', 'community']) {
+   const response = await original(`${base}/server.js?seo=community-list&lang=${lang}&board=${board}`);
+   const document = new JSDOM(await response.text()).window.document;
+   assert.equal(response.status, 200);
+   assert.equal(document.documentElement.lang, lang);
+   assert.equal(document.querySelector('link[rel=canonical]').href, `https://www.onepickgame.com/${lang}/${board}`);
+   assert.equal(document.querySelectorAll('link[rel=alternate][hreflang]').length, 21);
+   assert.equal(document.querySelector('link[hreflang=x-default]').href, `https://www.onepickgame.com/ko/${board}`);
+   assert.equal(document.querySelector(`link[hreflang="${lang}"]`).href, `https://www.onepickgame.com/${lang}/${board}`);
+  }
+ }
+ const vercel = require('../vercel.json');
+ const target = path => vercel.routes.find(route => route.src && new RegExp('^' + route.src + '$').test(path))?.dest;
+ assert.equal(target('/'), '/server.js?seo=home&lang=ko');
+ for (const [path, lang, canonical] of [['/', 'ko', '/'], ['/ko', 'ko', '/'], ['/en','en','/en'], ['/ja','ja','/ja']]) {
+  const response = await original(base + path, {redirect:'manual'});
+  const document = new JSDOM(await response.text()).window.document;
+  assert.equal(response.status, 200, path);
+  assert.equal(response.headers.get('content-language'), lang);
+  assert.equal(document.querySelector('link[rel=canonical]').href, 'https://www.onepickgame.com' + canonical);
+  assert.equal(document.querySelector('.platform-language select').value, lang);
+ }
+ for (const [path, destination] of [
+  ['/login', '/ko/login'], ['/signup','/ko/signup'], ['/find-id','/ko/find-id'], ['/find-pw','/ko/find-pw'],
+  ['/privacy-policy','/ko/privacy-policy'], ['/terms-of-service','/ko/terms-of-service'],
+  ['/suggestions-board','/ko/suggestions-board'], ['/notice','/ko/notices'],
+  ['/en/notice','/en/notices'], ['/fr/notice','/fr/notices'],
+ ]) {
+  const [pathname, query] = target(path).split('?');
+  const rewrite = pathname + '?' + query.replace('$1', path.slice(1));
+  const response = await original(base + rewrite + '&source=a&source=b', {redirect:'manual'});
+  assert.equal(response.status, 308, path);
+  assert.equal(response.headers.get('location'), destination + '?source=a&source=b');
+ }
+ for (const lang of ['ko','en','ja']) {
+  for (const page of ['login', 'signup']) {
+   const response = await original(`${base}/server.js?seo=private-page&lang=${lang}&page=${page}`);
+   const document = new JSDOM(await response.text()).window.document;
+   assert.equal(response.status, 200);
+   assert.equal(document.documentElement.lang, lang);
+   assert.equal(document.querySelector('link[rel=canonical]').href, `https://www.onepickgame.com/${lang}/${page}`);
+   assert.match(response.headers.get('x-robots-tag'), /noindex/);
   }
  }
  const q=await original(`${base}/?seo=home&lang=ko&search=football&creator=admin&focus=search`,{redirect:'manual'});assert.equal(q.status,302);assert.equal(q.headers.get('location'),'https://www.onepickgame.com/ko/ideal-type-world-cup?search=football&creator=admin&focus=search');
- const api=await original(base+'/api/platform-home?lang=ko');assert.equal(api.status,200);assert.equal((await api.json()).groups.length,5);assert.equal((await original(base+'/api/platform-home?lang=invalid')).status,400);
+ const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
+ const homeData = await api.json();
+ assert.equal(homeData.lang, 'ko');assert.equal(homeData.groups.length,5);assert.equal((await original(base+'/api/platform-home?lang=invalid')).status,400);
  assert.equal((await original(base+'/api/platform-home?lang=ko&kind=wrong')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&offset=-1')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&limit=41')).status,400);
- const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');for(const lang of Object.keys(home.COPY)){const xml=generateLanguageSitemap(lang,[fixture.cup],[{id:fixture.other,created_at:'2026-11-18'}],[{id:fixture.other,created_at:'2026-11-18',content_languages:[lang]}],[{id:fixture.other,created_at:'2026-11-18'}]);for(const part of ['/ideal-type-world-cup','/select-round/'+fixture.id,'/result/'+fixture.id,'/tier-list/'+fixture.other,'/quiz/'+fixture.other,'/mytop9/'+fixture.other])assert(xml.includes('/'+lang+part),lang+part);}
+ const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');for(const lang of Object.keys(home.COPY)){const xml=generateLanguageSitemap(lang,[fixture.cup],[{id:fixture.other,created_at:'2026-11-18'}],[{id:fixture.other,created_at:'2026-11-18',content_languages:[lang]}],[{id:fixture.other,created_at:'2026-11-18'}]);for(const part of ['/ideal-type-world-cup','/select-round/'+fixture.id,'/result/'+fixture.id,'/tier-list/'+fixture.other,'/quiz/'+fixture.other,'/mytop9/'+fixture.other])assert(xml.includes('/'+lang+part),lang+part);
+  assert(xml.includes(`<loc>https://www.onepickgame.com/${lang === 'ko' ? '' : lang}</loc>`));
+  assert(xml.includes(`<loc>https://www.onepickgame.com/${lang}/privacy-policy</loc>`));
+  assert(xml.includes(`<loc>https://www.onepickgame.com/${lang}/community</loc>`));
+  assert(xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=music</loc>`));
+  assert(!xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=person</loc>`));
+ }
  assert(!calls.some(c=>!['GET','POST'].includes(c.method)));assert(calls.filter(c=>c.method==='POST').every(c=>c.table==='get_worldcup_play_counts'));
  console.log('PASS: server home/listing canonicals and hreflangs in 20 languages, five sections and source URLs, legacy query redirects, public API, existing detail sitemap URLs and read-only requests.');
  }catch(e){console.error(e);process.exitCode=1;}finally{server.close();global.fetch=original;}});

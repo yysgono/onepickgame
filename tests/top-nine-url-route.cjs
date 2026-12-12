@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const copy=require('../src/components/topNine/copy.json');
 const shell='<html><head><title>old</title></head><body><div id="root"></div><script src="/static/js/main.js"></script></body></html>';
-const sandbox={module:{exports:{}},URLSearchParams,require:p=>p.includes('seo-template')?{loadSeoTemplate:async()=>shell}:copy};
+const load=require('node:module').createRequire(require.resolve('../top-nine-routes.cjs'));
+const sandbox={module:{exports:{}},URLSearchParams,require:p=>p.includes('seo-template')?{loadSeoTemplate:async()=>shell}:load(p)};
 vm.runInNewContext(fs.readFileSync('top-nine-routes.cjs','utf8'),sandbox);
 let handler;sandbox.module.exports({use:fn=>handler=fn},'https://www.onepickgame.com');
 const routes=JSON.parse(fs.readFileSync('vercel.json')).routes;

@@ -1,6 +1,9 @@
+import { requestPasswordReset } from "../utils/passwordRecovery";
+import resetCopy from "./passwordResetCopy.json";
+import sitePaths from "../seo/sitePaths";
 import accountRecoveryCopy from "./accountRecoveryCopy.json";
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { supabase } from "../utils/supabaseClient";
 import { useTranslation } from "react-i18next";
 
@@ -67,27 +70,29 @@ const labelStyle = {
 function FindPwBox() {
   const { t, i18n } = useTranslation();
   const [userId,setUserId]=useState(""); const [successMsg,setSuccessMsg]=useState(""); const [error,setError]=useState(""); const [loading,setLoading]=useState(false);
-  const lang=(i18n.language||"en").split("-")[0];
+  const lang = sitePaths.language(useParams().lang || i18n.language);
 
   async function handleFindPw(e) {
-    e.preventDefault(); setSuccessMsg(""); setError("");
-    if(!userId) { setError(t("auth.findPw.inputAll")); return; }
+    e.preventDefault();
+    if (loading) return;
+    setSuccessMsg("");
+    setError("");
+    if (!userId.trim()) return setError(resetCopy[lang].email);
     setLoading(true);
-    try {
-      const {error:resetErr}=await supabase.auth.resetPasswordForEmail(userId.trim(),{redirectTo:`${window.location.origin}/${lang}/reset-password`});
-      if(resetErr) setError(t("auth.findPw.sendFail")); else setSuccessMsg((accountRecoveryCopy[lang] || accountRecoveryCopy.en).reset);
-    } catch { setError(t("auth.common.temporaryError")); }
+    const { error: resetError } = await requestPasswordReset(supabase.auth, userId, lang);
     setLoading(false);
+    if (resetError) setError(t("auth.findPw.sendFail"));
+    else setSuccessMsg(accountRecoveryCopy[lang].reset);
   }
 
   return <div style={pageStyle}><div style={cardStyle}>
-    <div style={{textAlign:"center",marginBottom:26}}><h2 style={{margin:0,fontSize:29,fontWeight:950}}>{t("auth.findPw.title")}</h2><p style={{margin:"9px 0 0",color:"#5542b8",fontSize:16,lineHeight:1.55}}>{t("auth.findPw.subtitle")}</p></div>
+    <div style={{textAlign:"center",marginBottom:26}}><h2 style={{margin:0,fontSize:29,fontWeight:950}}>{t("auth.findPw.title")}</h2><p style={{margin:"9px 0 0",color:"#5542b8",fontSize:16,lineHeight:1.55}}>{resetCopy[lang].email}</p></div>
     <form onSubmit={handleFindPw}>
-      <label style={labelStyle}>{t("auth.common.email")}</label><input type="email" value={userId} onChange={e=>setUserId(e.target.value)} placeholder={t("auth.common.emailPlaceholder")} style={{...inputStyle,marginBottom:16}} maxLength={50} disabled={loading} autoComplete="username" />
+      <label htmlFor="reset-email" style={labelStyle}>{t("auth.common.email")}</label><input id="reset-email" type="email" value={userId} onChange={e=>setUserId(e.target.value)} placeholder={t("auth.common.emailPlaceholder")} style={{...inputStyle,marginBottom:16}} maxLength={254} required disabled={loading} autoComplete="username" />
       <button type="submit" style={{...buttonStyle,opacity:loading?.65:1}} disabled={loading}>{loading?t("auth.findPw.loading"):t("auth.findPw.submit")}</button>
     </form>
-    {successMsg&&<div style={{color:"#167044",marginTop:16,textAlign:"center",fontWeight:800,lineHeight:1.5}}>{successMsg}</div>}
-    {error&&<div style={{color:"#b42346",marginTop:16,textAlign:"center",fontWeight:700}}>{error}</div>}
+    {successMsg&&<div role="status" style={{color:"#167044",marginTop:16,textAlign:"center",fontWeight:800,lineHeight:1.5}}>{successMsg}</div>}
+    {error&&<div role="alert" style={{color:"#b42346",marginTop:16,textAlign:"center",fontWeight:700}}>{error}</div>}
     <div style={{marginTop:22,paddingTop:18,borderTop:"1px solid #dde2ea",textAlign:"center"}}><Link to={`/${lang}/login`} style={{color:"#5542b8",fontWeight:900,textDecoration:"none"}}>← {t("auth.common.backToLogin")}</Link></div>
   </div></div>;
 }

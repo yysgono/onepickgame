@@ -7,6 +7,6 @@ for(const lang of Object.keys(copy)){
  const html=renderTopNineHtml(shell,'https://www.onepickgame.com',lang);assert(html.includes('content="index,follow"'));assert(!html.includes('noindex'));assert.equal((html.match(/rel="canonical"/g)||[]).length,1);assert(html.includes(`href="https://www.onepickgame.com/${lang}/mytop9"`));assert.equal((html.match(/hreflang=/g)||[]).length,21);assert(html.includes('/static/js/main.js'));
  for(const page of ['terms-of-service','privacy-policy']){const policy=legal.getLegalPolicy(lang,page);assert(policy.sections.some(([heading])=>heading.replace(/[-\s]/g,'').includes('MyTop9')));assert.equal(policy.version,'2026-11-04');}
 }
-assert.equal(copy.en.title,'Create My Top 9');assert.equal(copy.en.nav,'My Top 9');
+assert.equal(copy.en.title,'My Top 9 — 3x3 Grid Maker');assert.equal(copy.en.nav,'My Top 9');
 assert(fs.readFileSync('src/components/topNine/media.js','utf8').includes("fillText('OnePickGame.com'"));
 console.log('20 sitemap entries, canonical/hreflang/indexable server HTML, routing, localized policy sections, English naming and export credit passed');

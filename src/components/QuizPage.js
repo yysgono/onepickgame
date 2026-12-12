@@ -835,7 +835,7 @@ export default function QuizPage({ user = null }) {
   const quizSeoTitle = listMetadata.title;
   const quizSeoDescription = listMetadata.description;
   const quizSeoIndexable = listMetadata.indexable;
-  const categoryListHeading = category === "all" ? c.allQuizzes : lang === "ko" ? `${c[category]} 퀴즈 맞히기` : `${c[category]} · ${c.title}`;
+  const categoryListHeading = category === "all" ? c.allQuizzes : listMetadata.heading;
   const featuredScrollRef = React.useRef(null);
   const showCategoryOverview = !mineOnly && category === "all" && !debounced.trim();
   const quizPages = useQuizPages({

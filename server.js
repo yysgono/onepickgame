@@ -2,6 +2,8 @@ const worldcupMetadataRules = require('./src/seo/worldcupMetadata.js');
 const platformHome = require('./src/seo/platformHome.js');
 const worldcupHomeCopy = require('./src/seo/worldcupHomeCopy.json');
 const sitePaths = require('./src/seo/sitePaths.js');
+const { DEFAULT_LANGUAGE } = sitePaths;
+const siteBrand = require('./src/seo/siteBrand.js');
 const publicSupabaseConfig = require('./src/utils/publicSupabaseConfig.js');
 const { renderWorldcupEntryInfo, renderWorldcupCreationLinks } = require('./src/seo/worldcupEntryInfo.cjs');
 const { initialTranslationsMiddleware } = require("./initial-translations.cjs");
@@ -121,24 +123,7 @@ const supabaseAdmin =
 require("./account-withdrawal-routes.cjs")(app, supabaseAdmin, SITE_URL);
 require("./guest-content-upload-routes.cjs")(app, supabaseAdmin, SITE_URL);
 
-const SUPPORTED_LANGS = [
-  "ko",
-  "en",
-  "ja",
-  "zh",
-  "ru",
-  "pt",
-  "es",
-  "fr",
-  "id",
-  "hi",
-  "de",
-  "vi",
-  "ar",
-  "bn",
-  "th",
-  "tr",
- "it", "pl", "nl", "cs"];
+const SUPPORTED_LANGS = sitePaths.LANGUAGES;
 
 const OG_LOCALE_MAP = {
   en: "en_US",
@@ -354,7 +339,7 @@ app.use(async (req, res, next) => {
     return next();
   }
 
-  const lang = String(req.query?.lang || "en")
+  const lang = String(req.query?.lang || DEFAULT_LANGUAGE)
     .trim()
     .toLowerCase();
 
@@ -489,7 +474,7 @@ app.use(async (req, res, next) => {
 
       const hreflangTags = SUPPORTED_LANGS.map(
         (language) => `
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="${language}"
   href="${SITE_URL}/${language}/blog"
@@ -497,10 +482,10 @@ app.use(async (req, res, next) => {
       ).join("");
 
       const xDefaultTag = `
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="x-default"
-  href="${SITE_URL}/en/blog"
+  href="${SITE_URL}/${DEFAULT_LANGUAGE}/blog"
 />`;
 
       const jsonLd = {
@@ -520,17 +505,17 @@ app.use(async (req, res, next) => {
       const seoHead = `
 <title>${escapeHtml(seoTitle)}</title>
 
-<meta
+<meta data-rh="true"
   name="description"
   content="${escapeHtml(text.description)}"
 />
 
-<meta
+<meta data-rh="true"
   name="robots"
   content="index, follow, max-image-preview:large"
 />
 
-<link
+<link data-rh="true"
   rel="canonical"
   href="${canonical}"
 />
@@ -539,59 +524,59 @@ ${hreflangTags}
 
 ${xDefaultTag}
 
-<meta property="og:type" content="website" />
+<meta data-rh="true" property="og:type" content="website" />
 
-<meta
+<meta data-rh="true"
   property="og:title"
   content="${escapeHtml(seoTitle)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:description"
   content="${escapeHtml(text.description)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:url"
   content="${canonical}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:site_name"
-  content="OnePickGame"
+  content="${siteBrand.brandName(lang)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:locale"
   content="${OG_LOCALE_MAP[lang] || "en_US"}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image"
   content="${image}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image:alt"
   content="${escapeHtml(seoTitle)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:card"
   content="summary_large_image"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:title"
   content="${escapeHtml(seoTitle)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:description"
   content="${escapeHtml(text.description)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:image"
   content="${image}"
 />
@@ -754,7 +739,7 @@ ${safeJson(jsonLd)}
     const hreflangTags = validAlternates
       .map(
         (item) => `
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="${item.language}"
   href="${SITE_URL}/${item.language}/blog/${encodeURIComponent(
@@ -764,18 +749,16 @@ ${safeJson(jsonLd)}
       )
       .join("");
 
-    const englishAlternate =
-      validAlternates.find(
-        (item) => item.language === "en"
-      );
+    const defaultLanguage = sitePaths.defaultAlternateLanguage(validAlternates.map(item => item.language));
+    const defaultAlternate = validAlternates.find(item => item.language === defaultLanguage);
 
-    const xDefaultTag = englishAlternate
+    const xDefaultTag = defaultAlternate
       ? `
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="x-default"
-  href="${SITE_URL}/en/blog/${encodeURIComponent(
-          englishAlternate.slug
+  href="${SITE_URL}/${defaultAlternate.language}/blog/${encodeURIComponent(
+          defaultAlternate.slug
         )}"
 />`
       : "";
@@ -813,17 +796,17 @@ ${safeJson(jsonLd)}
     const seoHead = `
 <title>${escapeHtml(seoTitle)}</title>
 
-<meta
+<meta data-rh="true"
   name="description"
   content="${escapeHtml(description)}"
 />
 
-<meta
+<meta data-rh="true"
   name="robots"
   content="index, follow, max-image-preview:large"
 />
 
-<link
+<link data-rh="true"
   rel="canonical"
   href="${canonical}"
 />
@@ -832,62 +815,62 @@ ${hreflangTags}
 
 ${xDefaultTag}
 
-<meta
+<meta data-rh="true"
   property="og:type"
   content="article"
 />
 
-<meta
+<meta data-rh="true"
   property="og:title"
   content="${escapeHtml(seoTitle)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:description"
   content="${escapeHtml(description)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:url"
   content="${canonical}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:site_name"
-  content="OnePickGame"
+  content="${siteBrand.brandName(lang)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:locale"
   content="${OG_LOCALE_MAP[lang] || "en_US"}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image"
   content="${image}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image:alt"
   content="${escapeHtml(post.title)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:card"
   content="summary_large_image"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:title"
   content="${escapeHtml(seoTitle)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:description"
   content="${escapeHtml(description)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:image"
   content="${image}"
 />
@@ -1187,7 +1170,7 @@ const platformHomeCss = [
   () => require('node:fs').readFileSync(require.resolve('./src/components/QuizCategorySections.css'), 'utf8'),
 ].map(readHomeStyles).join('\n');
 app.get('/api/platform-home',async(req,res)=>{
- const lang=String(req.query.lang||'en');
+ const lang=String(req.query.lang||DEFAULT_LANGUAGE);
  if(!SUPPORTED_LANGS.includes(lang))return res.status(400).json({error:'UNSUPPORTED_LANGUAGE'});
  let options;try{options=platformHome.optionsFor({kind:req.query.kind,offset:req.query.offset,limit:req.query.limit});}catch{return res.status(400).json({error:'INVALID_HOME_PAGE'});}
  try{const value=await loadPlatformHome(lang,options);res.setHeader('Cache-Control',value.groups.some(group=>group.unavailable)?'no-store':'public,s-maxage=60,stale-while-revalidate=300');return res.json(value);}catch{return res.status(503).json({error:'HOME_UNAVAILABLE'});}
@@ -1195,13 +1178,14 @@ app.get('/api/platform-home',async(req,res)=>{
 
 
 app.use(async (req, res, next) => {
+  const directHome = !req.query?.seo && ['GET', 'HEAD'].includes(req.method) && sitePaths.isSiteHome(req.path);
   const isWorldcupHome=req.query?.seo==='worldcup-home';
-  if (req.query?.seo !== "home" && !isWorldcupHome) {
+  if (req.query?.seo !== "home" && !isWorldcupHome && !directHome) {
     return next();
   }
 
   const lang = String(
-    req.query?.lang || "en"
+    (directHome ? sitePaths.languageInPath(req.path) : req.query?.lang) || DEFAULT_LANGUAGE
   )
     .trim()
     .toLowerCase();
@@ -1318,34 +1302,15 @@ html = html.replace(
 />`
       ).join("");
 
-    const jsonLd = {
-      "@context":
-        "https://schema.org",
-
-      "@type":
-        isWorldcupHome ? "CollectionPage" : "WebSite",
-
-      name:
-        "OnePickGame",
-
-      alternateName:
-        lang === "ko"
-          ? [
-              "원픽게임",
-              "One Pick Game",
-              "Ideal Type World Cup",
-            ]
-          : [
-              "One Pick Game",
-              "Ideal Type World Cup",
-            ],
-
-      url:
-        canonical,
-
-      inLanguage:
-        lang,
-    };
+    const jsonLd = canonical === SITE_URL + '/'
+      ? siteBrand.siteMetadata(SITE_URL, lang)
+      : {
+          "@context": "https://schema.org",
+          "@type": isWorldcupHome ? "CollectionPage" : "WebPage",
+          name: seo.title,
+          url: canonical,
+          inLanguage: lang,
+        };
 
     const seoHead = `
 <title data-rh="true">${escapeHtml(
@@ -1374,7 +1339,7 @@ ${hreflangTags}
 <link data-rh="true"
   rel="alternate"
   hreflang="x-default"
-  href="${SITE_URL + (isWorldcupHome ? sitePaths.worldcupHome('en') : '/')}"
+  href="${SITE_URL + (isWorldcupHome ? sitePaths.worldcupHome(DEFAULT_LANGUAGE) : sitePaths.siteHome(DEFAULT_LANGUAGE))}"
 />
 
 <meta data-rh="true"
@@ -1403,7 +1368,7 @@ ${hreflangTags}
 
 <meta data-rh="true"
   property="og:site_name"
-  content="OnePickGame"
+  content="${siteBrand.brandName(lang)}"
 />
 
 <meta data-rh="true"
@@ -1447,7 +1412,7 @@ ${hreflangTags}
   content="${image}"
 />
 
-<script type="application/ld+json">
+<script data-rh="true" type="application/ld+json">
 ${safeJson(jsonLd)}
 </script>
 `;
@@ -1491,6 +1456,7 @@ html = html.replace(
       "Content-Type",
       "text/html; charset=utf-8"
     );
+    res.setHeader("Content-Language", lang);
 
     return res
       .status(200)
@@ -1576,7 +1542,7 @@ app.get(
  * =====================================================
  */
 
-require("./tier-list-seo.cjs")(app, supabase, SITE_URL, contentDiscovery);
+require("./tier-list-seo.cjs")(app, homePublicClient || supabase, SITE_URL, contentDiscovery);
 
 
 /*
@@ -1591,7 +1557,7 @@ app.use(async (req, res, next) => {
   const seoType = String(req.query?.seo || "");
   if (seoType !== "tier-list") return next();
 
-  const lang = String(req.query?.lang || "en").trim().toLowerCase();
+  const lang = String(req.query?.lang || DEFAULT_LANGUAGE).trim().toLowerCase();
   const id = String(req.query?.id || "").trim();
 
   if (!SUPPORTED_LANGS.includes(lang)) {
@@ -1667,11 +1633,12 @@ app.use(async (req, res, next) => {
       .replace(/<html([^>]*)lang=["'][^"']*["']([^>]*)>/i, `<html$1lang="${lang}"$2>`);
 
     const hreflangTags = indexable
-      ? tierLanguages.map((language) => `\n<link rel="alternate" hreflang="${language}" href="${SITE_URL}/${language}/tier-list/${encodeURIComponent(id)}"/>`).join("")
+      ? tierLanguages.map((language) => `\n<link data-rh="true" rel="alternate" hreflang="${language}" href="${SITE_URL}/${language}/tier-list/${encodeURIComponent(id)}"/>`).join("")
       : "";
 
-    const xDefault = indexable && tierLanguages.includes("en")
-      ? `\n<link rel="alternate" hreflang="x-default" href="${SITE_URL}/en/tier-list/${encodeURIComponent(id)}"/>`
+    const defaultLanguage = sitePaths.defaultAlternateLanguage(tierLanguages);
+    const xDefault = indexable && defaultLanguage
+      ? `\n<link data-rh="true" rel="alternate" hreflang="x-default" href="${SITE_URL}/${defaultLanguage}/tier-list/${encodeURIComponent(id)}"/>`
       : "";
 
     const jsonLd = {
@@ -1688,22 +1655,22 @@ app.use(async (req, res, next) => {
 
     const seoHead = `
 <title>${escapeHtml(seoTitle)}</title>
-<meta name="description" content="${escapeHtml(tierDescription)}"/>
-<meta name="robots" content="${indexable ? "index, follow, max-image-preview:large" : "noindex, follow"}"/>
-<link rel="canonical" href="${canonical}"/>
+<meta data-rh="true" name="description" content="${escapeHtml(tierDescription)}"/>
+<meta data-rh="true" name="robots" content="${indexable ? "index, follow, max-image-preview:large" : "noindex, follow"}"/>
+<link data-rh="true" rel="canonical" href="${canonical}"/>
 ${hreflangTags}${xDefault}
-<meta property="og:type" content="website"/>
-<meta property="og:title" content="${escapeHtml(seoTitle)}"/>
-<meta property="og:description" content="${escapeHtml(tierDescription)}"/>
-<meta property="og:url" content="${canonical}"/>
-<meta property="og:site_name" content="OnePickGame"/>
-<meta property="og:locale" content="${OG_LOCALE_MAP[lang] || "en_US"}"/>
-<meta property="og:image" content="${escapeHtml(image)}"/>
-<meta property="og:image:alt" content="${escapeHtml(tierTitle)}"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="${escapeHtml(seoTitle)}"/>
-<meta name="twitter:description" content="${escapeHtml(tierDescription)}"/>
-<meta name="twitter:image" content="${escapeHtml(image)}"/>
+<meta data-rh="true" property="og:type" content="website"/>
+<meta data-rh="true" property="og:title" content="${escapeHtml(seoTitle)}"/>
+<meta data-rh="true" property="og:description" content="${escapeHtml(tierDescription)}"/>
+<meta data-rh="true" property="og:url" content="${canonical}"/>
+<meta data-rh="true" property="og:site_name" content="${siteBrand.brandName(lang)}"/>
+<meta data-rh="true" property="og:locale" content="${OG_LOCALE_MAP[lang] || "en_US"}"/>
+<meta data-rh="true" property="og:image" content="${escapeHtml(image)}"/>
+<meta data-rh="true" property="og:image:alt" content="${escapeHtml(tierTitle)}"/>
+<meta data-rh="true" name="twitter:card" content="summary_large_image"/>
+<meta data-rh="true" name="twitter:title" content="${escapeHtml(seoTitle)}"/>
+<meta data-rh="true" name="twitter:description" content="${escapeHtml(tierDescription)}"/>
+<meta data-rh="true" name="twitter:image" content="${escapeHtml(image)}"/>
 <script type="application/ld+json">${safeJson(jsonLd)}</script>
 `;
 
@@ -1762,7 +1729,7 @@ app.use(async (req, res, next) => {
   }
 
   const lang = String(
-    req.query?.lang || "en"
+    req.query?.lang || DEFAULT_LANGUAGE
   )
     .trim()
     .toLowerCase();
@@ -1918,7 +1885,7 @@ const worldcupTitle = require('./src/utils/contentTitle.js').worldcupTitle(world
 
 /*
  * 언어별 설명
- * 해당 언어 번역 → 영어 번역 → 기본 설명
+ * 입력된 해당 언어 설명이 없으면 후보 정보로 구성
  */
 const worldcupDescription = worldcupMetadataRules.worldcupDescription(worldcup, lang);
 
@@ -2105,7 +2072,7 @@ if (!/^https?:\/\//i.test(image)) {
     const hreflangTags =
       SUPPORTED_LANGS.map(
         (language) => `
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="${language}"
   href="${SITE_URL}/${language}/select-round/${encodeURIComponent(
@@ -2118,21 +2085,7 @@ if (!/^https?:\/\//i.test(image)) {
      * SEO title
      */
 
-let seoTitle;
-
-if (lang === "ko") {
-  seoTitle =
-  `이상형 월드컵 | ${worldcupTitle} | 원픽게임`;
-} else if (lang === "ja") {
-  seoTitle =
-    `${worldcupTitle} トーナメント | OnePickGame`;
-} else if (lang === "zh") {
-  seoTitle =
-    `${worldcupTitle} 淘汰赛 | OnePickGame`;
-} else {
-  seoTitle =
-    `${worldcupTitle} Tournament | OnePickGame`;
-}
+    const seoTitle = worldcupMetadataRules.worldcupPageTitle(worldcupTitle, lang);
 
     /*
      * JSON-LD
@@ -2189,63 +2142,63 @@ if (lang === "ko") {
       seoTitle
     )}</title>
 
-<meta
+<meta data-rh="true"
   name="description"
   content="${escapeHtml(
     worldcupDescription
   )}"
 />
 
-<meta
+<meta data-rh="true"
   name="robots"
   content="index, follow, max-image-preview:large"
 />
 
-<link
+<link data-rh="true"
   rel="canonical"
   href="${canonical}"
 />
 
 ${hreflangTags}
 
-<link
+<link data-rh="true"
   rel="alternate"
   hreflang="x-default"
-  href="${SITE_URL}/en/select-round/${encodeURIComponent(
+  href="${SITE_URL}/${DEFAULT_LANGUAGE}/select-round/${encodeURIComponent(
       id
     )}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:type"
   content="website"
 />
 
-<meta
+<meta data-rh="true"
   property="og:title"
   content="${escapeHtml(
     seoTitle
   )}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:description"
   content="${escapeHtml(
     worldcupDescription
   )}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:url"
   content="${canonical}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:site_name"
-  content="OnePickGame"
+  content="${siteBrand.brandName(lang)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:locale"
   content="${
     OG_LOCALE_MAP[lang] ||
@@ -2253,43 +2206,43 @@ ${hreflangTags}
   }"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image"
   content="${escapeHtml(image)}"
 />
 
-<meta
+<meta data-rh="true"
   property="og:image:alt"
   content="${escapeHtml(
     worldcupTitle
   )}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:card"
   content="summary_large_image"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:title"
   content="${escapeHtml(
     seoTitle
   )}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:description"
   content="${escapeHtml(
     worldcupDescription
   )}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:image"
   content="${escapeHtml(image)}"
 />
 
-<meta
+<meta data-rh="true"
   name="twitter:image:alt"
   content="${escapeHtml(
     worldcupTitle
@@ -2310,28 +2263,14 @@ ${safeJson(jsonLd)}
     const candidateNames =
       candidates
         .slice(0, 12)
-        .map((candidate) =>
-          String(
-            candidate?.name ||
-            candidate?.title ||
-            ""
-          ).trim()
-        )
+        .map(candidate => worldcupMetadataRules.candidateName(candidate, lang))
         .filter(Boolean);
 
     const candidateList =
       candidateNames.length
         ? `
 <section>
-  <h2>${
-    lang === "ko"
-      ? "주요 후보"
-      : lang === "ja"
-      ? "主な候補"
-      : lang === "zh"
-      ? "主要候选"
-      : "Popular candidates"
-  }</h2>
+  <h2>${escapeHtml(require('./src/seo/worldcupViewSeoCopy.json')[lang].candidates)}</h2>
 
   <ul>
     ${candidateNames
@@ -2395,7 +2334,7 @@ ${safeJson(jsonLd)}
 
     html = html.replace(
       "</head>",
-      `${seoHead}${preloadHead()}\n</head>`
+      () => `${seoHead}${preloadHead()}\n</head>`
     );
 
     res.setHeader(
@@ -2433,7 +2372,7 @@ require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient || supabase, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
-require("./top-nine-routes.cjs")(app, SITE_URL, supabase, contentDiscovery);
+require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery);
 require("./top-nine-youtube-routes.cjs")(app);
 require("./random-pick-routes.cjs")(app, SITE_URL);
 require("./category-routes.cjs")(app, supabase, SITE_URL);

@@ -2,28 +2,13 @@
 
 import React from "react";
 import siteBrand from "./siteBrand";
+import sitePaths from "./sitePaths";
+import siteHomeCopy from "./siteHomeCopy.json";
 import { Helmet } from "react-helmet-async";
 
 const SITE_URL = "https://www.onepickgame.com";
 
-const SUPPORTED_LANGS = [
-  "en",
-  "ko",
-  "ja",
-  "zh",
-  "ru",
-  "pt",
-  "es",
-  "fr",
-  "id",
-  "hi",
-  "de",
-  "vi",
-  "ar",
-  "bn",
-  "th",
-  "tr",
- "it", "pl", "nl", "cs"];
+const SUPPORTED_LANGS = sitePaths.LANGUAGES;
 
 const OG_LOCALE_MAP = {
   en: "en_US",
@@ -64,7 +49,7 @@ function normalizeCanonical(
   { langPrefix = true } = {}
 ) {
   const normalizedBase = stripTrailingSlash(base || SITE_URL);
-  const normalizedLang = String(lang || "en").split("-")[0];
+  const normalizedLang = sitePaths.language(lang);
   const normalizedSlug = stripSlashes(slug);
 
   if (!langPrefix) {
@@ -73,10 +58,9 @@ function normalizeCanonical(
       : normalizedBase;
   }
 
-  if (!normalizedSlug && normalizedLang === "en") return `${normalizedBase}/`;
   return normalizedSlug
     ? `${normalizedBase}/${normalizedLang}/${normalizedSlug}`
-    : `${normalizedBase}/${normalizedLang}`;
+    : normalizedBase + sitePaths.siteHome(normalizedLang);
 }
 
 function toAbsoluteUrl(origin, url) {
@@ -96,17 +80,17 @@ function toAbsoluteUrl(origin, url) {
 }
 
 export default function Seo({
-  lang = "en",
+  lang = sitePaths.DEFAULT_LANGUAGE,
   slug = "",
   title = "OnePickGame",
-  description = "Create and play tournament bracket games on OnePickGame.",
+  description,
   image = "/ogimg.png",
   indexable = true,
   langPrefix = true,
   hreflangLangs,
   type = "website",
 }) {
-  const normalizedLang = String(lang || "en").split("-")[0];
+  const normalizedLang = sitePaths.language(lang);
 
   const safeTitle = siteBrand.localizeTitle(title || "OnePickGame", normalizedLang)
     .replace(/\s+/g, " ")
@@ -114,7 +98,7 @@ export default function Seo({
 
   const safeDescription = String(
     description ||
-      "Create and play tournament bracket games on OnePickGame."
+      siteHomeCopy[normalizedLang].description
   )
     .replace(/\s+/g, " ")
     .trim();
@@ -137,6 +121,7 @@ export default function Seo({
   const langsForHreflang = [...new Set(hreflangLangs ?? SUPPORTED_LANGS)]
     .filter((language) => SUPPORTED_LANGS.includes(language));
 
+  const defaultLanguage = sitePaths.defaultAlternateLanguage(langsForHreflang);
   const hreflangs = indexable
     ? langsForHreflang.map((language) => ({
         hreflang: language,
@@ -159,7 +144,7 @@ export default function Seo({
     .map((language) => OG_LOCALE_MAP[language])
     .filter(Boolean);
 
-  const jsonLd = {
+  const jsonLd = canonical === SITE_URL + "/" ? siteBrand.siteMetadata(SITE_URL, normalizedLang) : {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: safeTitle,
@@ -218,13 +203,13 @@ export default function Seo({
         />
       ))}
 
-      {indexable && langsForHreflang.includes("en") && (
+      {indexable && defaultLanguage && (
         <link
           rel="alternate"
           hrefLang="x-default"
           href={normalizeCanonical(
             origin,
-            "en",
+            defaultLanguage,
             slug,
             {
               langPrefix,

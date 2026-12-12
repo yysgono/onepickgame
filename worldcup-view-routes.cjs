@@ -1,3 +1,4 @@
+const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const worldcupMetadataRules=require('./src/seo/worldcupMetadata.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const {loadPublicStats,renderPublicStats}=require('./worldcup-public-stats.cjs');
@@ -17,7 +18,8 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  const canonical=origin+'/'+lang+'/'+kind+'/'+cup.id+(kind==='match'?'/'+round:'');
  const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>c?.name||c?.title).filter(v=>typeof v==='string'&&v.trim()).slice(0,24);
  const html=shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'').replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'').replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'').replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">');
- const alternates=indexable?Object.keys(COPY).map(language=>'<link rel="alternate" hreflang="'+language+'" href="'+escape(origin+'/'+language+'/'+kind+'/'+cup.id)+'">').join(''):'';
+ const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+kind+'/'+cup.id)+'">';
+ const alternates=indexable?[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join(''):'';
  const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(heading+' | OnePickGame',lang))+'</title><meta data-rh="true" name="description" content="'+escape(metaDescription)+'"><meta data-rh="true" name="robots" content="'+(indexable?'index,follow':'noindex,follow')+'"><link data-rh="true" rel="canonical" href="'+escape(canonical)+'"><meta data-rh="true" property="og:title" content="'+escape(heading)+'"><meta data-rh="true" property="og:description" content="'+escape(metaDescription)+'"><meta data-rh="true" property="og:url" content="'+escape(canonical)+'">';
  const body='<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>'+escape(heading)+'</h1><p'+(descriptionStyle?' style="'+descriptionStyle+'"':'')+'>'+escape(description)+'</p><nav><a href="'+escape(origin+'/'+lang+'/select-round/'+cup.id)+'">'+escape(words.start)+' · '+escape(name)+'</a> · <a href="'+escape(origin+'/'+lang+'/result/'+cup.id)+'">'+escape(words.stats)+'</a></nav>'+(kind==='match'?'':renderPublicStats(cup,lang,publicStats))+(candidates.length?'<section><h2>'+escape(words.candidates)+'</h2><ul>'+candidates.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul></section>':'')+'</main>';
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;if(!root.test(html))throw Error('ROOT_MISSING');
@@ -27,7 +29,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');
  const match=path.match(/^([a-z]{2})\/(stats|result|match)\/([^/]+)(?:\/([0-9]+))?\/?$/);
  if(req.query?.seo!=='worldcup-view'&&!match)return next();
- const lang=String(req.query?.lang||match?.[1]||'en'),kind=String(req.query?.view||match?.[2]||''),id=String(req.query?.id||match?.[3]||''),round=String(req.query?.round||match?.[4]||'');
+ const lang=String(req.query?.lang||match?.[1]||DEFAULT_LANGUAGE),kind=String(req.query?.view||match?.[2]||''),id=String(req.query?.id||match?.[3]||''),round=String(req.query?.round||match?.[4]||'');
  if(!COPY[lang]||!['stats','result','match'].includes(kind)||!UUID.test(id)||kind==='match'&&!/^[0-9]+$/.test(round)||kind==='stats'&&round)return res.status(404).send('Not found');
  try{
   const {data,error}=await supabase.from('worldcups').select('id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();

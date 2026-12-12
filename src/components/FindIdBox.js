@@ -1,6 +1,7 @@
+import sitePaths from "../seo/sitePaths";
 import accountRecoveryCopy from "./accountRecoveryCopy.json";
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { supabase } from "../utils/supabaseClient";
 import { useTranslation } from "react-i18next";
 
@@ -72,7 +73,7 @@ function FindIdBox() {
   const [foundId,setFoundId]=useState("");
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(false);
-  const lang=(i18n.language||"en").split("-")[0];
+  const lang = sitePaths.language(useParams().lang || i18n.language);
 
   async function handleFindId(e) {
     e.preventDefault(); setFoundId(""); setError("");

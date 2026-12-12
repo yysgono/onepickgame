@@ -18,8 +18,7 @@ function renderWorldcupCreationLinks(cup,language,origin){
 }
 function renderWorldcupEntryInfo(cup,language,origin){
  const lang=VIEW[language]?language:'en',words=VIEW[lang],copy=DETAIL[lang]||DETAIL.en;
- let titles=cup.title_translations;if(typeof titles==='string'){try{titles=JSON.parse(titles);}catch{titles={};}}
- const name=String(titles?.[lang]||titles?.en||cup.title||'').trim();
+ const name=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
  const count=new Intl.NumberFormat(lang).format(candidatesOf(cup).length);
  const root=String(origin).replace(/\/$/,'');
  const category=getDetailLinks(lang,cup.category).links[0];

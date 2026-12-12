@@ -1,3 +1,5 @@
+const {candidateName}=require('./src/seo/worldcupMetadata.js');
+const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
@@ -12,9 +14,10 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const route=kind==='tier'?'tier-list/create':'mytop9/templates';
  const title=templatePageTitle(cup,lang,kind),description=templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
  const clean=cleanTemplateShell(shell,lang);
- const alternates=Object.keys(COPY).map(l=>'<link data-rh="true" rel="alternate" hreflang="'+l+'" href="'+escape(origin+'/'+l+'/'+route+'/'+cup.id)+'">').join('');
+ const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
+ const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
  const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(title+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
- const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:String(c?.name||c?.title||'').trim(),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
+ const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:candidateName(c,lang),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
  const body='<article><h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+'<a href="'+origin+'/'+lang+(kind==='tier'?'/tier-list':'/mytop9')+'">'+escape(kind==='tier'?title:COPY[lang].title)+'</a></article>';
@@ -29,7 +32,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
  const match=path.match(/^\/?([a-z]{2})\/(mytop9\/templates|tier-list\/create)\/([^/]+)\/?$/);
  const isTier=req.query?.seo==='tier-preset'||match?.[2]==='tier-list/create';
  if(!['top-nine-template','tier-preset'].includes(req.query?.seo)&&!match)return next();
- const lang=String(req.query.lang||match?.[1]||'en'),id=String(req.query.id||match?.[3]||'');
+ const lang=String(req.query.lang||match?.[1]||DEFAULT_LANGUAGE),id=String(req.query.id||match?.[3]||'');
  res.setHeader('Cache-Control','no-store');
  if(!COPY[lang]||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return res.status(404).send('Not found');
  try{

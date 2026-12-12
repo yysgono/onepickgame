@@ -12,13 +12,14 @@ const languageCopy = require('../components/communityUiCopy.json');
 const sharedCards = require('../utils/sharedWorldcupCards.js');
 const { localizedBoardTitle } = require('../components/topNine/localizedBoardTitleCore.js');
 const randomCopy = require('../components/randomPick/randomPickCopy.json');
-const VERSION = 5, LIMIT = 5;
+const VERSION = 6, LIMIT = 5;
 const LANGUAGES = require('../utils/siteLanguages.json');
 const RANDOM_MODES = ['wheel','lotto','pinball','ladder','boxes','cards','order','dice','teams'];
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const media = value => typeof value === 'string' && /^https?:\/\//i.test(value) ? value : '';
 const map = value => { if (typeof value === 'string') { try { return JSON.parse(value) || {}; } catch { return {}; } } return value || {}; };
-const local = (row, lang) => String(map(row.title_translations)[lang] || map(row.title_translations).en || row.title || '');
+const contentTitle = require('../utils/contentTitle.js');
+const { quizLanguages, filterPlayable } = require('./quizLanguages.js');
 const hrefs = modeConfig.hrefs;
 function optionsFor(options = {}) {
   const kind = options.kind || '', offset = Number(options.offset || 0), limit = Number(options.limit || LIMIT);
@@ -32,9 +33,9 @@ function homeTierTitle(row, sources, lang) {
   // Stored result titles and authored translations are left untouched on result pages.
   const meta = map(row.tier_labels), source = sources.find(item => String(item.id) === String(row.source_worldcup_id || meta._sourceWorldcupId));
   const configured = map(source?.tier_preset_title_translations);
-  return String(configured[lang] || configured.en || '').trim() || tierTitles.localizedTierCardTitle(row, sources, lang);
+  return String(configured[lang] || '').trim() || tierTitles.localizedTierCardTitle(row, sources, lang);
 }
-async function loadRaw(client, page) {
+async function loadRaw(client, page, quizLang) {
   const { offset, limit } = page;
   const active = kind => !page.kind || page.kind === kind;
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
@@ -51,7 +52,10 @@ async function loadRaw(client, page) {
     const [counts, tier, quiz, nine, random] = await Promise.all([
       active('worldcup') ? read(client.rpc('get_worldcup_play_counts').order('play_count', { ascending: false }).order('cup_id').range(offset, offset + limit)) : skip(),
       active('tier') ? popular('tier_list_home_cards', 'id,title,title_translations,tier_labels,source_worldcup_id,thumbnail_url,view_count,created_at,candidates,tiers,tier_preview_counts', 'view_count') : skip(),
-      active('quiz') ? popular('quizzes', 'id,title,title_translations,thumbnail_url,question_count,play_count,created_at', 'play_count', query => query.is('deleted_at', null).eq('is_published', true)) : skip(),
+      active('quiz') ? popular('quizzes', 'id,title,title_translations,original_language,content_languages,source_worldcup_ids,thumbnail_url,question_count,play_count,created_at', 'play_count', query => {
+        const published = query.is('deleted_at', null).eq('is_published', true);
+        return quizLang ? filterPlayable(published, quizLang) : published;
+      }) : skip(),
       active('nine') ? popular('top_nine_public_boards', 'id,title,slots,source_worldcup_ids,view_count,created_at,title_is_custom', 'view_count') : skip(),
       active('random') ? read(client.from('random_pick_play_counts').select('mode,play_count')) : skip(),
     ]);
@@ -61,12 +65,17 @@ async function loadRaw(client, page) {
     }
     const tierRows = tier.rows.slice(0, limit), nineRows = nine.rows.slice(0, limit);
     const originalIds = tierRows.filter(row => !map(row.tier_labels)._originalLanguage).map(row => row.id).filter(id => uuid.test(String(id)));
-    const sourceIds = Array.from(new Set(tierRows.map(row => row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId).concat(nineRows.flatMap(row => row.source_worldcup_ids || [])))).filter(id => uuid.test(String(id)));
+    const boardIds = nineRows.flatMap(row => row.source_worldcup_ids || []).filter(id => uuid.test(String(id)));
+    const sourceIds = Array.from(new Set([
+      ...tierRows.map(row => row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId),
+      ...boardIds,
+      ...quiz.rows.flatMap(row => row.source_worldcup_ids || []),
+    ])).filter(id => uuid.test(String(id)));
     const worldcupIds = counts.rows.map(row => String(row.cup_id)).filter(id => uuid.test(id));
     const [cups, sources, settings, originals] = await Promise.all([
-      worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
-      sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
-      sourceIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations').in('source_worldcup_id', sourceIds)) : skip(),
+      worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
+      sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
+      boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations').in('source_worldcup_id', boardIds)) : skip(),
       originalIds.length ? read(client.from('tier_lists').select('id,original_language').is('deleted_at', null).in('id', originalIds)) : skip(),
     ]);
     const originalById = new Map(originals.rows.map(row => [String(row.id), row.original_language]));
@@ -75,12 +84,25 @@ async function loadRaw(client, page) {
     const previews = await sharedCards.loadCards(client, ordered.map(row => row.cup_id));
     const byPreview = new Map(previews.map(row => [String(row.cup_id), row.images]));
     const titleSources = sources.rows.map(row => Object.assign({}, row, { top_nine_title_translations: settings.rows.find(setting => String(setting.source_worldcup_id) === String(row.id))?.title_translations }));
+    const sourcesById = new Map(titleSources.map(source => [source.id, source]));
+    quiz.rows = quiz.rows.map(row => Object.assign({}, row, {
+      _titleSources: (row.source_worldcup_ids || []).map(id => sourcesById.get(id)).filter(Boolean)
+    }));
     return { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, ordered, byPreview, titleSources,
       partial: [counts, tier, quiz, nine, random, cups, sources, settings, originals].some(result => result.error),
       cupsError: cups.error };
   } finally { clearTimeout(timer); }
 }
-function localize(raw, lang, page) {
+async function localize(client, raw, lang, page) {
+    // Share the popular first page across languages. If a hidden quiz would
+    // leave a gap, page through the filtered set so later offsets stay valid.
+    const playable = raw.quiz.rows.filter(row => quizLanguages(row).includes(lang));
+    if (playable.length !== raw.quiz.rows.length) {
+      const filtered = raw.quiz.rows.length > page.limit
+        ? (await loadRaw(client, Object.assign({}, page, {kind: 'quiz'}), lang)).quiz
+        : Object.assign({}, raw.quiz, {rows: playable});
+      raw = Object.assign({}, raw, {quiz: filtered});
+    }
     const { offset, limit } = page;
     const active = kind => !page.kind || page.kind === kind;
     const { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, ordered, byPreview, titleSources, cupsError } = raw;
@@ -89,7 +111,7 @@ function localize(raw, lang, page) {
     const rows = {
       worldcup: ordered.map(row => {
         const cup = byId.get(String(row.cup_id)), candidates = Array.isArray(cup.data) ? cup.data : [];
-        return { href: `/${lang}/select-round/${cup.id}`, label: local(cup, lang), plays: Number(row.play_count) || 0,
+        return { href: `/${lang}/select-round/${cup.id}`, label: contentTitle.worldcupTitle(cup, lang), plays: Number(row.play_count) || 0,
           description: worldcupContent.candidateLine(cup, [], lang), candidateCount: candidates.length, date: cup.created_at || '', accent: worldcupContent.accent(cup.category),
           images: byPreview.get(String(cup.id)) || candidates.slice(0, 2).map(candidate => media(candidate.image || candidate.image_url)).filter(Boolean) };
       }),
@@ -97,7 +119,7 @@ function localize(raw, lang, page) {
         const item = Object.assign({}, row, { original_language: originalById.get(String(row.id)) || row.original_language });
         return { href: `/${lang}/tier-list/${row.id}`, label: homeTierTitle(item, titleSources, lang), image: media(row.thumbnail_url), tierPreview: tierPreview.snapshot(row) };
       }),
-      quiz: quiz.rows.slice(0, limit).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: local(row, lang), image: media(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
+      quiz: quiz.rows.slice(0, limit).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: contentTitle.workTitle(row, lang), image: media(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
       nine: nineRows.map(row => ({ href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
       random: active('random') ? randomModes.slice(offset, offset + limit).map(mode => ({ href: `/${lang}/random-pick/${mode}`, label: (randomCopy[lang] || randomCopy.en).modes[mode], mode })) : [],
     };
@@ -111,10 +133,11 @@ function localize(raw, lang, page) {
 }
 async function load(client, language, options = {}) {
   const page = optionsFor(options);
-  return localize(await loadRaw(client, page), PATHS.language(language), page);
+  const lang = PATHS.language(language);
+  return localize(client, await loadRaw(client, page, page.offset ? lang : undefined), lang, page);
 }
 function makeLoader(client) {
-  // Query filters and selected columns are language-independent. Keep only a
+  // Only paginated quiz queries depend on language. Keep a
   // small number of raw pages per client. Reuse each localized snapshot until
   // the underlying page expires; a refresh automatically gets a new snapshot.
   const cache = new Map(), pending = new Map();
@@ -122,17 +145,25 @@ function makeLoader(client) {
   function localizedPage(raw, lang, page) {
     let variants = localized.get(raw);
     if (!variants) { variants = new Map(); localized.set(raw, variants); }
-    if (!variants.has(lang)) variants.set(lang, localize(raw, lang, page));
+    if (!variants.has(lang)) {
+      const result = localize(client, raw, lang, page);
+      variants.set(lang, result);
+      result.then(data => {
+        if (data.groups.some(group => group.unavailable)) variants.delete(lang);
+      }, () => variants.delete(lang));
+    }
     return variants.get(lang);
   }
   return async (language, options = {}) => {
-    const lang = PATHS.language(language), page = optionsFor(options), key = JSON.stringify([page.kind, page.offset, page.limit]);
+    const lang = PATHS.language(language), page = optionsFor(options);
+    const quizLang = page.offset && (!page.kind || page.kind === 'quiz') ? lang : undefined;
+    const key = JSON.stringify([page.kind, page.offset, page.limit, quizLang]);
     if (options.refresh) cache.delete(key);
     const cached = cache.get(key);
     if (cached && cached.until > Date.now()) return localizedPage(cached.value, lang, page);
     let promise = pending.get(key);
     if (!promise) {
-      promise = loadRaw(client, page).then(value => {
+      promise = loadRaw(client, page, quizLang).then(value => {
         cache.delete(key); cache.set(key, { until: Date.now() + (value.partial ? 5000 : 60000), value });
         while (cache.size > 8) cache.delete(cache.keys().next().value);
         return value;

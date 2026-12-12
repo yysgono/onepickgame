@@ -1,3 +1,4 @@
+const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand = require('./src/seo/siteBrand.js');
 const { boardDescription } = require('./src/components/topNine/boardDescription.cjs');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
@@ -12,13 +13,18 @@ const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const root = /(<div\b[^>]*\bid\s*=\s*(?:["']root["']|root(?=[\s>]))[^>]*>)(?:\s*<div\s+class=(?:["']loading-screen["']|loading-screen)\s*>\s*Loading\.\.\.\s*<\/div>)?/i;
 const boardPath = (lang, id) => '/' + lang + '/mytop9/' + id;
 
-function publicImage(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password &&
-      !/\/render\/image\/|\/sign\//i.test(url.pathname) &&
-      ![...url.searchParams.keys()].some(key => /token|signature|credential|expires|key|auth/i.test(key)) ? url.href : '';
-  } catch { return ''; }
+const { boardImage } = require('./src/components/topNine/boardImage.js');
+const { templateTitle } = require('./src/utils/contentTitle.js');
+
+function templateLinks(board, lang) {
+  if (board.unlisted) return '';
+  const ids = new Set(board.source_worldcup_ids || board.sourceIds || []);
+  const links = (board.titleSources || []).filter(source => uuid.test(source.id) && ids.has(source.id));
+  return links.map(source => {
+    const name = templateTitle(source, 'nine', lang);
+    const label = COPY[lang].reuseTemplate + (name ? ' — ' + name : '');
+    return '<a href="/' + lang + '/mytop9/templates/' + source.id + '">' + escape(label) + '</a>';
+  }).join(' ');
 }
 
 function renderBoardHtml(template, origin, lang, board) {
@@ -27,7 +33,7 @@ function renderBoardHtml(template, origin, lang, board) {
   const description = boardDescription(board, lang);
   const url = origin + boardPath(lang, board.id);
   const slots = (Array.isArray(board.slots) ? board.slots : []).filter(candidate => candidate && candidate.id !== 'tn-empty-cell');
-  const image = slots.map(candidate => publicImage(candidate.src)).find(Boolean);
+  const image = boardImage(slots);
   const html = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<meta\b[^>]*\s(?:name|property)\s*=\s*(?:["'](?:description|robots|og:[^"']*|twitter:[^"']*)["']|(?:description|robots|og:[^\s>]+|twitter:[^\s>]+)(?=[\s/>]))[^>]*>/gi, '')
     .replace(/<link\b[^>]*\srel\s*=\s*(?:["'](?:canonical|alternate)["']|(?:canonical|alternate)(?=[\s/>]))[^>]*>/gi, '')
@@ -35,13 +41,14 @@ function renderBoardHtml(template, origin, lang, board) {
   if (!root.test(html) || !/<\/head>/i.test(html)) throw Error('Invalid board HTML shell');
 
   const meta = (attribute, name, value) => '<meta data-rh="true" ' + attribute + '="' + name + '" content="' + escape(value) + '">';
+  const alternateLink = (code, language = code) => '<link data-rh="true" rel="alternate" hreflang="' +
+    code + '" href="' + escape(origin + boardPath(language, board.id)) + '">';
   const head = [
     '<title data-rh="true">' + escape(title) + '</title>',
     meta('name', 'description', description),
     meta('name', 'robots', board.unlisted ? 'noindex,follow' : 'index,follow'),
     '<link data-rh="true" rel="canonical" href="' + escape(url) + '">',
-    ...(!board.unlisted ? Object.keys(COPY).map(language => '<link data-rh="true" rel="alternate" hreflang="' +
-      language + '" href="' + escape(origin + boardPath(language, board.id)) + '">') : []),
+    ...(!board.unlisted ? [...Object.keys(COPY).map(code => alternateLink(code)), alternateLink('x-default', DEFAULT_LANGUAGE)] : []),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
     meta('property', 'og:url', url),
@@ -50,7 +57,7 @@ function renderBoardHtml(template, origin, lang, board) {
   ].join('');
   const content = '<article><h1>' + escape(displayTitle) + '</h1><p>' + escape(description).replace(/\n/g, '<br>') +
     '</p><ul>' + slots.map(candidate => '<li>' + escape(candidate.name) + '</li>').join('') +
-    '</ul><a href="' + origin + '/' + lang + '/mytop9">' + escape(COPY[lang].title) + '</a></article>';
+    '</ul>' + templateLinks(board, lang) + ' <a href="' + origin + '/' + lang + '/mytop9">' + escape(COPY[lang].title) + '</a></article>';
   const bootstrap = board.unlisted ? '' : '<script id="top-nine-board-data" type="application/json">' +
     JSON.stringify({ lang, board }).replace(/</g, '\\u003c') + '</script>';
   return html.replace(/<\/head>/i, () => head + bootstrap + preloadHead() + '</head>')
@@ -62,7 +69,7 @@ module.exports = function (app, supabase, origin, publicClient = supabase) {
     const path = String(req.query?.path || req.path || '').replace(/^\//, '');
     const match = path.match(/^([a-z]{2})\/mytop9\/([^/]+)\/?$/);
     if (req.query?.seo !== 'top-nine-board' && !((!req.query?.seo || req.query?.seo === 'spa') && match)) return next();
-    const lang = String(match?.[1] || req.query?.lang || 'en');
+    const lang = String(match?.[1] || req.query?.lang || DEFAULT_LANGUAGE);
     const id = String(match?.[2] || req.query?.id || '');
     res.setHeader('Cache-Control', 'no-store');
     if (!Object.hasOwn(COPY, lang) || !uuid.test(id)) return res.status(404).send('Not found');

@@ -1,4 +1,5 @@
 import React from "react";
+import sitePaths from "../seo/sitePaths";
 import { useTranslation, Trans } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
@@ -6,9 +7,8 @@ export default function Footer() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
 
-  // 현재 경로에서 언어코드 추출 (홈/게임 페이지용)
-  const langMatch = location.pathname.match(/^\/([a-z]{2})(\/|$)/);
-  const lang = langMatch ? langMatch[1] : (i18n.language || "en").split("-")[0];
+  const lang = sitePaths.languageInPath(location.pathname)
+    || (location.pathname === "/" ? sitePaths.DEFAULT_LANGUAGE : sitePaths.language(i18n.language));
 
   const gameDetail = /^\/[a-z]{2}\/(select-round|tier-list|quiz)\/[0-9a-f-]{36}(?:\/|$)/i.test(location.pathname);
 
@@ -60,7 +60,7 @@ export default function Footer() {
         {/* 제안 게시판: 영어 전용 루트 경로 */}
         <div style={{ marginBottom: 10 }}>
           <Link
-            to={`/suggestions-board`}
+            to={`/${lang}/suggestions-board`}
             style={{
               color: "#202534",
               textDecoration: "underline",

@@ -1,9 +1,10 @@
+import sitePaths from "../seo/sitePaths";
 import {NaverExistingAccountNotice} from "./NaverAccountLink";
 import NaverLoginButton from "./NaverLoginButton";
 import AccountPolicyNotice from "./AccountPolicyNotice";
 import GoogleLoginButton from "./GoogleLoginButton";
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { signupUser } from "../utils/supabaseUserApi";
 import { generateRandomNickname } from "../utils/randomNickname";
 import { useTranslation } from "react-i18next";
@@ -79,7 +80,7 @@ function SignupBox() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const lang = (i18n.language || "en").split("-")[0];
+  const lang = sitePaths.language(useParams().lang || i18n.language);
 
   function validate() {
     if (!email || !password) { setError(t("auth.signup.fillAll")); return false; }

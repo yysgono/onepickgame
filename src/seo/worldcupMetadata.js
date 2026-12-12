@@ -1,3 +1,43 @@
+const contentTitle = require('../utils/contentTitle.js');
+const worldCupKeywordMap = {
+  ko: "이상형 월드컵",
+  en: "Tournament Bracket",
+  ja: "人気投票トーナメント",
+  zh: "人气投票淘汰赛",
+  es: "Torneo de Votación",
+  fr: "Tournoi de Vote",
+  de: "Abstimmungsturnier",
+  pt: "Torneio de Votação",
+  ru: "Турнир голосований",
+  id: "Turnamen Voting",
+  hi: "वोटिंग टूर्नामेंट",
+  vi: "Giải đấu bình chọn",
+  ar: "بطولة التصويت",
+  bn: "ভোটিং টুর্নামেন্ট",
+  th: "เกมโหวตแบบทัวร์นาเมนต์",
+  tr: "Oylama Turnuvası",
+
+  it: "Torneo delle preferenze",
+  pl: "Turniej ulubieńców",
+  nl: "Voorkeurstoernooi",
+  cs: "Turnaj oblíbených možností"
+};
+
+function worldcupPageTitle(title, lang) {
+  const name = cleanText(title);
+  const label = worldCupKeywordMap[lang] || worldCupKeywordMap.en;
+  const hasLabel = lang === 'ko' ? /이상형\s*월드컵/.test(name)
+    : lang === 'en' ? /\b(?:tournament|bracket|world cup)\b/i.test(name)
+    : name.toLowerCase().includes(label.toLowerCase());
+  return [name, hasLabel ? '' : label, lang === 'ko' ? '원픽게임' : 'OnePickGame']
+    .filter(Boolean).join(' | ');
+}
+
+function candidateName(candidate, lang) {
+  return cleanText(translationMap(candidate?.name_translations)[lang]) ||
+    cleanText(candidate?.name || candidate?.title);
+}
+
 function candidatesOf(cup = {}) {
   for (let value of [cup.data, cup.candidates]) {
     if (typeof value === 'string') { try { value = JSON.parse(value); } catch { continue; } }
@@ -46,9 +86,11 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
  const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
  const original = String(cup.original_language || '').toLowerCase().split(/[-_]/)[0];
  const descriptions = translationMap(cup.description_translations);
+ const entryDescriptions = lang === original ? [cup.description, descriptions[lang], cup.desc]
+  : !original ? [descriptions[lang], cup.description, cup.desc] : [descriptions[lang]];
  const saved = view === 'result'
   ? resultSavedDescription(cup,lang,original,descriptions)
-  : (lang === original ? [cup.description, descriptions[lang], cup.desc] : [descriptions[lang], cup.description, descriptions.en, cup.desc]).map(cleanText).find(Boolean) || '';
+  : entryDescriptions.map(cleanText).find(Boolean) || '';
  // Old create/edit forms saved this exact candidate-list fallback as the description.
  // Recognize that format without overwriting the stored text.
  const legacyDescription = cleanText(candidateDescription(cup));
@@ -57,12 +99,9 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry') {
  const listed = saved.split(/[;,\n]/).map(cleanText).filter(Boolean);
  const isCandidateList = view === 'result' && listed.length > 1 && listed.every(name => originalNames.has(name));
  if (saved && cleanText(saved) !== legacyDescription && !isCandidateList) return saved;
- const titles = translationMap(cup.title_translations);
- const title = cleanText((lang === original ? cup.title : titles[lang]) || cup.title || titles.en || 'OnePickGame');
+ const title = cleanText(contentTitle.worldcupTitle(cup, lang) || 'OnePickGame');
  const names = [];
- const displayNames = view === 'result'
-  ? candidates.map(c => cleanText(translationMap(c?.name_translations)[lang] || c?.name || c?.title))
-  : [...originalNames];
+ const displayNames = candidates.map(candidate => candidateName(candidate, lang));
  for (const name of new Set(displayNames.filter(Boolean))) {
   if (names.length >= 3) break;
   if ([...names, name].join(', ').length > 160) continue;
@@ -95,4 +134,4 @@ function winnerImage(cup, stats) {
   }
   return imageOf(winner) || fallbackImage(cup);
 }
-module.exports = { candidatesOf, candidateDescription, worldcupDescription, imageOf, fallbackImage, winnerImage };
+module.exports = { worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, imageOf, fallbackImage, winnerImage };

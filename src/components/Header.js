@@ -1,3 +1,4 @@
+import { requestPasswordReset } from "../utils/passwordRecovery";
 import sitePaths from "../seo/sitePaths";
 import platformModes from "../seo/platformModes";
 import CoupangHeaderBanner from '../ads/CoupangHeaderBanner';
@@ -218,17 +219,13 @@ export default function Header({
     setEditLoading(true);
 
     const { error } =
-      await supabase.auth
-        .resetPasswordForEmail(
-          user.email
-        );
+      await requestPasswordReset(supabase.auth, user.email, currentLang);
 
     setEditLoading(false);
 
     if (error) {
       setEditError(
-        error.message ||
-          t("pw_mail_send_fail")
+        t("pw_mail_send_fail")
       );
 
       return;
@@ -315,27 +312,10 @@ export default function Header({
     lng
   ) {
     rememberHeaderLanguage(lng);
+    const { pathname, search, hash } = location;
+    const newPath = sitePaths.localizedPath(pathname, lng);
+
     try {
-      i18n.changeLanguage(lng);
-
-      if (
-        typeof onLangChange ===
-        "function"
-      ) {
-        onLangChange(lng);
-      }
-
-      localStorage.setItem(
-        "onepickgame_lang",
-        lng
-      );
-
-      const {
-        pathname,
-        search,
-        hash,
-      } = location;
-
       const quizPathMatch = pathname.match(/^\/[a-z]{2}\/quiz\/([^/?#]+)\/?$/i);
       if (quizPathMatch) {
         const quizId = quizPathMatch[1];
@@ -351,42 +331,16 @@ export default function Header({
           String(Date.now())
         );
       }
-
-      const parts =
-        pathname
-          .split("/")
-          .filter(Boolean);
-
-      if (
-        parts.length > 0 &&
-        /^[a-z]{2}$/.test(
-          parts[0]
-        )
-      ) {
-        parts[0] = lng;
-      } else {
-        parts.unshift(lng);
-      }
-
-      const newPath =
-        "/" + parts.join("/");
-
-      navigate(
-        newPath +
-          (search || "") +
-          (hash || ""),
-        {
-          replace: true,
-        }
-      );
+      localStorage.setItem("onepickgame_lang", lng);
     } catch {
-      navigate(
-        `/${lng}`,
-        {
-          replace: true,
-        }
-      );
+      // Navigation still works when storage is unavailable.
     }
+
+    if (typeof onLangChange === "function") {
+      try { onLangChange(lng); } catch { /* Storage may be unavailable. */ }
+    }
+    i18n.changeLanguage(lng);
+    navigate(newPath + search + hash, { replace: true });
   }
 
   const logoImgUrl =
@@ -701,11 +655,11 @@ export default function Header({
       <div className="onepick-header-main">
           <BrandArea className="onepick-header-brand-area">
 <Link
-  to={currentLang === "en" ? "/" : `/${currentLang}`}
+  to={sitePaths.siteHome(currentLang)}
   style={{ textDecoration: "none" }}
   className="onepick-header-brand"
   onClick={(event) => {
-    const homePath = currentLang === "en" ? "/" : `/${currentLang}`;
+    const homePath = sitePaths.siteHome(currentLang);
     if (location.pathname === homePath && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });

@@ -4,6 +4,10 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import quizSeo from "../src/seo/quizLanguages.js";
+import contentCategories from "../src/utils/contentCategories.js";
+import sitePaths from "../src/seo/sitePaths.js";
+import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
 dotenv.config();
 import { createClient } from "@supabase/supabase-js";
 
@@ -16,24 +20,7 @@ const BASE_URL = "https://www.onepickgame.com";
 const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
-const LANGS = [
-  "ko",
-  "en",
-  "ja",
-  "zh",
-  "ru",
-  "pt",
-  "es",
-  "fr",
-  "id",
-  "hi",
-  "de",
-  "vi",
-  "ar",
-  "bn",
-  "th",
-  "tr",
- "it", "pl", "nl", "cs"];
+const LANGS = sitePaths.LANGUAGES;
 
 const CATEGORY_SLUGS = [
   "korea",
@@ -50,8 +37,9 @@ const CATEGORY_SLUGS = [
   "etc",
 ];
 
-const QUIZ_CATEGORY_SLUGS = ['game','entertainment','animation','food','sports','knowledge','animals_plants','person','brands','movie_drama','travel','other'];
-const TOP_NINE_CATEGORY_SLUGS = ['games','books','anime','movies','sports','kpop','celebrities','brands','animals_plants','person','other'];
+const QUIZ_CATEGORY_SLUGS = contentCategories.QUIZ_CATEGORIES;
+const TOP_NINE_CATEGORY_SLUGS = Object.keys(topNineCategoryLabels[sitePaths.DEFAULT_LANGUAGE])
+  .filter(category => category !== "all");
 
 const TIER_CATEGORY_SLUGS = [
   "game",
@@ -260,7 +248,7 @@ export function generateLanguageSitemap(
 
   // 홈
   xml += makeUrlEntry({
-    loc: lang === "en" ? `${BASE_URL}/` : `${BASE_URL}/${lang}`,
+    loc: BASE_URL + sitePaths.siteHome(lang),
     lastmod: today,
     changefreq: "daily",
     priority: "1.0",
@@ -268,14 +256,10 @@ export function generateLanguageSitemap(
 
   xml += makeUrlEntry({loc: `${BASE_URL}/${lang}/ideal-type-world-cup`, changefreq: "daily", priority: "0.9"});
 
-  // These documents have a single English canonical; omit redirected language aliases.
-  if (lang === "en") {
-    for (const slug of ["privacy-policy", "terms-of-service"]) {
-      xml += makeUrlEntry({ loc: `${BASE_URL}/en/${slug}`, changefreq: "yearly", priority: "0.5" });
-    }
-    xml += makeUrlEntry({ loc: `${BASE_URL}/en/community`, changefreq: "daily", priority: "0.5" });
+  for (const slug of ["privacy-policy", "terms-of-service"]) {
+    xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/${slug}`, changefreq: "yearly", priority: "0.5" });
   }
-
+  xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/community`, changefreq: "daily", priority: "0.5" });
   xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/notices`, changefreq: "weekly", priority: "0.5" });
 
   // Random Pick: stable public tool URLs; operator templates use the tool canonical.
@@ -286,8 +270,13 @@ export function generateLanguageSitemap(
 
   xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/mytop9`, changefreq: "weekly", priority: "0.7" });
 
-  for(const template of topNineTemplates){
-    if(template.enabled&&worldcups.some(cup=>String(cup.id)===String(template.source_worldcup_id)))xml += makeUrlEntry({loc:`${BASE_URL}/${lang}/mytop9/templates/${template.source_worldcup_id}`,changefreq:'weekly',priority:'0.7'});
+  const activeIds = new Set(worldcups.map(cup => String(cup.id)));
+  for (const template of topNineTemplates) {
+    if (!template.enabled || !activeIds.has(String(template.source_worldcup_id))) continue;
+    xml += makeUrlEntry({
+      loc: `${BASE_URL}/${lang}/mytop9/templates/${template.source_worldcup_id}`,
+      changefreq: "weekly", priority: "0.7"
+    });
   }
 
   for (const board of topNineBoards) {
@@ -404,14 +393,7 @@ export function generateLanguageSitemap(
   for (const quiz of quizzes) {
     if (!quiz?.id) continue;
 
-    const availableLanguages = new Set([
-      ...(Array.isArray(quiz.content_languages)
-        ? quiz.content_languages
-        : []),
-      String(quiz.original_language || "").toLowerCase().split("-")[0],
-    ].map((value) => String(value || "").toLowerCase().split("-")[0]).filter(Boolean));
-
-    if (!availableLanguages.has(lang)) continue;
+    if (!quizSeo.quizLanguages(quiz).includes(lang)) continue;
 
     xml += makeUrlEntry({
       loc:

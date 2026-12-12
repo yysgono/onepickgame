@@ -1,3 +1,5 @@
+const { filterPlayable } = require('./src/seo/quizLanguages.js');
+const { DEFAULT_LANGUAGE, defaultAlternateLanguage } = require('./src/seo/sitePaths.js');
 const contentTitle = require('./src/utils/contentTitle.js');
 const discoverySeo = require('./content-discovery.cjs');
 const { getListSeo } = require("./src/seo/listSeo.js");
@@ -23,13 +25,14 @@ function renderHtml(template, seo, body, indexable = true) {
   const meta = (attribute, key, value) => '<meta data-rh="true" ' + attribute + '="' + key + '" content="' + esc(value) + '">';
   const jsonLd = { '@context': 'https://schema.org', '@type': seo.slug === 'quiz' ? 'CollectionPage' : 'WebPage', name: seo.title, description: seo.description, url: seo.canonical, inLanguage: seo.lang, primaryImageOfPage: { '@type': 'ImageObject', url: seo.image }, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: new URL(seo.canonical).origin } };
   if (seo.items) jsonLd.mainEntity = { '@type': 'ItemList', itemListElement: seo.items.map((q, index) => ({ '@type': 'ListItem', position: index + 1, name: contentTitle.workTitle(q, seo.lang), url: new URL('/' + seo.lang + '/quiz/' + encodeURIComponent(q.id), seo.canonical).href })) };
+  const defaultLanguage = defaultAlternateLanguage(seo.languages);
   const head = [
     '<title data-rh="true">' + esc(seo.title) + '</title>',
     meta('name', 'description', seo.description),
     meta('name', 'robots', indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'),
     '<link data-rh="true" rel="canonical" href="' + esc(seo.canonical) + '">',
     ...(indexable ? seo.languages.map(l => '<link data-rh="true" rel="alternate" hreflang="' + l + '" href="' + esc(new URL('/' + l + '/' + seo.slug, seo.canonical).href) + '">') : []),
-    ...(indexable && seo.languages.includes('en') ? ['<link data-rh="true" rel="alternate" hreflang="x-default" href="' + esc(new URL('/en/' + seo.slug, seo.canonical).href) + '">'] : []),
+    ...(indexable && defaultLanguage ? ['<link data-rh="true" rel="alternate" hreflang="x-default" href="' + esc(new URL('/' + defaultLanguage + '/' + seo.slug, seo.canonical).href) + '">'] : []),
     ...Object.entries({ title: seo.title, description: seo.description, url: seo.canonical, type: 'website', site_name: 'OnePickGame', locale: seo.locale, image: seo.image, 'image:alt': seo.name }).map(([k, v]) => meta('property', 'og:' + k, v)),
     ...Object.entries({ card: 'summary_large_image', title: seo.title, description: seo.description, image: seo.image, 'image:alt': seo.name }).map(([k, v]) => meta('name', 'twitter:' + k, v)),
     '<script data-rh="true" type="application/ld+json">' + safeJson(jsonLd) + '</script>',
@@ -125,7 +128,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
     if (!['quiz-list', 'quiz-detail', 'quiz-create'].includes(kind)) return next();
 
-    const lang = String(route?.[1] || req.query.lang || 'en').toLowerCase();
+    const lang = String(route?.[1] || req.query.lang || DEFAULT_LANGUAGE).toLowerCase();
 
     if (!LANGS.includes(lang)) return res.set('Cache-Control', 'no-store').status(404).send('Unsupported language');
 
@@ -154,7 +157,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         else {
           const params = new URL(req.originalUrl || '/', origin).searchParams;
           const sort = String(req.query?.sort || params.get('sort') || 'popular');
-          query = query.contains('content_languages', [lang])
+          query = filterPlayable(query, lang)
             .order(sort === 'latest' ? 'created_at' : 'play_count', { ascending: false })
             .order('id', { ascending: true }).limit(10);
         }

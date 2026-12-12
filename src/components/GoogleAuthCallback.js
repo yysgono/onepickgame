@@ -5,6 +5,7 @@ import AccountPolicyNotice from "./AccountPolicyNotice";
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import sitePaths from '../seo/sitePaths';
 import { googleAuthCopy } from '../utils/googleAuthCopy';
 
 import { authLanguage, completeGoogleLogin, oauthProvider, saveSocialNickname } from '../utils/googleAuth';
@@ -12,7 +13,7 @@ export default function GoogleAuthCallback({ setNickname }) {
   const navigate = useNavigate();
   const [linking] = useState(hasNaverLinkIntent);
   const [linkError,setLinkError] = useState("failed");
-  const [lang] = useState(() => { try { return authLanguage(sessionStorage.getItem('onepick.oauth.language')); } catch { return 'en'; } });
+  const [lang] = useState(() => { try { return authLanguage(sessionStorage.getItem('onepick.oauth.language')); } catch { return authLanguage(); } });
   const baseCopy = googleAuthCopy(lang);
   const linkCopy = NAVER_LINK_COPY[lang] || NAVER_LINK_COPY.en;
   const copy = oauthProvider() === 'custom:naver' ? {...baseCopy,title:lang==='ko'?'네이버 로그인':baseCopy.title.replace(/Google|구글/gi,'NAVER')} : baseCopy;
@@ -25,7 +26,7 @@ export default function GoogleAuthCallback({ setNickname }) {
     }
     completeGoogleLogin().then(name => {
       if (!active) return;
-      if (name) { setNickname?.(name); navigate(topNineAuthReturn(`/${lang}`),{replace:true}); }
+      if (name) { setNickname?.(name); navigate(topNineAuthReturn(sitePaths.siteHome(lang)),{replace:true}); }
       else setStatus('nickname');
     }).catch(() => { if(active) setStatus('error'); });
     return () => {active=false;};
@@ -34,15 +35,19 @@ export default function GoogleAuthCallback({ setNickname }) {
     event.preventDefault(); if(busy) return; setBusy(true); setError(false);
     try {
       const data=await saveSocialNickname(nickname);
-      setNickname?.(data); navigate(topNineAuthReturn(`/${lang}`),{replace:true});
+      setNickname?.(data); navigate(topNineAuthReturn(sitePaths.siteHome(lang)),{replace:true});
     } catch {setError(true);} finally {setBusy(false);}
   }
   return <main style={{maxWidth:480,margin:'50px auto',padding:24,textAlign:'center'}}>
-    <Helmet><title>Sign in | OnePickGame</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+    <Helmet>
+      <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} />
+      <title>{copy.title + " | OnePickGame"}</title>
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
     <h1>{copy.title}</h1>
     {status==='loading' && <p role="status">{copy.loading}</p>}
     {status==='error' && <><p role="alert">{linking?linkCopy[linkError]:copy.failed}</p><Link to={`/${lang}/login`}>{copy.back}</Link></>}
-    {status==='linked' && <><p role="status">{linkCopy.success}</p><Link to={`/${lang}`}>{linkCopy.home}</Link></>}
+    {status==='linked' && <><p role="status">{linkCopy.success}</p><Link to={sitePaths.siteHome(lang)}>{linkCopy.home}</Link></>}
     {status==='nickname' && <form onSubmit={save}>
       <AccountPolicyNotice language={lang} />
       <p>{copy.hint}</p>

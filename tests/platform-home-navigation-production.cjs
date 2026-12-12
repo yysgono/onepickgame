@@ -29,15 +29,34 @@ function browser(route, options = {}) {
     beforeParse(w) {
       Object.defineProperty(w, 'crypto', { value: require('node:crypto').webcrypto });
       w.localStorage.setItem('onepickgame_lang', options.savedLang || 'ko');
+      w.document.cookie = 'i18next=' + (options.savedLang || 'ko');
+      const member = options.member ? { id: fixture.other, email: 'member@example.test', app_metadata: {}, user_metadata: {} } : null;
+      if (member) {
+        const { url } = require('../src/utils/publicSupabaseConfig');
+        const project = new URL(url).hostname.split('.')[0];
+        const expires_at = Math.floor(Date.now() / 1000) + 3600;
+        const payload = Buffer.from(JSON.stringify({ sub: member.id, exp: expires_at })).toString('base64url');
+        w.localStorage.setItem(`sb-${project}-auth-token`, JSON.stringify({
+          access_token: 'eyJhbGciOiJIUzI1NiJ9.' + payload + '.test',
+          refresh_token: 'fixture-refresh',
+          expires_at,
+          user: member,
+        }));
+      }
       w.innerWidth = options.width || 1500;
       if(options.layout){
         Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return this.classList?.contains('platform-cards')?Math.min(w.innerWidth,1800)-80:0;}});
         Object.defineProperty(w.HTMLElement.prototype,'scrollWidth',{get(){if(!this.classList?.contains('platform-cards'))return 0;const kind=this.closest('.platform-section')?.className||'',size=kind.includes('-worldcup')?504:kind.includes('-quiz')?440:kind.includes('-tier')?420:kind.includes('-nine')?350:340;return Math.max(this.clientWidth,this.querySelectorAll('.platform-card').length*(size+13));}});
         w.HTMLElement.prototype.scrollBy=function(options){this.scrollLeft=Math.max(0,Math.min(this.scrollWidth-this.clientWidth,this.scrollLeft+options.left));this.dispatchEvent(new w.Event('scroll'));};
       }
+      w.Headers = Headers;
+      w.Request = Request;
+      w.Response = Response;
+      options.beforeParse?.(w);
       w.fetch = async (input, init) => {
         const u = new URL(String(input), 'https://www.onepickgame.com');
         calls.push({ path: u.pathname, query: u.searchParams, body: init?.body });
+        if (options.auth && u.pathname.startsWith('/auth/v1/')) return options.auth(u, init, w);
         let value = [];
         if (u.pathname === '/api/platform-home') {
           homeRequests++;
@@ -51,12 +70,15 @@ function browser(route, options = {}) {
         } else if (options.failOnce && failed && homeRequests === 1 && u.pathname.startsWith('/rest/v1/')) {
           return new Response('{"code":"TEST_UNAVAILABLE","message":"Temporary failure"}', { status: 503, headers: { 'content-type': 'application/json' } });
         } else if (u.pathname.endsWith('/rpc/get_worldcup_home_rows')) {
-          const body = JSON.parse(init.body), rows = {};
-          for (const r of body.p_requests) rows[r.key] = { offset: r.offset, total: r.key === 'featured' ? 1 : 0, items: r.key === 'featured' && r.offset === 0 ? [fixture.cup] : [] };
-          value = { rows, totals: { featured: 1 }, activity: { created: [], played: [] } };
+          value = fixture.listingRows(JSON.parse(init.body).p_requests);
         } else if (u.pathname.endsWith('/rpc/get_worldcup_play_counts')) value = [{ cup_id: fixture.id, play_count: 99 }];
         else if (u.pathname.endsWith('/worldcup_card_previews')) value = fixture.tables.worldcup_card_previews;
-        else if (u.pathname.endsWith('/worldcups')) value = u.searchParams.get('id')?.startsWith('eq.') ? fixture.cup : [fixture.cup];
+        else if (member && u.pathname.endsWith('/auth/v1/user')) value = member;
+        else if (member && u.pathname.endsWith('/public_member_names')) value = {nickname:'Sample member'};
+        else if (u.pathname.endsWith('/worldcups')) {
+          const cup = member ? {...fixture.cup, owner:member.id} : fixture.cup;
+          value = u.searchParams.get('id')?.startsWith('eq.') ? cup : [cup];
+        }
         else if (options.apiMissing) value = fixture.tables[u.pathname.split('/').at(-1)] || [];
         return new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
       };
@@ -134,22 +156,28 @@ async function missingApiHome(useBootstrap) {
 }
 
 async function switchDuringRequest() {
-  const b = browser('/', { deferFirst: true, savedLang: 'ko' });
+  const b = browser('/', { deferFirst: true, savedLang: 'en' });
   try {
     await b.wait(() => b.calls.some(call => call.path === '/api/platform-home'));
-    b.changeLanguage('ko');
-    await b.wait(() => b.w.location.pathname === '/ko' && b.d.querySelector('.platform-section-nine .platform-card'));
+    assert.equal(b.calls.find(call => call.path === '/api/platform-home').query.get('lang'), 'ko');
+    assert.equal(b.d.documentElement.lang, 'ko');
+    assert.equal(b.d.querySelector('.header-language-control select').value, 'ko');
+    assert.equal(b.d.querySelector('.onepick-login-link').getAttribute('href'), '/ko/login');
+    assert.equal(b.d.querySelector('.page-language-links'), null);
+    b.changeLanguage('en');
+    await b.wait(() => b.w.location.pathname === '/en' && b.d.querySelector('.platform-section-nine .platform-card'));
     b.release(); await new Promise(resolve => setTimeout(resolve, 100));
     assert.equal(b.d.querySelector('h1').textContent.trim(), 'One Pick Game');
-    assert.equal(b.d.querySelector('.platform-section-worldcup .platform-card-link').getAttribute('href'), '/ko/select-round/' + fixture.id);
-    b.changeLanguage('en');
-    await b.wait(() => b.d.querySelector('.platform-section-worldcup .platform-card-link')?.getAttribute('href') === '/en/select-round/' + fixture.id);
+    assert.equal(b.d.querySelector('.platform-section-worldcup .platform-card-link').getAttribute('href'), '/en/select-round/' + fixture.id);
     b.click(b.d.querySelector('.platform-section-worldcup .platform-section-heading > a'));
     await b.wait(() => b.w.location.pathname === '/en/ideal-type-world-cup' && b.d.querySelector('.worldcup-card'));
     b.click(b.d.querySelector('.onepick-header-brand'));
-    await b.wait(() => b.w.location.pathname === '/' && b.d.querySelector('.platform-section-nine .platform-card'));
-    await b.wait(() => b.d.querySelector('link[rel=canonical]')?.href === 'https://www.onepickgame.com/');
+    await b.wait(() => b.w.location.pathname === '/en' && b.d.querySelector('.platform-section-nine .platform-card'));
+    await b.wait(() => b.d.querySelector('link[rel=canonical]')?.href === 'https://www.onepickgame.com/en');
     assert.equal(b.d.querySelector('h1').textContent.trim(), 'One Pick Game');
+    b.changeLanguage('ko');
+    await b.wait(() => b.w.location.pathname === '/' && b.d.querySelector('.platform-section-worldcup .platform-card-link')?.getAttribute('href') === '/ko/select-round/' + fixture.id);
+    assert.equal(b.d.querySelector('link[hreflang=x-default]').href, 'https://www.onepickgame.com/');
     assert.equal(b.d.querySelector('.onepick-header-mode.mode-worldcup.is-active'), null);
     b.assertErrors();
   } finally { b.release(); b.close(); }
@@ -172,6 +200,20 @@ async function languageBelowModes() {
   } finally { b.close(); }
 }
 
+async function cancelEditor(lang) {
+  const b = browser(`/${lang}/edit-worldcup/${fixture.id}`, { savedLang: lang === 'ko' ? 'en' : 'ko', member: true });
+  try {
+    const label = require(`../src/locales/${lang}/translation.json`).cancel;
+    const cancel = () => [...b.d.querySelectorAll('button')].find(node => node.textContent.trim() === label);
+    await b.wait(cancel);
+    b.click(cancel());
+    const expected = lang === 'ko' ? '/' : '/'+lang;
+    await b.wait(() => b.w.location.pathname === expected && b.d.querySelector('.platform-home'));
+    assert.equal(b.d.querySelector('.header-language-control select').value, lang);
+    b.assertErrors();
+  } finally { b.close(); }
+}
+
 module.exports={browser};
 if(require.main===module)(async () => {
   for (const lang of Object.keys(home.COPY)) await directListing(lang);
@@ -184,4 +226,6 @@ if(require.main===module)(async () => {
   console.log('PASS: language selector below game buttons changes the page and header language; home buttons, sections and game header use worldcup/quiz/tier/Top9/random order.');
   await switchDuringRequest();
   console.log('PASS: changing language during a pending request ignores stale data; view-all → listing → logo returns to the English platform home.');
+  for (const lang of ['ko','en','ja']) await cancelEditor(lang);
+  console.log('PASS: cancelling a worldcup edit returns to the Korean, English or Japanese home in the active route language.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
