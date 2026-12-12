@@ -4,6 +4,7 @@ const { DEFAULT_LANGUAGE, defaultAlternateLanguage } = require('./src/seo/sitePa
 const contentTitle = require('./src/utils/contentTitle.js');
 const discoverySeo = require('./content-discovery.cjs');
 const { getListSeo } = require("./src/seo/listSeo.js");
+const {QUIZ_HOME_CATEGORIES} = require('./src/utils/contentCategories.js');
 
 // Public metadata and question image URLs only; never select answers or participant records.
 
@@ -226,12 +227,20 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
         : '<ul>' + (data || []).map(q => '<li><a href="' + origin + '/' + lang + '/quiz/' + encodeURIComponent(q.id) + '">' + esc(contentTitle.workTitle(q, lang)) + '</a></li>').join('') + '</ul>';
 
+      const categories = !detail && !creator && indexable
+        ? '<nav>' + ['all', ...QUIZ_HOME_CATEGORIES].map(category => {
+          const target = getListSeo('quiz', lang, 'category=' + category);
+          const label = category === 'all' ? COPY[lang].name : target.heading;
+          const current = category === listMeta.category ? ' aria-current="page"' : '';
+          return '<a href="/' + lang + '/' + esc(target.slug) + '"' + current + '>' + esc(label) + '</a>';
+        }).join(' · ') + '</nav>' : '';
+
       const visibleHeading = detail ? seo.name : (seo.heading || seo.name);
 
       const sections = detail && options.discovery && indexable
         ? await options.discovery.current('quiz',id).then(row => row ? options.discovery.quizSections(row,lang) : null).catch(() => null)
         : null;
-      const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links +
+      const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + categories + links +
         discoverySeo.block(latestLinks,lang,'latest') +
         discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';

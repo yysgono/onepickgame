@@ -25,11 +25,31 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
  useEffect(()=>{if(!active||!pagerRef.current)return;const pager=pagerRef.current,desired=start+columns;pager.setPageSize(Math.max(1,Math.min(columns,desired-pager.snapshot().items.length)));pager.loadMore(desired);},[columns,active]);
  const items=state?.items||[],busy=active&&(!state||state.loading),hasNext=start+columns<items.length||Boolean(state?.hasMore);
  useEffect(()=>{if(mobile){setStart(0);setMobileIndex(0);if(track.current)track.current.scrollLeft=0;}},[mobile]);
- function onMobileScroll(event){if(!mobile)return;const el=event.currentTarget;const width=el.firstElementChild?.getBoundingClientRect().width||el.clientWidth;setMobileIndex(Math.round(Math.abs(el.scrollLeft)/(width+12)));if(el.scrollWidth-Math.abs(el.scrollLeft)-el.clientWidth<el.clientWidth*.35&&state?.hasMore&&!busy&&pagerRef.current){pagerRef.current.setPageSize(2);pagerRef.current.loadMore(items.length+2);}}
- function scrollMobile(index){const el=track.current;if(!el)return;const width=el.firstElementChild?.getBoundingClientRect().width||el.clientWidth;el.scrollTo({left:(lang==='ar'?-1:1)*index*(width+12),behavior:'smooth'});}
+ function cardStep(el) {
+   const width = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth;
+   return width + 12;
+ }
+ function onMobileScroll(event) {
+   if (!mobile) return;
+   const el = event.currentTarget;
+   const offset = Math.abs(el.scrollLeft);
+   const remaining = el.scrollWidth - offset - el.clientWidth;
+   // At the last snap point the preceding card can still be mostly visible.
+   setMobileIndex(remaining < 2 ? Math.max(0, items.length - 1) : Math.round(offset / cardStep(el)));
+   if (remaining < el.clientWidth * 0.35 && state?.hasMore && !busy && pagerRef.current) {
+     pagerRef.current.setPageSize(2);
+     pagerRef.current.loadMore(items.length + 2);
+   }
+ }
+ function scrollMobile(index) {
+   const el = track.current;
+   if (!el) return;
+   const left = (lang === 'ar' ? -1 : 1) * index * cardStep(el);
+   el.scrollTo({left, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+ }
  async function next(){if(mobile){const pager=pagerRef.current;if(!pager||busy)return;const target=mobileIndex+1;pager.setPageSize(1);const count=await pager.loadMore(target+1);if(pagerRef.current===pager&&count!==false&&count>target)requestAnimationFrame(()=>scrollMobile(target));return;}if(busy||!pagerRef.current)return;const target=start+columns,pager=pagerRef.current;pager.setPageSize(columns);const loaded=await pager.loadMore(target+columns);if(pagerRef.current===pager&&loaded!==false&&loaded>target)setStart(target);}
  if(active&&state?.initialized&&!busy&&!state.error&&!items.length)return null;
- const categoryTo=`/${lang}/quiz?category=${encodeURIComponent(category)}`;
+ const categoryTo=`/${lang}/quiz?category=${encodeURIComponent(category)}` + (sort === 'latest' ? '&sort=latest' : '');
  return <section className="quiz-category-row" ref={node} aria-busy={busy}>
  <header><h2><Link to={categoryTo}>{c[category]}</Link></h2><Link className="quiz-category-all" to={categoryTo}>{copy.viewAll} →</Link></header>
  <div className="quiz-category-carousel">
