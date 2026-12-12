@@ -1,3 +1,4 @@
+const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const {DEFAULT_LANGUAGE} = require('./src/seo/sitePaths.js');
 const siteBrand = require('./src/seo/siteBrand.js');
 const topicIntros = require('./src/components/randomPick/topicIntros.json');
@@ -53,7 +54,7 @@ function renderRandomHtml(template, origin, lang, mode = '') {
   const body = '<main style="max-width:1100px;margin:40px auto;padding:24px;font-family:sans-serif">' +
     (mode ? '<a href="' + base + '">' + escape(copy.back) + '</a>' : '') +
     '<h1>' + escape(heading) + '</h1><p>' + escape(description) + '</p>' +
-    '<nav>' + topicLinks + '</nav><nav>' + modeLinks + '</nav></main>';
+    '<nav>' + topicLinks + '</nav><nav>' + modeLinks + '</nav>' + (mode ? '' : renderGameGuide(lang,'random')) + '</main>';
   const html = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi, '')
     .replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi, '')

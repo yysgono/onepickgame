@@ -16,6 +16,10 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
   Object.defineProperty(window,'crypto',{value:require('node:crypto').webcrypto,configurable:true});
   window.fetch=async(input,init)=>{const url=new URL(String(input),'https://www.onepickgame.com');if(init?.method==='DELETE')deletes.push(url.pathname);let data=[];
    if(url.pathname.endsWith('/rpc/record_game_metric_v5'))metrics.push(JSON.parse(init.body));
+   if(!textOnly && candidateCount>=4 && url.pathname.endsWith('/rpc/get_winner_stats')){
+     data=[{candidate_id:'removed',win_count:100},{candidate_id:1,win_count:0},
+       {candidate_id:2,win_count:1},{candidate_id:3,win_count:7},{candidate_id:4,win_count:5}];
+   }
    if(url.pathname.endsWith('/worldcups')&&url.searchParams.get('id')==='eq.'+id)data=cup;
    return new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
   };
@@ -26,6 +30,11 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
  const document=dom.window.document,wait=async predicate=>{for(let i=0;i<250;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,40));}throw Error('Timed out '+dom.window.location.pathname+' '+document.body.textContent.slice(-2400)+' '+errors.join('\n').slice(0,1000));};
  try{
   await wait(()=>document.querySelector('[role=radiogroup]'));
+  if(!textOnly && candidateCount>=4){
+    await wait(()=>document.querySelector('.round-leaders'));
+    assert.deepEqual([...document.querySelectorAll('.round-leaders li strong')].map(el=>el.textContent),
+      ['Candidate 2','Candidate 3','Candidate 1']);
+  } else assert.equal(document.querySelector('.round-leaders'),null);
   assert(document.querySelector(`a[href="/${lang}/category/animals-plants"]`));
   assert(!document.querySelector('a[href*="category/animals_plants"]'));
   const actions=document.querySelector('.worldcup-creation-actions');

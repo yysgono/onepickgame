@@ -2011,6 +2011,7 @@ function getOgImageFromCandidate(candidate) {
  * 통계가 없거나 조회에 실패하면 기존 후보 이미지로 대체합니다.
  */
 let image = "";
+let leaders = [];
 
 try {
   const { data: winnerStats, error: winnerStatsError } = await supabase.rpc(
@@ -2020,22 +2021,9 @@ try {
 
   if (winnerStatsError) throw winnerStatsError;
 
-  const candidateById = new Map(
-    candidates.map((candidate) => [String(candidate.id), candidate])
-  );
-  let topCandidate = null;
-  let topWinCount = 0;
-
-  for (const stat of winnerStats || []) {
-    const candidate = candidateById.get(String(stat.candidate_id));
-    const winCount = Number(stat.win_count || 0);
-    if (candidate && winCount > topWinCount) {
-      topCandidate = candidate;
-      topWinCount = winCount;
-    }
-  }
-
-  image = getOgImageFromCandidate(topCandidate);
+  leaders = require('./src/utils/worldcupRanking.js').topWinners(worldcup, winnerStats, lang);
+  const topCandidate = leaders.length && candidates.find(item => String(item?.id) === leaders[0].id);
+  image = getOgImageFromCandidate(topCandidate || null);
 } catch (winnerStatsError) {
   console.warn("Failed to load world cup winner for SEO image", winnerStatsError);
 }
@@ -2331,7 +2319,7 @@ ${safeJson(jsonLd)}
       )}
     </p>
 
-    ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL)}
+    ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL, leaders)}
     ${candidateList}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
     ${renderWorldcupCreationLinks(worldcup, lang, SITE_URL)}
@@ -2394,7 +2382,7 @@ require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery);
 require("./top-nine-youtube-routes.cjs")(app);
 require("./random-pick-routes.cjs")(app, SITE_URL);
-require("./category-routes.cjs")(app, supabase, SITE_URL);
+require("./category-routes.cjs")(app, homePublicClient, SITE_URL, contentDiscovery);
 
 
 /*

@@ -1,0 +1,1462 @@
+{
+  "ko": {
+    "how": "이용 방법",
+    "faq": "자주 묻는 질문",
+    "worldcup": {
+      "intro": "카테고리에서 월드컵을 고르고 시작할 라운드를 선택하세요. 두 후보 중 더 마음에 드는 쪽을 계속 고르면 우승자가 정해져요.",
+      "questions": [
+        [
+          "이상형 월드컵이란?",
+          "이상형 월드컵은 두 후보 중 더 마음에 드는 쪽을 선택하며 최종 우승자를 고르는 토너먼트 게임입니다. 원픽게임에서는 아이돌, 애니, 게임, 영화, 음식, 스포츠 등 다양한 주제의 이상형 월드컵을 무료로 플레이하고 직접 만들 수 있습니다."
+        ],
+        [
+          "32강을 고르면 몇 번 선택하나요?",
+          "기본 방식에서는 32강부터 결승까지 총 31번 선택해요. 패자부활전이 있으면 횟수가 늘어날 수 있어요."
+        ],
+        [
+          "인기 후보 TOP 3는 어떻게 정하나요?",
+          "현재 후보 중 우승 기록이 있는 후보를 누적 우승 횟수순으로 보여줘요. 결과 보기에서 전체 순위와 승률을 확인할 수 있어요."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "관심 있는 주제를 고르고 퀴즈를 시작하세요. 문제에 따라 보기에서 고르거나 정답을 직접 입력한 뒤 결과에서 점수를 확인하세요.",
+      "questions": [
+        [
+          "언어를 바꾸면 퀴즈 목록이 달라지나요?",
+          "네. 제작자가 풀 수 있는 언어로 지정한 퀴즈가 해당 언어 목록에 표시돼요."
+        ],
+        [
+          "내가 직접 문제를 낼 수 있나요?",
+          "퀴즈 만들기에서 제목을 정하고 문제와 정답을 추가하세요. 친구에게 완성한 퀴즈 링크를 보내 함께 풀어볼 수 있어요."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "티어표 템플릿을 고른 뒤 후보를 원하는 등급으로 옮겨 보세요. 순위가 애매한 후보는 나중에 배치해도 돼요.",
+      "questions": [
+        [
+          "한 등급에 여러 후보를 넣을 수 있나요?",
+          "네. 비슷하게 좋아하는 후보를 같은 줄에 놓으면 공동 등급으로 표시돼요."
+        ],
+        [
+          "완성한 티어표를 사진으로 저장하려면요?",
+          "결과 페이지에서 이미지 다운로드를 누르세요. 마지막으로 후보를 배치한 등급 아래의 빈 줄은 이미지에서 빠져요."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "템플릿에서 최애 9명을 골라 배치하세요. 가장 좋아하는 후보를 가운데 놓고 주변 여덟 자리에 다른 후보를 놓아 보세요.",
+      "questions": [
+        [
+          "딱 9명만 고르기 어려우면 어떻게 하나요?",
+          "게임으로 고르기를 선택하면 대결을 통해 후보를 9명까지 좁힐 수 있어요."
+        ],
+        [
+          "같은 후보로 다른 디자인을 볼 수 있나요?",
+          "기본형과 카드형을 번갈아 확인한 뒤 마음에 드는 디자인으로 이미지를 저장하세요."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "이름이나 메뉴를 한 줄에 하나씩 입력한 뒤 룰렛으로 하나를 뽑거나 순서 뽑기로 전체 순서를 정하세요.",
+      "questions": [
+        [
+          "이미 만들어진 월드컵 후보도 쓸 수 있나요?",
+          "네. 원하는 월드컵을 검색해서 후보를 불러오면 일일이 입력할 필요가 없어요."
+        ],
+        [
+          "저장된 후보와 이전 후보는 어떻게 다른가요?",
+          "저장된 후보는 이 기기에 직접 저장한 목록이고, 이전 후보는 가장 최근에 사용한 목록이에요."
+        ]
+      ]
+    }
+  },
+  "en": {
+    "how": "How to play",
+    "faq": "Frequently asked questions",
+    "worldcup": {
+      "intro": "Choose a bracket and a starting round. Pick your favorite in each matchup until one winner remains.",
+      "questions": [
+        [
+          "What is an Ideal Type World Cup?",
+          "Choose your favorite of two candidates in each round until one winner remains. On OnePickGame, play and create free tournaments about idols, anime, games, movies, food, sports and more."
+        ],
+        [
+          "How many picks does a round of 32 take?",
+          "A standard bracket takes 31 picks. A second-chance round can add more."
+        ],
+        [
+          "Who makes the top three?",
+          "Current contenders with at least one title are ranked by total championships. Open the results for full standings."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Choose a topic, answer each question by selecting an option or typing a response, then check your score.",
+      "questions": [
+        [
+          "Why do quizzes change with the language?",
+          "Each quiz appears in the languages its creator enabled for play."
+        ],
+        [
+          "Can I write my own quiz?",
+          "Choose Create Quiz, add questions and answers, then share the quiz link with friends."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Choose a template and move each item to the tier you think it deserves.",
+      "questions": [
+        [
+          "Can items tie?",
+          "Yes. Put them in the same row to give them the same tier."
+        ],
+        [
+          "How do I save an image?",
+          "Choose Download Image on the results page. Empty rows below your last filled tier are left out."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Choose nine favorites from a template. Put your top pick in the center and arrange the other eight around it.",
+      "questions": [
+        [
+          "How can I narrow down my choices?",
+          "Use game mode to pick your favorites in matchups until nine remain."
+        ],
+        [
+          "Can I change the layout?",
+          "Switch between the classic and card views before downloading your image."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Enter one name or option per line. Use the wheel for one winner or shuffle to set an order.",
+      "questions": [
+        [
+          "Can I reuse a bracket?",
+          "Search for a bracket and import its contenders."
+        ],
+        [
+          "Which list should I load?",
+          "Saved lists are stored on this device. The previous list contains your most recent picks."
+        ]
+      ]
+    }
+  },
+  "ja": {
+    "how": "使い方",
+    "faq": "よくある質問",
+    "worldcup": {
+      "intro": "テーマと開始ラウンドを選び、対戦ごとに好きな方を選んで優勝者を決めます。",
+      "questions": [
+        [
+          "理想のタイプワールドカップとは？",
+          "2つの候補から好きな方を選び、最後の優勝者を決めるトーナメントゲームです。OnePickGameではアイドル、アニメ、ゲーム、映画、食べ物、スポーツなどの大会を無料で遊んだり作ったりできます。"
+        ],
+        [
+          "32人で始めると何回選びますか？",
+          "通常は決勝までに31回です。敗者復活戦がある場合は増えます。"
+        ],
+        [
+          "人気上位3人の基準は？",
+          "現在の候補のうち優勝経験のある候補を通算優勝回数順に表示します。"
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "テーマを選び、選択肢を選ぶか答えを入力して、最後に得点を確認します。",
+      "questions": [
+        [
+          "言語によってクイズが違うのはなぜ？",
+          "作成者がプレイ可能にした言語で表示されます。"
+        ],
+        [
+          "自分でも作れますか？",
+          "クイズ作成で問題と正解を追加し、リンクを共有できます。"
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "テンプレートを選んで、候補を好きなランクに移動します。",
+      "questions": [
+        [
+          "同じランクに複数置けますか？",
+          "はい。同じ行に並べてください。"
+        ],
+        [
+          "画像を保存するには？",
+          "結果画面で画像をダウンロードします。最後の使用ランクより下の空行は省かれます。"
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "テンプレートから推しを9人選んで、一番の推しを中央に置いてみましょう。",
+      "questions": [
+        [
+          "9人に絞れないときは？",
+          "ゲームで対決しながら9人に絞れます。"
+        ],
+        [
+          "デザインは変更できますか？",
+          "基本型とカード型を切り替えてから画像を保存できます。"
+        ]
+      ]
+    },
+    "random": {
+      "intro": "名前を1行に1つ入力し、ルーレットで1つ選ぶか順番を決めます。",
+      "questions": [
+        [
+          "トーナメントの候補を使えますか？",
+          "検索して候補を取り込めます。"
+        ],
+        [
+          "保存済みと前回の候補の違いは？",
+          "保存済みはこの端末に保存したリスト、前回は最後に使ったリストです。"
+        ]
+      ]
+    }
+  },
+  "zh": {
+    "how": "使用方法",
+    "faq": "常见问题",
+    "worldcup": {
+      "intro": "选择主题和起始轮次，每次从两个选项中选出更喜欢的一个，直到决出冠军。",
+      "questions": [
+        [
+          "什么是理想型世界杯？",
+          "每轮从两个候选中选择更喜欢的一个，直到选出冠军。在OnePickGame，你可以免费游玩和创建偶像、动漫、游戏、电影、美食、体育等主题的比赛。"
+        ],
+        [
+          "从32强开始要选几次？",
+          "常规赛共选31次，有复活赛时次数会增加。"
+        ],
+        [
+          "人气前三名如何产生？",
+          "按当前候选者累计夺冠次数排序，只显示获得过冠军的候选者。"
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "选择主题，按提示选择选项或输入答案，完成后查看分数。",
+      "questions": [
+        [
+          "为什么切换语言后题库会变？",
+          "每套题只在作者允许作答的语言下显示。"
+        ],
+        [
+          "可以自己出题吗？",
+          "创建测验，添加问题和正确答案，然后分享链接。"
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "选择模板，将每个选项移到合适的等级。",
+      "questions": [
+        [
+          "可以并列吗？",
+          "可以，放在同一行就是同一等级。"
+        ],
+        [
+          "如何保存图片？",
+          "在结果页下载图片，最后一个有内容的等级下方的空行会自动省略。"
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "从模板里选出九个最爱，把最喜欢的放在中间。",
+      "questions": [
+        [
+          "选不出九个怎么办？",
+          "通过游戏两两比较，直到剩下九个。"
+        ],
+        [
+          "可以更换样式吗？",
+          "可以在基础版和卡片版之间切换后再保存图片。"
+        ]
+      ]
+    },
+    "random": {
+      "intro": "每行输入一个名字，转动转盘抽出一个，或随机排列顺序。",
+      "questions": [
+        [
+          "可以用淘汰赛的候选者吗？",
+          "搜索淘汰赛并导入候选名单即可。"
+        ],
+        [
+          "已保存和上次使用有什么区别？",
+          "前者是保存在本设备上的名单，后者是最近用过的名单。"
+        ]
+      ]
+    }
+  },
+  "es": {
+    "how": "Cómo jugar",
+    "faq": "Preguntas frecuentes",
+    "worldcup": {
+      "intro": "Elige el torneo y la ronda inicial. Escoge tu favorito en cada duelo hasta llegar a la final.",
+      "questions": [
+        [
+          "¿Qué es un Mundial de favoritos?",
+          "Elige tu favorito entre dos candidatos en cada ronda hasta encontrar al ganador. En OnePickGame puedes jugar y crear torneos gratis sobre ídolos, anime, juegos, cine, comida y deportes."
+        ],
+        [
+          "¿Cuántas veces elijo si empiezo con 32?",
+          "Normalmente 31. La repesca puede añadir más duelos."
+        ],
+        [
+          "¿Cómo se calcula el top 3?",
+          "Se ordenan los participantes actuales con al menos un título por su total de campeonatos."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Elige un tema, selecciona o escribe tus respuestas y consulta tu puntuación.",
+      "questions": [
+        [
+          "¿Por qué cambia la lista con el idioma?",
+          "El creador elige los idiomas en los que se puede jugar."
+        ],
+        [
+          "¿Puedo crear un cuestionario?",
+          "Añade preguntas y respuestas al crear uno y comparte el enlace."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Elige una plantilla y mueve cada elemento al nivel que prefieras.",
+      "questions": [
+        [
+          "¿Se permiten empates?",
+          "Sí, coloca los elementos en la misma fila."
+        ],
+        [
+          "¿Cómo guardo la imagen?",
+          "Descárgala desde los resultados. Se omiten las filas vacías del final."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Elige nueve favoritos y coloca el primero en el centro.",
+      "questions": [
+        [
+          "¿Cómo reduzco la selección?",
+          "Usa el modo de juego para elegir por parejas hasta que queden nueve."
+        ],
+        [
+          "¿Puedo cambiar el diseño?",
+          "Alterna entre la vista clásica y la de tarjetas antes de guardar la imagen."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Escribe un nombre por línea y usa la ruleta o el sorteo de orden.",
+      "questions": [
+        [
+          "¿Puedo usar un torneo?",
+          "Busca el torneo e importa sus participantes."
+        ],
+        [
+          "¿Qué lista debo cargar?",
+          "La lista guardada está en este dispositivo. La anterior es la última que usaste."
+        ]
+      ]
+    }
+  },
+  "fr": {
+    "how": "Mode d’emploi",
+    "faq": "Questions fréquentes",
+    "worldcup": {
+      "intro": "Choisissez un tournoi et un tour de départ. À chaque duel, choisissez votre favori jusqu’à la finale.",
+      "questions": [
+        [
+          "Qu’est-ce qu’un tournoi de favoris ?",
+          "Choisissez votre favori entre deux candidats à chaque tour jusqu’au vainqueur. OnePickGame propose des tournois gratuits à jouer et à créer sur les idoles, les animés, les jeux, le cinéma, la cuisine et le sport."
+        ],
+        [
+          "Combien de choix pour 32 participants ?",
+          "Il en faut 31 en général, davantage en cas de repêchage."
+        ],
+        [
+          "Comment est établi le top 3 ?",
+          "Les participants actuels ayant déjà remporté un titre sont classés par nombre total de titres."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Choisissez un thème, sélectionnez ou saisissez vos réponses puis consultez votre score.",
+      "questions": [
+        [
+          "Pourquoi la liste change-t-elle selon la langue ?",
+          "L’auteur choisit les langues disponibles pour son quiz."
+        ],
+        [
+          "Puis-je créer un quiz ?",
+          "Ajoutez vos questions et leurs réponses puis partagez le lien du quiz."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Choisissez un modèle et déplacez chaque élément au niveau souhaité.",
+      "questions": [
+        [
+          "Peut-on avoir des ex æquo ?",
+          "Oui, placez les éléments sur la même ligne."
+        ],
+        [
+          "Comment enregistrer l’image ?",
+          "Téléchargez-la depuis les résultats. Les lignes vides à la fin sont omises."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Choisissez neuf favoris et placez votre préféré au centre.",
+      "questions": [
+        [
+          "Comment limiter mon choix à neuf ?",
+          "Utilisez les duels du mode jeu pour en garder neuf."
+        ],
+        [
+          "Puis-je changer la présentation ?",
+          "Passez de la vue classique aux cartes avant de télécharger l’image."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Saisissez un nom par ligne, puis utilisez la roue ou tirez un ordre au hasard.",
+      "questions": [
+        [
+          "Puis-je reprendre un tournoi ?",
+          "Recherchez le tournoi et importez ses participants."
+        ],
+        [
+          "Quelle liste charger ?",
+          "La liste enregistrée est sur cet appareil. La précédente est la dernière utilisée."
+        ]
+      ]
+    }
+  },
+  "vi": {
+    "how": "Cách chơi",
+    "faq": "Câu hỏi thường gặp",
+    "worldcup": {
+      "intro": "Chọn giải và vòng bắt đầu. Chọn bên bạn thích ở mỗi cặp đến khi có nhà vô địch.",
+      "questions": [
+        [
+          "World Cup sở thích là gì?",
+          "Chọn ứng viên bạn thích hơn trong mỗi cặp cho đến khi tìm ra người chiến thắng. Trên OnePickGame, bạn có thể chơi và tạo miễn phí các giải đấu về thần tượng, anime, trò chơi, phim, món ăn và thể thao."
+        ],
+        [
+          "Bắt đầu với 32 ứng viên cần chọn mấy lần?",
+          "Thông thường là 31 lần, có thể thêm nếu có vòng hồi sinh."
+        ],
+        [
+          "Top 3 tính thế nào?",
+          "Xếp các ứng viên hiện tại từng vô địch theo tổng số lần vô địch."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Chọn chủ đề, chọn hoặc nhập câu trả lời rồi xem điểm.",
+      "questions": [
+        [
+          "Vì sao đổi ngôn ngữ thì danh sách thay đổi?",
+          "Tác giả chọn các ngôn ngữ có thể chơi."
+        ],
+        [
+          "Tôi tạo câu đố được không?",
+          "Thêm câu hỏi và đáp án khi tạo rồi chia sẻ liên kết."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Chọn mẫu và đưa từng mục vào hạng phù hợp.",
+      "questions": [
+        [
+          "Có thể đồng hạng không?",
+          "Có, hãy đặt các mục vào cùng hàng."
+        ],
+        [
+          "Lưu ảnh thế nào?",
+          "Tải ảnh ở trang kết quả. Các hàng trống cuối bảng sẽ được bỏ qua."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Chọn chín mục yêu thích và đặt mục bạn thích nhất ở giữa.",
+      "questions": [
+        [
+          "Khó chọn chín mục thì sao?",
+          "Dùng chế độ chơi để chọn từng cặp đến khi còn chín."
+        ],
+        [
+          "Đổi kiểu được không?",
+          "Chuyển giữa kiểu cơ bản và kiểu thẻ trước khi tải ảnh."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Nhập mỗi tên một dòng, dùng vòng quay hoặc xếp thứ tự ngẫu nhiên.",
+      "questions": [
+        [
+          "Dùng ứng viên trong giải được không?",
+          "Tìm giải và nhập danh sách ứng viên."
+        ],
+        [
+          "Nên tải danh sách nào?",
+          "Danh sách đã lưu nằm trên thiết bị này. Danh sách trước là danh sách dùng gần nhất."
+        ]
+      ]
+    }
+  },
+  "de": {
+    "how": "So geht’s",
+    "faq": "Häufige Fragen",
+    "worldcup": {
+      "intro": "Wähle Turnier und Startrunde. Entscheide dich in jedem Duell für deinen Favoriten bis zum Finale.",
+      "questions": [
+        [
+          "Was ist ein Favoriten-Turnier?",
+          "Wähle in jeder Runde deinen Favoriten aus zwei Kandidaten, bis ein Sieger feststeht. Auf OnePickGame kannst du kostenlos Turniere über Idole, Anime, Spiele, Filme, Essen und Sport spielen und erstellen."
+        ],
+        [
+          "Wie oft wähle ich bei 32 Teilnehmern?",
+          "In der Regel 31-mal, mit einer Hoffnungsrunde öfter."
+        ],
+        [
+          "Wie entstehen die Top 3?",
+          "Aktuelle Teilnehmer mit mindestens einem Titel werden nach der Gesamtzahl ihrer Titel sortiert."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Wähle ein Thema, klicke eine Antwort an oder gib sie ein und prüfe deine Punktzahl.",
+      "questions": [
+        [
+          "Warum ändert die Sprache die Auswahl?",
+          "Die Ersteller legen die Spielsprachen fest."
+        ],
+        [
+          "Kann ich ein Quiz erstellen?",
+          "Füge Fragen und Lösungen hinzu und teile den Link."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Wähle eine Vorlage und verschiebe die Einträge in die passenden Stufen.",
+      "questions": [
+        [
+          "Sind Gleichstände möglich?",
+          "Ja, lege die Einträge in dieselbe Zeile."
+        ],
+        [
+          "Wie speichere ich das Bild?",
+          "Lade es auf der Ergebnisseite herunter. Leere Zeilen am Ende entfallen."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Wähle neun Favoriten und setze deine Nummer eins in die Mitte.",
+      "questions": [
+        [
+          "Wie grenze ich die Auswahl ein?",
+          "Im Spielmodus wählst du in Duellen, bis neun übrig sind."
+        ],
+        [
+          "Kann ich das Layout wechseln?",
+          "Wechsle vor dem Speichern zwischen Standard- und Kartenansicht."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Gib pro Zeile einen Namen ein. Drehe das Rad oder lose die Reihenfolge aus.",
+      "questions": [
+        [
+          "Kann ich ein Turnier nutzen?",
+          "Suche das Turnier und importiere die Teilnehmer."
+        ],
+        [
+          "Welche Liste lade ich?",
+          "Die gespeicherte Liste liegt auf diesem Gerät. Die vorherige hast du zuletzt benutzt."
+        ]
+      ]
+    }
+  },
+  "ru": {
+    "how": "Как играть",
+    "faq": "Частые вопросы",
+    "worldcup": {
+      "intro": "Выберите турнир и стартовый раунд. В каждой паре выбирайте фаворита до самого финала.",
+      "questions": [
+        [
+          "Что такое турнир предпочтений?",
+          "В каждом раунде выбирайте одного из двух кандидатов, пока не останется победитель. На OnePickGame можно бесплатно играть и создавать турниры об айдолах, аниме, играх, кино, еде и спорте."
+        ],
+        [
+          "Сколько выборов при 32 участниках?",
+          "Обычно 31. Если есть утешительный раунд, выборов будет больше."
+        ],
+        [
+          "Как формируется топ-3?",
+          "Действующие участники с титулами ранжируются по числу побед в турнире."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Выберите тему, отметьте или введите ответы и посмотрите свой результат.",
+      "questions": [
+        [
+          "Почему список зависит от языка?",
+          "Автор выбирает доступные языки викторины."
+        ],
+        [
+          "Можно создать викторину?",
+          "Добавьте вопросы и правильные ответы, затем поделитесь ссылкой."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Выберите шаблон и расставьте участников по уровням.",
+      "questions": [
+        [
+          "Можно дать одинаковый ранг?",
+          "Да, поместите участников в одну строку."
+        ],
+        [
+          "Как сохранить картинку?",
+          "Скачайте её на странице результатов. Пустые строки в конце будут убраны."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Выберите девять фаворитов и поместите главного в центр.",
+      "questions": [
+        [
+          "Как сузить выбор?",
+          "В игровом режиме выбирайте из пар, пока не останется девять."
+        ],
+        [
+          "Можно сменить вид?",
+          "Перед сохранением переключайтесь между обычным видом и карточками."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Введите по одному имени в строке и запустите колесо или определите случайный порядок.",
+      "questions": [
+        [
+          "Можно использовать турнир?",
+          "Найдите турнир и загрузите участников."
+        ],
+        [
+          "Какой список загрузить?",
+          "Сохранённый список хранится на этом устройстве. Предыдущий вы использовали последним."
+        ]
+      ]
+    }
+  },
+  "id": {
+    "how": "Cara bermain",
+    "faq": "Pertanyaan umum",
+    "worldcup": {
+      "intro": "Pilih turnamen dan babak awal. Pilih favorit dari tiap pasangan hingga ada juara.",
+      "questions": [
+        [
+          "Apa itu World Cup favorit?",
+          "Pilih favorit dari dua kandidat di setiap ronde hingga tersisa satu pemenang. Di OnePickGame, mainkan dan buat turnamen gratis tentang idol, anime, gim, film, makanan dan olahraga."
+        ],
+        [
+          "Berapa kali memilih dari 32 peserta?",
+          "Biasanya 31 kali, bisa lebih jika ada babak kesempatan kedua."
+        ],
+        [
+          "Bagaimana tiga teratas ditentukan?",
+          "Peserta aktif yang pernah juara diurutkan berdasarkan jumlah gelar."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Pilih topik, pilih atau ketik jawaban lalu lihat skormu.",
+      "questions": [
+        [
+          "Mengapa bahasa mengubah daftar kuis?",
+          "Pembuat kuis menentukan bahasa untuk bermain."
+        ],
+        [
+          "Bisa membuat kuis sendiri?",
+          "Tambahkan pertanyaan dan kunci jawaban lalu bagikan tautannya."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Pilih templat dan pindahkan tiap item ke tingkat yang sesuai.",
+      "questions": [
+        [
+          "Bisa memberi peringkat sama?",
+          "Ya, taruh di baris yang sama."
+        ],
+        [
+          "Cara menyimpan gambar?",
+          "Unduh dari halaman hasil. Baris kosong di akhir akan dihapus dari gambar."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Pilih sembilan favorit dan letakkan pilihan utama di tengah.",
+      "questions": [
+        [
+          "Sulit memilih sembilan saja?",
+          "Pakai mode permainan untuk memilih dari pasangan sampai tersisa sembilan."
+        ],
+        [
+          "Bisa ganti tampilan?",
+          "Beralih antara tampilan dasar dan kartu sebelum menyimpan."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Masukkan satu nama per baris lalu putar roda atau acak urutan.",
+      "questions": [
+        [
+          "Bisa memakai peserta turnamen?",
+          "Cari turnamen dan impor pesertanya."
+        ],
+        [
+          "Daftar mana yang dimuat?",
+          "Daftar tersimpan ada di perangkat ini. Daftar sebelumnya adalah yang terakhir dipakai."
+        ]
+      ]
+    }
+  },
+  "pt": {
+    "how": "Como jogar",
+    "faq": "Perguntas frequentes",
+    "worldcup": {
+      "intro": "Escolha o torneio e a fase inicial. Selecione seu favorito em cada duelo até a final.",
+      "questions": [
+        [
+          "O que é uma Copa de favoritos?",
+          "Escolha seu favorito entre dois candidatos em cada rodada até chegar ao vencedor. No OnePickGame, jogue e crie torneios gratuitos sobre ídolos, anime, jogos, filmes, comida e esportes."
+        ],
+        [
+          "Quantas escolhas com 32 participantes?",
+          "Normalmente 31. A repescagem pode acrescentar duelos."
+        ],
+        [
+          "Como se define o top 3?",
+          "Os participantes atuais que já foram campeões são ordenados pelo total de títulos."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Escolha um tema, selecione ou digite suas respostas e confira a pontuação.",
+      "questions": [
+        [
+          "Por que a lista muda com o idioma?",
+          "O autor escolhe os idiomas disponíveis para jogar."
+        ],
+        [
+          "Posso criar um quiz?",
+          "Adicione perguntas e respostas e compartilhe o link."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Escolha um modelo e mova cada item para o nível desejado.",
+      "questions": [
+        [
+          "É possível empatar?",
+          "Sim, coloque os itens na mesma linha."
+        ],
+        [
+          "Como salvo a imagem?",
+          "Baixe na página de resultados. As linhas vazias no final são omitidas."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Escolha nove favoritos e coloque o primeiro no centro.",
+      "questions": [
+        [
+          "Como reduzir a seleção?",
+          "Use o modo de jogo para escolher entre pares até restarem nove."
+        ],
+        [
+          "Posso mudar o estilo?",
+          "Alterne entre o estilo clássico e o de cartões antes de salvar."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Digite um nome por linha e gire a roleta ou sorteie uma ordem.",
+      "questions": [
+        [
+          "Posso usar um torneio?",
+          "Pesquise o torneio e importe os participantes."
+        ],
+        [
+          "Qual lista devo carregar?",
+          "A lista salva fica neste dispositivo. A anterior é a última que você usou."
+        ]
+      ]
+    }
+  },
+  "hi": {
+    "how": "कैसे खेलें",
+    "faq": "अक्सर पूछे जाने वाले सवाल",
+    "worldcup": {
+      "intro": "टूर्नामेंट और शुरुआती राउंड चुनें। हर जोड़ी में से अपनी पसंद चुनते हुए विजेता तय करें।",
+      "questions": [
+        [
+          "पसंदीदा विकल्पों का विश्व कप क्या है?",
+          "हर दौर में दो विकल्पों में से अपना पसंदीदा चुनें और अंत में विजेता तय करें। OnePickGame पर आइडल, एनीमे, गेम, फ़िल्म, भोजन और खेल के टूर्नामेंट मुफ़्त खेलें और बनाएँ।"
+        ],
+        [
+          "32 प्रतिभागियों के लिए कितनी बार चुनना होगा?",
+          "आमतौर पर 31 बार। दोबारा मौका मिलने पर और मुकाबले हो सकते हैं।"
+        ],
+        [
+          "शीर्ष तीन कैसे तय होते हैं?",
+          "खिताब जीत चुके मौजूदा प्रतिभागियों को कुल खिताब के हिसाब से क्रम दिया जाता है।"
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "विषय चुनें, उत्तर चुनें या टाइप करें और फिर स्कोर देखें।",
+      "questions": [
+        [
+          "भाषा के साथ सूची क्यों बदलती है?",
+          "क्विज़ बनाने वाला खेलने की भाषाएँ चुनता है।"
+        ],
+        [
+          "क्या मैं क्विज़ बना सकता हूँ?",
+          "सवाल और सही उत्तर जोड़ें और लिंक साझा करें।"
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "टेम्पलेट चुनें और हर विकल्प को मनचाहे स्तर पर रखें।",
+      "questions": [
+        [
+          "क्या एक ही स्तर पर कई विकल्प रख सकते हैं?",
+          "हाँ, उन्हें एक पंक्ति में रखें।"
+        ],
+        [
+          "चित्र कैसे सहेजें?",
+          "परिणाम पेज से डाउनलोड करें। अंत की खाली पंक्तियाँ हट जाती हैं।"
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "नौ पसंदीदा विकल्प चुनें और सबसे प्रिय को बीच में रखें।",
+      "questions": [
+        [
+          "नौ कैसे चुनें?",
+          "गेम मोड में जोड़ियों में से चुनते रहें जब तक नौ बचें।"
+        ],
+        [
+          "क्या डिज़ाइन बदल सकता हूँ?",
+          "सहेजने से पहले सामान्य और कार्ड शैली बदलकर देखें।"
+        ]
+      ]
+    },
+    "random": {
+      "intro": "हर पंक्ति में एक नाम डालें और पहिया घुमाएँ या क्रम तय करें।",
+      "questions": [
+        [
+          "क्या टूर्नामेंट की सूची ले सकते हैं?",
+          "टूर्नामेंट खोजें और प्रतिभागी आयात करें।"
+        ],
+        [
+          "कौन सी सूची लोड करूँ?",
+          "सहेजी सूची इस डिवाइस पर है। पिछली सूची सबसे हाल में इस्तेमाल हुई थी।"
+        ]
+      ]
+    }
+  },
+  "tr": {
+    "how": "Nasıl oynanır?",
+    "faq": "Sık sorulan sorular",
+    "worldcup": {
+      "intro": "Turnuvayı ve başlangıç turunu seç. Şampiyon belli olana kadar her eşleşmede favorini seç.",
+      "questions": [
+        [
+          "Favoriler Dünya Kupası nedir?",
+          "Her turda iki adaydan favorini seçerek kazananı belirle. OnePickGame’de idoller, anime, oyunlar, filmler, yemek ve spor hakkında ücretsiz turnuvalar oyna ve oluştur."
+        ],
+        [
+          "32 aday için kaç seçim gerekir?",
+          "Normalde 31. İkinci şans turu ek seçimler getirebilir."
+        ],
+        [
+          "İlk üç nasıl belirlenir?",
+          "Şampiyon olmuş mevcut adaylar toplam şampiyonluk sayısına göre sıralanır."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Konuyu seç, cevapları işaretle veya yaz ve puanını gör.",
+      "questions": [
+        [
+          "Dil değişince testler neden değişiyor?",
+          "Testi hazırlayan kişi oynanabilecek dilleri seçer."
+        ],
+        [
+          "Test hazırlayabilir miyim?",
+          "Soruları ve cevapları ekleyip bağlantıyı paylaş."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Şablon seçip her öğeyi istediğin seviyeye taşı.",
+      "questions": [
+        [
+          "Eşit sıralama olur mu?",
+          "Evet, öğeleri aynı satıra koy."
+        ],
+        [
+          "Görseli nasıl kaydederim?",
+          "Sonuç sayfasından indir. Sondaki boş satırlar görsele eklenmez."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Dokuz favori seç ve ilk tercihini ortaya yerleştir.",
+      "questions": [
+        [
+          "Dokuz adaya nasıl indirebilirim?",
+          "Oyun modunda dokuz aday kalana kadar ikili seçim yap."
+        ],
+        [
+          "Tasarımı değiştirebilir miyim?",
+          "Kaydetmeden önce klasik ve kart görünümü arasında geçiş yap."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Her satıra bir ad yaz. Çarkı çevir veya rastgele bir sıra belirle.",
+      "questions": [
+        [
+          "Turnuvadaki adayları kullanabilir miyim?",
+          "Turnuvayı bulup adayları içe aktar."
+        ],
+        [
+          "Hangi listeyi yüklemeliyim?",
+          "Kayıtlı liste bu cihazdadır. Önceki liste son kullandığındır."
+        ]
+      ]
+    }
+  },
+  "th": {
+    "how": "วิธีเล่น",
+    "faq": "คำถามที่พบบ่อย",
+    "worldcup": {
+      "intro": "เลือกการแข่งและรอบเริ่มต้น เลือกคนที่ชอบในแต่ละคู่จนได้ผู้ชนะ",
+      "questions": [
+        [
+          "เวิลด์คัพตัวเลือกที่ชอบคืออะไร?",
+          "เลือกตัวเลือกที่ชอบมากกว่าจากสองตัวเลือกในแต่ละรอบจนได้ผู้ชนะ บน OnePickGame คุณเล่นและสร้างการแข่งขันเกี่ยวกับไอดอล อนิเมะ เกม หนัง อาหาร และกีฬาได้ฟรี"
+        ],
+        [
+          "เริ่มที่ 32 คนต้องเลือกกี่ครั้ง?",
+          "ปกติ 31 ครั้ง และอาจมีเพิ่มหากมีรอบแก้ตัว"
+        ],
+        [
+          "สามอันดับแรกวัดจากอะไร?",
+          "เรียงผู้เข้าแข่งปัจจุบันที่เคยได้แชมป์ตามจำนวนแชมป์รวม"
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "เลือกหัวข้อ เลือกคำตอบหรือพิมพ์เองแล้วดูคะแนน",
+      "questions": [
+        [
+          "ทำไมเปลี่ยนภาษาแล้วแบบทดสอบเปลี่ยน?",
+          "ผู้สร้างกำหนดภาษาที่ใช้เล่นได้"
+        ],
+        [
+          "สร้างแบบทดสอบเองได้ไหม?",
+          "เพิ่มคำถามและเฉลยแล้วแชร์ลิงก์ได้เลย"
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "เลือกเทมเพลตแล้วย้ายแต่ละรายการไปยังระดับที่ต้องการ",
+      "questions": [
+        [
+          "ให้ระดับเดียวกันได้ไหม?",
+          "ได้ ให้วางในแถวเดียวกัน"
+        ],
+        [
+          "บันทึกรูปอย่างไร?",
+          "ดาวน์โหลดจากหน้าผลลัพธ์ แถวว่างท้ายตารางจะถูกตัดออก"
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "เลือกเก้าคนที่ชอบแล้ววางคนโปรดไว้ตรงกลาง",
+      "questions": [
+        [
+          "เลือกแค่เก้าคนยากจัง ทำอย่างไรดี?",
+          "ใช้โหมดเกมเลือกทีละคู่จนเหลือเก้าคน"
+        ],
+        [
+          "เปลี่ยนรูปแบบได้ไหม?",
+          "สลับแบบพื้นฐานกับแบบการ์ดก่อนบันทึกได้"
+        ]
+      ]
+    },
+    "random": {
+      "intro": "ป้อนชื่อบรรทัดละชื่อแล้วหมุนวงล้อหรือสุ่มลำดับ",
+      "questions": [
+        [
+          "ใช้รายชื่อจากการแข่งขันได้ไหม?",
+          "ค้นหาการแข่งขันแล้วนำเข้ารายชื่อ"
+        ],
+        [
+          "ควรโหลดรายการไหน?",
+          "รายการที่บันทึกอยู่บนเครื่องนี้ ส่วนรายการก่อนหน้าคือรายการที่ใช้ล่าสุด"
+        ]
+      ]
+    }
+  },
+  "ar": {
+    "how": "طريقة اللعب",
+    "faq": "الأسئلة الشائعة",
+    "worldcup": {
+      "intro": "اختر البطولة ودور البداية ثم اختر المفضل لديك في كل مواجهة حتى يتحدد البطل.",
+      "questions": [
+        [
+          "ما هي بطولة الخيارات المفضلة؟",
+          "اختر المفضل لديك من بين مرشحين في كل جولة حتى يتبقى فائز واحد. على OnePickGame يمكنك لعب وإنشاء بطولات مجانية عن النجوم والأنمي والألعاب والأفلام والطعام والرياضة."
+        ],
+        [
+          "كم اختيارًا يتطلب دور 32؟",
+          "عادةً 31 اختيارًا، وقد يزيد العدد مع جولة الفرصة الثانية."
+        ],
+        [
+          "كيف يُحدد الثلاثة الأوائل؟",
+          "يُرتب المشاركون الحاليون الذين سبق لهم الفوز حسب مجموع الألقاب."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "اختر موضوعًا وحدد الإجابات أو اكتبها ثم اطلع على نتيجتك.",
+      "questions": [
+        [
+          "لماذا تتغير الاختبارات عند تغيير اللغة؟",
+          "يختار منشئ الاختبار اللغات المتاحة للعب."
+        ],
+        [
+          "هل يمكنني إنشاء اختبار؟",
+          "أضف الأسئلة والإجابات الصحيحة ثم شارك الرابط."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "اختر قالبًا وانقل كل عنصر إلى المستوى المناسب.",
+      "questions": [
+        [
+          "هل يمكن التعادل؟",
+          "نعم، ضع العناصر في الصف نفسه."
+        ],
+        [
+          "كيف أحفظ الصورة؟",
+          "نزّلها من صفحة النتائج. تُحذف الصفوف الفارغة في النهاية."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "اختر تسعة مفضلين وضع أولهم في الوسط.",
+      "questions": [
+        [
+          "كيف أختصر القائمة إلى تسعة؟",
+          "استخدم وضع اللعب للمفاضلة بين كل اثنين حتى يتبقى تسعة."
+        ],
+        [
+          "هل يمكن تغيير التصميم؟",
+          "بدّل بين العرض الأساسي والبطاقات قبل الحفظ."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "أدخل اسمًا في كل سطر ثم أدر العجلة أو اختر ترتيبًا عشوائيًا.",
+      "questions": [
+        [
+          "هل أستطيع استخدام قائمة بطولة؟",
+          "ابحث عن البطولة واستورد المشاركين."
+        ],
+        [
+          "أي قائمة أحمّل؟",
+          "القائمة المحفوظة موجودة على هذا الجهاز، والسابقة هي آخر قائمة استخدمتها."
+        ]
+      ]
+    }
+  },
+  "bn": {
+    "how": "খেলার নিয়ম",
+    "faq": "সাধারণ প্রশ্ন",
+    "worldcup": {
+      "intro": "টুর্নামেন্ট ও শুরুর রাউন্ড বেছে নিন। প্রতি জুটিতে পছন্দের জনকে বেছে নিয়ে চ্যাম্পিয়ন ঠিক করুন।",
+      "questions": [
+        [
+          "পছন্দের বিশ্বকাপ কী?",
+          "প্রতি রাউন্ডে দুটি প্রার্থীর মধ্যে পছন্দেরটি বেছে নিন, যতক্ষণ না একজন বিজয়ী থাকে। OnePickGame-এ আইডল, অ্যানিমে, গেম, সিনেমা, খাবার ও খেলাধুলার টুর্নামেন্ট বিনামূল্যে খেলুন এবং তৈরি করুন।"
+        ],
+        [
+          "৩২ জন থেকে কতবার বাছতে হয়?",
+          "সাধারণত ৩১ বার। দ্বিতীয় সুযোগ থাকলে আরও লাগতে পারে।"
+        ],
+        [
+          "সেরা তিন কীভাবে ঠিক হয়?",
+          "বর্তমান প্রতিযোগীদের মধ্যে যারা শিরোপা জিতেছেন তাদের মোট শিরোপা অনুযায়ী সাজানো হয়।"
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "বিষয় বেছে উত্তর লিখুন বা নির্বাচন করুন, তারপর স্কোর দেখুন।",
+      "questions": [
+        [
+          "ভাষা বদলালে তালিকা বদলায় কেন?",
+          "কুইজের নির্মাতা খেলার ভাষা নির্ধারণ করেন।"
+        ],
+        [
+          "নিজে কুইজ বানাতে পারি?",
+          "প্রশ্ন ও সঠিক উত্তর যোগ করে লিঙ্ক শেয়ার করুন।"
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "টেমপ্লেট বেছে প্রতিটি আইটেম পছন্দের স্তরে সরান।",
+      "questions": [
+        [
+          "একই স্তরে একাধিক রাখা যায়?",
+          "হ্যাঁ, একই সারিতে রাখুন।"
+        ],
+        [
+          "ছবি কীভাবে রাখব?",
+          "ফলাফলের পাতা থেকে ডাউনলোড করুন। শেষের খালি সারি বাদ যাবে।"
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "নয়টি পছন্দ বেছে সেরাটিকে মাঝখানে রাখুন।",
+      "questions": [
+        [
+          "নয়টি বাছব কীভাবে?",
+          "গেম মোডে জোড়ায় জোড়ায় বেছে নিন যতক্ষণ নয়টি থাকে।"
+        ],
+        [
+          "নকশা বদলানো যায়?",
+          "সংরক্ষণের আগে সাধারণ ও কার্ড ভিউ বদলে দেখুন।"
+        ]
+      ]
+    },
+    "random": {
+      "intro": "প্রতি লাইনে একটি নাম লিখে চাকা ঘোরান বা এলোমেলো ক্রম ঠিক করুন।",
+      "questions": [
+        [
+          "টুর্নামেন্টের তালিকা ব্যবহার করা যায়?",
+          "টুর্নামেন্ট খুঁজে প্রতিযোগীদের আমদানি করুন।"
+        ],
+        [
+          "কোন তালিকা খুলব?",
+          "সংরক্ষিত তালিকা এই ডিভাইসে থাকে। আগের তালিকাটি সর্বশেষ ব্যবহার করা হয়েছিল।"
+        ]
+      ]
+    }
+  },
+  "it": {
+    "how": "Come si gioca",
+    "faq": "Domande frequenti",
+    "worldcup": {
+      "intro": "Scegli torneo e turno iniziale. Seleziona il tuo preferito in ogni sfida fino alla finale.",
+      "questions": [
+        [
+          "Che cos'è un torneo delle preferenze?",
+          "Scegli il tuo preferito di due candidati in ogni turno fino a quando non rimane un vincitore. Su OnePickGame, giocare e creare tornei gratuiti su idoli, anime, giochi, film, cibo, sport e altro ancora."
+        ],
+        [
+          "Quante scelte con 32 partecipanti?",
+          "Di solito 31, di più se ci sono ripescaggi."
+        ],
+        [
+          "Come si determina la top 3?",
+          "I partecipanti attuali con almeno un titolo sono ordinati per numero di titoli vinti."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Scegli un tema, seleziona o scrivi le risposte e controlla il punteggio.",
+      "questions": [
+        [
+          "Perché i quiz cambiano con la lingua?",
+          "L’autore decide in quali lingue si può giocare."
+        ],
+        [
+          "Posso creare un quiz?",
+          "Aggiungi domande e risposte e condividi il link."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Scegli un modello e sposta ogni elemento nel livello desiderato.",
+      "questions": [
+        [
+          "È possibile un pari merito?",
+          "Sì, metti gli elementi nella stessa riga."
+        ],
+        [
+          "Come salvo l’immagine?",
+          "Scaricala dalla pagina dei risultati. Le righe vuote finali vengono omesse."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Scegli nove preferiti e metti il primo al centro.",
+      "questions": [
+        [
+          "Come restringo la scelta?",
+          "In modalità gioco scegli fra coppie finché ne restano nove."
+        ],
+        [
+          "Posso cambiare stile?",
+          "Passa dalla vista classica alle schede prima di salvare."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Inserisci un nome per riga e gira la ruota o estrai un ordine casuale.",
+      "questions": [
+        [
+          "Posso usare un torneo?",
+          "Cerca il torneo e importa i partecipanti."
+        ],
+        [
+          "Quale elenco carico?",
+          "Quello salvato si trova su questo dispositivo. Il precedente è l’ultimo usato."
+        ]
+      ]
+    }
+  },
+  "pl": {
+    "how": "Jak grać",
+    "faq": "Częste pytania",
+    "worldcup": {
+      "intro": "Wybierz turniej i rundę początkową. W każdej parze wskaż faworyta aż do finału.",
+      "questions": [
+        [
+          "Czym jest turniej ulubieńców?",
+          "Wybierz swój ulubiony z dwóch kandydatów w każdej rundzie, aż jeden zwycięzca pozostanie. Na OnePickGame, grać i tworzyć darmowe turnieje o idole, anime, gry, filmy, jedzenie, sport i wiele innych."
+        ],
+        [
+          "Ile wyborów przy 32 uczestnikach?",
+          "Zwykle 31. Runda dodatkowej szansy może zwiększyć tę liczbę."
+        ],
+        [
+          "Jak powstaje pierwsza trójka?",
+          "Obecnych uczestników z co najmniej jednym tytułem porządkujemy według liczby tytułów."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Wybierz temat, zaznacz lub wpisz odpowiedzi i sprawdź wynik.",
+      "questions": [
+        [
+          "Dlaczego język zmienia listę quizów?",
+          "Autor ustala dostępne języki rozgrywki."
+        ],
+        [
+          "Czy mogę utworzyć quiz?",
+          "Dodaj pytania i poprawne odpowiedzi, a potem udostępnij link."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Wybierz szablon i przenieś elementy na odpowiednie poziomy.",
+      "questions": [
+        [
+          "Czy kilka elementów może mieć tę samą rangę?",
+          "Tak, umieść je w jednym wierszu."
+        ],
+        [
+          "Jak zapisać obraz?",
+          "Pobierz go na stronie wyników. Puste wiersze na końcu zostaną pominięte."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Wybierz dziewięciu ulubieńców i umieść pierwszego w środku.",
+      "questions": [
+        [
+          "Jak ograniczyć wybór do dziewięciu?",
+          "W trybie gry wybieraj z par, aż zostanie dziewięć osób."
+        ],
+        [
+          "Czy mogę zmienić układ?",
+          "Przed zapisem przełączaj między widokiem klasycznym i kartami."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Wpisz po jednej nazwie w wierszu, zakręć kołem lub wylosuj kolejność.",
+      "questions": [
+        [
+          "Czy można użyć listy z turnieju?",
+          "Znajdź turniej i zaimportuj uczestników."
+        ],
+        [
+          "Którą listę wczytać?",
+          "Zapisana lista jest na tym urządzeniu. Poprzednia to ostatnio używana lista."
+        ]
+      ]
+    }
+  },
+  "nl": {
+    "how": "Zo werkt het",
+    "faq": "Veelgestelde vragen",
+    "worldcup": {
+      "intro": "Kies het toernooi en de startronde. Kies je favoriet in elk duel tot er een winnaar is.",
+      "questions": [
+        [
+          "Wat is een voorkeurstoernooi?",
+          "Kies uw favoriet van twee kandidaten in elke ronde totdat er één winnaar blijft. Op OnePickGame, speel en maak gratis toernooien over idolen, anime, games, films, eten, sport en nog veel meer."
+        ],
+        [
+          "Hoe vaak kies ik met 32 deelnemers?",
+          "Normaal 31 keer. Een herkansingsronde kan extra duels opleveren."
+        ],
+        [
+          "Hoe ontstaat de top drie?",
+          "Huidige deelnemers met minstens één titel worden op hun totale aantal titels gerangschikt."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Kies een onderwerp, selecteer of typ je antwoorden en bekijk je score.",
+      "questions": [
+        [
+          "Waarom verandert de lijst met de taal?",
+          "De maker kiest de talen waarin je kunt spelen."
+        ],
+        [
+          "Kan ik zelf een quiz maken?",
+          "Voeg vragen en juiste antwoorden toe en deel de link."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Kies een sjabloon en verplaats elk item naar het gewenste niveau.",
+      "questions": [
+        [
+          "Kan ik items gelijk zetten?",
+          "Ja, plaats ze in dezelfde rij."
+        ],
+        [
+          "Hoe sla ik een afbeelding op?",
+          "Download die op de resultatenpagina. Lege rijen aan het einde vallen weg."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Kies negen favorieten en zet je eerste keus in het midden.",
+      "questions": [
+        [
+          "Hoe beperk ik het tot negen?",
+          "Kies in de spelmodus telkens uit twee totdat er negen over zijn."
+        ],
+        [
+          "Kan ik de weergave wijzigen?",
+          "Wissel tussen de klassieke weergave en kaarten voordat je opslaat."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Vul één naam per regel in en draai het rad of loot de volgorde.",
+      "questions": [
+        [
+          "Kan ik een toernooi gebruiken?",
+          "Zoek het toernooi en importeer de deelnemers."
+        ],
+        [
+          "Welke lijst laad ik?",
+          "De opgeslagen lijst staat op dit apparaat. De vorige lijst is de laatst gebruikte."
+        ]
+      ]
+    }
+  },
+  "cs": {
+    "how": "Jak hrát",
+    "faq": "Časté dotazy",
+    "worldcup": {
+      "intro": "Vyberte turnaj a úvodní kolo. V každém duelu vyberte favorita až do finále.",
+      "questions": [
+        [
+          "Co je turnaj oblíbených možností?",
+          "Vyberte si své oblíbené ze dvou kandidátů v každém kole, dokud jeden vítěz zůstane. Na OnePickGame, hrát a vytvářet zdarma turnaje o modlách, anime, hry, filmy, jídlo, sport a další."
+        ],
+        [
+          "Kolikrát vybírám při 32 účastnících?",
+          "Obvykle 31krát, s opravnými koly i vícekrát."
+        ],
+        [
+          "Jak vzniká první trojice?",
+          "Současní účastníci s alespoň jedním titulem jsou řazeni podle celkového počtu titulů."
+        ]
+      ]
+    },
+    "quiz": {
+      "intro": "Vyberte téma, označte nebo napište odpovědi a zjistěte výsledek.",
+      "questions": [
+        [
+          "Proč se se změnou jazyka mění seznam?",
+          "Autor určuje, v jakých jazycích lze hrát."
+        ],
+        [
+          "Mohu vytvořit kvíz?",
+          "Přidejte otázky a správné odpovědi a sdílejte odkaz."
+        ]
+      ]
+    },
+    "tier": {
+      "intro": "Vyberte šablonu a přesuňte položky na požadované úrovně.",
+      "questions": [
+        [
+          "Lze dát více položek na stejnou úroveň?",
+          "Ano, dejte je do stejného řádku."
+        ],
+        [
+          "Jak uložím obrázek?",
+          "Stáhněte ho na stránce výsledků. Prázdné řádky na konci se vynechají."
+        ]
+      ]
+    },
+    "nine": {
+      "intro": "Vyberte devět oblíbenců a toho nejlepšího umístěte doprostřed.",
+      "questions": [
+        [
+          "Jak výběr zúžím na devět?",
+          "V herním režimu vybírejte z dvojic, dokud jich nezůstane devět."
+        ],
+        [
+          "Mohu změnit vzhled?",
+          "Před uložením přepínejte mezi klasickým zobrazením a kartami."
+        ]
+      ]
+    },
+    "random": {
+      "intro": "Na každý řádek zadejte jedno jméno a roztočte kolo nebo vylosujte pořadí.",
+      "questions": [
+        [
+          "Mohu použít turnaj?",
+          "Vyhledejte turnaj a načtěte účastníky."
+        ],
+        [
+          "Který seznam načíst?",
+          "Uložený seznam je na tomto zařízení. Předchozí je naposledy použitý."
+        ]
+      ]
+    }
+  }
+}

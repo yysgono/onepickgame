@@ -410,7 +410,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       return {image: covers.get([kind, !id, id || sourceId].join(':')) || images[0]};
     };
   }
-  function loadSearchPlayCounts(kind) {
+  function loadPlayCounts(kind) {
     return cache('home-search:plays:' + kind, async () => {
       const signal = AbortSignal.timeout(1500);
       if (kind === 'random') {
@@ -461,8 +461,36 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       rows: rows.filter(isPublicRow),
       next: rows.length === limit ? rows[rows.length - 1].id : null
     };
-  }, cache, searchPreviews, loadSearchPlayCounts);
-  return {latest,latestWorldcups,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
+  }, cache, searchPreviews, loadPlayCounts);
+
+  // Keep the title index shared across languages. Never transfer full candidate
+  // arrays for category HTML. The browser uses get_worldcup_home_rows for cards.
+  async function worldcupCategory(key, page, size) {
+    const [titles, plays] = await Promise.all([
+      cache('worldcup-category:' + key, async () => {
+        const signal = AbortSignal.timeout(4000);
+        const rows = [];
+        const batch = 500;
+        for (let offset = 0; ; offset += batch) {
+          const part = await readRows('worldcup', 'id,title,title_translations,original_language', query => {
+            const category = key === 'etc'
+              ? query.or('category.eq.etc,category.is.null')
+              : query.eq('category', key);
+            return category.order('created_at', {ascending:false}).order('id', {ascending:false})
+              .range(offset, offset + batch - 1);
+          }, signal);
+          rows.push(...part.filter(isPublicRow));
+          if (part.length < batch) return rows;
+        }
+      }),
+      loadPlayCounts('worldcup')
+    ]);
+    // Stable sort preserves the RPC's created_at and id tie-breakers.
+    const sorted = [...titles].sort((a, b) => (plays.get(b.id) || 0) - (plays.get(a.id) || 0));
+    const start = (page - 1) * size;
+    return {items: sorted.slice(start, start + size), total: sorted.length};
+  }
+  return {latest,latestWorldcups,worldcupCategory,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];

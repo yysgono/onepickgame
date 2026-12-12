@@ -71,13 +71,52 @@ const CATEGORY_SEO_COPY = {
 };
 
 const labels = require("./categoryLabels.json");
-const CATEGORY_KEYS = {person:"person",music:"music",korea:"korea",game:"game",sports:"sports","anime-manga":"anime_manga","movie-drama":"movie_drama",food:"food","animals-plants":"animals_plants",travel:"travel",brands:"brands",etc:"etc"};
-function getCategorySeo(lang, slug) {
+const CATEGORY_KEYS = {
+  korea: 'korea', 'anime-manga': 'anime_manga', game: 'game', person: 'person',
+  sports: 'sports', music: 'music', 'movie-drama': 'movie_drama', food: 'food',
+  'animals-plants': 'animals_plants', travel: 'travel', brands: 'brands', etc: 'etc'
+};
+const navigation = require('./categoryNavigation.json');
+const CATEGORY_PAGE_SIZE = 12;
+
+function parseCategoryPage(value) {
+ if (value == null) return 1;
+ return typeof value === 'string' && /^[1-9]\d{0,8}$/.test(value) &&
+   (Number(value) - 1) * CATEGORY_PAGE_SIZE < 2147483647 ? Number(value) : null;
+}
+function categorySlug(slug, page) {
+ return 'category/' + slug + (page > 1 ? '?page=' + page : '');
+}
+function categoryLinks(lang) {
+ return Object.entries(CATEGORY_KEYS).map(([slug, key]) => ({
+  key, slug, href: '/' + lang + '/' + categorySlug(slug, 1), label: labels[lang][key]
+ }));
+}
+function pageLinks(lang, slug, page, total) {
+ const last = Math.ceil(total / CATEGORY_PAGE_SIZE);
+ if (last < 2) return [];
+ const copy = navigation[lang];
+ const links = [];
+ function add(number, label, rel) {
+  links.push({href:'/'+lang+'/'+categorySlug(slug, number), label, rel, current:number === page});
+ }
+ if (page > 1) add(page - 1, copy.previous, 'prev');
+ const start = Math.max(1, Math.min(page - 2, last - 4));
+ for (let n = start; n <= Math.min(start + 4, last); n++) add(n, String(n));
+ if (page < last) add(page + 1, copy.next, 'next');
+ return links;
+}
+function getCategorySeo(lang, slug, page = 1) {
  const key = CATEGORY_KEYS[slug];
- if (!key || !labels[lang]) return null;
+ if (!Object.hasOwn(CATEGORY_KEYS,slug) || !Object.hasOwn(labels,lang)) return null;
  const label = labels[lang][key];
  const copy = CATEGORY_SEO_COPY[lang] || CATEGORY_SEO_COPY.en;
- return {key,label,title:copy.title.replace(/\{category\}/g,label),description:copy.description.replace(/\{category\}/g,label),slug:`category/${slug}`};
+ const heading = page > 1 ? label+' · '+page : label;
+ const title = copy.title.replace(/\{category\}/g,label);
+ return {key,label:heading,title:page > 1 ? title.replace(/(\s*\|[^|]+)?$/, match => ' · '+page+match) : title,
+  description:(page > 1 ? page+' · ' : '') + copy.description.replace(/\{category\}/g,label),
+  slug:categorySlug(slug,page)};
 }
-module.exports = {CATEGORY_SEO_COPY, CATEGORY_KEYS, getCategorySeo};
+module.exports = {CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,
+ parseCategoryPage, categoryLinks, pageLinks, navigation};
 

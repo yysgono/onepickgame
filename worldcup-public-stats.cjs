@@ -3,28 +3,7 @@ const COPY=require('./src/seo/worldcupPublicStatsCopy.json');
 const LABELS=require('./src/locales/statsTableLabels.json');
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const percent=(n,d,digits=0)=>d?((n/d)*100).toFixed(digits)+'%':'-';
-function parseTranslations(value){
- if(typeof value==='string'){try{value=JSON.parse(value);}catch{return {};}}
- return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
-}
-function rankPublicStats(cup,rows,lang){
- if(!Array.isArray(rows))throw Error('INVALID_PUBLIC_STATS');
- const candidates=new Map((Array.isArray(cup.data)?cup.data:[]).filter(c=>c?.id!=null).map(c=>[String(c.id),c]));
- const seen=new Set();
- return rows.filter(row=>row&&candidates.has(String(row.candidate_id))).map((row,index)=>{
-  const id=String(row.candidate_id),candidate=candidates.get(id),translations=parseTranslations(candidate.name_translations);
-  if(seen.has(id))throw Error('DUPLICATE_PUBLIC_STATS');seen.add(id);
-  const result={id,index,name:translations[lang]||translations.en||candidate.name||row.name||''};
-  for(const field of ['win_count','total_games','match_wins','match_count']){
-   const value=Number(row[field]??0);
-   if(!Number.isSafeInteger(value)||value<0)throw Error('INVALID_PUBLIC_STATS');
-   result[field]=value;
-  }
-  result.winRate=result.total_games?result.win_count/result.total_games:0;
-  result.matchRate=result.match_count?result.match_wins/result.match_count:0;
-  return result;
- }).sort((a,b)=>b.win_count-a.win_count||b.winRate-a.winRate||b.match_wins-a.match_wins||b.matchRate-a.matchRate||a.index-b.index);
-}
+const {rankPublicStats}=require('./src/utils/worldcupRanking.js');
 async function loadPublicStats(client,cup,{timeoutMs=3500,now=()=>new Date()}={}){
  try{
   const {data,error}=await client.rpc('get_winner_stats',{p_cup_id:cup.id,p_from:null,p_to:null}).abortSignal(AbortSignal.timeout(timeoutMs));

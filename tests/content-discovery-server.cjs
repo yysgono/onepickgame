@@ -63,7 +63,12 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert(list.latestWorldcups.includes('/ko/select-round/'+newlyPublished));
  assert.equal(list.doc.querySelector('[data-discovery=latest-worldcups] h2').textContent,'최근 만들어진 월드컵');
  assert.equal(list.doc.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');
- assert.deepEqual((await call('seo=quiz-list&lang=ko')).links,[]);
+ assert.equal(list.doc.title,'이상형 월드컵 사이트 | 원픽게임');
+ const categories=[...list.doc.querySelectorAll('.worldcup-categories a')];
+ assert.equal(new Set(categories.map(a=>a.href)).size,12);
+ assert(categories.some(a=>a.href==='/ko/category/animals-plants'));
+ const quizList=await call('seo=quiz-list&lang=ko');
+ assert.deepEqual(quizList.links,[]);
  const tierList=await call('seo=tier-list-list&lang=ko');
  const viewed=tierList.doc.querySelector('[data-discovery=recent-tier-views]');
  assert.equal(viewed.querySelector('h2').textContent,'최근 조회된 티어표');
@@ -94,6 +99,12 @@ test('actual Express routes keep old links, add new links and restrict discovery
  const tierApi=await realFetch(base+'/api/content-discovery?kind=tier&lang=ko&id='+relatedTier);
  assert.deepEqual((await tierApi.json()).links.map(item=>item.href),['/ko/tier-list/'+recentTier]);
  const topNineList=await call('seo=top-nine&lang=ko');
+ const randomList=await call('seo=random-pick&lang=ko');
+ assert.equal(list.doc.querySelectorAll('.game-guide details').length,3);
+ for(const {doc} of [quizList,tierList,topNineList,randomList]){
+   assert.equal(doc.querySelectorAll('.game-guide details').length,2,doc.title);
+ }
+ assert.equal(cup.doc.querySelector('.game-guide'),null);
  const recentBoards=topNineList.doc.querySelector('[data-discovery=recent-nine-views]');
  assert.equal(recentBoards.querySelector('h2').textContent,'최근 조회된 구절판 취향표');
  assert.deepEqual([...recentBoards.querySelectorAll('a')].map(a=>a.getAttribute('href')),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));

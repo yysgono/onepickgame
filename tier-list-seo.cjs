@@ -1,3 +1,4 @@
+const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const { localizedTierCardTitle, loadTierCardTitleSources } = require('./src/seo/tierCardTitles.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const discoverySeo = require('./content-discovery.cjs');
@@ -81,7 +82,7 @@ ${alternates}
       const defaultList = meta.indexable && meta.category === 'all' && !params.has('sort');
       const recent = defaultList && contentDiscovery
         ? await discoverySeo.optional(contentDiscovery.recentTierLists(lang)) : [];
-      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}`;
+      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}${meta.indexable && meta.category === 'all' ? renderGameGuide(lang,'tier') : ''}`;
       const bootHead = `<style>
 .tier-boot-spinner{display:none}
 html.tier-booting .tier-seo-content{display:none}

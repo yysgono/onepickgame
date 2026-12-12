@@ -1,4 +1,5 @@
 import {isPublicStorageImage} from '../utils/originalStorageImageUrl';
+import {HomeGuide} from './HomeGuide';
 import { startMetric, finishMetric, countAction } from '../utils/gameMetrics';
 import boardMedia from './topNine/boardImage';
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
@@ -604,6 +605,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
      to={'/'+lang+'/'+listSlug(activeCategory,listing.nextPage)} onClick={listing.more}>{listing.error?t.retry:t.more}</Link>}
  {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>}
  {page===1&&activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
+ {page===1&&activeCategory==='all'&&!searched&&<HomeGuide lang={lang} kind="nine"/>}
  </>}
  {draftNotice&&<p className="tn-draft-notice" role="status">{draftNotice}</p>}
  {editRequest&&<GuestEditPrompt id={publicId} nickname={publicBoard?.authorNickname} lang={lang} onClose={()=>setEditRequest(null)} onVerified={()=>{const request=editRequest;setEditRequest(null);if(request.loadDraft)loadDraft();else editBoard(request.draft);}}/>}

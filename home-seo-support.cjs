@@ -1,3 +1,4 @@
+const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const { siteHome } = require('./src/seo/sitePaths.js');
 // Initial home content only. No candidate data or image downloads; reuse the existing play-count RPC.
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,9 +40,12 @@ function makePopularLoader(client, now = Date.now) {
     try { return await pending; } finally { pending = null; }
   };
 }
+const {categoryLinks, navigation} = require('./src/seo/categorySeo.js');
 const HOME_SHELL_COPY = require('./src/seo/homeShellCopy.json');
 const TOP_NINE_COPY = require('./src/components/topNine/copy.json');
 function renderHomeBody(rows, lang, copy, latest = '') {
+  const categories = categoryLinks(lang).map(({href,label}) =>
+    `<a href="${escape(href)}">${escape(label)}</a>`).join(' ');
   const ui = HOME_SHELL_COPY[lang] || HOME_SHELL_COPY.en;
   const paths = [`/${lang}/ideal-type-world-cup`, `/${lang}/quiz`, `/${lang}/tier-list`, `/${lang}/random-pick`, `/${lang}/mytop9`];
   const icons = ['🏆', '?', '▥', '⚄', '▦'];
@@ -66,7 +70,7 @@ function renderHomeBody(rows, lang, copy, latest = '') {
 @media(max-width:600px){.home-shell-header{padding:0 12px}.home-shell-brand{justify-content:center;font-size:24px}.home-shell-brand img{width:40px;height:40px}.home-shell-nav a{font-size:15px;padding:12px 5px;min-height:90px}.home-shell-nav span{font-size:27px}.home-shell-summary{padding:0 4px;font-size:16px;min-height:72px;margin:10px auto 18px}.home-shell-main{padding:26px 12px 36px}.home-shell-intro h1{font-size:30px}.home-shell-create{font-size:18px;min-height:52px}.home-shell-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-shell-card-preview{height:130px}.home-shell-list strong{font-size:14px;padding:12px}}
 </style>
 <header class="home-shell-header"><a class="home-shell-brand" href="${siteHome(lang)}"><img src="/ui/onepick-logo-v78.webp" alt="OnePickGame" width="72" height="72">One Pick Game</a><nav class="home-shell-nav">${navLabels.map((name,i)=>`<a href="${paths[i]}"${i===0?' aria-current="page"':''}><span aria-hidden="true">${icons[i]}</span>${escape(name)}</a>`).join('')}</nav></header>
-<main class="home-shell-main"><section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section>${links?`<div><h2 class="home-shell-list-title">${escape(ui.popular)}</h2><ul class="home-shell-list">${links}</ul></div>`:''}${latest}</main></div>`;
+<main class="home-shell-main"><section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section><nav class="worldcup-categories" aria-label="${escape(navigation[lang].category)}">${categories}</nav>${links?`<div><h2 class="home-shell-list-title">${escape(ui.popular)}</h2><ul class="home-shell-list">${links}</ul></div>`:''}${latest}${renderGameGuide(lang,'worldcup')}</main></div>`;
 }
 function verifyHome(html) {
   if (!/id="seo-content"/.test(html) || (html.match(/<title\b/gi)||[]).length !== 1 || !/<link\b[^>]*rel=["']canonical["']/i.test(html)) throw new Error('Home SEO output incomplete');

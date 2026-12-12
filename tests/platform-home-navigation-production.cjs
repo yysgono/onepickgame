@@ -70,7 +70,8 @@ function browser(route, options = {}) {
         } else if (options.failOnce && failed && homeRequests === 1 && u.pathname.startsWith('/rest/v1/')) {
           return new Response('{"code":"TEST_UNAVAILABLE","message":"Temporary failure"}', { status: 503, headers: { 'content-type': 'application/json' } });
         } else if (u.pathname.endsWith('/rpc/get_worldcup_home_rows')) {
-          value = fixture.listingRows(JSON.parse(init.body).p_requests);
+          const params = JSON.parse(init.body);
+          value = options.listing ? options.listing(params) : fixture.listingRows(params.p_requests);
         } else if (u.pathname.endsWith('/rpc/get_worldcup_play_counts')) value = [{ cup_id: fixture.id, play_count: 99 }];
         else if (u.pathname.endsWith('/worldcup_card_previews')) value = fixture.tables.worldcup_card_previews;
         else if (member && u.pathname.endsWith('/auth/v1/user')) value = member;
@@ -118,9 +119,55 @@ async function directListing(lang) {
     assert.equal(b.d.querySelectorAll('h1').length, 1);
     assert(b.d.querySelector('.onepick-header-mode.mode-worldcup.is-active'));
     assert.equal(b.d.querySelector('.platform-home'), null);
+    if(lang==='ko') await b.wait(() => b.d.title === '이상형 월드컵 사이트 | 원픽게임');
+    const links = [...b.d.querySelectorAll('.worldcup-categories a')];
+    assert.equal(new Set(links.map(a => a.pathname)).size, 12);
+    assert(links.every(a => a.pathname.startsWith('/' + lang + '/category/') && a.textContent.trim()));
+    await b.wait(() => b.d.querySelectorAll('.game-guide details').length === 3);
+    assert.equal(b.d.querySelector('.game-guide').lang, lang);
     await b.wait(() => b.d.querySelector('link[rel=canonical]')?.href === 'https://www.onepickgame.com/' + lang + '/ideal-type-world-cup');
     assert(![...b.d.querySelectorAll('meta[name=robots]')].some(node => node.content.includes('noindex')));
     assert.equal(b.calls.filter(call => call.path === '/api/platform-home').length, 0);
+    b.assertErrors();
+  } finally { b.close(); }
+}
+
+async function categoryPaging() {
+  const games = Array.from({length:85}, (_,i) => ({
+    ...fixture.cup, category:'game', id:'00000000-0000-4000-8000-'+String(i).padStart(12,'0'),
+    title_translations:{ko:'게임 '+i, en:'Game '+i}
+  }));
+  const offsets = [];
+  const b = browser('/ko/category/game?page=2', {
+    width:390,
+    listing({p_requests}) {
+      const [{offset, limit, key}] = p_requests;
+      offsets.push(offset);
+      return {rows:{[key]:{offset, total:games.length, items:games.slice(offset,offset+limit)}}};
+    }
+  });
+  try {
+    async function check(lang, page) {
+      const url = '/'+lang+'/category/game?page='+page;
+      await b.wait(() => b.d.querySelector('.worldcup-pages [aria-current]')?.textContent === String(page)
+        && b.d.querySelector('link[rel=canonical]')?.href === 'https://www.onepickgame.com'+url);
+      assert.equal(b.w.location.pathname+b.w.location.search, url);
+      const ids = new Set([...b.d.querySelectorAll('a[href*="/select-round/"]')].map(a => a.pathname.split('/').at(-1)));
+      assert.deepEqual([...ids], games.slice((page-1)*12,page*12).map(cup=>cup.id));
+    }
+    await check('ko',2);
+    assert.deepEqual(offsets,[12]);
+    b.click(b.d.querySelector('.worldcup-pages a[rel=next]'));
+    await check('ko',3);
+    b.changeLanguage('en');
+    await check('en',3);
+    b.click(b.d.querySelector('.worldcup-pages a[href$="page=5"]'));
+    await check('en',5);
+    b.click(b.d.querySelector('.worldcup-pages a[href$="page=7"]'));
+    await check('en',7);
+    b.click(b.d.querySelector('.worldcup-pages a[rel=next]'));
+    await check('en',8);
+    assert.equal(b.d.querySelector('.worldcup-pages a[rel=next]'),null);
     b.assertErrors();
   } finally { b.close(); }
 }
@@ -217,6 +264,7 @@ async function cancelEditor(lang) {
 module.exports={browser};
 if(require.main===module)(async () => {
   for (const lang of Object.keys(home.COPY)) await directListing(lang);
+  await categoryPaging();
   console.log('PASS: direct listing visits in all 20 languages override stale saved language, keep canonical/robots and do not request platform-home data.');
   await retryHome();
   console.log('PASS: home API failure keeps navigation available and retry restores all five groups.');

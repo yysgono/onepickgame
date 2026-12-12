@@ -3,11 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createWorldcupHomePager, HOME_ROW_KEYS } from '../utils/worldcupHomePager';
 import { fetchWorldcupHomeRows } from '../utils/worldcupHomeApi';
 
-const PAGE_SIZE = 12;
+import { CATEGORY_PAGE_SIZE as PAGE_SIZE } from '../seo/categorySeo';
 const EMPTY_ITEMS = [];
-export default function useWorldcupCategoryPages({ categoryKey, search = '', sort = 'popular' }) {
+export default function useWorldcupCategoryPages({ categoryKey, search = '', sort = 'popular', page = 1 }) {
   const key = HOME_ROW_KEYS.includes(categoryKey) && categoryKey !== 'featured' ? categoryKey : '';
-  const queryKey = JSON.stringify([key, search.trim(), sort]);
+  const queryKey = JSON.stringify([key, search.trim(), sort, page]);
   const [state, setState] = useState(null);
   const [revision, setRevision] = useState(0);
   const pagerRef = useRef(null);
@@ -15,9 +15,10 @@ export default function useWorldcupCategoryPages({ categoryKey, search = '', sor
 
   useEffect(() => {
     if (!key) return undefined;
-    const [, querySearch, querySort] = JSON.parse(queryKey);
+    const [, querySearch, querySort, number] = JSON.parse(queryKey);
     const pager = createWorldcupHomePager({
       fetchRows: fetchWorldcupHomeRows, search: querySearch, sorts: { [key]: querySort === 'latest' ? 'recent' : 'popular' },
+      startOffset: (number - 1) * PAGE_SIZE,
       onChange: next => setState({ ...next, queryKey, revision }),
     });
     const entry = { pager, queryKey };

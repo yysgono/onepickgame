@@ -20,7 +20,13 @@ function renderWorldcupCreationLinks(cup,language,origin){
  }
  return '<section class="worldcup-creation-links">'+links.map(([href,label])=>'<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join('')+'</section>';
 }
-function renderWorldcupEntryInfo(cup,language,origin){
+function renderLeaders(leaders,lang){
+ if(!leaders.length)return '';
+ const labels=require('../utils/worldcupRanking.js').rankingLabels(lang,leaders.length);
+ const items=leaders.map(row=>`<li><bdi>${escape(row.name)}</bdi> · ${escape(labels.wins)} ${row.win_count.toLocaleString(lang)}</li>`);
+ return `<section class="worldcup-top-three"><h2>${escape(labels.heading)}</h2><ol>${items.join('')}</ol></section>`;
+}
+function renderWorldcupEntryInfo(cup,language,origin,leaders=[]){
  const lang=VIEW[language]?language:'en',words=VIEW[lang],copy=DETAIL[lang]||DETAIL.en;
  const name=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
  const count=new Intl.NumberFormat(lang).format(candidatesOf(cup).length);
@@ -28,6 +34,6 @@ function renderWorldcupEntryInfo(cup,language,origin){
  const category=getDetailLinks(lang,cup.category).links[0];
  const categoryName=(CATEGORIES[lang]||CATEGORIES.en)[String(cup.category||'').replace(/-/g,'_')];
  const label=categoryName?categoryName+' · '+copy[1]:copy[1];
- return '<p class="worldcup-entry-count">'+escape(copy[7].replace('{n}',count))+'</p>'+ '<nav class="worldcup-entry-links" aria-label="'+escape(copy[0])+'"><ul>'+ '<li><a href="'+escape(root+'/'+lang+'/result/'+encodeURIComponent(cup.id))+'">'+escape(name+' · '+words.result)+'</a></li>'+ '<li><a href="'+escape(root+category.href)+'">'+escape(label)+'</a></li></ul></nav>';
+ return '<p class="worldcup-entry-count">'+escape(copy[7].replace('{n}',count))+'</p>'+ '<nav class="worldcup-entry-links" aria-label="'+escape(copy[0])+'"><ul>'+ '<li><a href="'+escape(root+'/'+lang+'/result/'+encodeURIComponent(cup.id))+'">'+escape(name+' · '+words.result)+'</a></li>'+ '<li><a href="'+escape(root+category.href)+'">'+escape(label)+'</a></li></ul></nav>'+renderLeaders(leaders,lang);
 }
 module.exports={renderWorldcupEntryInfo,renderWorldcupCreationLinks};

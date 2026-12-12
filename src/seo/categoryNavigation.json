@@ -1,0 +1,102 @@
+{
+  "en": {
+    "category": "Category",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "ko": {
+    "category": "카테고리",
+    "previous": "이전 페이지",
+    "next": "다음 페이지"
+  },
+  "ja": {
+    "category": "カテゴリー",
+    "previous": "前のページ",
+    "next": "次のページ"
+  },
+  "zh": {
+    "category": "分类",
+    "previous": "上一页",
+    "next": "下一页"
+  },
+  "es": {
+    "category": "Categoría",
+    "previous": "Página anterior",
+    "next": "Página siguiente"
+  },
+  "fr": {
+    "category": "Catégorie",
+    "previous": "Page précédente",
+    "next": "Page suivante"
+  },
+  "vi": {
+    "category": "Danh mục",
+    "previous": "Trang trước",
+    "next": "Trang sau"
+  },
+  "de": {
+    "category": "Kategorie",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite"
+  },
+  "ru": {
+    "category": "Категория",
+    "previous": "Предыдущая страница",
+    "next": "Следующая страница"
+  },
+  "id": {
+    "category": "Kategori",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya"
+  },
+  "pt": {
+    "category": "Categoria",
+    "previous": "Página anterior",
+    "next": "Próxima página"
+  },
+  "hi": {
+    "category": "श्रेणी",
+    "previous": "पिछला पृष्ठ",
+    "next": "अगला पृष्ठ"
+  },
+  "tr": {
+    "category": "Kategori",
+    "previous": "Önceki Sayfa",
+    "next": "Sonraki Sayfa"
+  },
+  "th": {
+    "category": "หมวดหมู่",
+    "previous": "หน้าก่อนหน้า",
+    "next": "หน้าถัดไป"
+  },
+  "ar": {
+    "category": "الفئة",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية"
+  },
+  "bn": {
+    "category": "বিভাগ",
+    "previous": "পূর্ববর্তী পৃষ্ঠা",
+    "next": "পরবর্তী পৃষ্ঠা"
+  },
+  "it": {
+    "category": "Categoria",
+    "previous": "Precedente",
+    "next": "Successivo"
+  },
+  "pl": {
+    "category": "Kategoria",
+    "previous": "Poprzednia",
+    "next": "Następna"
+  },
+  "nl": {
+    "category": "Categorie",
+    "previous": "Vorige",
+    "next": "Volgende"
+  },
+  "cs": {
+    "category": "Kategorie",
+    "previous": "Předchozí",
+    "next": "Další"
+  }
+}

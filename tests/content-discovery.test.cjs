@@ -51,6 +51,20 @@ function fixture(initial, absent = {}) {
 }
 const origin='https://www.onepickgame.com';
 const asDoc=xml=>new JSDOM(xml,{contentType:'application/xml'}).window.document;
+test('category HTML orders all public rows like the card RPC across database batches',async()=>{
+ const games=Array.from({length:521},(_,i)=>worldcup(i,{category:'game'}));
+ const plays=[{cup_id:uuid(1),play_count:10},{cup_id:uuid(0),play_count:5}];
+ const f=fixture({worldcups:[...games,worldcup(600,{category:'game',is_public:false}),
+  worldcup(601,{category:'game',deleted_at:'2026-11-11'}),worldcup(602,{category:'music'})],
+  get_worldcup_play_counts:plays});
+ const service=createDiscovery(f.db);
+ const pages=await Promise.all(Array.from({length:44},(_,i)=>service.worldcupCategory('game',i+1,12)));
+ const sorted=games.slice(2).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id));
+ assert.deepEqual(pages.flatMap(page=>page.items.map(item=>item.id)),[uuid(1),uuid(0),...sorted.map(g=>g.id)]);
+ assert(pages.every(page=>page.total===521));
+ assert.equal(f.calls.filter(call=>call.table==='worldcups').length,2);
+ assert.equal(f.calls.filter(call=>call.table==='get_worldcup_play_counts').length,1);
+});
 test('new public worldcups appear without a rebuild after cache refresh; deleted and private games are excluded',async()=>{
  const f=fixture({worldcups:[worldcup(1),worldcup(2,{is_public:false}),worldcup(3,{visibility:'unlisted'}),worldcup(4,{visibility:'private'}),worldcup(5,{deleted_at:'2026-11-04'})]});
  let time=0;const service=createDiscovery(f.db,()=>time);

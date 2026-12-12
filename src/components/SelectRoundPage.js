@@ -1,3 +1,4 @@
+import { topWinners, rankingLabels } from '../utils/worldcupRanking';
 import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
@@ -75,72 +76,6 @@ function useViewportWidth() {
   }, []);
 
   return vw;
-
-}
-
-// ✅ 통계 기반 1,2등 계산 (없으면 candidates 앞 2개)
-
-function pickTop2(cup, candidates, winStats) {
-
-  const data = Array.isArray(candidates) ? candidates : [];
-
-  const stats = Array.isArray(winStats) ? winStats : [];
-
-  if (!stats.length) {
-
-    return [data?.[0] || null, data?.[1] || null];
-
-  }
-
-  const sorted = [...stats]
-
-    .map((row, i) => ({
-
-      ...row,
-
-      _i: i,
-
-    }))
-
-    .sort((a, b) => {
-
-      if ((b.win_count || 0) !== (a.win_count || 0)) {
-
-        return (b.win_count || 0) - (a.win_count || 0);
-
-      }
-
-      if ((b.match_wins || 0) !== (a.match_wins || 0)) {
-
-        return (b.match_wins || 0) - (a.match_wins || 0);
-
-      }
-
-      return a._i - b._i;
-
-    });
-
-  const byId = (id) =>
-
-    data.find((c) => c.id === id) || null;
-
-  const first =
-
-    byId(sorted[0]?.candidate_id) ||
-
-    data?.[0] ||
-
-    null;
-
-  const second =
-
-    byId(sorted[1]?.candidate_id) ||
-
-    data?.[1] ||
-
-    null;
-
-  return [first, second];
 
 }
 
@@ -829,19 +764,15 @@ const remainingCandidateCount = Math.max(
 
   // ======================================================
 
-  // 1등 / 2등 결정
+  // 누적 우승 순위와 썸네일에 사용할 두 후보
 
   // ======================================================
 
-const [first, second] = pickTop2(
-
-  cup,
-
-  candidates,
-
-  winStats
-
-);
+const leaders = useMemo(() => topWinners(cup, winStats, normalizedLang), [cup, winStats, normalizedLang]);
+const rankLabels = rankingLabels(normalizedLang, leaders.length);
+const preview = leaders.map(leader => candidates.find(c => String(c?.id) === leader.id));
+const first = preview[0] || candidates[0];
+const second = preview[1] || candidates.find(candidate => candidate !== first);
 
 const totalPlays = winStats.reduce(
 
@@ -1636,6 +1567,24 @@ boxShadow:
 
             </div>
 
+          )}
+
+          {leaders.length > 0 && (
+            <section className="round-leaders round-detail-section">
+              <div className="round-leaders-head">
+                <h2>{rankLabels.heading}</h2>
+                <Link to={`/${normalizedLang}/result/${cup.id}`}>{rankLabels.result} ›</Link>
+              </div>
+              <ol>
+                {leaders.map((leader, index) => (
+                  <li key={leader.id}>
+                    <span className="round-leader-place">{index+1}</span>
+                    <strong dir="auto">{leader.name}</strong>
+                    <span>{rankLabels.wins} <b>{leader.win_count.toLocaleString(normalizedLang)}</b></span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
 
           {/* 후보 이름 나열 */}

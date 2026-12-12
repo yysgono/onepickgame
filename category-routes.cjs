@@ -1,7 +1,7 @@
 const {renderLegalPolicy}=require('./legal-policy-render.cjs');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { preloadHead, preloadBody } = require('./seo-preload.cjs');
-const { getCategorySeo } = require('./src/seo/categorySeo.js');
+const { getCategorySeo, parseCategoryPage, pageLinks, CATEGORY_PAGE_SIZE } = require('./src/seo/categorySeo.js');
 const { getPrivatePageSeo } = require('./src/seo/privatePageSeo.js');
 const paths = require('./spa-paths.json');
 const sitePaths = require('./src/seo/sitePaths.js');
@@ -34,7 +34,7 @@ async function notFound(res, origin, lang) {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(404).send(inject(html, `<title>${title} | OnePickGame</title><meta data-rh="true" name="robots" content="noindex, follow">`, `<main style="max-width:800px;margin:60px auto;padding:24px"><h1>404 · ${title}</h1><a href="${home}">${lang === 'ko' ? '홈으로 돌아가기' : 'Back to home'}</a></main>`, lang));
 }
-module.exports = (app, supabase, origin) => {
+module.exports = (app, client, origin, discovery = require('./content-discovery.cjs').createDiscovery(client)) => {
   app.use(async (req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method)) return next();
     const directCategory = !req.query.seo && /^\/([a-z]{2})\/category\/([^/]+)\/?$/.exec(req.path);
@@ -93,24 +93,25 @@ module.exports = (app, supabase, origin) => {
         }
         return res.send(html);
       }
-      const meta = getCategorySeo(requestedLang, slug);
-      if (!meta) return await notFound(res, origin, lang);
-      let query = supabase.from('worldcups').select('id,title,title_translations,original_language').is('deleted_at', null);
-      query = meta.key === 'etc' ? query.or('category.eq.etc,category.is.null') : query.eq('category', meta.key);
-      const { data, error } = await query.order('created_at', { ascending: false }).limit(60);
-      if (error) throw error;
+      const page = parseCategoryPage(req.query.page);
+      const meta = getCategorySeo(requestedLang, slug, page);
+      if (!page || !meta) return await notFound(res, origin, lang);
+      const {items: data, total} = await discovery.worldcupCategory(meta.key, page, CATEGORY_PAGE_SIZE);
+      if (page > 1 && !data.length) return await notFound(res, origin, lang);
+      const paging = pageLinks(lang,slug,page,total).map(({href,label,current,rel}) => {
+        if (current) return `<strong aria-current="page">${escape(label)}</strong>`;
+        return `<a href="${escape(href)}"${rel ? ' rel="'+rel+'"' : ''}>${escape(label)}</a>`;
+      }).join(' ');
       const canonical = `${origin}/${lang}/${meta.slug}`;
       const image = `${origin}/ogimg.png`;
       const links = (data || []).map(cup => {
-        let translations = cup.title_translations || {};
-        if (typeof translations === 'string') { try { translations = JSON.parse(translations); } catch { translations = {}; } }
         const title = require('./src/utils/contentTitle.js').worldcupTitle(cup,lang) || 'World Cup';
         return `<li><a href="${origin}/${lang}/select-round/${encodeURIComponent(cup.id)}">${escape(title)}</a></li>`;
       }).join('');
       const head = `<title>${escape(meta.title)}</title><meta data-rh="true" name="description" content="${escape(meta.description)}"><meta data-rh="true" name="robots" content="index, follow, max-image-preview:large"><link data-rh="true" rel="canonical" href="${canonical}">`
         + languages.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${origin}/${DEFAULT_LANGUAGE}/${meta.slug}"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" property="og:title" content="${escape(meta.title)}"><meta data-rh="true" property="og:description" content="${escape(meta.description)}"><meta data-rh="true" property="og:url" content="${canonical}"><meta data-rh="true" property="og:image" content="${image}"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" name="twitter:title" content="${escape(meta.title)}"><meta data-rh="true" name="twitter:description" content="${escape(meta.description)}"><meta data-rh="true" name="twitter:image" content="${image}">`;
-      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.siteHome(lang)}">OnePickGame</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul></main>`;
+      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.worldcupHome(lang)}">${escape(require('./src/seo/worldcupHomeCopy.json')[lang].heading)}</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul>${paging ? '<nav>'+paging+'</nav>' : ''}</main>`;
       const html = inject(await loadSeoTemplate(origin), head + preloadHead(), preloadBody(body, lang), lang);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.send(html);

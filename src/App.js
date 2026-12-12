@@ -1,5 +1,6 @@
 import ContentDiscoveryLinks, { ContentDiscoveryProvider } from './components/ContentDiscoveryLinks';
 import PlatformHome from "./components/PlatformHome";
+import RouteGuide from "./components/HomeGuide";
 import worldcupHomeCopy from "./seo/worldcupHomeCopy.json";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
 import DeferredPageBoundary from "./components/DeferredPageBoundary";
@@ -1820,6 +1821,7 @@ overflowX: "hidden",
   </WorldcupRouteDataLoader>
 
   <ContentDiscoveryLinks />
+  <RouteGuide />
   </ContentDiscoveryProvider>
 
   <ScrollToTopButton />

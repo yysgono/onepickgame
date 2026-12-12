@@ -2,7 +2,7 @@ export const HOME_ROW_KEYS = ['korea','anime_manga','game','person','sports','mu
 export const PRIMARY_HOME_ROWS = ['korea','anime_manga','game'];
 
 // Per-mounted-home state only: no localStorage, global private-data cache, or eager next-page fetch.
-export function createWorldcupHomePager({ fetchRows, search = '', creator = '', sorts = {}, pageSize = 1, onChange = () => {} }) {
+export function createWorldcupHomePager({ fetchRows, search = '', creator = '', sorts = {}, pageSize = 1, startOffset = 0, onChange = () => {} }) {
   let active = true;
   let state = { rows: {}, totals: {}, activity: { created: [], played: [] }, loading: false, error: null };
   const pending = new Map();
@@ -48,7 +48,7 @@ export function createWorldcupHomePager({ fetchRows, search = '', creator = '', 
     setPageSize(value) { pageSize = Math.max(1, Math.min(40, Number(value) || 1)); },
     snapshot: () => ({ ...state, loading: pending.size > 0 }),
     ensureRows(keys, includeActivity = false) {
-      const requests = keys.filter(key => HOME_ROW_KEYS.includes(key) && !state.rows[key]).map(key => ({ key, offset: 0, limit: defaultLimit(key), sort: sorts[key] || 'popular' }));
+      const requests = keys.filter(key => HOME_ROW_KEYS.includes(key) && !state.rows[key]).map(key => ({ key, offset: startOffset, limit: defaultLimit(key), sort: sorts[key] || 'popular' }));
       return request(requests, includeActivity);
     },
     async loadMore(key, desired) {
@@ -58,7 +58,7 @@ export function createWorldcupHomePager({ fetchRows, search = '', creator = '', 
         const row = state.rows[key];
         const count = row?.items.length || 0;
         if (row && (count >= desired || row.nextOffset >= row.total)) return true;
-        if (!await request([{ key, offset: row?.nextOffset || 0, limit: Math.max(1, Math.min(40, desired - count)), sort: sorts[key] || 'popular' }])) return false;
+        if (!await request([{ key, offset: row?.nextOffset ?? startOffset, limit: Math.max(1, Math.min(40, desired - count)), sort: sorts[key] || 'popular' }])) return false;
       }
       return false;
     },

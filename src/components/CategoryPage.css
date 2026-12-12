@@ -27,3 +27,37 @@
 @media (prefers-reduced-motion: reduce) {
   .worldcup-category-spinner { animation: none; }
 }
+
+.worldcup-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 28px auto;
+  max-width: 100%;
+}
+.worldcup-pages > a, .worldcup-pages > strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 42px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #ded8f2;
+  border-radius: 10px;
+  color: #5136a4;
+  background: white;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.worldcup-pages > a:hover { background: #f5f2ff; }
+.worldcup-pages > strong { color: white; background: #6143b8; border-color: #6143b8; }
+@media (max-width: 600px) {
+  .worldcup-pages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 340px; }
+  .worldcup-pages > a[rel] { grid-row: 2; padding-inline: 4px; }
+  .worldcup-pages > a[rel=prev] { grid-column: 1 / 3; }
+  .worldcup-pages > a[rel=next] { grid-column: 4 / 6; }
+}

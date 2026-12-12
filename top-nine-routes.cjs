@@ -1,3 +1,4 @@
+const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const {localizedBoardTitle, loadBoardTitleSources} = require('./src/components/topNine/localizedTitle.cjs');
 const {DEFAULT_LANGUAGE} = require('./src/seo/sitePaths.js');
 const {normalizeCategory, categoryValues} = require('./src/components/topNine/categoryGroups.cjs');
@@ -52,7 +53,8 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '</h1><p>' + escape(intro) + '</p><nav>' + categories + '</nav>' +
     (list ? '<section><h2>' + escape(copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
-    '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views');
+    '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
+    (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');
   const initial = presets.length && !links.partial ? '<script id="top-nine-list-data" type="application/json">' +
     JSON.stringify({templates: presets, category, page, hasNext}).replace(/</g,'\\u003c') + '</script>' : '';
   return html.replace('</head>', () => head + preloadHead() + '</head>')

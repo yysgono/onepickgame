@@ -901,3 +901,84 @@ body {
     padding: 16px 15px;
   }
 }
+.worldcup-categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1280px;
+  margin: 16px auto 24px;
+  padding: 0 10px;
+}
+.worldcup-categories > a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  min-height: 40px;
+  background: #fff9f3;
+  color: #943c0d;
+  border: 1px solid #f6d5b5;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.worldcup-categories > a:hover { background: #ffebd4; }
+@media(max-width: 760px) {
+  .worldcup-categories { overflow-x: auto; justify-content: flex-start; flex-wrap: nowrap; margin-block: 12px; padding-block: 4px; }
+}
+
+.round-leaders {
+  max-width: 810px;
+  margin: 24px auto 0;
+  padding: 18px 20px 10px;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #e2dbfb;
+  border-radius: 16px;
+  color: #241d3f;
+  text-align: start;
+}
+.round-leaders-head, .round-leaders li { display: flex; align-items: center; gap: 12px; }
+.round-leaders-head { justify-content: space-between; flex-wrap: wrap; }
+.round-leaders-head h2 { margin: 0; font-size: 20px; }
+.round-leaders-head a { color: #5b41b3; font-weight: 700; font-size: 15px; }
+.round-leaders ol { padding: 0; margin: 12px 0 0; list-style: none; }
+.round-leaders li { border-top: 1px solid #eeeaf9; padding: 10px 0; font-size: 16px; }
+.round-leader-place {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffedb3;
+  color: #754609;
+  font-weight: 800;
+}
+.round-leaders li:nth-child(2) .round-leader-place { background: #e9edf4; color: #455069; }
+.round-leaders li:nth-child(3) .round-leader-place { background: #ffdfc7; color: #853d19; }
+.round-leaders li strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.round-leaders li span:last-child { max-width: 40%; font-size: 14px; text-align: end; color: #625c77; overflow-wrap: anywhere; }
+.round-leaders li b { color: #5338ab; }
+.game-guide {
+  width: min(960px, calc(100% - 28px));
+  box-sizing: border-box;
+  margin: 36px auto;
+  text-align: start;
+  color: #282240;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.game-guide > h2 { margin: 22px 0 8px; font-size: 20px; font-weight: 800; text-align: start; }
+.game-guide p { margin: 0 0 12px; color: #554f68; }
+.game-guide details { border-block-start: 1px solid #e7e2f1; }
+.game-guide details:last-child { border-block-end: 1px solid #e7e2f1; }
+.game-guide summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
+.game-guide summary::marker { color: #6a4dbd; }
+.game-guide details p { padding-inline-start: 18px; }
+@media(max-width: 600px) {
+  .round-leaders { padding: 14px 12px 6px; }
+  .round-leaders li { gap: 8px; font-size: 15px; }
+}

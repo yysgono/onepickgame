@@ -17,7 +17,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 
 
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 
 
@@ -31,7 +31,8 @@ import { fetchWinnerStatsFromDB } from "../utils";
 
 import MediaRenderer from "./MediaRenderer";
 import Seo from "../seo/Seo";
-import { CATEGORY_SEO_COPY } from "../seo/categorySeo";
+import { getCategorySeo, parseCategoryPage, pageLinks } from "../seo/categorySeo";
+import NotFoundPage from "./NotFoundPage";
 import {
   getWorldcupDescription,
   getWorldcupTitle,
@@ -164,160 +165,6 @@ textAlign: "center",
 
 
 
-const CATEGORY_MAP = {
-
-
-
-  person: {
-
-
-
-    key: "person",
-
-
-
-    label: "People",
-
-
-
-  },
-
-
-
-  music: {
-
-
-
-    key: "music",
-
-
-
-    label: "Music",
-
-
-
-  },
-
-
-
-  korea: {
-
-
-
-  key: "korea",
-
-
-
-  label: "K-Celeb",
-
-
-
-},
-
-
-
-  game: {
-
-
-
-    key: "game",
-
-
-
-    label: "Games",
-
-
-
-  },
-
-
-
-  sports: {
-
-
-
-    key: "sports",
-
-
-
-    label: "Sports",
-
-
-
-  },
-
-
-
-  "anime-manga": {
-
-
-
-    key: "anime_manga",
-
-
-
-    label: "Anime / Manga",
-
-
-
-  },
-
-
-
-  "movie-drama": {
-
-
-
-    key: "movie_drama",
-
-
-
-    label: "Movies / TV",
-
-
-
-  },
-
-
-
-  food: {
-
-
-
-    key: "food",
-
-
-
-    label: "Food",
-
-
-
-  },
-
-
-
-  "animals-plants": { key: "animals_plants", label: "Animals / Plants" },
-  travel: { key: "travel", label: "Travel / Places" },
-  brands: { key: "brands", label: "Brands / Products" },
-
-  etc: {
-
-
-
-    key: "etc",
-
-
-
-    label: "Other",
-
-
-
-  },
-
-
-
-};
-
 const WORLDCUP_CARD_META_COPY = {
   ko: { candidates: "후보", plays: "플레이", updated: "수정" },
   en: { candidates: "Candidates", plays: "Plays", updated: "Updated" },
@@ -342,10 +189,6 @@ const WORLDCUP_CARD_META_COPY = {
 "cs":{"candidates":"Kandidáti","plays":"Hraje","updated":"Aktualizováno"}
 };
 
-
-function fillCategorySeo(template, categoryTitle) {
-  return String(template || "").replace(/\{category\}/g, categoryTitle);
-}
 
 function formatWorldcupCardDate(value) {
   if (!value) return "-";
@@ -447,8 +290,24 @@ export default function CategoryPage({
 
 
 
-const category = CATEGORY_MAP[categorySlug];
-const categoryPages = useWorldcupCategoryPages({ categoryKey: category?.key, search, sort });
+const [params, setParams] = useSearchParams();
+const page = parseCategoryPage(params.getAll('page').length > 1 ? '' : params.get('page'));
+const meta = page && getCategorySeo(lang, categorySlug, page);
+// Browser history can return to a numbered page after a local filter.
+useEffect(() => {
+  if (page > 1) {
+    setSearch("");
+    setSort("popular");
+  }
+}, [page]);
+const filtered = Boolean(search.trim()) || sort !== 'popular';
+const categoryPages = useWorldcupCategoryPages({ categoryKey: meta?.key, search, sort, page: page || 1 });
+const resetPage = () => {
+  if (!params.has('page')) return;
+  const next = new URLSearchParams(params);
+  next.delete('page');
+  setParams(next, { replace: true, state: { preserveScroll: true } });
+};
 
 
 
@@ -1380,134 +1239,17 @@ const smallButtonStyle = {
 
 
 
-  if (!category) {
-
-
-
-    return (
-
-
-
-      <div
-
-
-
-        style={{
-
-
-
-          minHeight: "60vh",
-
-
-
-          display: "flex",
-
-
-
-          alignItems: "center",
-
-
-
-          justifyContent: "center",
-
-
-
-
-
-
-
-          color: "#202534",
-
-
-
-
-
-
-
-          fontSize: 22,
-
-
-
-          fontWeight: 800,
-
-
-
-        }}
-
-
-
-      >
-
-
-
-        Category not found.
-
-
-
-      </div>
-
-
-
-    );
-
-
-
+  if (!meta || (page > 1 && !categoryPages.loading && !categoryPages.error && !cups.length)) {
+    return <NotFoundPage />;
   }
-
-
-
-
-
-
-
-  const categoryTitle = t(
-
-
-
-    `category_${category.key}`,
-
-
-
-    {
-
-
-
-      defaultValue: category.label,
-
-
-
-    }
-
-
-
-  );
-
-  const categorySeoCopy =
-    CATEGORY_SEO_COPY[lang] || CATEGORY_SEO_COPY.en;
-
-  const categorySeoTitle = fillCategorySeo(
-    categorySeoCopy.title,
-    categoryTitle
-  );
-
-  const categorySeoDescription = fillCategorySeo(
-    categorySeoCopy.description,
-    categoryTitle
-  );
-
-
-
-
-
-
-
+  const pagination = filtered ? [] : pageLinks(lang, categorySlug, page, categoryPages.total);
   return (
     <>
       <Seo
         lang={lang}
-        slug={`category/${categorySlug}`}
-        title={categorySeoTitle}
-        description={categorySeoDescription}
+        slug={meta.slug}
+        title={meta.title}
+        description={meta.description}
         image="/ogimg.png"
       />
 
@@ -1671,7 +1413,7 @@ const smallButtonStyle = {
 
 
 
-        {categoryTitle}
+        {meta.label}
 
 
 
@@ -2035,15 +1777,7 @@ const smallButtonStyle = {
 
 
 
-          onClick={() =>
-
-
-
-            setSort("popular")
-
-
-
-          }
+          onClick={() => { resetPage(); setSort("popular"); }}
 
 
 
@@ -2215,15 +1949,7 @@ const smallButtonStyle = {
 
 
 
-          onClick={() =>
-
-
-
-            setSort("latest")
-
-
-
-          }
+          onClick={() => { resetPage(); setSort("latest"); }}
 
 
 
@@ -2447,15 +2173,7 @@ const smallButtonStyle = {
 
 
 
-          onChange={(e) =>
-
-
-
-            setSearch(e.target.value)
-
-
-
-          }
+          onChange={(e) => { resetPage(); setSearch(e.target.value); }}
 
 
 
@@ -4835,7 +4553,14 @@ fontWeight: 800,
 
 
 
-      {cups.length < categoryPages.total && (
+      {pagination.length > 0 && (
+        <nav className="worldcup-pages" aria-label={meta.label}>
+          {pagination.map(({href,label,rel,current}) => current
+            ? <strong key="current" aria-current="page">{label}</strong>
+            : <Link key={rel || href} to={href} rel={rel}>{label}</Link>)}
+        </nav>
+      )}
+      {filtered && cups.length < categoryPages.total && (
 
 
 

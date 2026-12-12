@@ -6,7 +6,17 @@ const shell='<html lang="en"><head><title>Old</title><meta name="description" co
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};
 const cup={id,title:'Cup <title>',title_translations:{ko:'축구 선수 월드컵',en:'Football Players'},description:'Saved description',category:'sports',data:Array.from({length:259},(_,i)=>({id:i+1,name:i===0?'<img src=x onerror=alert(1)>':'Player '+i,image:'https://example.com/image.jpg'}))};
 const original=global.fetch;
-global.fetch=async input=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');return new Response(JSON.stringify(u.pathname.endsWith('/worldcups')?[cup]:[]),{headers:{'content-type':'application/json'}})};
+global.fetch=async input=>{
+ const u=new URL(String(input));
+ assert.equal(u.hostname,'test.invalid');
+ let rows=[];
+ if(u.pathname.endsWith('/worldcups')) rows=[cup];
+ if(u.pathname.endsWith('/rpc/get_winner_stats')) rows=[
+  {candidate_id:'deleted',win_count:500},{candidate_id:4,win_count:4},{candidate_id:2,win_count:2},
+  {candidate_id:1,win_count:0},{candidate_id:3,win_count:3}
+ ];
+ return new Response(JSON.stringify(rows),{headers:{'content-type':'application/json'}});
+};
 const app=require('../server.js'),langs=Object.keys(require('../src/seo/worldcupViewSeoCopy.json'));
 const server=app.listen(0,'127.0.0.1',async()=>{try{
  const base='http://127.0.0.1:'+server.address().port;
@@ -34,6 +44,8 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
   const r=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`),html=await r.text(),d=new JSDOM(html).window.document;
   assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
   assert.equal(d.querySelector('.page-language-links'),null);
+  assert.deepEqual([...d.querySelectorAll('.worldcup-top-three bdi')].map(item=>item.textContent),
+    ['Player 3','Player 2','Player 1']);
   const languageLinks=[...d.querySelectorAll('link[rel=alternate][hreflang]')].filter(link=>link.hreflang!=='x-default');
   assert.equal(languageLinks.length,20);
   assert.deepEqual(new Set(languageLinks.map(link=>link.hreflang)),new Set(langs));

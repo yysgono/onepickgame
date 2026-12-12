@@ -12,6 +12,7 @@ import useClickTargetDebug from "../hooks/useClickTargetDebug";
 import trashCopy from "../utils/contentTrashCopy.json";
 import NavigationLink from "./NavigationLink";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
+import { categoryLinks, navigation } from "../seo/categorySeo";
 import sitePaths from "../seo/sitePaths";
 import useWorldcupHomePages from "../hooks/useWorldcupHomePages";
 import { PRIMARY_HOME_ROWS } from "../utils/worldcupHomePager";
@@ -217,32 +218,6 @@ function formatWorldcupCardDate(value) {
 
 
 
-const HOME_CATEGORIES = [
-
-  { key: "korea", slug: "korea", label: "K-Celeb" },
-
-  { key: "anime_manga", slug: "anime-manga", label: "Anime / Manga" },
-
-  { key: "game", slug: "game", label: "Games" },
-
-  { key: "person", slug: "person", label: "People" },
-
-  { key: "sports", slug: "sports", label: "Sports" },
-
-  { key: "music", slug: "music", label: "Music" },
-
-  { key: "movie_drama", slug: "movie-drama", label: "Movies / TV" },
-
-  { key: "food", slug: "food", label: "Food" },
-
-  { key: "animals_plants", slug: "animals-plants", label: "Animals / Plants" },
-  { key: "travel", slug: "travel", label: "Travel / Places" },
-  { key: "brands", slug: "brands", label: "Brands / Products" },
-
-  { key: "etc", slug: "etc", label: "Other" },
-
-];
-
 const PRIMARY_HOME_CATEGORY_KEYS = new Set(PRIMARY_HOME_ROWS);
 
 let playCountsPromise = null;
@@ -307,94 +282,6 @@ const AdsenseMid = () => {
 
 
 
-const WORLDCUP_INFO_COPY = {
-  "ko": {
-    "ariaLabel": "이상형 월드컵이란?",
-    "title": "이상형 월드컵이란?",
-    "description": "이상형 월드컵은 두 후보 중 더 마음에 드는 쪽을 선택하며 최종 우승자를 고르는 토너먼트 게임입니다.\n원픽게임에서는 아이돌, 애니, 게임, 영화, 음식, 스포츠 등 다양한 주제의 이상형 월드컵을 무료로 플레이하고 직접 만들 수 있습니다."
-  },
-  "en": {
-    "ariaLabel": "What is an Ideal Type World Cup?",
-    "title": "What is an Ideal Type World Cup?",
-    "description": "Choose your favorite of two candidates in each round until one winner remains. On OnePickGame, play and create free tournaments about idols, anime, games, movies, food, sports and more."
-  },
-  "ja": {
-    "ariaLabel": "理想のタイプワールドカップとは？",
-    "title": "理想のタイプワールドカップとは？",
-    "description": "2つの候補から好きな方を選び、最後の優勝者を決めるトーナメントゲームです。OnePickGameではアイドル、アニメ、ゲーム、映画、食べ物、スポーツなどの大会を無料で遊んだり作ったりできます。"
-  },
-  "zh": {
-    "ariaLabel": "什么是理想型世界杯？",
-    "title": "什么是理想型世界杯？",
-    "description": "每轮从两个候选中选择更喜欢的一个，直到选出冠军。在OnePickGame，你可以免费游玩和创建偶像、动漫、游戏、电影、美食、体育等主题的比赛。"
-  },
-  "es": {
-    "ariaLabel": "¿Qué es un Mundial de favoritos?",
-    "title": "¿Qué es un Mundial de favoritos?",
-    "description": "Elige tu favorito entre dos candidatos en cada ronda hasta encontrar al ganador. En OnePickGame puedes jugar y crear torneos gratis sobre ídolos, anime, juegos, cine, comida y deportes."
-  },
-  "fr": {
-    "ariaLabel": "Qu’est-ce qu’un tournoi de favoris ?",
-    "title": "Qu’est-ce qu’un tournoi de favoris ?",
-    "description": "Choisissez votre favori entre deux candidats à chaque tour jusqu’au vainqueur. OnePickGame propose des tournois gratuits à jouer et à créer sur les idoles, les animés, les jeux, le cinéma, la cuisine et le sport."
-  },
-  "vi": {
-    "ariaLabel": "World Cup sở thích là gì?",
-    "title": "World Cup sở thích là gì?",
-    "description": "Chọn ứng viên bạn thích hơn trong mỗi cặp cho đến khi tìm ra người chiến thắng. Trên OnePickGame, bạn có thể chơi và tạo miễn phí các giải đấu về thần tượng, anime, trò chơi, phim, món ăn và thể thao."
-  },
-  "de": {
-    "ariaLabel": "Was ist ein Favoriten-Turnier?",
-    "title": "Was ist ein Favoriten-Turnier?",
-    "description": "Wähle in jeder Runde deinen Favoriten aus zwei Kandidaten, bis ein Sieger feststeht. Auf OnePickGame kannst du kostenlos Turniere über Idole, Anime, Spiele, Filme, Essen und Sport spielen und erstellen."
-  },
-  "ru": {
-    "ariaLabel": "Что такое турнир предпочтений?",
-    "title": "Что такое турнир предпочтений?",
-    "description": "В каждом раунде выбирайте одного из двух кандидатов, пока не останется победитель. На OnePickGame можно бесплатно играть и создавать турниры об айдолах, аниме, играх, кино, еде и спорте."
-  },
-  "id": {
-    "ariaLabel": "Apa itu World Cup favorit?",
-    "title": "Apa itu World Cup favorit?",
-    "description": "Pilih favorit dari dua kandidat di setiap ronde hingga tersisa satu pemenang. Di OnePickGame, mainkan dan buat turnamen gratis tentang idol, anime, gim, film, makanan dan olahraga."
-  },
-  "pt": {
-    "ariaLabel": "O que é uma Copa de favoritos?",
-    "title": "O que é uma Copa de favoritos?",
-    "description": "Escolha seu favorito entre dois candidatos em cada rodada até chegar ao vencedor. No OnePickGame, jogue e crie torneios gratuitos sobre ídolos, anime, jogos, filmes, comida e esportes."
-  },
-  "hi": {
-    "ariaLabel": "पसंदीदा विकल्पों का विश्व कप क्या है?",
-    "title": "पसंदीदा विकल्पों का विश्व कप क्या है?",
-    "description": "हर दौर में दो विकल्पों में से अपना पसंदीदा चुनें और अंत में विजेता तय करें। OnePickGame पर आइडल, एनीमे, गेम, फ़िल्म, भोजन और खेल के टूर्नामेंट मुफ़्त खेलें और बनाएँ।"
-  },
-  "tr": {
-    "ariaLabel": "Favoriler Dünya Kupası nedir?",
-    "title": "Favoriler Dünya Kupası nedir?",
-    "description": "Her turda iki adaydan favorini seçerek kazananı belirle. OnePickGame’de idoller, anime, oyunlar, filmler, yemek ve spor hakkında ücretsiz turnuvalar oyna ve oluştur."
-  },
-  "th": {
-    "ariaLabel": "เวิลด์คัพตัวเลือกที่ชอบคืออะไร?",
-    "title": "เวิลด์คัพตัวเลือกที่ชอบคืออะไร?",
-    "description": "เลือกตัวเลือกที่ชอบมากกว่าจากสองตัวเลือกในแต่ละรอบจนได้ผู้ชนะ บน OnePickGame คุณเล่นและสร้างการแข่งขันเกี่ยวกับไอดอล อนิเมะ เกม หนัง อาหาร และกีฬาได้ฟรี"
-  },
-  "ar": {
-    "ariaLabel": "ما هي بطولة الخيارات المفضلة؟",
-    "title": "ما هي بطولة الخيارات المفضلة؟",
-    "description": "اختر المفضل لديك من بين مرشحين في كل جولة حتى يتبقى فائز واحد. على OnePickGame يمكنك لعب وإنشاء بطولات مجانية عن النجوم والأنمي والألعاب والأفلام والطعام والرياضة."
-  },
-  "bn": {
-    "ariaLabel": "পছন্দের বিশ্বকাপ কী?",
-    "title": "পছন্দের বিশ্বকাপ কী?",
-    "description": "প্রতি রাউন্ডে দুটি প্রার্থীর মধ্যে পছন্দেরটি বেছে নিন, যতক্ষণ না একজন বিজয়ী থাকে। OnePickGame-এ আইডল, অ্যানিমে, গেম, সিনেমা, খাবার ও খেলাধুলার টুর্নামেন্ট বিনামূল্যে খেলুন এবং তৈরি করুন।"
-  }
-,
-"it":{"ariaLabel":"Che cos'è un torneo delle preferenze?","title":"Che cos'è un torneo delle preferenze?","description":"Scegli il tuo preferito di due candidati in ogni turno fino a quando non rimane un vincitore. Su OnePickGame, giocare e creare tornei gratuiti su idoli, anime, giochi, film, cibo, sport e altro ancora."},
-"pl":{"ariaLabel":"Czym jest turniej ulubieńców?","title":"Czym jest turniej ulubieńców?","description":"Wybierz swój ulubiony z dwóch kandydatów w każdej rundzie, aż jeden zwycięzca pozostanie. Na OnePickGame, grać i tworzyć darmowe turnieje o idole, anime, gry, filmy, jedzenie, sport i wiele innych."},
-"nl":{"ariaLabel":"Wat is een voorkeurstoernooi?","title":"Wat is een voorkeurstoernooi?","description":"Kies uw favoriet van twee kandidaten in elke ronde totdat er één winnaar blijft. Op OnePickGame, speel en maak gratis toernooien over idolen, anime, games, films, eten, sport en nog veel meer."},
-"cs":{"ariaLabel":"Co je turnaj oblíbených možností?","title":"Co je turnaj oblíbených možností?","description":"Vyberte si své oblíbené ze dvou kandidátů v každém kole, dokud jeden vítěz zůstane. Na OnePickGame, hrát a vytvářet zdarma turnaje o modlách, anime, hry, filmy, jídlo, sport a další."}
-};
-
 function Home({
 
   worldcupList: suppliedWorldcupList,
@@ -424,10 +311,10 @@ const location = useLocation();
 
 
 
-const lang = (i18n.language || "en").split("-")[0];
+const lang = sitePaths.languageInPath(location.pathname) || sitePaths.language(i18n.language);
 const remoteHome = !personalView && sitePaths.isWorldcupHome(location.pathname);
 
-const worldcupInfoCopy = WORLDCUP_INFO_COPY[lang] || WORLDCUP_INFO_COPY.en;
+const categories = categoryLinks(lang);
 
 
 
@@ -3249,7 +3136,7 @@ justifyContent:
 
 
 
-const categorySections = HOME_CATEGORIES.map(category => ({
+const categorySections = categories.map(category => ({
   ...category,
   cups: remoteHome ? (homePages.rows[category.key]?.items || []) : sortCategoryCups(filtered.filter(cup => (cup.category || "etc") === category.key), category.key),
 }));
@@ -3609,6 +3496,11 @@ return (
 
 
 
+{remoteHome && (
+  <nav className="worldcup-categories" aria-label={navigation[lang].category}>
+    {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
+  </nav>
+)}
 {remoteHome && homePages.loading && homePages.cups.length === 0 && <p className="home-loading-status" role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
 {remoteHome && homePages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
   <p>{lang === "ko" ? "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요." : localizeExtraUi("Could not load games. Please try again.")}</p>
@@ -3781,52 +3673,6 @@ return (
 
 
 
-
-{!personalView && (
-  <section
-    aria-label={worldcupInfoCopy.ariaLabel}
-    dir={lang === "ar" ? "rtl" : undefined}
-    style={{
-      width: "100%",
-      maxWidth: 1000,
-      margin: isMobile ? "4px auto 0" : "10px auto 0",
-      padding: isMobile ? "0 18px" : "0 24px",
-      boxSizing: "border-box",
-      color: "#202534",
-    }}
-  >
-    <div
-      style={{
-        borderTop: "1px solid #fed7aa",
-        paddingTop: isMobile ? 20 : 26,
-      }}
-    >
-      <h2
-        style={{
-          margin: "0 0 10px",
-          fontSize: isMobile ? 22 : 28,
-          fontWeight: 900,
-          lineHeight: 1.25,
-          letterSpacing: 0,
-        }}
-      >
-        {worldcupInfoCopy.title}
-      </h2>
-      <p
-        style={{
-          whiteSpace: "pre-line",
-          margin: 0,
-          fontSize: isMobile ? 15 : 17,
-          lineHeight: 1.75,
-          color: "#475569",
-          fontWeight: 700,
-        }}
-      >
-        {worldcupInfoCopy.description}
-      </p>
-    </div>
-  </section>
-)}
 
       <style>
 
