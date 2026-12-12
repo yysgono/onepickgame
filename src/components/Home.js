@@ -14,6 +14,7 @@ import NavigationLink from "./NavigationLink";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
 import { categoryLinks, navigation } from "../seo/categorySeo";
 import sitePaths from "../seo/sitePaths";
+import WorldcupDirectoryPanel from "./WorldcupDirectoryPanel";
 import useWorldcupHomePages from "../hooks/useWorldcupHomePages";
 import { PRIMARY_HOME_ROWS } from "../utils/worldcupHomePager";
 import PageIntro from "./PageIntro";
@@ -898,6 +899,7 @@ const homePages = useWorldcupHomePages({
   includeDeferred: showMoreCategories > 0 || Boolean(search.trim()) || Boolean(creatorFilter),
   includeActivity: !search.trim() && !creatorFilter,
 });
+const showDirectory = remoteHome && !search.trim() && !creatorFilter;
 const worldcupList = remoteHome ? homePages.cups : suppliedWorldcupList;
 useEffect(() => {
   setRowVisibleCounts({});
@@ -3493,7 +3495,7 @@ return (
 )}
 {remoteHome && homePages.loading && homePages.cups.length === 0 && <p className="home-loading-status" role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
 {remoteHome && homePages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
-  <p>{lang === "ko" ? "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요." : localizeExtraUi("Could not load games. Please try again.")}</p>
+  <p>{lang === "ko" ? (showDirectory ? "카테고리별 카드를 불러오지 못했어요." : "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요.") : localizeExtraUi("Could not load games. Please try again.")}</p>
   <button type="button" onClick={homePages.retry}>{t("retry", { defaultValue: lang === "ko" ? "다시 시도" : localizeExtraUi("Retry") })}</button>
 </div>}
 {/* 검색 결과 없음 */}
@@ -3659,6 +3661,7 @@ return (
   </div>
 
 )}
+{remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} visible={showDirectory}/>}
 
 
 

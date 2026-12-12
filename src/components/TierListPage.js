@@ -1,3 +1,4 @@
+import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
 import TierCardPreview from './tierList/TierCardPreview';
 import {tierPresetSearchFilter, tierSearchFilter} from '../utils/tierSearchFilter';
@@ -368,6 +369,7 @@ function TierListPage({
   const presetSearchFilter = tierPresetSearchFilter(searchKeyword);
   const [presetHasMore, setPresetHasMore] = useState(false);
   const [presetError, setPresetError] = useState("");
+  const [presetRetry, setPresetRetry] = useState(0);
 
   const updateTierFilterUrl = (nextCategory, nextSort) => {
     const params = new URLSearchParams(location.search || "");
@@ -444,7 +446,7 @@ function TierListPage({
       if (live) { setPresetError(error.message); setPresetHasMore(false); }
     }).finally(() => { if (live) setTierPresetLoaded(true); });
     return () => { live = false; };
-  }, [category, presetPage, mineOnly, presetSearchFilter]);
+  }, [category, presetPage, mineOnly, presetSearchFilter, presetRetry]);
 
   const recommendedPresets = managedTierPresets;
 
@@ -544,6 +546,7 @@ function TierListPage({
   ===================================================== */
 
   const tierListRequestSeqRef = useRef(0);
+  const lastListKey = useRef(null);
 
   const loadTierLists =
     useCallback(
@@ -552,6 +555,23 @@ function TierListPage({
         append = false,
       } = {}) => {
         const requestSeq = ++tierListRequestSeqRef.current;
+        const listKey = JSON.stringify({
+          category,
+          searchKeyword,
+          sort,
+          mineOnly,
+          currentUserId: currentUserId || "",
+          tagFilter: tagFilter || "",
+          sourceWorldcupFilter: sourceWorldcupFilter || "",
+          presetNameFilter: presetNameFilter || "",
+        });
+
+        if (lastListKey.current !== listKey) {
+          lastListKey.current = listKey;
+          setTierLists([]);
+          setHasMore(false);
+          setPage(0);
+        }
 
         append
           ? setLoadingMore(true)
@@ -680,18 +700,7 @@ if (cleanSearch) {
               );
           }
 
-          const requestKey = JSON.stringify({
-            nextPage,
-            category,
-            searchKeyword,
-            sort,
-            mineOnly,
-            currentUserId: currentUserId || "",
-            tagFilter: tagFilter || "",
-            sourceWorldcupFilter: sourceWorldcupFilter || "",
-            presetNameFilter: presetNameFilter || "",
-          });
-
+          const requestKey = JSON.stringify([listKey, nextPage]);
           const rows = await getCachedTierListRows(
             requestKey,
             async () => {
@@ -961,6 +970,8 @@ const displayTitle =
   const seoTitle = listMetadata.title;
   const seoDescription = listMetadata.description;
   const seoIndexable = listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
+  const showPublicLinks = seoIndexable && !searchKeyword && !searchInput.trim();
+  const retryLabel = t('retry', {defaultValue: lang === 'ko' ? '다시 시도' : localizeExtraUi('Retry')});
 
   return (
     <>
@@ -1173,7 +1184,11 @@ maxWidth: isMobile ? 430 : 1780,
     {recommendedPresets.map(renderPresetCard)}
   </div>
   {!tierPresetLoaded && <div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")}><span aria-hidden="true" /></div>}
-  {presetError && <p role="alert" style={{ textAlign: "center", color: "#b42346" }}>{presetError}</p>}
+  {showPublicLinks && !recommendedPresets.length && (!tierPresetLoaded || presetError) &&
+    <PublicListLinks kind="presets" lang={lang} category={category} sort={sort}/>}
+  {presetError && <p role="alert" style={{ textAlign: "center", color: "#b42346" }}>
+    {t("tierList.page.loadFailed")} <button type="button" onClick={() => setPresetRetry(value => value + 1)}>{retryLabel}</button>
+  </p>}
   {presetHasMore && tierPresetLoaded && <div className="tier-load-more-wrap" style={{ textAlign: "center", margin: 20 }}><button className="tier-presets-more tier-load-more" type="button" onClick={() => setPresetPage(previous => previous + 1)} style={{ border: "2px solid #2563eb", borderRadius: 8, padding: "12px 24px", color: "#1d4ed8", background: "#fff", fontWeight: 800 }}>{t("tierList.common.loadMore", { defaultValue: lang === "ko" ? "더 보기" : localizeExtraUi("Load more") })}</button></div>}
 </section>}
 
@@ -1282,13 +1297,16 @@ maxWidth: isMobile ? 430 : 1780,
             }}
           >
             {loadError}
+            {!cards.length && <button type="button" onClick={() => loadTierLists()}>{retryLabel}</button>}
           </div>
         )}
 
         {tagFilter && <div style={{textAlign:"center",color:"#1D4ED8",margin:12}}><button type="button" onClick={() => navigate(`/${lang}/tier-list`)} style={{color:"inherit",background:"#ffffff",border:"1px solid #19bfff",borderRadius:20,padding:"6px 12px",cursor:"pointer"}}>#{tagFilter} ×</button></div>}
+        {showPublicLinks && !cards.length && (loading || loadError) &&
+          <PublicListLinks kind="tiers" lang={lang} category={category} sort={sort}/>}
         {loading ? (
           <div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")}><span aria-hidden="true" /></div>
-        ) : cards.length ===
+        ) : loadError && !cards.length ? null : cards.length ===
           0 ? (
           <div
             style={{

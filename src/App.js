@@ -1,7 +1,9 @@
 import ContentDiscoveryLinks, { ContentDiscoveryProvider } from './components/ContentDiscoveryLinks';
 import PlatformHome from "./components/PlatformHome";
 import RouteGuide from "./components/HomeGuide";
-import worldcupHomeCopy from "./seo/worldcupHomeCopy.json";
+import {directoryPage, directorySeo, directorySlug} from "./seo/worldcupDirectory";
+import WorldcupDirectoryPanel from "./components/WorldcupDirectoryPanel";
+import {categoryLinks, navigation} from "./seo/categorySeo";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
 import DeferredPageBoundary from "./components/DeferredPageBoundary";
 import { getPrivatePageSeo } from "./seo/privatePageSeo";
@@ -120,9 +122,22 @@ function LanguageWrapper(props) {
     if (sitePaths.LANGUAGES.includes(lang) && i18n.language !== lang) i18n.changeLanguage(lang);
   }, [lang, i18n]);
 
-  const copy=worldcupHomeCopy[lang];
-  if(!copy)return <NotFoundPage/>;
-  return <><Seo lang={lang} slug="ideal-type-world-cup" title={copy.title} description={copy.description}/><Home {...props}/></>;
+  const {search} = useLocation();
+  const page = directoryPage(new URLSearchParams(search).get('page'));
+  const copy = directorySeo(lang, page);
+  if (!page || !copy) return <NotFoundPage/>;
+  return <>
+    <Seo lang={lang} slug={directorySlug(page)} title={copy.title} description={copy.description}/>
+    {page === 1 ? <Home {...props}/> : (
+      <main className="cup-directory-page">
+        <h1><a href={sitePaths.worldcupHome(lang)}>{copy.heading}</a></h1>
+        <nav className="worldcup-categories" aria-label={navigation[lang].category}>
+          {categoryLinks(lang).map(({href,label}) => <a key={href} href={href}>{label}</a>)}
+        </nav>
+        <WorldcupDirectoryPanel lang={lang} page={page}/>
+      </main>
+    )}
+  </>;
 }
 
 

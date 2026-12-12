@@ -2,6 +2,7 @@ const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const { localizedTierCardTitle, loadTierCardTitleSources } = require('./src/seo/tierCardTitles.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const discoverySeo = require('./content-discovery.cjs');
+const {categoryGroups} = require('./src/utils/tierSourcePage.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { getListSeo } = require('./src/seo/listSeo.js');
@@ -17,6 +18,12 @@ const LOCALES = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', zh: 'zh_CN', ru: 'ru_RU
 };
 
 module.exports = (app, supabase, origin, contentDiscovery) => {
+  const pageCache = discoverySeo.makeCache(Date.now, 16, 60000, rows => rows.length > 0, 300000);
+  async function readRows(query) {
+    const {data, error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(5500)) : query);
+    if (error || !Array.isArray(data)) throw error || Error('INVALID_TIER_LIST');
+    return data;
+  }
   app.use(async (req, res, next) => {
     if (String(req.query?.seo || '') !== 'tier-list-list') return next();
     const lang = String(req.query?.lang || DEFAULT_LANGUAGE).trim().toLowerCase();
@@ -30,34 +37,41 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
     const heading = meta.title.split('|')[0].trim();
     const image = `${origin}/ogimg.png`;
     try {
-      let rows = [];
-      // Personal or transient filters are rendered by React after auth, never as a public collection.
+      const sort = ['popular','mostCreated'].includes(params.get('sort')) ? params.get('sort') : 'latest';
+      const {category} = meta;
+      let rows = [], presetLinks = [], partial = false;
+      // Independent public lists. A missing preset thumbnail or failed community
+      // request should not discard the other list.
       if (meta.indexable) {
-        let query = supabase.from('tier_lists')
-          .select('id,title,title_translations,original_language,updated_at,candidate_count,category,tier_labels,source_worldcup_id').is("deleted_at", null);
-        if (meta.category !== 'all') query = query.eq('category', meta.category);
-        const sort = params.get('sort');
-        if (sort === 'latest') query = query.order('created_at', { ascending: false });
-        else if (sort === 'mostCreated') query = query.order('clone_count', { ascending: false }).order('created_at', { ascending: false });
-        else query = query.order('like_count', { ascending: false }).order('view_count', { ascending: false }).order('created_at', { ascending: false });
-        const { data, error } = await query.limit(60);
-        if (error) throw error;
-        rows = data || [];
+        const community = pageCache('works:' + category + ':' + sort, () => {
+          let query = supabase.from('tier_lists')
+            .select('id,title,title_translations,original_language,tier_labels,source_worldcup_id').is('deleted_at', null);
+          if (category !== 'all') query = query.eq('category', category);
+          if (sort === 'mostCreated') query = query.order('clone_count', {ascending:false});
+          if (sort === 'popular') query = query.order('like_count', {ascending:false}).order('view_count', {ascending:false});
+          return readRows(query.order('created_at', {ascending:false}).order('id').limit(60));
+        });
+        const presets = pageCache('presets:' + category, () => {
+          let query = supabase.from('worldcups')
+            .select('id,title,title_translations,original_language,tier_preset_title_translations')
+            .is('deleted_at', null).eq('is_tier_preset', true);
+          if (category !== 'all') query = query.in('category', categoryGroups[category] || [category]);
+          return readRows(query.order('tier_preset_order', {ascending:true, nullsFirst:false}).order('id').limit(48));
+        });
+        const [works, templates] = await Promise.allSettled([community, presets]);
+        rows = works.value || [];
+        presetLinks = discovery.homeLinks(templates.value || [], 'tier', lang);
+        partial = works.status === 'rejected' || templates.status === 'rejected';
+        if (partial && !rows.length && !presetLinks.length) throw Error('TIER_LIST_UNAVAILABLE');
       }
       const sources = await loadTierCardTitleSources(supabase, rows, AbortSignal.timeout(2200));
       const links = rows.filter(item => item?.id).map(item => {
         const title = localizedTierCardTitle(item, sources, lang) || 'Tier List';
         return `<li><a href="${origin}/${lang}/tier-list/${encodeURIComponent(item.id)}">${escape(title)}</a></li>`;
       }).join('');
-      let presetLinks=[],presetError=false;
-      if(meta.indexable){
-        try{
-          const query=supabase.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at',null).eq('is_tier_preset',true).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(48);
-          const result=await (query.abortSignal?query.abortSignal(AbortSignal.timeout(2200)):query);
-          if(!result.error)presetLinks=discovery.homeLinks(result.data,'tier',lang);else presetError=true;
-        }catch{presetError=true;/* Keep the public list usable when optional preset metadata is unavailable. */}
-      }
-      const presetSection=presetLinks.length?'<section><h2>'+escape((discovery.COPY[lang]||discovery.COPY.en).presets)+'</h2><ul>'+presetLinks.map(link=>'<li><a href="'+escape(origin+link.href)+'">'+escape(link.label)+'</a></li>').join('')+'</ul></section>':'';
+      const listAttributes = kind =>
+        `data-public-list="${kind}" data-lang="${lang}" data-category="${category}" data-sort="${sort}"`;
+      const presetSection=presetLinks.length?'<section><h2>'+escape((discovery.COPY[lang]||discovery.COPY.en).presets)+'</h2><ul '+listAttributes('presets')+'>'+presetLinks.map(link=>'<li><a href="'+escape(origin+link.href)+'">'+escape(link.label)+'</a></li>').join('')+'</ul></section>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/${DEFAULT_LANGUAGE}/${meta.slug}`)}">` : '';
       const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.title, description: meta.description, url: canonical, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: origin } };
@@ -82,7 +96,7 @@ ${alternates}
       const defaultList = meta.indexable && meta.category === 'all' && !params.has('sort');
       const recent = defaultList && contentDiscovery
         ? await discoverySeo.optional(contentDiscovery.recentTierLists(lang)) : [];
-      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}${meta.indexable && meta.category === 'all' ? renderGameGuide(lang,'tier') : ''}`;
+      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul ${listAttributes('tiers')}>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}${meta.indexable && meta.category === 'all' ? renderGameGuide(lang,'tier') : ''}`;
       const bootHead = `<style>
 .tier-boot-spinner{display:none}
 html.tier-booting .tier-seo-content{display:none}
@@ -99,7 +113,7 @@ html.tier-booting .tier-boot-spinner{display:flex;align-items:center;justify-con
       const root = /<div\s+id=["']root["']>\s*(?:<div\s+class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>\s*)?<\/div>/i;
       if (!root.test(html)) throw new Error('SEO template root missing');
       html = html.replace(root, () => `<div id="root"><div class="tier-seo-content">${body}</div><div class="tier-boot-spinner" role="status" aria-label="Loading"><span aria-hidden="true"></span></div></div>`).replace('</head>', () => `${head}${bootHead}\n</head>`);
-      res.setHeader('Cache-Control', meta.indexable && !presetError ? 'public, s-maxage=300, stale-while-revalidate=3600' : 'no-store');
+      res.setHeader('Cache-Control', meta.indexable && !partial ? 'public, s-maxage=300, stale-while-revalidate=3600' : 'no-store');
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       if (!meta.indexable) res.setHeader('X-Robots-Tag', 'noindex, follow');
       return res.status(200).send(html);
