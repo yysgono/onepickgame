@@ -36,7 +36,7 @@ function popularTerms(rows, lang) {
   // Preserve the RPC's ordering for ties and legacy responses without counts.
   return [...terms.values()]
     .sort((a, b) => b.count - a.count)
-    .slice(0, 5)
+    .slice(0, 10)
     .map(term => term.name);
 }
 

@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),fixture=require('./platform-home-fixtures.cjs');
+const rankedTopics = ['Movies', 'Soccer', 'Games', 'Books', 'Music', 'Chess', 'Art', 'Food', 'Sports', 'Travel'];
 process.env.SUPABASE_URL=process.env.REACT_APP_SUPABASE_URL=process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';process.env.SUPABASE_ANON_KEY=process.env.REACT_APP_SUPABASE_ANON_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-key';
 const fs = require('node:fs');
 const shell = fs.readFileSync(process.argv[2] || 'public/index.html', 'utf8')
@@ -15,6 +16,7 @@ global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.h
    {query:p_language+' Books',search_count:9},
    {query:p_language+' Music',search_count:9},
    {query:p_language+' Movies',search_count:'101'},
+   ...['Art', 'Food', 'Sports', 'Travel', 'Shows'].map(topic => ({query: p_language+' '+topic, search_count:3})),
    {query:'private@example.com',search_count:5},
    {query:'rare',search_count:1},
    {query:'wrong language',language:'xx',search_count:12},
@@ -50,7 +52,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
    if (page === 'home') {
     assert.equal(d.querySelector('.home-search-terms').dataset.ranked,'true');
     assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),
-      ['Movies','Soccer','Games','Books','Music'].map(word=>lang+' '+word));
+      rankedTopics.map(word=>lang+' '+word));
     assert.equal(d.querySelector('.home-search-terms strong').textContent,require('../src/seo/homeSearchCopy.json')[lang].popular);
     if (lang === 'ko') {
      const sites = [...d.querySelectorAll('script[type="application/ld+json"]')]
@@ -120,7 +122,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  const q=await original(`${base}/?seo=home&lang=ko&search=football&creator=admin&focus=search`,{redirect:'manual'});assert.equal(q.status,302);assert.equal(q.headers.get('location'),'https://www.onepickgame.com/ko/ideal-type-world-cup?search=football&creator=admin&focus=search');
  const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
  const homeData = await api.json();
- assert.deepEqual(homeData.popularSearches,['ko Movies','ko Soccer','ko Games','ko Books','ko Music']);
+ assert.deepEqual(homeData.popularSearches,rankedTopics.map(word=>'ko '+word));
  const countPopular=()=>calls.filter(c=>c.table==='get_popular_searches').length;
  assert.equal(countPopular(),20);
  const pageData=await original(base+'/api/platform-home?lang=ko&kind=nine&offset=5').then(res=>res.json());
