@@ -1,10 +1,35 @@
-import React,{useEffect,useState} from 'react';
-import {supabase} from '../../utils/supabaseClient';
+import React from 'react';
 import labels from './categoryLabels.json';
-import {normalizeCategory} from './categoryGroups';
-export default function TemplateCategorySetting({id,disabled}){
- const [value,setValue]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- useEffect(()=>{let live=true;supabase.from('top_nine_template_categories').select('category').eq('source_worldcup_id',id).maybeSingle().then(({data})=>{if(live)setValue(normalizeCategory(data?.category||''));}).catch(()=>{});return()=>{live=false;};},[id]);
- async function save(){setBusy(true);setMessage('');try{const {error}=await supabase.rpc('save_top_nine_template_category',{p_id:id,p_category:value});if(error)throw error;setMessage('카테고리를 저장했어요.');}catch{setMessage('저장하지 못했어요. SQL 적용과 운영자 권한을 확인해 주세요.');}finally{setBusy(false);}}
- return <div style={{marginTop:12,whiteSpace:'normal'}}><label>구절판 취향표 카테고리 <select aria-label="구절판 취향표 템플릿 카테고리" disabled={disabled||busy} value={value} onChange={e=>setValue(e.target.value)}><option value="">미지정</option>{Object.entries(labels.ko).filter(([key])=>key!=='all').map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label> <button type="button" disabled={disabled||busy} onClick={save}>카테고리 저장</button>{message&&<p role="status">{message}</p>}</div>;
+import {sourceCategory} from './categoryGroups';
+
+export default function TemplateCategorySetting({row, saved, value, disabled, onChange, onSave}) {
+  const automatic = sourceCategory(row.category);
+  const confirmAutomatic = !saved && !value;
+  const label = row.top_nine_title_translations?.ko || row.title_translations?.ko || row.title;
+  return (
+    <div style={{marginBlock: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap'}}>
+      <label style={{display: 'grid', gap: 4, fontSize: 13, fontWeight: 700, maxWidth: '100%'}}>
+        구절판 카테고리
+        <select
+          aria-label={label + ' 구절판 카테고리'}
+          disabled={disabled}
+          value={value}
+          onChange={event => onChange(event.target.value)}
+          style={{minWidth: 0, maxWidth: '100%', minHeight: 40, padding: 6, fontSize: 16,
+            border: '1px solid #c4b5fd', borderRadius: 7, background: '#fff', color: '#302450'}}>
+          <option value="">자동 · {labels.ko[automatic]}</option>
+          {Object.entries(labels.ko).filter(([key]) => key !== 'all').map(([key, text]) =>
+            <option key={key} value={key}>{text}</option>)}
+        </select>
+      </label>
+      <button
+        type="button"
+        disabled={disabled || (saved && value === saved)}
+        onClick={() => onSave(confirmAutomatic ? automatic : value)}
+        style={{alignSelf: 'flex-end', minHeight: 40, border: '1px solid #c4b5fd', borderRadius: 7,
+          padding: '6px 12px', background: '#f5f3ff', color: '#5433aa', fontWeight: 700}}>
+        {confirmAutomatic ? '이 분류로 지정' : '카테고리 저장'}
+      </button>
+    </div>
+  );
 }

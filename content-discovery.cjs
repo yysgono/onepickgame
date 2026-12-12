@@ -1,4 +1,5 @@
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
+const {loadCatalog} = require('./src/components/topNine/templateCatalog.js');
 const {candidateMediaFields, publicCandidateMedia} = require('./src/utils/worldcupCandidateMedia.js');
 const { boardImage } = require('./src/components/topNine/boardImage.js');
 const { originalStorageImageUrl } = require('./src/utils/originalStorageImageUrl.js');
@@ -443,9 +444,17 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     let rows;
     if (kind === 'templates') {
       const query = page(client.from('top_nine_category_cards').select(select));
-      const {data, error} = await query.abortSignal(signal);
+      const [{data, error}, catalog] = await Promise.all([
+        query.abortSignal(signal), after ? null : loadCatalog(client)
+      ]);
       if (error || !Array.isArray(data)) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
-      rows = data;
+      // Some older presets have no category card. Keep the pagination cursor
+      // tied to the view, and add only public preset titles to the search index.
+      const cards = new Map(data.filter(isPublicRow).map(row => [row.id, row]));
+      for (const row of catalog?.rows || []) {
+        if (!cards.has(row.id)) cards.set(row.id, {id: row.id, top_nine_title_translations: row.top_nine_title_translations});
+      }
+      return {rows: [...cards.values()], next: data.length === limit ? data[data.length - 1].id : null};
     } else if (searchCounters[kind]) {
       const column = searchCounters[kind];
       try {

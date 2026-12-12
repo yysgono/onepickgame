@@ -315,6 +315,22 @@ test('home search matches template display titles before ranking, including inhe
   }
 });
 
+test('home search includes recommended templates missing a category and avoids duplicate cards', async () => {
+  const unassigned = {id:uuid(1), top_nine_title_translations:{ko:'치어리더 구절판'}, category:'korea'};
+  const assigned = {id:uuid(2), top_nine_title_translations:{ko:'치어리더 응원단 구절판'}};
+  const f = fixture({
+    worldcups:[worldcup(1), worldcup(2), worldcup(3)],
+    top_nine_category_cards:[assigned],
+    search_top_nine_sources:[unassigned, assigned, {...unassigned, id:uuid(3), unlisted:true}]
+  });
+  const service = createDiscovery(f.db);
+  const {groups, partial} = await service.search({query:{lang:'ko', q:'치어리더', kind:'nine'}},
+    {setHeader(){}, json:data=>data});
+  assert.equal(partial, false);
+  assert.deepEqual(groups[0].rows.map(r => r.href).sort(),
+    [1, 2].map(n => '/ko/mytop9/templates/' + uuid(n)));
+});
+
 test('home search shares paged public titles across locales and honours quiz restrictions', async () => {
   const cup = worldcup(1, {
     title: '최애 축구 선수', original_language: 'ko', title_translations: {en: 'Football players'},

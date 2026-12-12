@@ -1,22 +1,188 @@
 {
-  "en": "3x3 Grid · Choose your nine favorites from {names} and more. Pick directly or play to narrow down the candidates, then arrange and share your My Top 9.",
-  "ko": "{names} 등 다양한 후보 중 최애 9개를 골라보세요. 직접 선택하거나 게임으로 후보를 좁힌 뒤, 나만의 구절판 취향표를 꾸미고 공유할 수 있습니다.",
-  "ja": "3x3 Grid · {names}などの候補からお気に入りを9つ選びましょう。直接選ぶかゲームで絞り込み、マイベスト9を作成して共有できます。",
-  "zh": "3x3 Grid · 从{names}等候选中选出你的九个最爱。直接选择或通过游戏筛选，再制作并分享你的九宫格。",
-  "es": "3x3 Grid · Elige tus nueve favoritos entre {names} y más. Selecciona directamente o juega para reducir los candidatos y comparte tu Top 9.",
-  "fr": "3x3 Grid · Choisissez vos neuf favoris parmi {names} et bien d’autres. Sélectionnez-les directement ou par un jeu, puis créez et partagez votre Top 9.",
-  "de": "3x3 Grid · Wähle deine neun Favoriten aus {names} und weiteren Kandidaten. Wähle direkt oder per Spiel und teile deine Top 9.",
-  "vi": "3x3 Grid · Chọn chín mục yêu thích từ {names} và nhiều ứng viên khác. Chọn trực tiếp hoặc qua trò chơi, rồi tạo và chia sẻ Top 9 của bạn.",
-  "ru": "3x3 Grid · Выберите девять любимых вариантов среди {names} и других кандидатов. Выбирайте напрямую или в игре, затем создайте и поделитесь своим топ-9.",
-  "id": "3x3 Grid · Pilih sembilan favorit dari {names} dan kandidat lainnya. Pilih langsung atau lewat permainan, lalu buat dan bagikan Top 9 Anda.",
-  "pt": "3x3 Grid · Escolha seus nove favoritos entre {names} e outros candidatos. Selecione diretamente ou jogue para decidir e compartilhe seu Top 9.",
-  "hi": "3x3 Grid · {names} और अन्य विकल्पों में से अपने नौ पसंदीदा चुनें। सीधे चुनें या खेल से विकल्प कम करें, फिर अपना टॉप 9 बनाएँ और साझा करें।",
-  "tr": "3x3 Grid · {names} ve diğer adaylar arasından dokuz favorini seç. Doğrudan seç veya oyunla karar ver, ardından İlk 9’unu oluştur ve paylaş.",
-  "th": "3x3 Grid · เลือกเก้ารายการโปรดจาก {names} และตัวเลือกอื่น ๆ เลือกโดยตรงหรือเล่นเกมเพื่อคัดเลือก แล้วสร้างและแชร์ My Top 9 ของคุณ",
-  "ar": "3x3 Grid · اختر تسعة من مفضلاتك من بين {names} وغيرها. اختر مباشرة أو عبر لعبة، ثم أنشئ لوحة أفضل 9 وشاركها.",
-  "bn": "3x3 Grid · {names} এবং অন্যদের থেকে আপনার নয়টি পছন্দ বেছে নিন। সরাসরি বা খেলার মাধ্যমে বাছাই করে আপনার সেরা ৯ তৈরি ও শেয়ার করুন।",
-  "it": "3x3 Grid · Scegli i tuoi nove preferiti tra {names} e altri candidati. Seleziona direttamente o tramite un gioco, poi crea e condividi la tua Top 9.",
-  "pl": "3x3 Grid · Wybierz dziewięć ulubionych spośród {names} i innych kandydatów. Wybierz bezpośrednio lub w grze, a potem utwórz i udostępnij swoje Top 9.",
-  "nl": "3x3 Grid · Kies je negen favorieten uit {names} en andere kandidaten. Kies direct of via een spel en maak en deel jouw Top 9.",
-  "cs": "3x3 Grid · Vyberte svých devět favoritů z {names} a dalších kandidátů. Vybírejte přímo nebo pomocí hry a vytvořte a sdílejte své Top 9."
+  "ko": {
+    "games": "게임을 떠올릴 때 가장 먼저 생각나는 건 무엇인가요?",
+    "celebrities": "나만의 구절판 가운데에 누구를 놓을까요?",
+    "anime": "내 취향을 가장 잘 보여 주는 작품이나 캐릭터를 가운데에 놓아 보세요.",
+    "books": "책장 한 칸에 다시 읽고 싶은 책 아홉 권을 꽂는다면?",
+    "music": "내 플레이리스트 첫 곡으로 무엇을 고를까요?",
+    "movies": "한 장면만 봐도 다시 보고 싶은 작품은 무엇인가요?",
+    "sports": "가장 뜨겁게 응원한 순간을 떠올려 보세요.",
+    "kpop": "나만의 K-pop 무대를 꾸민다면 누구를 초대할까요?",
+    "brands": "내 취향을 가장 잘 보여 주는 브랜드는 무엇인가요?",
+    "animals_plants": "가장 마음에 드는 사진을 가운데에 놓아 보세요.",
+    "other": "가운데 한 칸에 놓을 최애는 무엇인가요?",
+    "add": "내 사진으로 빈칸을 채워 보세요.",
+    "exact": "아홉 칸을 원하는 순서로 배치하고 가장 좋아하는 사진을 가운데에 놓아 보세요."
+  },
+  "en": {
+    "games": "What would you pick first for your next game?",
+    "people": "Who gets the center spot in your lineup?",
+    "stories": "Which story or character stayed with you?",
+    "other": "Which favorite belongs at the center?",
+    "pick": "Pick 9 of {n}{examples} directly or play to narrow them down.",
+    "add": "Fill the remaining spots with your own photos.",
+    "exact": "Arrange all nine and put your favorite in the center."
+  },
+  "ja": {
+    "games": "次に遊ぶなら、どれを選びますか？",
+    "people": "センターに置きたいのは誰ですか？",
+    "stories": "心に残った作品やキャラクターは？",
+    "other": "真ん中に置きたい一番のお気に入りは？",
+    "pick": "全{n}候補{examples}から、直接選ぶかゲームで絞り込んで、お気に入りの9つを並べましょう。",
+    "add": "空いたマスには自分の写真を追加できます。",
+    "exact": "9枚を好きな順に並べて、一番のお気に入りを中央に置きましょう。"
+  },
+  "zh": {
+    "games": "下一局你最想选哪个？",
+    "people": "你会让谁站在九宫格的中心？",
+    "stories": "哪个故事或角色最让你难忘？",
+    "other": "你会把哪个最爱放在中间？",
+    "pick": "从{n}个选项{examples}中直接选出最爱的9个，或通过游戏逐步筛选。",
+    "add": "用自己的照片填满剩下的格子。",
+    "exact": "自由排列这9张图片，把最喜欢的放在中间。"
+  },
+  "es": {
+    "games": "¿Qué elegirías para tu próxima partida?",
+    "people": "¿A quién pondrías en el centro de tu selección?",
+    "stories": "¿Qué historia o personaje recuerdas con más cariño?",
+    "other": "¿Cuál de tus favoritos ocupará el centro?",
+    "pick": "Elige 9 entre {n} opciones{examples} o juega para decidir.",
+    "add": "Rellena los espacios libres con tus propias fotos.",
+    "exact": "Ordena las nueve imágenes y coloca tu favorita en el centro."
+  },
+  "fr": {
+    "games": "Que choisirais-tu pour ta prochaine partie ?",
+    "people": "Qui placerais-tu au centre de ta sélection ?",
+    "stories": "Quelle histoire ou quel personnage t’a le plus marqué ?",
+    "other": "Quel est ton coup de cœur pour la case centrale ?",
+    "pick": "Choisis 9 favoris parmi {n} possibilités{examples} ou joue pour les départager.",
+    "add": "Complète les cases libres avec tes propres photos.",
+    "exact": "Dispose les neuf images en plaçant ta préférée au centre."
+  },
+  "de": {
+    "games": "Was wählst du für deine nächste Spielrunde?",
+    "people": "Wer bekommt den Platz in der Mitte?",
+    "stories": "Welche Geschichte oder Figur ist dir in Erinnerung geblieben?",
+    "other": "Welcher Favorit gehört in die Mitte?",
+    "pick": "Wähle 9 aus {n} Möglichkeiten{examples} direkt aus oder entscheide im Spiel.",
+    "add": "Fülle die freien Felder mit eigenen Fotos.",
+    "exact": "Ordne die neun Bilder an und setze deinen Favoriten in die Mitte."
+  },
+  "vi": {
+    "games": "Bạn sẽ chọn gì cho ván tiếp theo?",
+    "people": "Bạn muốn đặt ai ở vị trí trung tâm?",
+    "stories": "Câu chuyện hay nhân vật nào khiến bạn nhớ mãi?",
+    "other": "Bạn muốn đặt lựa chọn nào vào ô giữa?",
+    "pick": "Chọn trực tiếp 9 trong số {n} lựa chọn{examples} hoặc chơi để chọn dần.",
+    "add": "Thêm ảnh của bạn vào những ô còn trống.",
+    "exact": "Sắp xếp cả 9 ảnh và đặt ảnh bạn thích nhất vào giữa."
+  },
+  "ru": {
+    "games": "Что выберете для следующей игры?",
+    "people": "Кто окажется в центре вашей девятки?",
+    "stories": "Какая история или какой персонаж вам запомнились?",
+    "other": "Что займёт центральное место?",
+    "pick": "Выберите 9 из {n} вариантов{examples} напрямую или определите фаворитов в игре.",
+    "add": "Заполните свободные ячейки своими фотографиями.",
+    "exact": "Расположите девять изображений так, чтобы любимое оказалось в центре."
+  },
+  "id": {
+    "games": "Apa pilihanmu untuk permainan berikutnya?",
+    "people": "Siapa yang akan kamu tempatkan di tengah?",
+    "stories": "Cerita atau karakter mana yang paling kamu ingat?",
+    "other": "Favorit mana yang layak mendapat tempat di tengah?",
+    "pick": "Pilih langsung 9 dari {n} pilihan{examples} atau mainkan gim untuk menyaringnya.",
+    "add": "Isi kotak yang tersisa dengan fotomu sendiri.",
+    "exact": "Susun kesembilan gambar dan letakkan favoritmu di tengah."
+  },
+  "pt": {
+    "games": "Qual seria a sua escolha para a próxima partida?",
+    "people": "Quem merece o lugar central da sua seleção?",
+    "stories": "Qual história ou personagem marcou você?",
+    "other": "Qual é o seu favorito para o centro?",
+    "pick": "Escolha 9 entre {n} opções{examples} ou jogue para decidir.",
+    "add": "Preencha os espaços livres com suas fotos.",
+    "exact": "Organize as nove imagens e coloque sua favorita no centro."
+  },
+  "hi": {
+    "games": "अगले गेम के लिए आप क्या चुनेंगे?",
+    "people": "अपनी पसंद के नौ लोगों में से आप किसे बीच में रखेंगे?",
+    "stories": "कौन सी कहानी या किरदार आपको आज भी याद है?",
+    "other": "बीच की जगह के लिए आपकी पहली पसंद क्या है?",
+    "pick": "{n} विकल्पों{examples} में से 9 सीधे चुनें या खेलकर तय करें।",
+    "add": "खाली जगहों में अपनी तस्वीरें लगाएँ।",
+    "exact": "नौ तस्वीरों को अपने मन से सजाएँ और सबसे पसंदीदा तस्वीर बीच में रखें।"
+  },
+  "tr": {
+    "games": "Bir sonraki oyunda neyi seçerdin?",
+    "people": "Listenin ortasında kime yer verirsin?",
+    "stories": "Hangi hikâye ya da karakter aklında kaldı?",
+    "other": "Ortaya hangi favorini koyarsın?",
+    "pick": "{n} seçenek{examples} arasından 9 favorini doğrudan seç veya oynayarak belirle.",
+    "add": "Boş kalan yerleri kendi fotoğraflarınla doldur.",
+    "exact": "Dokuz görseli sırala ve en sevdiğini ortaya yerleştir."
+  },
+  "th": {
+    "games": "เกมถัดไปคุณจะเลือกอะไร?",
+    "people": "ใครจะได้อยู่ตรงกลางในเก้าคนโปรดของคุณ?",
+    "stories": "เรื่องราวหรือตัวละครไหนที่คุณยังจำได้ดี?",
+    "other": "คุณอยากวางอะไรไว้ตรงกลาง?",
+    "pick": "เลือก 9 อันดับโปรดจาก {n} ตัวเลือก{examples} ด้วยตัวเองหรือเล่นเกมเพื่อคัดเลือก",
+    "add": "เติมช่องว่างด้วยรูปของคุณเอง",
+    "exact": "จัดเรียงภาพทั้ง 9 ภาพ แล้ววางภาพโปรดไว้ตรงกลาง"
+  },
+  "ar": {
+    "games": "ماذا ستختار في لعبتك القادمة؟",
+    "people": "من ستضع في وسط تشكيلتك؟",
+    "stories": "أي قصة أو شخصية بقيت في ذاكرتك؟",
+    "other": "أيّ خيار مفضّل ستضع في الوسط؟",
+    "pick": "اختر 9 من بين {n} خيارًا{examples} مباشرة أو العب لتحديد المفضّلين لديك.",
+    "add": "املأ الخانات الفارغة بصورك الخاصة.",
+    "exact": "رتّب الصور التسع وضع صورتك المفضلة في الوسط."
+  },
+  "bn": {
+    "games": "পরের খেলায় কী বেছে নেবেন?",
+    "people": "আপনার পছন্দের তালিকার মাঝখানে কে থাকবেন?",
+    "stories": "কোন গল্প বা চরিত্র আপনার মনে রয়ে গেছে?",
+    "other": "মাঝের ঘরে কোনটি রাখতে চান?",
+    "pick": "{n}টি বিকল্প{examples} থেকে সরাসরি ৯টি বাছুন বা খেলে ঠিক করুন।",
+    "add": "ফাঁকা ঘরগুলোতে নিজের ছবি যোগ করুন।",
+    "exact": "নয়টি ছবি সাজিয়ে সবচেয়ে পছন্দের ছবিটি মাঝখানে রাখুন।"
+  },
+  "it": {
+    "games": "Cosa sceglieresti per la prossima partita?",
+    "people": "Chi metteresti al centro della tua formazione?",
+    "stories": "Quale storia o personaggio ti è rimasto nel cuore?",
+    "other": "Quale preferito merita il posto centrale?",
+    "pick": "Scegli 9 fra {n} opzioni{examples} oppure gioca per decidere.",
+    "add": "Riempi gli spazi vuoti con le tue foto.",
+    "exact": "Disponi le nove immagini e metti la tua preferita al centro."
+  },
+  "pl": {
+    "games": "Co wybierzesz do następnej rozgrywki?",
+    "people": "Kogo umieścisz w środku swojej dziewiątki?",
+    "stories": "Która historia lub postać najbardziej zapadła Ci w pamięć?",
+    "other": "Co umieścisz w środku swojej planszy?",
+    "pick": "Wybierz 9 z {n} propozycji{examples} lub zagraj, aby wyłonić ulubione.",
+    "add": "Wypełnij wolne pola własnymi zdjęciami.",
+    "exact": "Ułóż dziewięć obrazków i umieść ulubiony na środku."
+  },
+  "nl": {
+    "games": "Wat kies je voor je volgende spel?",
+    "people": "Wie staat er in het midden van jouw opstelling?",
+    "stories": "Welk verhaal of personage is je bijgebleven?",
+    "other": "Welke favoriet hoort in het midden?",
+    "pick": "Kies direct 9 van de {n} opties{examples} of speel om je favorieten te bepalen.",
+    "add": "Vul de lege vakjes met je eigen foto's.",
+    "exact": "Rangschik de negen afbeeldingen en zet je favoriet in het midden."
+  },
+  "cs": {
+    "games": "Co si vybereš do příští hry?",
+    "people": "Koho dáš doprostřed své sestavy?",
+    "stories": "Který příběh nebo postava ti utkvěly v paměti?",
+    "other": "Který favorit patří doprostřed?",
+    "pick": "Vyber si 9 z {n} možností{examples} přímo nebo si zahraj a rozhodni se ve hře.",
+    "add": "Volná políčka doplň vlastními fotkami.",
+    "exact": "Seřaď všech devět obrázků a svůj nejoblíbenější dej doprostřed."
+  }
 }

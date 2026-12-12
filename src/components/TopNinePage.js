@@ -5,7 +5,7 @@ import boardMedia from './topNine/boardImage';
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
 import CategoryNav from './topNine/CategoryNav';
 import categoryLabels from './topNine/categoryLabels.json';
-import {normalizeCategory} from './topNine/categoryGroups';
+import {normalizeCategory, templateCategory} from './topNine/categoryGroups';
 import useTopNineLiveSearch from '../hooks/useTopNineLiveSearch';
 import searchCopy from './topNine/searchCopy.json';
 import TemplateDiscovery from './templates/TemplateDiscovery';
@@ -162,7 +162,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const [previewNames,setPreviewNames]=useState(null);
  const [previewVideo,setPreviewVideo]=useState(null);
  const photoHover=useCandidateImageHover(stage);
- const [category,setCategory]=useState(publicBoard?.category||'');
+ const [category,setCategory]=useState(() => publicBoard?.category || (templateSource && !shared ? templateCategory(templateSource) : ''));
  const [sourceIds,setSourceIds]=useState(publicBoard?.sourceIds||(templateSource&&!shared?[templateSource.id]:[]));
  const restoredSources=useRef(new Set(templateSource&&!shared?[templateSource.id]:[])),poolWasReset=useRef(false);
  const poolPosition=useRef(null);
@@ -199,10 +199,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  useEffect(()=>{setMessage('');setShareNotice('');},[lang]);
  // Candidates are available in the first render; category lookup must not delay picking.
  useEffect(()=>{
-  if(!templateSource||shared)return undefined;
+  if(!templateSource||shared||templateSource.template_category !== undefined)return undefined;
   let live=true;
   supabase.from('top_nine_template_categories').select('category').eq('source_worldcup_id',templateSource.id).maybeSingle()
-   .then(({data,error})=>{if(live&&!error&&!restoredAuth.current)setCategory(data?.category||'');}).catch(()=>{});
+   .then(({data,error})=>{if(live&&!error&&!restoredAuth.current&&data?.category)setCategory(normalizeCategory(data.category));}).catch(()=>{});
   return()=>{live=false;};
  },[templateSource,shared]);
  useEffect(()=>{
@@ -286,13 +286,8 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   work(async current=>{
    const pool=normalizeCandidates(templateSource.data);
    if(!pool.length)throw Error('EMPTY');
-   if(!sourceIds.includes(templateSource.id)){
-    const settings=await supabase.from('top_nine_template_categories').select('category').eq('source_worldcup_id',templateSource.id).maybeSingle();
-    if(!current())return;
-    if(settings.error)throw settings.error;
-    setCategory(settings.data?.category||'');
-   }
    if(!current())return;
+   if(!sourceIds.includes(templateSource.id))setCategory(templateCategory(templateSource));
    const merged=[...new Map([...pool,...candidates,...slots.filter(Boolean)].map(c=>[c.src,c])).values()].slice(0,2048);
    setCandidates(merged);setSourceIds(old=>[...new Set([...old,templateSource.id])]);setTemplatePoolLoaded(true);poolWasReset.current=false;restoredSources.current.add(templateSource.id);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);
    if(mode==='game'&&merged.length>=9){setSlots(blank());setFocus(null);setHistory([]);setGame(createGame(merged,gameCount));setStage('game');}

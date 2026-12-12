@@ -22,7 +22,13 @@ const client = {
       in() {return table === 'top_nine_thumbnails' ? {data:[]} : this;},
       order() {return this;},
       limit() {return {data:[]};},
-      range(a,b) {return {data:sources.slice(a,b+1)};}
+      range(a, b) {
+        const page = sources.slice(a, b + 1);
+        if (table === 'top_nine_template_categories') {
+          return {data: page.map(row => ({source_worldcup_id: row.id, category: 'games'}))};
+        }
+        return {data: page};
+      }
     };
   }
 };

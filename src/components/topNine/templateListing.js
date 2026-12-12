@@ -1,10 +1,10 @@
-const { categoryValues } = require('./categoryGroups.js');
+const { categoryValues, templateCategory } = require('./categoryGroups.js');
 const categoryLabels = require('./categoryLabels.json');
 const copy = require('./copy.json');
-const { templateTitle } = require('../../utils/contentTitle.js');
+const { templateTitle, translationMap } = require('../../utils/contentTitle.js');
+const { PAGE_SIZE, loadCatalog } = require('./templateCatalog.js');
+const { uuid: validId } = require('../../utils/topNineSourceMedia.js');
 
-const PAGE_SIZE = 30;
-const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const topics = {
   games: '게임과 캐릭터', books: '책과 작품 속 인물', anime: '애니와 만화 캐릭터',
   movies: '영화와 드라마', sports: '스포츠 선수와 구단', music: '노래와 아티스트',
@@ -42,22 +42,65 @@ function listText(lang, category, page, templates) {
   return {title, intro};
 }
 
+async function categoryRows(client, category, start, keyword, signal) {
+  const catalog = await loadCatalog(client);
+  if (signal?.aborted) throw signal.reason;
+  const matches = row => [row.title, ...Object.values(translationMap(row.title_translations)),
+    ...Object.values(translationMap(row.top_nine_title_translations))]
+    .some(value => String(value || '').toLowerCase().includes(keyword.toLowerCase()));
+  const presets = catalog.partial ? [] : catalog.rows.filter(row => templateCategory(row) === category);
+  const presetIds = new Set(presets.map(row => row.id));
+  const hasLegacyCards = [...catalog.assigned].some(([id, topic]) => topic === category && !presetIds.has(id));
+  // The public RPC already has the titles and the administrator's display order.
+  // Reuse them across category links, localized searches and subsequent pages.
+  if (presets.length && !hasLegacyCards) {
+    const filtered = keyword ? presets.filter(matches) : presets;
+    return {data: filtered.slice(start, start + PAGE_SIZE + 1)};
+  }
+  const automatic = presets.filter(row => !row.template_category && (!keyword || matches(row)));
+
+  // Keep manually grouped cards (including older non-featured ones) in their
+  // original order. Append inferred presets before slicing the combined page.
+  const rows = [];
+  const first = automatic.length ? 0 : start;
+  for (let offset = first; offset <= start + PAGE_SIZE; offset += 500) {
+    if (signal?.aborted) throw signal.reason;
+    const last = Math.min(start + PAGE_SIZE, offset + 499);
+    let query = client.from('top_nine_category_cards')
+      .select('id,title,title_translations,top_nine_title_translations,category,sort_order')
+      .in('category', categoryValues(category));
+    if (keyword) {
+      const pattern = '"%' + keyword.replace(/[\\%_]/g, '\\$&').replace(/"/g, '\\"') + '%"';
+      const fields = ['title', ...Object.keys(categoryLabels).flatMap(lang =>
+        ['title_translations->>' + lang, 'top_nine_title_translations->>' + lang])];
+      query = query.or(fields.map(field => field + '.ilike.' + pattern).join(','));
+    }
+    query = query.order('sort_order', {ascending: true, nullsFirst: false}).order('id').range(offset, last);
+    const {data, error} = await (signal && query.abortSignal ? query.abortSignal(signal) : query);
+    if (error || !Array.isArray(data)) throw error || Error('INVALID_TEMPLATE_LIST');
+    rows.push(...data);
+    if (data.length < last - offset + 1) break;
+  }
+  const seen = new Set(rows.map(row => row.id));
+  const combined = rows.concat(automatic.filter(row => !seen.has(row.id)));
+  return {data: combined.slice(start - first, start - first + PAGE_SIZE + 1), partial: catalog.partial};
+}
+
 // Public catalogue only. Share this query between HTML, client navigation and "more".
-async function readListing(client, category, page, signal) {
-  const start = (page - 1) * PAGE_SIZE;
+function readListing(client, category, page, signal) {
+  return readTemplateRows(client, category, (page - 1) * PAGE_SIZE, signal);
+}
+
+async function readTemplateRows(client, category, start, signal, keyword = '') {
   const request = query => signal && query.abortSignal ? query.abortSignal(signal) : query;
   const recommended = offset => client.rpc('search_top_nine_sources', {
     p_query: '', p_offset: offset, p_recommended: true
   });
-  const query = category === 'all' ? recommended(start) : client.from('top_nine_category_cards')
-    .select('id,title,title_translations,top_nine_title_translations')
-    .in('category', categoryValues(category))
-    .order('sort_order', {ascending: true, nullsFirst: false}).order('id')
-    .range(start, start + PAGE_SIZE);
-  const {data, error} = await request(query);
+  const {data, error, partial} = category === 'all' ? await request(recommended(start))
+    : await categoryRows(client, category, start, keyword, signal);
   if (error || !Array.isArray(data)) throw error || Error('INVALID_TEMPLATE_LIST');
   const rows = data.slice(0, PAGE_SIZE).filter(row => validId.test(row.id));
-  if (!rows.length) return {templates: [], hasNext: false};
+  if (!rows.length) return {templates: [], hasNext: false, partial: Boolean(partial)};
 
   async function hasNextPage() {
     if (category !== 'all' || data.length !== PAGE_SIZE) return data.length > PAGE_SIZE;
@@ -75,12 +118,13 @@ async function readListing(client, category, page, signal) {
   return {
     templates: rows.map(row => ({
       id: row.id, title: row.title, title_translations: row.title_translations,
+      category: category === 'all' ? row.category : category, sort_order: row.sort_order,
       original_language: row.original_language, top_nine_title_translations: row.top_nine_title_translations,
       thumbnail: thumbs.get(row.id) || row.thumbnail || ''
     })),
     hasNext: more.status === 'rejected' || more.value,
-    partial: more.status === 'rejected' || images.status === 'rejected' || Boolean(images.value?.error)
+    partial: Boolean(partial) || more.status === 'rejected' || images.status === 'rejected' || Boolean(images.value?.error)
   };
 }
 
-module.exports = {pageNumber, listSlug, listText, readListing};
+module.exports = {pageNumber, listSlug, listText, readListing, readTemplateRows};
