@@ -702,7 +702,9 @@ const [storedCardImages,setStoredCardImages]=useState({});
 
 const [playCountMap, setPlayCountMap] = useState({});
 
-const [recentPlayLogs, setRecentPlayLogs] = useState([]);
+const isMobile = vw < 600;
+const showHomeActivityPanels = !isMobile && !personalView && !search.trim();
+const [recentPlayLogs, setRecentPlayLogs] = useState(null);
 
 
 
@@ -820,6 +822,7 @@ if (playCountsCache) {
 }, []);
 
 useEffect(() => {
+  if (!showHomeActivityPanels || recentPlayLogs) return;
   let mounted = true;
 
   async function fetchRecentPlays() {
@@ -836,7 +839,7 @@ useEffect(() => {
   return () => {
     mounted = false;
   };
-}, []);
+}, [showHomeActivityPanels, recentPlayLogs]);
 
 
 
@@ -860,8 +863,6 @@ useEffect(() => {
     };
 
   }, []);
-
-  const isMobile = vw < 600;
 
 const CARD_WIDTH = isMobile
 
@@ -967,12 +968,7 @@ const recentCreatedCups = remoteHome ? homePages.activity.created : [...cupById.
     time: cup?.created_at,
   }));
 
-const recentPlayedCups = recentPlayLogs;
-
-const showHomeActivityPanels =
-  !isMobile &&
-  !personalView &&
-  !search.trim();
+const recentPlayedCups = recentPlayLogs || [];
 
 
 
@@ -3476,12 +3472,6 @@ return (
 
       </div>
     </div>
-
-    {isMobile && remoteHome && !search.trim() && !creatorFilter && recentCreatedCups.length > 0 && (
-      <div style={{ margin: "8px auto 16px", width: "100%" }}>
-        {renderHomeActivityPanel({ title: sidePanelCopy.recentCreated, items: recentCreatedCups })}
-      </div>
-    )}
 
     {showHomeActivityPanels && (
       <div className="home-activity-column" style={{ paddingTop: 18, alignSelf: "stretch", display: "grid" }}>

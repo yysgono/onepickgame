@@ -8,6 +8,9 @@ import homeCopy from '../seo/platformHomeCopy.json';
 import modes from '../seo/platformModes';
 import ToolArt from './randomPick/ToolArt';
 
+const MOBILE_QUERY = '(max-width: 700px)';
+const MOBILE_PREVIEW_COUNT = 2;
+
 function SearchPreview({ row, kind }) {
   const [failed, setFailed] = useState([]);
   const images = (row.images || [row.image]).concat(row.backups || [])
@@ -30,7 +33,17 @@ function Results({ lang, term, close, submitted }) {
   const [failed, setFailed] = useState(false);
   const [partial, setPartial] = useState(false);
   const [request, setRequest] = useState({});
+  const [mobile, setMobile] = useState(false);
+  const [expanded, setExpanded] = useState({});
   const recorded = useRef(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY);
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,10 +103,25 @@ function Results({ lang, term, close, submitted }) {
     <div className="home-search-grid" data-groups={groups.length}>
       {groups.map(group => {
         const offset = group.offset ?? group.rows.length;
+        const collapsed = mobile && groups.length > 1 && !expanded[group.kind]
+          && group.rows.length > MOBILE_PREVIEW_COUNT;
+        const visible = collapsed ? group.rows.slice(0, MOBILE_PREVIEW_COUNT) : group.rows;
+        function showMore() {
+          setExpanded(current => ({...current, [group.kind]: true}));
+          if (!collapsed) setRequest({kind: group.kind, offset});
+        }
+        const more = (collapsed || offset < group.total) && (
+          <button type="button" disabled={loading} onClick={showMore}>
+            {copy.more} ({visible.length}/{group.total})
+          </button>
+        );
         return <div key={group.kind} className={'home-search-group home-search-' + group.kind}>
-          <h3><Link to={group.href} onClick={() => countAction('search_open')}>{group.label} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link></h3>
+          <div className="home-search-heading">
+            <h3><Link to={group.href} onClick={() => countAction('search_open')}>{group.label} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link></h3>
+            {collapsed && more}
+          </div>
           {group.rows.length > 0 && <div className="home-search-cards">
-            {group.rows.map(row => <Link key={row.href} to={row.href} className="home-search-item"
+            {visible.map(row => <Link key={row.href} to={row.href} className="home-search-item"
               onClick={() => countAction('search_open')}>
               <SearchPreview row={row} kind={group.kind}/>
               <div className="home-search-caption">
@@ -101,10 +129,7 @@ function Results({ lang, term, close, submitted }) {
               </div>
             </Link>)}
           </div>}
-          {offset < group.total && <button type="button" disabled={loading}
-            onClick={() => setRequest({kind: group.kind, offset})}>
-            {copy.more} ({group.rows.length}/{group.total})
-          </button>}
+          {!collapsed && more}
         </div>;
       })}
     </div>
@@ -133,6 +158,7 @@ export default function HomeSearch({lang, popular}) {
   function submit(event) {
     event.preventDefault();
     const value = input.current.value.trim();
+    if (value && window.matchMedia(MOBILE_QUERY).matches) input.current.blur();
     if (value !== term) change(value, true);
   }
 
