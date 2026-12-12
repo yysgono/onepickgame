@@ -6,7 +6,7 @@ const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const {templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
-const {candidateMedia,hasCandidateMedia}=require('./src/utils/worldcupCandidateMedia.js');
+const {candidateMedia,hasCandidateMedia,hasTemplateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cleanTemplateShell(shell,lang){
  return shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'').replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'').replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'').replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">');
@@ -78,7 +78,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
    const shell=cleanTemplateShell(await loadSeoTemplate(origin),lang);
    return res.type('html').send(shell.replace('</head>','<meta data-rh="true" name="robots" content="noindex,follow"></head>'));
   }
-  if(!isTier&&(!Array.isArray(cup.data.data)||!cup.data.data.some(hasCandidateMedia)))return res.status(404).send('Not found');
+  if(!isTier&&!hasTemplateMedia(cup.data.data))return res.status(404).send('Not found');
   const source={...cup.data,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
   const kind=isTier?'tier':'nine';
   const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(supabase,source,kind,lang).catch(()=>null)]);

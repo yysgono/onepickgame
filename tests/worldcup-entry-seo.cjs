@@ -10,7 +10,27 @@ global.fetch=async input=>{const u=new URL(String(input));assert.equal(u.hostnam
 const app=require('../server.js'),langs=Object.keys(require('../src/seo/worldcupViewSeoCopy.json'));
 const server=app.listen(0,'127.0.0.1',async()=>{try{
  const base='http://127.0.0.1:'+server.address().port;
+ const entry=require('../src/seo/worldcupEntryInfo.cjs');
+ const origin='https://www.onepickgame.com';
+ const textOnly=Array.from({length:16},(_,index)=>({name:'Name '+index,image:'/default-thumb.png'}));
  for(const lang of langs){
+  const path=`/${lang}/category/animals-plants`;
+  assert(entry.renderWorldcupEntryInfo({...cup,category:'animals_plants'},lang,origin).includes(origin+path));
+  const rewrite=`/server.js?seo=category&lang=${lang}&category=animals_plants&sort=recent`;
+  for(const url of [rewrite,`/${lang}/category/animals_plants/?sort=recent`]){
+   const redirect=await original(base+url,{redirect:'manual'});
+   assert.equal(redirect.status,308);
+   assert.equal(redirect.headers.get('location'),path+'?sort=recent');
+  }
+  for(const data of [undefined,[],[null],textOnly]){
+   const links=entry.renderWorldcupCreationLinks({...cup,data},lang,origin);
+   assert(links.includes('/tier-list/create/'+id));
+   assert(!links.includes('/mytop9/templates/'));
+  }
+  for(const item of [{image_url:origin+'/animal.jpg'},{youtubeUrl:'https://youtu.be/abc123def45'},{video_url:origin+'/animal.mp4'},{image:'data:image/png;base64,YQ=='}]){
+   const links=entry.renderWorldcupCreationLinks({...cup,data:[...textOnly,item]},lang,origin);
+   assert(links.includes('/mytop9/templates/'+id));
+  }
   const r=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`),html=await r.text(),d=new JSDOM(html).window.document;
   assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
   assert.equal(d.querySelector('.page-language-links'),null);

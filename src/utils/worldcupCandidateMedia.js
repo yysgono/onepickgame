@@ -35,6 +35,10 @@ function hasCandidateMedia(candidate) {
     /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : publicCandidateMedia(value)));
 }
 
+function hasTemplateMedia(candidates) {
+  return Array.isArray(candidates) && candidates.some(hasCandidateMedia);
+}
+
 function youtubeThumbnailVideoId(value) {
   if (typeof value !== 'string') return '';
   try {
@@ -47,4 +51,4 @@ function youtubeThumbnailVideoId(value) {
   }
 }
 
-module.exports = { candidateMedia, candidateMediaFields, hasCandidateMedia, publicCandidateMedia, youtubeThumbnail, youtubeThumbnailVideoId };
+module.exports = { candidateMedia, candidateMediaFields, hasCandidateMedia, hasTemplateMedia, publicCandidateMedia, youtubeThumbnail, youtubeThumbnailVideoId };

@@ -79,7 +79,7 @@ test('actual Express routes keep old links, add new links and restrict discovery
 
  assert.deepEqual(cup.links,[]);
  assert.deepEqual([...cup.doc.querySelectorAll('.worldcup-creation-links a')].map(link=>new URL(link.href).pathname+new URL(link.href).search),[
-  '/ko/tier-list/create/'+newlyPublished+'?from=source-candidates','/ko/mytop9/templates/'+newlyPublished,
+  '/ko/tier-list/create/'+newlyPublished+'?from=source-candidates',
  ]);
  const quiz=await call('seo=quiz-detail&lang=ko&id='+relatedQuiz);
  assert.equal(quiz.doc.querySelectorAll('[data-discovery=quiz-topic]').length,1);

@@ -678,6 +678,7 @@ function handleMakeWorldcup() {
               <Route key={page} path={`/${page}`} element={<LegacyLanguageRedirect />} />
             ))}
             <Route path="/:lang/notice" element={<LegacyLanguageRedirect />} />
+            <Route path="/:lang/category/animals_plants" element={<LegacyLanguageRedirect />} />
 
             <Route
               path="/:lang/blog"

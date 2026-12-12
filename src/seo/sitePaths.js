@@ -34,6 +34,9 @@ function localizedPath(path, value) {
 function legacyLanguagePath(path) {
   const parts = path.replace(/\/+$/, '').split('/');
   const code = languageInPath(path);
+  if (code && parts.length === 4 && parts[2] === 'category' && parts[3] === 'animals_plants') {
+    return `/${code}/category/animals-plants`;
+  }
   if (parts.length === 3 && code && parts[2] === 'notice') return `/${code}/notices`;
   if (parts.length !== 2 || !LEGACY_PAGES.includes(parts[1])) return undefined;
   const slug = parts[1] === 'notice' ? 'notices' : parts[1];

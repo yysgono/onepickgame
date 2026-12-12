@@ -3,6 +3,7 @@ import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
+import { worldcupCategoryPath } from '../seo/detailLinks';
 import NavigationLink from "./NavigationLink";
 // src/components/SelectRoundPage.js
 
@@ -1962,7 +1963,7 @@ boxShadow: "0 5px 18px rgba(84,66,184,0.08)",
 
     {t("category")} :{" "}
 
-    <Link to={`/${normalizedLang}/category/${({anime_manga: "anime-manga", movie_drama: "movie-drama"})[cup?.category] || cup?.category || "etc"}`}>
+    <Link to={worldcupCategoryPath(normalizedLang, cup?.category || "etc")}>
 
       {t(`category_${cup?.category || "etc"}`, { defaultValue: cup?.category || "etc" })}
 

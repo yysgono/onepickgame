@@ -36,21 +36,30 @@ async function notFound(res, origin, lang) {
 }
 module.exports = (app, supabase, origin) => {
   app.use(async (req, res, next) => {
-    const type = String(req.query?.seo || '');
     if (!['GET', 'HEAD'].includes(req.method)) return next();
-    const rawPath = '/' + String(req.query.path || req.path || '').replace(/^\/+/, '');
-    const legacyPath = (!type || type === 'spa') && sitePaths.legacyLanguagePath(rawPath);
+    const directCategory = !req.query.seo && /^\/([a-z]{2})\/category\/([^/]+)\/?$/.exec(req.path);
+    const type = directCategory ? 'category' : String(req.query.seo || '');
+    const categoryLang = directCategory?.[1] || String(req.query.lang || DEFAULT_LANGUAGE);
+    const slug = directCategory?.[2] || String(req.query.category || '');
+    const rawPath = type === 'category'
+      ? `/${categoryLang}/category/${slug}`
+      : '/' + String(req.query.path || req.path || '').replace(/^\/+/, '');
+    const legacyPath = (!type || type === 'spa' || type === 'category') && sitePaths.legacyLanguagePath(rawPath);
     if (legacyPath) {
       const query = new URL(req.originalUrl || rawPath, origin).searchParams;
       if (type === 'spa') {
         query.delete('seo');
         query.delete('path');
+      } else if (type === 'category' && !directCategory) {
+        query.delete('seo');
+        query.delete('lang');
+        query.delete('category');
       }
       return res.redirect(308, legacyPath + (query.size ? '?' + query : ''));
     }
     const accountPath = /^\/(?:([a-z]{2})\/)?(find-id|find-pw|reset-password)\/?$/.exec(rawPath);
     if (type !== 'category' && type !== 'spa' && !(!type && accountPath)) return next();
-    const requestedLang = type === 'category' ? String(req.query.lang || DEFAULT_LANGUAGE) : sitePaths.languageInPath(rawPath);
+    const requestedLang = type === 'category' ? categoryLang : sitePaths.languageInPath(rawPath);
     const lang = sitePaths.language(requestedLang);
     try {
       if (type !== 'category' && accountPath && (!accountPath[1] || languages.includes(accountPath[1]))) {
@@ -84,7 +93,6 @@ module.exports = (app, supabase, origin) => {
         }
         return res.send(html);
       }
-      const slug = String(req.query.category || '');
       const meta = getCategorySeo(requestedLang, slug);
       if (!meta) return await notFound(res, origin, lang);
       let query = supabase.from('worldcups').select('id,title,title_translations,original_language').is('deleted_at', null);

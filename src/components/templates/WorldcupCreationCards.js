@@ -1,12 +1,24 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {supabase} from '../../utils/supabaseClient';
 import {templateTitle} from '../../utils/templateTitles';
 import {Card} from './TemplateDiscovery';
 import tierCopy from './sourceTierCopy.json';
 import nineCopy from './sourceNineCopy.json';
-import {candidateMedia,publicCandidateMedia} from '../../utils/worldcupCandidateMedia';
+import {candidateMedia,hasTemplateMedia,publicCandidateMedia} from '../../utils/worldcupCandidateMedia';
 export default function WorldcupCreationCards({cup,lang='en'}){
  const id=String(cup?.id||''),[state,setState]=useState(null);
+ const pool=cup?.data;
+ const showNine=useMemo(()=>hasTemplateMedia(pool),[pool]);
+ const candidates=useMemo(()=>{
+  const previews=[];
+  if(!showNine)return previews;
+  for(const candidate of pool){
+   const src=candidateMedia(candidate);
+   if(src)previews.push({src,zoom:1,x:50,y:50});
+   if(previews.length===9)break;
+  }
+  return previews;
+ },[pool,showNine]);
  useEffect(()=>{
   if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))return;
   let live=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
@@ -14,21 +26,24 @@ export default function WorldcupCreationCards({cup,lang='en'}){
   Promise.all([
    read(supabase.from('worldcup_tier_preset_cards').select('id,tier_preset_title_translations,tier_preset_thumbnail_url').eq('id',id)),
    read(supabase.from('tier_preset_thumbnails').select('image_url').eq('source_worldcup_id',id)),
-   read(supabase.from('top_nine_templates').select('title_translations').eq('source_worldcup_id',id)),
-   read(supabase.from('top_nine_thumbnails').select('image_url').eq('source_worldcup_id',id)),
+   showNine ? read(supabase.from('top_nine_templates').select('title_translations').eq('source_worldcup_id',id)) : [],
+   showNine ? read(supabase.from('top_nine_thumbnails').select('image_url').eq('source_worldcup_id',id)) : [],
   ]).then(([tiers,tierImages,nines,nineImages])=>{if(live)setState({id,tier:tiers[0],tierImage:tierImages[0]?.image_url,nine:nines[0],nineImage:nineImages[0]?.image_url});}).finally(()=>clearTimeout(timer));
   return()=>{live=false;clearTimeout(timer);controller.abort();};
- },[id]);
+ },[id,showNine]);
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))return null;
  const saved=state?.id===id?state:{};
- // The result already has this pool. Reuse it without loading candidates or statistics again.
- const candidates=(Array.isArray(cup?.data)?cup.data:[]).map(c=>({src:candidateMedia(c),zoom:1,x:50,y:50})).filter(c=>c.src);
  const tierImage=publicCandidateMedia(saved.tierImage)||publicCandidateMedia(saved.tier?.tier_preset_thumbnail_url)||candidates[0]?.src;
  const nineImage=publicCandidateMedia(saved.nineImage);
  const tierTitle=templateTitle({...cup,tier_preset_title_translations:saved.tier?.tier_preset_title_translations},'tier',lang);
  const nineTitle=templateTitle({...cup,top_nine_title_translations:saved.nine?.title_translations},'nine',lang);
  return <section className="template-discovery result-source-worldcups result-source-actions worldcup-creation-actions" dir={lang==='ar'?'rtl':undefined}>
   <div className="td-group td-source-group"><h2>{tierCopy[lang]||tierCopy.en}</h2><div className="result-source-worldcup-grid"><Card kind="tier" row={{href:`/${lang}/tier-list/create/${id}?from=source-candidates`,label:tierTitle,image:tierImage}}/></div></div>
-  <div className="td-group td-source-group"><h2>{nineCopy[lang]||nineCopy.en}</h2><div className="result-source-worldcup-grid"><Card kind="nine" row={{href:`/${lang}/mytop9/templates/${id}`,label:nineTitle,image:nineImage,slots:nineImage?undefined:Array.from({length:9},(_,i)=>candidates[i]||null)}}/></div></div>
+  {showNine && <div className="td-group td-source-group">
+   <h2>{nineCopy[lang]||nineCopy.en}</h2>
+   <div className="result-source-worldcup-grid">
+    <Card kind="nine" row={{href:`/${lang}/mytop9/templates/${id}`,label:nineTitle,image:nineImage,slots:nineImage?undefined:Array.from({length:9},(_,i)=>candidates[i]||null)}}/>
+   </div>
+  </div>}
  </section>;
 }

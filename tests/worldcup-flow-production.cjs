@@ -5,6 +5,9 @@ const useDefault = process.argv[5] === 'recommended';
 const selectedRound = Math.min(candidateCount, useDefault ? 32 : 8);
 const total = selectedRound - 1;
 const id='a1111111-1111-4111-8111-111111111111',cup={id,title:'Test tournament',title_translations:{ko:'테스트 월드컵',en:'Test tournament'},data:Array.from({length:candidateCount},(_,i)=>({id:i+1,name:'Candidate '+i,image:'https://example.com/'+i+'.jpg'}))};
+cup.category='animals_plants';
+const textOnly=process.argv[6]==='text-only';
+if(textOnly)cup.data.forEach(candidate=>{candidate.image='/default-thumb.png';});
 const errors=[],vc=new VirtualConsole();vc.on('error',(...args)=>errors.push(args.map(String).join(' ')));vc.on('jsdomError',error=>{if(error.type!=='not implemented')errors.push(error.message)});
 class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathname;if(name.startsWith('/static/')){const file=path.join(build,name);if(fs.existsSync(file))return Promise.resolve(fs.readFileSync(file));}return null;}}
 (async()=>{
@@ -23,6 +26,12 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
  const document=dom.window.document,wait=async predicate=>{for(let i=0;i<250;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,40));}throw Error('Timed out '+dom.window.location.pathname+' '+document.body.textContent.slice(-2400)+' '+errors.join('\n').slice(0,1000));};
  try{
   await wait(()=>document.querySelector('[role=radiogroup]'));
+  assert(document.querySelector(`a[href="/${lang}/category/animals-plants"]`));
+  assert(!document.querySelector('a[href*="category/animals_plants"]'));
+  const actions=document.querySelector('.worldcup-creation-actions');
+  assert(actions.querySelector(`a[href="/${lang}/tier-list/create/${id}?from=source-candidates"]`));
+  assert.equal(Boolean(actions.querySelector(`a[href="/${lang}/mytop9/templates/${id}"]`)),!textOnly);
+  assert.equal(actions.querySelectorAll('h2').length,textOnly?1:2);
   assert.equal(document.querySelectorAll('.worldcup-round-selection select').length,0);
   assert.equal(document.querySelectorAll('.worldcup-round-selection').length,1);
   assert.equal(document.querySelector('.onepick-game-brand-label'),null);
