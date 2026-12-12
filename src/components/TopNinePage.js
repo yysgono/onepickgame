@@ -1,3 +1,4 @@
+import {isPublicStorageImage} from '../utils/originalStorageImageUrl';
 import { startMetric, finishMetric, countAction } from '../utils/gameMetrics';
 import boardMedia from './topNine/boardImage';
 import sourceReconciliation from './topNine/reconcileSourceCandidates';
@@ -57,7 +58,14 @@ function restoreCandidateMedia(candidate){
  const src=safeMedia(candidate?.src);
  return src?{...candidate,src}:null;
 }
-function Photo({candidate}){const [bad,setBad]=useState(false);return bad?<span className="tn-missing">◇</span>:isVideo(candidate.src)?<video src={candidate.src} draggable={false} muted playsInline preload="metadata" onError={()=>setBad(true)}/>:<img src={candidate.src} draggable={false} alt="" loading="lazy" decoding="async" onError={()=>setBad(true)}/>;}
+function Photo({candidate}) {
+  const {src} = candidate;
+  const [failed, setFailed] = useState(null);
+  if (failed === src) return <span className="tn-missing">◇</span>;
+  if (isVideo(src)) return <video src={src} draggable={false} muted playsInline preload="metadata" onError={() => setFailed(src)}/>;
+  return <img crossOrigin={isPublicStorageImage(src) ? 'anonymous' : undefined}
+    src={src} draggable={false} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)}/>;
+}
 function PoolCandidateName({candidate,copy,disabled,onSave}) {
  const [draftName,setDraftName]=useState(null);
  return <input className="tn-pool-name" type="text" value={draftName??candidate.name??''} maxLength={150}
@@ -142,7 +150,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const [shareNotice,setShareNotice]=useState(''),[quietOperation,setQuietOperation]=useState(false);
  const [frames,setFrames]=useState({}),[frameRetry,setFrameRetry]=useState(0),[game,setGame]=useState(null),[history,setHistory]=useState([]),[gameCount,setGameCount]=useState('54');
  const privateCompletionTracker=useMemo(()=>createPrivateCompletionTracker(supabase),[]);
- const dragItem=useRef(null),uploadTarget=useRef(null),fileRef=useRef(),poolRef=useRef(),poolListRef=useRef(),lock=useRef(false),operation=useRef(0),alive=useRef(true),draftReady=useRef(false),frameJobs=useRef(new Set());
+ const dragItem=useRef(null),uploadTarget=useRef(null),fileRef=useRef(),poolRef=useRef(),poolListRef=useRef(),lock=useRef(false),operation=useRef(0),alive=useRef(true),draftReady=useRef(false),frameJobs=useRef(new Map());
  const [dropCell,setDropCell]=useState(null);
  useEffect(()=>{if(shareNotice)shareNoticeRef.current?.scrollIntoView?.({block:'nearest',behavior:'smooth'});},[noticeTick,shareNotice]);
  function showShareNotice(text){setShareNotice(text===t.localShare?t.uploadShareRestriction:text);if(text)setNoticeTick(n=>n+1);}
@@ -209,13 +217,32 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   const timer=setTimeout(()=>draftStore({v:1,boardId:editingId,slots,title,titleIsCustom,baseTitle,names,design,showRanks,candidates,sourceIds,category},true).catch(()=>{if(alive.current)setDraftError(true);}),600);
   return()=>clearTimeout(timer);
  },[slots,title,titleIsCustom,baseTitle,names,design,showRanks,candidates,sourceIds,category,editingId,stage,shared,templatePoolLoaded,templateSource,count]);
- useEffect(()=>{
-  slots.filter(Boolean).forEach(c=>{
-   if(frameJobs.current.has(c.src))return;frameJobs.current.add(c.src);
-   mediaFrame(c.src).then(frame=>{if(alive.current)setFrames(prev=>({...prev,[c.src]:{frame}}));}).catch(()=>{if(alive.current)setFrames(prev=>({...prev,[c.src]:{error:true}}));});
-  });
- // Already requested sources are skipped, including when only the crop changes.
- },[slots,frameRetry]);
+ useEffect(() => {
+  const jobs = frameJobs.current;
+  const selected = new Set(slots.filter(Boolean).map(candidate => candidate.src));
+  for (const src of selected) {
+    if (jobs.has(src)) continue;
+    const preview = Array.from(poolListRef.current?.querySelectorAll('img') || [])
+      .find(image => image.src === src && image.complete && image.naturalWidth);
+    const task = mediaFrame(src, preview);
+    jobs.set(src, task);
+    const record = result => {
+      if (alive.current && jobs.get(src) === task) {
+        setFrames(previous => ({...previous, [src]: result}));
+      }
+    };
+    task.then(frame => record({frame}), () => record({error:true}));
+  }
+  // Keep the nine current photos plus a small history for swaps and undo.
+  if (jobs.size > 18) {
+    for (const src of jobs.keys()) {
+      if (!selected.has(src)) jobs.delete(src);
+      if (jobs.size <= 18) break;
+    }
+    const retained = new Set(jobs.keys());
+    setFrames(previous => Object.fromEntries(Object.entries(previous).filter(([src]) => retained.has(src))));
+  }
+ }, [slots, frameRetry]);
  useEffect(()=>{setShareURL('');setShareNotice('');},[slots,title,titleIsCustom,names,design,showRanks]);
  useEffect(()=>{
   const id=new URLSearchParams(location.search).get('template');

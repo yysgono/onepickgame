@@ -44,6 +44,22 @@ async function visit(url, db = client) {
 }
 
 async function run() {
+  let reads = 0;
+  let handle;
+  routes({use(fn) {handle = fn;}}, origin, {
+    ...client,
+    rpc(name, options) {
+      if (!options.p_offset) reads++;
+      return client.rpc(name, options);
+    }
+  });
+  const serve = lang => handle({path:'/' + lang + '/mytop9', query:{}}, {
+    setHeader() {}, type() {return this;}, send(html) {return html;}
+  }, () => assert.fail());
+  const [ko, en] = await Promise.all([serve('ko'), serve('en')]);
+  assert.match(ko, /최애 0 구절판 만들기/);
+  assert.match(en, /hreflang="en" href="https:\/\/www.onepickgame.com\/en\/mytop9"/);
+  assert.equal(reads, 1, 'Simultaneous locale requests should share one public listing');
   for (const category of ['', '?category=games']) {
     let url = origin + '/ko/mytop9' + category;
     let previous;

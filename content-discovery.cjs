@@ -90,15 +90,16 @@ function boardPreviewSlot(slot) {
     return {src:url.href,zoom:Number(slot.zoom)||1,x:Number(slot.x)||0,y:Number(slot.y)||0};
   } catch { return null; }
 }
-function makeCache(now, capacity = 96) {
+function makeCache(now, capacity = 96, ttl = 120000, cacheable = () => true) {
   const cache = new Map(), pending = new Map();
   return async (key, load) => {
     const entry = cache.get(key);
     if (entry && entry.until > now()) return entry.data;
     if (pending.has(key)) return pending.get(key);
     const work = Promise.resolve().then(load).then(data => {
+      if (!cacheable(data)) return data;
       cache.delete(key);
-      cache.set(key, { data, until: now() + 120000 });
+      cache.set(key, { data, until: now() + ttl });
       while (cache.size > capacity) cache.delete(cache.keys().next().value);
       return data;
     }).finally(() => pending.delete(key));
@@ -487,4 +488,4 @@ function install(app, discovery, origin) {
     return kind && ['GET','HEAD'].includes(req.method) ? serve(kind,res) : next();
   });
 }
-module.exports = { createDiscovery, renderWorldcupSitemap, block, optional, install };
+module.exports = { createDiscovery, renderWorldcupSitemap, block, optional, install, makeCache };

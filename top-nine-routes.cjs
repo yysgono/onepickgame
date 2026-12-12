@@ -83,6 +83,8 @@ async function loadHomeLinks(supabase, category = 'all', page = 1) {
 }
 
 module.exports = function(app, origin, supabase, discovery) {
+  // Public, multilingual metadata only. Localize the page after reading the shared rows.
+  const cache = discoverySeo.makeCache(Date.now, 8, 60000, rows => !rows.partial && rows.templates.length > 0);
   app.use(async (req, res, next) => {
     const path = String(req.query?.path || req.path || '').replace(/^\//,'');
     const match = path.match(/^([a-z]{2})\/(mytop9|top-nine)\/?$/);
@@ -103,7 +105,7 @@ module.exports = function(app, origin, supabase, discovery) {
     if (!page || !Object.prototype.hasOwnProperty.call(categoryLabels.en, category)) return res.status(404).send('Not found');
     try {
       const [shell, links, recent] = await Promise.all([
-        loadSeoTemplate(origin), loadHomeLinks(supabase, category, page),
+        loadSeoTemplate(origin), cache(listSlug(category, page), () => loadHomeLinks(supabase, category, page)),
         page === 1 && category === 'all' && discovery ? discoverySeo.optional(discovery.recentTopNine(lang)) : []
       ]);
       if (page > 1 && !links.templates.length) {

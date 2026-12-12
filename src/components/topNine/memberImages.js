@@ -2,7 +2,14 @@ import {supabase} from '../../utils/supabaseClient';
 import {isShareable} from './core';
 import {loadMedia} from './media';
 export const MEMBER_IMAGE_MAX=512*1024;
-const uploaded=new Map();
+// Remember upload URLs, never full photo strings, across saves in the same session.
+const uploaded = new Map();
+async function uploadKey(userId, src) {
+ if (!globalThis.crypto?.subtle) return null;
+ const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(src));
+ return userId + ':' + Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function compressMemberImage(src){
  if(!/^data:image\/(jpeg|png|webp);base64,/i.test(src))throw Error('LOCAL_IMAGE_INVALID');
  return compressImage(src);
@@ -32,9 +39,21 @@ export async function prepareMemberSlots(slots){
  const locals=slots.filter(c=>c&&!isShareable(c));if(!locals.length)return slots;
  if(locals.some(c=>!/^data:image\/(jpeg|png|webp);base64,/i.test(c.src)))throw Error('PRIVATE_IMAGE');
  const {data,error}=await supabase.auth.getUser();if(error||!data?.user||data.user.is_anonymous)throw Error('MEMBER_REQUIRED');
- const result=[];
- for(const c of slots){if(!c||isShareable(c)){result.push(c);continue;}const key=data.user.id+':'+c.src;
- let url=uploaded.get(key);if(!url){url=await uploadTopNineMemberImage(await compressMemberImage(c.src),data.user.id);uploaded.set(key,url);}
- result.push({...c,src:url});}
- return result;
+ const urls = new Map();
+ for (const candidate of locals) {
+  const {src} = candidate;
+  if (urls.has(src)) continue;
+  const key = await uploadKey(data.user.id, src);
+  let url = key && uploaded.get(key);
+  if (!url) {
+   url = await uploadTopNineMemberImage(await compressMemberImage(src), data.user.id);
+   if (key) {
+    uploaded.set(key, url);
+    if (uploaded.size > 90) uploaded.delete(uploaded.keys().next().value);
+   }
+  }
+  urls.set(src, url);
+ }
+ return slots.map(candidate => candidate && urls.has(candidate.src)
+  ? {...candidate, src:urls.get(candidate.src)} : candidate);
 }

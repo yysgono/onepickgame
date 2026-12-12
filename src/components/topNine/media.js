@@ -14,14 +14,19 @@ export function loadMedia(src,video=false) {
  });
 }
 export const isVideo=src=>/\.(mp4|webm|mov)(?:[?#]|$)/i.test(src);
-export async function mediaFrame(src) {
- const el=await loadMedia(src,isVideo(src));
+export async function mediaFrame(src, preview) {
+ const reusable = preview && preview.src === src && preview.complete && preview.naturalWidth &&
+   (preview.crossOrigin === 'anonymous' || src.startsWith('data:') || preview.src.startsWith(window.location.origin + '/'));
+ const el = reusable ? preview : await loadMedia(src,isVideo(src));
  try {
   const w=el.videoWidth||el.naturalWidth,h=el.videoHeight||el.naturalHeight;
   if(!w||!h)throw new Error('MEDIA_ERROR');
   const scale=Math.min(1,1200/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(el,0,0,canvas.width,canvas.height);
   return canvas.toDataURL('image/jpeg',.9);
+ }catch(error){
+  if (reusable && error.name === 'SecurityError') return mediaFrame(src);
+  throw error;
  }finally{if(el.tagName==='VIDEO'){el.pause();el.removeAttribute('src');el.load();}}
 }
 export async function importFile(file) {

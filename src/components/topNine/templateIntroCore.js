@@ -1,4 +1,5 @@
 const {candidateMedia, hasCandidateMedia} = require('../../utils/worldcupCandidateMedia.js');
+const {originalStorageImageUrl} = require('../../utils/originalStorageImageUrl.js');
 const {boardImage} = require('./boardImage.js');
 const {templateTitle, translationMap} = require('../../utils/contentTitle.js');
 const {candidateName}=require('../../seo/worldcupMetadata.js');
@@ -48,7 +49,7 @@ function introCandidates(cup, lang) {
 }
 
 function templateImage(cup, lang) {
-  return boardImage(introCandidates(cup, lang)) || '/ogimg.png';
+  return originalStorageImageUrl(boardImage(introCandidates(cup, lang))) || '/ogimg.png';
 }
 
 function templatePageIntro(cup, lang, kind = 'nine') {

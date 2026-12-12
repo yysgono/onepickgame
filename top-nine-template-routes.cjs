@@ -1,3 +1,4 @@
+const {originalStorageImageUrl,isPublicStorageImage}=require('./src/utils/originalStorageImageUrl.js');
 const {candidateName}=require('./src/seo/worldcupMetadata.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
@@ -25,10 +26,28 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
  const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
  const head=preview+'<title data-rh="true">'+escape(siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
- const candidates=(Array.isArray(cup.data)?cup.data:[]).map(c=>({name:candidateName(c,lang),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
+ const items = Array.isArray(cup.data) ? cup.data : [];
+ let candidates;
+ if (kind === 'nine') {
+  // Start with the same 12 images, order, URLs and request mode as the editor.
+  const collator = new Intl.Collator(lang, {numeric:true, sensitivity:'base'});
+  candidates = items.slice(0, 2048).filter(hasCandidateMedia)
+    .sort((a,b) => collator.compare(String(a.name || a.title || '').slice(0,150), String(b.name || b.title || '').slice(0,150)))
+    .slice(0,12).map(item => ({
+      name: candidateName(item,lang),
+      src: originalStorageImageUrl(candidateMedia(item))
+    })).filter(item => item.src && !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(item.src));
+ } else {
+  candidates = items.map(c => ({name:candidateName(c,lang),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
+ }
+ const candidateHtml = candidates.map(({src, name}) => {
+  const cors = kind === 'nine' && isPublicStorageImage(src) ? ' crossorigin="anonymous"' : '';
+  return '<li><img' + cors + ' src="' + escape(src) + '" alt="' + escape(name) +
+    '" width="120" height="120" loading="lazy">' + escape(name) + '</li>';
+ }).join('');
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
- const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidates.map(c=>'<li><img src="'+escape(c.src)+'" alt="'+escape(c.name)+'" width="120" height="120" loading="lazy">'+escape(c.name)+'</li>').join('')+'</ul>'+discovery.render(groups,kind,lang,origin)+
+ const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidateHtml+'</ul>'+discovery.render(groups,kind,lang,origin)+
   (kind==='tier'?'<a href="'+origin+'/'+lang+'/tier-list">'+escape(title)+'</a>':'')+'</article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
