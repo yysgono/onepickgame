@@ -85,3 +85,38 @@
 .tier-load-more-wrap .tier-load-more{box-sizing:border-box;min-width:min(300px,100%)!important;max-width:100%;min-height:68px!important;padding:18px 40px!important;font-size:22px!important;line-height:1.4;border:2px solid #2563eb!important;border-radius:12px!important;background:#fff;color:#1d4ed8!important;font-weight:850;cursor:pointer}
 .tier-load-more-wrap .tier-load-more:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
 @media(max-width:700px){.tier-load-more-wrap .tier-load-more{min-height:60px!important;font-size:20px!important;padding:14px 28px!important}}
+
+.home-search-language-row.tier-query {
+  display: block;
+  margin: 16px auto;
+}
+.tier-query .tier-search-form {
+  position: relative;
+  align-items: center;
+}
+.tier-query .tier-search-form input {
+  box-sizing: border-box;
+  border: 1.5px solid #3b82f6;
+  border-radius: 14px;
+  background: #fff;
+  color: #202534;
+  font-weight: 750;
+  box-shadow: 0 8px 22px #2563eb12;
+}
+.tier-query .tier-search-form input:focus-visible {
+  outline: 3px solid #dbeafe;
+  outline-offset: 1px;
+}
+.tier-query .tier-search-form button {
+  position: absolute;
+  right: 5px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .tier-query .tier-search-form input { height: 48px !important; font-size: 16px !important; }
+}

@@ -1,4 +1,4 @@
-import { recordSearch } from '../utils/recordSearch';
+import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import worldcupCardContent from '../seo/worldcupCardContent';
 import sharedCards from '../utils/sharedWorldcupCards';
 import cardPreview from '../utils/worldcupCardPreview';
@@ -704,7 +704,7 @@ const [storedCardImages,setStoredCardImages]=useState({});
 const [playCountMap, setPlayCountMap] = useState({});
 
 const isMobile = vw < 600;
-const showHomeActivityPanels = !isMobile && !personalView && !search.trim();
+const showHomeActivityPanels = vw >= 800 && !personalView && !search.trim();
 const [recentPlayLogs, setRecentPlayLogs] = useState(null);
 
 
@@ -828,7 +828,7 @@ useEffect(() => {
 
   async function fetchRecentPlays() {
     try {
-      const rows=await loadRecentContentActivity(supabase,'worldcup',4);
+      const rows=await loadRecentContentActivity(supabase,'worldcup',5);
       if(mounted)setRecentPlayLogs(rows);
     } catch (error) {
       console.error("최근 플레이 조회 오류:", error);
@@ -947,6 +947,11 @@ const keyword =
 })
 
   : [];
+
+const noteSearch = useTypedSearch(lang, 'worldcup',
+  remoteHome && !creatorFilter && !homePages.loading && !homePages.error && filtered.length
+    ? search.trim() : ''
+);
 
 const sidePanelCopy =
   HOME_SIDE_PANEL_COPY[lang] ||
@@ -1452,7 +1457,7 @@ const renderHomeActivityPanel = ({
             gap: 9,
           }}
         >
-          {items.slice(0, 4).map(({ cup, time }, eventIndex) => {
+          {items.slice(0, 5).map(({ cup, time }, eventIndex) => {
             const titleText = getDisplayTitle(cup);
 
             return (
@@ -3312,14 +3317,13 @@ return (
     style={{
       width: "100%",
       maxWidth: showHomeActivityPanels ? undefined : isMobile ? 430 : 1000,
-      margin: "0 auto",
       padding: showHomeActivityPanels ? undefined : isMobile ? "0 12px" : "0 16px",
       boxSizing: "border-box",
 
     }}
   >
     {showHomeActivityPanels && (
-      <div className="home-activity-column" style={{ paddingTop: 18, alignSelf: "stretch", display: "grid" }}>
+      <div className="home-activity-column">
         {renderHomeActivityPanel({
           title: sidePanelCopy.recentCreated,
           items: recentCreatedCups,
@@ -3341,7 +3345,7 @@ return (
 
           maxWidth: isMobile ? 430 : 1000,
 
-          margin: isMobile ? "4px auto 14px" : "6px auto 18px",
+          margin: isMobile ? "4px auto 10px" : "6px auto 12px",
 
           padding: showHomeActivityPanels ? "0" : isMobile ? "0 12px" : "0 16px",
 
@@ -3378,16 +3382,9 @@ return (
 
           value={search}
 
-          onChange={(e) => setSearch(e.target.value)}
-
-          onKeyDown={(e) => {
-
-            if (e.key === "Enter") {
-
-              recordSearch(search, lang);
-
-            }
-
+          onChange={event => {
+            noteSearch(event.target.value);
+            setSearch(event.target.value);
           }}
 
           style={{
@@ -3472,11 +3469,19 @@ return (
       <ContentLanguageSelect />
     </div>
 
+        {remoteHome && (
+          <GameSearchTerms lang={lang} game="worldcup" value={search} onSelect={setSearch}/>
+        )}
       </div>
+      {remoteHome && (
+        <nav className="worldcup-categories" aria-label={navigation[lang].category}>
+          {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
+        </nav>
+      )}
     </div>
 
     {showHomeActivityPanels && (
-      <div className="home-activity-column" style={{ paddingTop: 18, alignSelf: "stretch", display: "grid" }}>
+      <div className="home-activity-column">
         {renderHomeActivityPanel({
           title: sidePanelCopy.recentPlayed,
           items: recentPlayedCups,
@@ -3488,11 +3493,7 @@ return (
 
 
 
-{remoteHome && (
-  <nav className="worldcup-categories" aria-label={navigation[lang].category}>
-    {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
-  </nav>
-)}
+
 {remoteHome && homePages.loading && homePages.cups.length === 0 && <p className="home-loading-status" role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
 {remoteHome && homePages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
   <p>{lang === "ko" ? (showDirectory ? "카테고리별 카드를 불러오지 못했어요." : "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요.") : localizeExtraUi("Could not load games. Please try again.")}</p>

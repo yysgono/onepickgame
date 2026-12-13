@@ -1,3 +1,5 @@
+import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
+import "../styles/homeResponsive.css";
 import PublicListLinks from './PublicListLinks';
 import contentTitle from '../utils/contentTitle';
 import contentCategories from "../utils/contentCategories";
@@ -497,6 +499,9 @@ export default function QuizPage({ user = null, listingAd = null }) {
     ownerId: mineOnly ? user?.id || "" : "",
   });
   const { rows, loading, error } = quizPages;
+  const noteSearch = useTypedSearch(lang, 'quiz',
+    !mineOnly && !loading && !error && rows.length && search.trim() === debounced ? debounced : ''
+  );
   const showPublicLinks = quizSeoIndexable && !mineOnly && !search.trim() && !debounced;
 
 
@@ -761,7 +766,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
           empty: "No quizzes to show.",
         }, lang);
 
-  const showQuizActivityPanels = !mobile && showCategoryOverview;
+  const showQuizActivityPanels = viewportWidth >= 800 && showCategoryOverview;
   const [recentCreatedQuizRows, setRecentCreatedQuizRows] = useState([]);
   useEffect(() => {
     let alive = true;
@@ -788,7 +793,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
       }
 
       try {
-        const rows=await loadRecentContentActivity(supabase,'quiz',4);
+        const rows=await loadRecentContentActivity(supabase,'quiz',5);
         if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
       }catch(error){console.warn('Failed to load recent quiz plays',error);if(alive)setRecentPlayedQuizItems([]);}
 
@@ -803,10 +808,6 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
 
 
-  const useSideQuizActivityPanels =
-    showQuizActivityPanels &&
-    twoColumn &&
-    viewportWidth >= 1680;
 
   const renderQuizActivityPanel = ({
     title,
@@ -851,7 +852,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
             gap: 9,
           }}
         >
-          {items.slice(0, 4).map((item,eventIndex) => (
+          {items.slice(0, 5).map((item,eventIndex) => (
             <li key={`${title}-${item.id}-${eventIndex}`}>
               <NavigationLink className="home-activity-link"
 
@@ -1045,7 +1046,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
 
 
-        className={`tier-page-container quiz-home-page${useSideQuizActivityPanels ? " has-quiz-side-panels" : ""}`}
+        className="tier-page-container quiz-home-page"
 
 
 
@@ -1112,203 +1113,61 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
 
       >
-{useSideQuizActivityPanels && (
-  <>
-    <div
-      style={{
-        position: "absolute",
-        left: "max(18px, calc((100% - 1800px) / 2))",
-        top: 34,
-        width: "clamp(340px, 23vw, 440px)",
-        zIndex: 1,
-      }}
-    >
-      {renderQuizActivityPanel({
-        title: quizActivityCopy.recentCreated,
-        items: recentCreatedQuizItems,
-        accentColor: "#E53935",
-        metric: "date",
-      })}
-    </div>
-    <div
-      style={{
-        position: "absolute",
-        right: "max(18px, calc((100% - 1800px) / 2))",
-        top: 34,
-        width: "clamp(340px, 23vw, 440px)",
-        zIndex: 1,
-      }}
-    >
-      {renderQuizActivityPanel({
-        title: quizActivityCopy.recentPlayed,
-        items: recentPlayedQuizItems,
-        accentColor: "#7C3AED",
-        metric: "playedAt",
-      })}
-    </div>
-  </>
-)}
-
-
-
-        {/* =========================
-
-
-
-            상단 소개
-
-
-
-        ========================== */}
-
-
-
-        <PageIntro createTo={`/${lang}/quiz/create`}
-
-
-
-          icon="❓"
-
-
-
-
-
-
-
-          title={
-
-
-
-            seo.heading
-
-
-
-          }
-
-
-
-
-
-
-
-          description={
-
-
-
-            seo.description
-
-
-
-          }
-
-
-
-
-
-
-
-          buttonLabel={
-
-
-
-            c.create
-
-
-
-          }
-
-
-
-
-
-
-
-          onCreate={() =>
-
-
-
-            navigate(
-
-
-
-              `/${lang}/quiz/create`
-
-
-
-            )
-
-
-
-          }
-
-
-
-
-
-
-
-          accentColor="#E53935"
-
-
-
-        />
-
-
-
-
-
-        <div className="home-search-language-row">
-          <div className="quiz-search" role="search">
-            <input
-              type="search"
-              value={search}
-              onChange={event => setSearch(event.target.value)}
-              aria-label={searchLabel}
-              placeholder={searchLabel}
+        <div className={`home-top-layout${showQuizActivityPanels ? " has-activity-panels" : ""}`}>
+          {showQuizActivityPanels && (
+            <div className="home-activity-column">
+              {renderQuizActivityPanel({
+                title: quizActivityCopy.recentCreated,
+                items: recentCreatedQuizItems,
+              })}
+            </div>
+          )}
+          <div className="home-intro-column">
+            <PageIntro
+              createTo={`/${lang}/quiz/create`}
+              icon="❓"
+              title={seo.heading}
+              description={seo.description}
+              buttonLabel={c.create}
+              onCreate={() => navigate(`/${lang}/quiz/create`)}
+              accentColor="#E53935"
             />
+            <div className="home-search-language-row">
+              <div className="quiz-search" role="search">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={event => {
+                    noteSearch(event.target.value);
+                    setSearch(event.target.value);
+                  }}
+                  aria-label={searchLabel}
+                  placeholder={searchLabel}
+                />
+              </div>
+              <ContentLanguageSelect />
+            </div>
+            {!mineOnly && (
+              <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>
+            )}
+            <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav}>
+              {shortcuts.map(value => (
+                <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
+                  {c[value]}
+                </Link>
+              ))}
+            </nav>
           </div>
-          <ContentLanguageSelect />
+          {showQuizActivityPanels && (
+            <div className="home-activity-column">
+              {renderQuizActivityPanel({
+                title: quizActivityCopy.recentPlayed,
+                items: recentPlayedQuizItems,
+                metric: "playedAt",
+              })}
+            </div>
+          )}
         </div>
-
-{showQuizActivityPanels && !useSideQuizActivityPanels && (
-  <div
-    style={{
-      width: "100%",
-      maxWidth: 760,
-      margin: "14px auto 16px",
-      display: "grid",
-      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      gap: 14,
-    }}
-  >
-    {renderQuizActivityPanel({
-      title: quizActivityCopy.recentCreated,
-      items: recentCreatedQuizItems,
-      accentColor: "#E53935",
-      metric: "date",
-    })}
-    {renderQuizActivityPanel({
-      title: quizActivityCopy.recentPlayed,
-      items: recentPlayedQuizItems,
-      accentColor: "#7C3AED",
-      metric: "playedAt",
-    })}
-  </div>
-)}
-
-
-
-
-
-
-
-        <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav}>
-          {shortcuts.map(value => (
-            <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
-              {c[value]}
-            </Link>
-          ))}
-        </nav>
         {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
         {listingAd}
 

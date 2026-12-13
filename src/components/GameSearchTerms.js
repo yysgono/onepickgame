@@ -1,0 +1,69 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {searchSuggestions} from '../seo/homeSearchTerms';
+import {recordSearch} from '../utils/recordSearch';
+import './GameSearchTerms.css';
+
+const rankings = new Map();
+
+function loadRankings(lang) {
+  const cached = rankings.get(lang);
+  if (cached?.expires > Date.now()) return cached.request;
+
+  const request = fetch('/api/game-searches?lang=' + encodeURIComponent(lang))
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null);
+  rankings.set(lang, {request, expires: Date.now() + 300000});
+  return request;
+}
+
+// Only count settled, successful typed searches. Suggestions and restored URLs
+// must not reinforce their own rank.
+export function useTypedSearch(lang, game, matchedTerm) {
+  const typed = useRef('');
+  useEffect(() => { typed.current = ''; }, [game, lang]);
+  useEffect(() => {
+    if (!matchedTerm || typed.current !== matchedTerm) return;
+    const timer = setTimeout(() => {
+      if (typed.current === matchedTerm) {
+        typed.current = '';
+        recordSearch(matchedTerm, lang, game);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [lang, game, matchedTerm]);
+
+  return value => { typed.current = value.trim(); };
+}
+
+export default function GameSearchTerms({lang, game, value, onSelect}) {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    let active = true;
+    loadRankings(lang).then(data => {
+      if (active) setResult({lang, data});
+    });
+    return () => { active = false; };
+  }, [lang]);
+
+  const lists = result?.lang === lang ? result.data : null;
+  const popular = lists?.[game]?.length ? lists[game] : lists?.all;
+  const {label, terms, ranked} = searchSuggestions(lang, popular);
+  const selected = value.trim().toLowerCase();
+  return (
+    <div className="game-search-terms" data-game={game} data-nosnippet="true" role="group" aria-label={label}>
+      <strong>{label}</strong>
+      <div className="game-search-chips">
+        {terms.map((word, index) => {
+          const pressed = selected === word.toLowerCase();
+          return (
+            <button key={word} type="button" aria-pressed={pressed}
+              onClick={() => onSelect(pressed ? '' : word)}>
+              {ranked && <span>{index + 1}</span>}
+              <bdi>{word}</bdi>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

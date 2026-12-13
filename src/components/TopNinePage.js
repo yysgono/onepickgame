@@ -1,3 +1,4 @@
+import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import {isPublicStorageImage} from '../utils/originalStorageImageUrl';
 import {HomeGuide} from './HomeGuide';
 import { startMetric, finishMetric, countAction } from '../utils/gameMetrics';
@@ -155,6 +156,9 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
  const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
+ const noteSearch = useTypedSearch(lang, 'nine',
+   stage === 'home' && !sourceSearch.pending && !sourceSearch.error && sources.length ? sourceSearch.term : ''
+ );
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[focus,setFocus]=useState(null),[draft,setDraft]=useState(null),[draftError,setDraftError]=useState(false),[shareURL,setShareURL]=useState('');
  const [editRequest,setEditRequest]=useState(null),[draftNotice,setDraftNotice]=useState(''),[draftBusy,setDraftBusy]=useState(false),[noticeTick,setNoticeTick]=useState(0);
  const shareNoticeRef=useRef(null),shareInputRef=useRef(null);
@@ -603,7 +607,14 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {stage==='home'&&<>
  {listingAd}
  <CategoryNav lang={lang} category={activeCategory}/>
- <form className="tn-search" onSubmit={search}><input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100} value={query} onChange={e=>setQuery(e.target.value)} onCompositionStart={()=>setSearchComposing(true)} onCompositionEnd={e=>{setQuery(e.currentTarget.value);setSearchComposing(false);}}/><button type="submit">{searchText.search}</button></form>
+ <form className="tn-search" onSubmit={search}>
+   <input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100}
+     value={query} onChange={event=>{noteSearch(event.target.value);setQuery(event.target.value);}}
+     onCompositionStart={()=>setSearchComposing(true)}
+     onCompositionEnd={event=>{setQuery(event.currentTarget.value);setSearchComposing(false);}}/>
+   <button type="submit">{searchText.search}</button>
+ </form>
+ <GameSearchTerms lang={lang} game="nine" value={query} onSelect={setQuery}/>
  <h2>{searched?searchText.templates:t.templates}</h2>
  {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
  {!searched&&page>1&&<Link rel="prev" to={'/'+lang+'/'+listSlug(activeCategory,page-1)}>{t.back} · {page-1}</Link>}

@@ -1,3 +1,4 @@
+import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
 import TierCardPreview from './tierList/TierCardPreview';
@@ -182,6 +183,26 @@ function getLocalizedWorldcupTitle(cup, lang) {
   );
 }
 
+function TierSearchBar({value, onChange, onSubmit, label}) {
+  const {t} = useTranslation();
+  return (
+    <div className="home-search-language-row tier-query">
+      <form className="tier-search-form" role="search" aria-label={label} onSubmit={onSubmit}>
+        <input
+          type="search"
+          value={value}
+          aria-label={label}
+          onChange={event => onChange(event.target.value)}
+          placeholder={t("tierList.page.searchPlaceholder")}
+        />
+        <button type="submit" aria-label={t("tierList.common.search")} title={t("tierList.common.search")}>
+          🔍
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function TierListPage({
   worldcupList = [],
   listingAd = null,
@@ -326,15 +347,10 @@ function TierListPage({
     setLoadError,
   ] = useState("");
 
-  const [
-    searchInput,
-    setSearchInput,
-  ] = useState("");
-
-  const [
-    searchKeyword,
-    setSearchKeyword,
-  ] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [collectionInput, setCollectionInput] = useState("");
+  const [collectionKeyword, setCollectionKeyword] = useState("");
 
   const [
     category,
@@ -558,7 +574,7 @@ function TierListPage({
         const requestSeq = ++tierListRequestSeqRef.current;
         const listKey = JSON.stringify({
           category,
-          searchKeyword,
+          collectionKeyword,
           sort,
           mineOnly,
           currentUserId: currentUserId || "",
@@ -637,7 +653,7 @@ function TierListPage({
           }
 
       const cleanSearch =
-  normalizeTags([searchKeyword])[0] || "";
+  normalizeTags([collectionKeyword])[0] || "";
 
 if (cleanSearch) {
  const filter=await tierSearchFilter(supabase,cleanSearch);
@@ -777,7 +793,7 @@ if (cleanSearch) {
       },
       [
         category,
-        searchKeyword,
+        collectionKeyword,
         sort,
         mineOnly,
         authChecked,
@@ -798,25 +814,31 @@ if (cleanSearch) {
     });
   }, [loadTierLists]);
 
-  useEffect(() => {
-    if (searchInput.trim() === searchKeyword) return undefined;
-    const timer = setTimeout(() => {
-      setPresetPage(0);
-      setSearchKeyword(searchInput.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput, searchKeyword]);
+  // The main field searches both sections. Editing the lower field scopes
+  // subsequent changes to the collection without reloading the preset carousel.
+  function searchBoth(value) {
+    setSearchInput(value);
+    setCollectionInput(value);
+  }
 
-  const submitSearch = (
-    event
-  ) => {
-    event?.preventDefault?.();
-
+  const applySearch = useCallback(() => {
     if (searchInput.trim() !== searchKeyword) {
       setPresetPage(0);
       setSearchKeyword(searchInput.trim());
     }
-  };
+    setCollectionKeyword(collectionInput.trim());
+  }, [searchInput, searchKeyword, collectionInput]);
+
+  useEffect(() => {
+    if (searchInput.trim() === searchKeyword && collectionInput.trim() === collectionKeyword) return;
+    const timer = setTimeout(applySearch, 300);
+    return () => clearTimeout(timer);
+  }, [applySearch, searchInput, searchKeyword, collectionInput, collectionKeyword]);
+
+  function submitSearch(event) {
+    event.preventDefault();
+    applySearch();
+  }
 
  const [sourceTitleMap,setSourceTitleMap]=useState({});
  const sourceTitleIds=JSON.stringify([...new Set(tierLists.map(item=>item.source_worldcup_id).filter(Boolean))].sort());
@@ -971,7 +993,13 @@ const displayTitle =
   const seoTitle = listMetadata.title;
   const seoDescription = listMetadata.description;
   const seoIndexable = listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
-  const showPublicLinks = seoIndexable && !searchKeyword && !searchInput.trim();
+  const showPublicLinks = seoIndexable && !searchKeyword && !searchInput.trim() && !collectionKeyword && !collectionInput.trim();
+  const collectionTitle = lang === "ko" ? "만들어진 티어표 모음" : t("tierList.page.allTitle");
+  const foundPreset = searchKeyword === collectionKeyword && tierPresetLoaded && !presetError && recommendedPresets.length;
+  const foundList = !loading && !loadError && tierLists.length;
+  const noteSearch = useTypedSearch(lang, 'tier',
+    !mineOnly && collectionInput.trim() === collectionKeyword && (foundList || foundPreset) ? collectionKeyword : ''
+  );
   const retryLabel = t('retry', {defaultValue: lang === 'ko' ? '다시 시도' : localizeExtraUi('Retry')});
 
   return (
@@ -1025,95 +1053,15 @@ maxWidth: isMobile ? 430 : 1780,
     <TierListMaker worldcupList={worldcupList} embedded />
   </Suspense>
 )}
-<div
-          className="home-search-language-row"
-          style={{
-            display: "block",
-            marginBottom: 16,
-
-            padding:
-              isMobile
-                ? "0 12px"
-                : 0,
-
-            border: "none",
-
-            borderRadius: 0,
-
-            background: "transparent",
-          }}
-        >
-          <form className="tier-search-form"
-            onSubmit={
-              submitSearch
-            }
-            style={{
-              display:
-                "flex",
-
-              gap: 8,
-
-              flexWrap:
-                "wrap",
-
-              justifyContent:
-                "center",
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                position: "relative",
-              }}
-            >
-              <input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={t("tierList.page.searchPlaceholder")}
-                style={{
-                  width: "100%",
-                  height: isMobile ? 50 : 56,
-                  boxSizing: "border-box",
-                  padding: "0 44px 0 13px",
-                  borderRadius: 14,
-                  border: "1.5px solid #3B82F6",
-                  background: "#ffffff",
-                  color: "#202534",
-                  outline: "none",
-                  fontWeight: 800,
-                  fontSize: isMobile ? 16 : 19,
-                  boxShadow: "0 12px 30px rgba(37,99,235,0.14)",
-                }}
-              />
-
-              <button
-                type="submit"
-                aria-label={t("tierList.common.search")}
-                title={t("tierList.common.search")}
-                style={{
-                  position: "absolute",
-                  right: 5,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  width: 36,
-                  height: 36,
-                  padding: 0,
-                  border: "none",
-                  borderRadius: 8,
-                  background: "transparent",
-                  color: "#2563EB",
-                  fontSize: 18,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                🔍
-              </button>
-            </div>
-          </form>
-        </div>
+<TierSearchBar
+  label={t("tierList.page.searchPlaceholder")}
+  value={searchInput}
+  onChange={value => { noteSearch(value); searchBoth(value); }}
+  onSubmit={submitSearch}
+/>
+{!mineOnly && (
+  <GameSearchTerms lang={lang} game="tier" value={searchInput} onSelect={searchBoth}/>
+)}
 {!mineOnly && searchInput.trim() === searchKeyword && (!searchKeyword || (presetSearchFilter && (recommendedPresets.length > 0 || !tierPresetLoaded || presetError))) && <section id="tier-presets" className="tier-recommendations" style={{ width: "100%", maxWidth: "none", boxSizing: "border-box" }}>
   <h2 style={{ textAlign: "center", color: "#1d4ed8", fontSize: isMobile ? 24 : 34 }}>{t("tierList.page.recommendedPresetTitle")}</h2>
   <div className="tier-recommendation-filters"><div
@@ -1204,8 +1152,17 @@ maxWidth: isMobile ? 430 : 1780,
     color: "#202534",
   }}
 >
-  {lang === "ko" ? "만들어진 티어표 모음" : t("tierList.page.allTitle")}
-</h2><div
+  {collectionTitle}
+</h2>
+{!mineOnly && (
+  <TierSearchBar
+    label={collectionTitle}
+    value={collectionInput}
+    onChange={value => { noteSearch(value); setCollectionInput(value); }}
+    onSubmit={submitSearch}
+  />
+)}
+<div
             style={{
               display:
                 "flex",
