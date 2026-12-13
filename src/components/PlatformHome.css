@@ -91,13 +91,18 @@
 .platform-home .platform-mode{background:var(--mode-bg,#fff)}
 .platform-home .platform-section{background:var(--section-bg,#fff)}
 
+/* Long game names can wrap before the first client-side measurement. */
+.platform-home:is([lang="en"], [lang="th"], [lang="id"], [lang="ja"], [lang="zh"], [lang="de"]) .platform-mode-worldcup > strong {
+  font-size: clamp(14px, 1.65vw, 28px);
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
 @media (max-width: 700px) {
-  .platform-home[lang="en"] .platform-mode-worldcup > strong {
+  .platform-home:is([lang="en"], [lang="th"], [lang="id"], [lang="ja"], [lang="zh"], [lang="de"]) .platform-mode-worldcup > strong {
     max-inline-size: 14ch;
     font-size: clamp(14px, 4.3vw, 19px);
-    white-space: normal;
-    text-wrap: balance;
-    line-height: 1.15;
   }
 
   .platform-home .platform-section-heading > a {

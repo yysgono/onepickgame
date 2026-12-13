@@ -56,6 +56,25 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
   assert.deepEqual(creation.map(link=>link.href),[`https://www.onepickgame.com/${lang}/tier-list/create/${id}?from=source-candidates`,`https://www.onepickgame.com/${lang}/mytop9/templates/${id}`]);
   assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/select-round/${id}`);assert.equal(d.querySelectorAll('meta[name=robots]').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert(!html.includes('Other loading markup'));assert(d.querySelector('script[src="/static/js/app.js"]'));assert.equal(d.querySelector('#seo-content img'),null);assert(html.includes('&lt;img'));
  }
+ // The same saved record can have different topic-specific search and share titles.
+ cup.title='방탄소년단 노래 이상형 월드컵';
+ cup.category='music';
+ cup.title_translations={ja:'BTS',en:'BTS Songs',es:'BTS',de:'BTS Song-Turnier'};
+ for(const [lang,expected] of Object.entries({
+   ja:'BTS | 推し曲トーナメント',en:'BTS Songs | Song Bracket',
+   es:'BTS | Torneo de canciones',de:'BTS Song-Turnier'
+ })) {
+   const response=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`);
+   assert.equal(response.status,200);
+   const dom=new JSDOM(await response.text());
+   const d=dom.window.document;
+   assert.equal(d.title,expected+' | OnePickGame');
+   assert.equal(d.querySelector('meta[property="og:title"]').content,d.title);
+   assert.equal(d.querySelector('meta[name="twitter:title"]').content,d.title);
+   assert.equal(d.querySelector('h1').textContent.trim(),cup.title_translations[lang]);
+   assert.equal(d.querySelector('link[rel=canonical]').href,origin+'/'+lang+'/select-round/'+id);
+   dom.window.close();
+ }
  const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');
  for(const lang of langs){const xml=generateLanguageSitemap(lang,[cup],[]);assert(xml.includes(`/${lang}/result/${id}`));assert(xml.includes(`/${lang}/select-round/${id}`));assert(!xml.includes(`/${lang}/stats/`));}
  const info=require('../src/seo/worldcupEntryInfo.cjs');assert(info.renderWorldcupEntryInfo({...cup,category:'anime_manga'},'ko','https://www.onepickgame.com').includes('/ko/category/anime-manga'));assert(!info.renderWorldcupEntryInfo({...cup,category:'javascript:alert(1)'},'ko','https://www.onepickgame.com').includes('href="javascript:'));

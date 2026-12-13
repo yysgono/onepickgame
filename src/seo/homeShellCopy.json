@@ -11,35 +11,35 @@
   },
   "en": {
     "modes": [
-      "This or That",
+      "Ideal Type World Cup",
       "Tier Lists",
       "Quizzes",
       "Random Picker"
     ],
-    "create": "Create a bracket",
-    "popular": "Popular brackets",
-    "search": "Search brackets"
+    "create": "Create a World Cup",
+    "popular": "Popular World Cups",
+    "search": "Search by idol, character or topic"
   },
   "ja": {
     "modes": [
-      "推しトーナメント",
+      "理想型ワールドカップ",
       "ティア表",
       "クイズ",
       "ランダム抽選"
     ],
-    "create": "推しトーナメントを作る",
-    "popular": "人気の推しトーナメント",
+    "create": "理想型ワールドカップを作る",
+    "popular": "人気の理想型ワールドカップ",
     "search": "作品名やグループ名で検索"
   },
   "zh": {
     "modes": [
-      "二选一",
+      "理想型世界杯",
       "梯度排行",
       "看图猜题",
       "随机抽签"
     ],
-    "create": "创建二选一",
-    "popular": "热门二选一",
+    "create": "创建理想型世界杯",
+    "popular": "热门理想型世界杯",
     "search": "搜索角色、偶像或主题"
   },
   "es": {
@@ -77,7 +77,7 @@
   },
   "de": {
     "modes": [
-      "Entweder oder",
+      "K.-o.-Turniere",
       "Tier-Listen",
       "Quiz",
       "Zufallsgenerator"
@@ -99,14 +99,14 @@
   },
   "id": {
     "modes": [
-      "Pilih Satu",
+      "World Cup Tipe Ideal",
       "Tier List",
       "Kuis",
       "Undian"
     ],
-    "create": "Buat turnamen",
-    "popular": "Turnamen populer",
-    "search": "Cari turnamen"
+    "create": "Buat World Cup Tipe Ideal",
+    "popular": "World Cup Tipe Ideal Populer",
+    "search": "Cari idol, karakter, atau topik"
   },
   "pt": {
     "modes": [
@@ -132,7 +132,7 @@
   },
   "tr": {
     "modes": [
-      "Hangisi?",
+      "Turnuvalar",
       "Tier List",
       "Testler",
       "Çekiliş"
@@ -143,14 +143,14 @@
   },
   "th": {
     "modes": [
-      "เลือก 1 ใน 2",
+      "Ideal Type World Cup",
       "จัดเทียร์",
       "ควิซ",
       "สุ่มเลือก"
     ],
     "create": "สร้างเกมเลือก 1 ใน 2",
-    "popular": "เกมเลือกคู่ยอดนิยม",
-    "search": "ค้นหาเกมหรือหัวข้อ"
+    "popular": "เกมยอดนิยม",
+    "search": "ค้นหาไอดอล ตัวละคร หรือหัวข้อ"
   },
   "ar": {
     "modes": [
@@ -187,7 +187,7 @@
   },
   "pl": {
     "modes": [
-      "Co wolisz?",
+      "Turnieje",
       "Tier listy",
       "Quizy",
       "Losowanie"

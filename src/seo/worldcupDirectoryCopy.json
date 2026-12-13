@@ -9,31 +9,31 @@
     "description": "아이돌, 애니, 게임, 음식 등 모든 주제의 이상형 월드컵을 인기순과 최신순으로 둘러보고 원하는 대결을 시작하세요."
   },
   "en": {
-    "all": "All brackets",
+    "all": "All Ideal Type World Cups",
     "popular": "Most played",
     "latest": "Newest",
-    "viewAll": "View all brackets ({count})",
+    "viewAll": "View all World Cups ({count})",
     "page": "Page {n}",
     "wins": "Wins",
-    "description": "Browse brackets by play count or see what’s new. Pick a topic like anime, K-pop, gaming or food to start your next head-to-head game."
+    "description": "Browse Ideal Type World Cup brackets by play count or date. Pick a matchup about K-pop, anime, games or food and choose your favorite."
   },
   "ja": {
-    "all": "推しトーナメント一覧",
+    "all": "理想型ワールドカップ一覧",
     "popular": "人気順",
     "latest": "新着順",
     "viewAll": "すべて見る（全{count}件）",
     "page": "{n}ページ目",
     "wins": "優勝回数",
-    "description": "アニメ、ゲーム、K-POP、グルメなどの推しトーナメントを人気順・新着順で探せます。気になるテーマを選んで、さっそく遊んでみよう。"
+    "description": "アニメキャラやK-POP、ゲーム、グルメなどの理想型ワールドカップを人気順・新着順で探せます。好きなテーマで遊んでみよう。"
   },
   "zh": {
-    "all": "二选一淘汰赛大全",
+    "all": "全部理想型世界杯",
     "popular": "最多人玩",
     "latest": "最新发布",
     "viewAll": "查看全部（{count} 个）",
     "page": "第 {n} 页",
     "wins": "夺冠次数",
-    "description": "想玩哪一组二选一？按热度或发布时间浏览动漫、游戏、偶像和美食等主题，选一组开始挑战。"
+    "description": "按热度或发布时间浏览理想型世界杯，找出感兴趣的动漫、偶像、歌曲和美食主题，开始你的二选一挑战。"
   },
   "es": {
     "all": "Todos los torneos",
@@ -81,13 +81,13 @@
     "description": "Здесь собраны турниры про аниме, игры, музыку и еду. Посмотри, во что играют чаще всего, или выбери один из недавно добавленных турниров."
   },
   "id": {
-    "all": "Semua turnamen",
+    "all": "Semua World Cup Tipe Ideal",
     "popular": "Terpopuler",
     "latest": "Terbaru",
-    "viewAll": "Lihat semua turnamen ({count})",
+    "viewAll": "Lihat semua ({count})",
     "page": "Halaman {n}",
     "wins": "Kemenangan",
-    "description": "Cari turnamen anime, K-pop, game, atau makanan. Lihat yang paling sering dimainkan atau coba turnamen baru buatan pemain lain."
+    "description": "Cari World Cup Tipe Ideal bertema anime, K-pop, game, atau makanan. Lihat yang paling sering dimainkan atau coba turnamen terbaru."
   },
   "pt": {
     "all": "Todos os torneios",
@@ -117,13 +117,13 @@
     "description": "Anime, K-pop, oyun ve yemek turnuvalarını keşfet. En çok oynananlara göz at ya da yeni eklenen turnuvalardan birini dene."
   },
   "th": {
-    "all": "เกมเลือก 1 ใน 2 ทั้งหมด",
+    "all": "เกม Ideal Type World Cup ทั้งหมด",
     "popular": "เล่นมากที่สุด",
     "latest": "ใหม่ล่าสุด",
-    "viewAll": "ดูทั้งหมด ({count})",
+    "viewAll": "ดูทั้งหมด ({count} เกม)",
     "page": "หน้า {n}",
     "wins": "จำนวนครั้งที่ชนะ",
-    "description": "รวมเกมเลือก 1 ใน 2 ทั้งอนิเมะ เคป๊อป เกม และอาหาร ดูว่าเกมไหนมีคนเล่นมากที่สุด หรือเลือกลองเกมที่เพิ่งเพิ่มเข้ามา"
+    "description": "รวมเกม Ideal Type World Cup ทั้งไอดอล อนิเมะ เพลง และอาหาร เลือกดูเกมที่มีคนเล่นมากที่สุดหรือเกมใหม่ล่าสุด"
   },
   "ar": {
     "all": "كل البطولات",

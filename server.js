@@ -1698,7 +1698,7 @@ app.use(async (req, res, next) => {
  * 언어별 제목
  * 현재 언어 제목 → 원본 제목 → 기본값
  */
-const worldcupTitle = require('./src/utils/contentTitle.js').worldcupTitle(worldcup,lang) || 'Tournament Bracket Games';
+    const worldcupTitle = worldcupMetadataRules.entryName(worldcup, lang);
 
     const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
     const candidates = worldcupMetadataRules.candidatesOf(worldcup);
@@ -1740,7 +1740,7 @@ const worldcupTitle = require('./src/utils/contentTitle.js').worldcupTitle(world
      * SEO title
      */
 
-    const seoTitle = worldcupMetadataRules.worldcupPageTitle(worldcupTitle, lang);
+    const seoTitle = worldcupMetadataRules.worldcupPageTitle(worldcupTitle, lang, worldcup.category, worldcup.title);
 
     /*
      * JSON-LD

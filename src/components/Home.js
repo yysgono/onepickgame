@@ -1,3 +1,4 @@
+import recentWorldcups from "../seo/recentWorldcupsCopy.json";
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import worldcupCardContent from '../seo/worldcupCardContent';
 import sharedCards from '../utils/sharedWorldcupCards';
@@ -95,90 +96,74 @@ const WORLDCUP_CARD_META_COPY = worldcupCardContent.COPY;
 
 const HOME_SIDE_PANEL_COPY = {
   ko: {
-    recentCreated: "최근 만들어진 월드컵",
     recentPlayed: "최근 플레이된 월드컵",
     empty: "표시할 월드컵이 없습니다.",
   },
   en: {
-    recentCreated: "Recently Created Brackets",
-    recentPlayed: "Recently Played Brackets",
-    empty: "No brackets to show yet.",
+    recentPlayed: "Recently Played World Cups",
+    empty: "No World Cups to show yet.",
   },
   ja: {
-    recentCreated: "新着の推しトーナメント",
-    recentPlayed: "最近遊ばれたトーナメント",
+    recentPlayed: "最近遊ばれた理想型ワールドカップ",
     empty: "まだトーナメントがありません。",
   },
   zh: {
-    recentCreated: "最近创建的淘汰赛",
-    recentPlayed: "最近游玩的淘汰赛",
-    empty: "暂无可显示的淘汰赛。",
+    recentPlayed: "最近玩过的理想型世界杯",
+    empty: "暂无理想型世界杯。",
   },
   es: {
-    recentCreated: "Torneos creados recientemente",
     recentPlayed: "Torneos jugados recientemente",
     empty: "No hay torneos para mostrar.",
   },
   fr: {
-    recentCreated: "Tournois créés récemment",
     recentPlayed: "Tournois joués récemment",
     empty: "Aucun tournoi à afficher.",
   },
   vi: {
-    recentCreated: "Giải đấu mới tạo",
     recentPlayed: "Giải đấu vừa được chơi",
     empty: "Chưa có giải đấu nào.",
   },
   de: {
-    recentCreated: "Neu erstellte Turniere",
     recentPlayed: "Zuletzt gespielte Turniere",
     empty: "Noch keine Turniere vorhanden.",
   },
   ru: {
-    recentCreated: "Недавно созданные турниры",
     recentPlayed: "Недавно сыгранные турниры",
     empty: "Пока нечего показать.",
   },
   id: {
-    recentCreated: "Turnamen terbaru",
     recentPlayed: "Baru dimainkan",
     empty: "Belum ada turnamen.",
   },
   pt: {
-    recentCreated: "Torneios recentes",
     recentPlayed: "Torneios jogados recentemente",
     empty: "Nenhum torneio para mostrar.",
   },
   hi: {
-    recentCreated: "नए टूर्नामेंट",
     recentPlayed: "हाल में खेले गए टूर्नामेंट",
     empty: "अभी कोई टूर्नामेंट नहीं है।",
   },
   tr: {
-    recentCreated: "Yeni Oluşturulan Turnuvalar",
     recentPlayed: "Son Oynanan Turnuvalar",
     empty: "Gösterilecek turnuva yok.",
   },
   th: {
-    recentCreated: "เกมที่สร้างล่าสุด",
     recentPlayed: "เกมที่เล่นล่าสุด",
     empty: "ยังไม่มีเกมให้แสดง",
   },
   ar: {
-    recentCreated: "بطولات أُنشئت حديثًا",
     recentPlayed: "البطولات التي لُعبت مؤخرًا",
     empty: "لا توجد بطولات لعرضها.",
   },
   bn: {
-    recentCreated: "নতুন টুর্নামেন্ট",
     recentPlayed: "সম্প্রতি খেলা টুর্নামেন্ট",
     empty: "এখনও কোনো টুর্নামেন্ট নেই।",
   },
 
-"it":{"recentCreated":"Tornei creati di recente","recentPlayed":"Tornei giocati di recente","empty":"Non ci sono ancora tornei da mostrare."},
-"pl":{"recentCreated":"Ostatnio utworzone turnieje","recentPlayed":"Ostatnio rozegrane turnieje","empty":"Żadnych turniejów do pokazania."},
-"nl":{"recentCreated":"Onlangs aangemaakte toernooien","recentPlayed":"Onlangs gespeelde toernooien","empty":"Nog geen toernooien te zien."},
-"cs":{"recentCreated":"Nedávno vytvořené turnaje","recentPlayed":"Nedávno hrané turnaje","empty":"Zatím žádné turnaje."}
+"it":{"recentPlayed":"Tornei giocati di recente","empty":"Non ci sono ancora tornei da mostrare."},
+"pl":{"recentPlayed":"Ostatnio rozegrane turnieje","empty":"Żadnych turniejów do pokazania."},
+"nl":{"recentPlayed":"Onlangs gespeelde toernooien","empty":"Nog geen toernooien te zien."},
+"cs":{"recentPlayed":"Nedávno hrané turnaje","empty":"Zatím žádné turnaje."}
 };
 
 
@@ -3270,7 +3255,7 @@ return (
     {showHomeActivityPanels && (
       <div className="home-activity-column">
         {renderHomeActivityPanel({
-          title: sidePanelCopy.recentCreated,
+          title: recentWorldcups[lang] || recentWorldcups.en,
           items: recentCreatedCups,
           accentColor: "#EA580C",
         })}

@@ -56,6 +56,10 @@ function WorldcupDirectory({directory, Link}) {
     !preview && el('a', {className:'cup-directory-back',href:path()}, lang === 'ar' ? '→ ' : '← ', home[lang].heading),
     heading,
     el('ul', {className:'home-shell-list'}, games),
+    preview && lang === 'zh' && el('details', {lang:'zh-Hant', className:'cup-directory-guide'},
+      el('summary', null, '繁體中文 · 理想型世界盃怎麼玩？'),
+      el('p', null, '先選喜歡的主題和起始輪次。每場對決都是二選一，點選比較喜歡的那一方，勝出者就能晉級。一路選到決賽，看看你的冠軍和大家選的一不一樣！'),
+      el('p', null, '想找更多主題？點選「查看全部」，就能依熱門程度或發布時間瀏覽所有對決。')),
     pager.length > 0 && el('nav', {className:'cup-directory-pager', 'aria-label':home[lang].heading}, pager)
   );
 }

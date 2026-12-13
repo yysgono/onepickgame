@@ -514,69 +514,6 @@ function AppRoutes() {
         className="listing-ad" style={{ width: "100%", minHeight: 1, margin: "32px auto" }} />
     );
 
-    const titleMap = {
-      en: "Bracket Game | Ideal Type World Cup | One Pick Game",
-      ko: "이상형 월드컵 | One Pick Game",
-      ja: "トーナメントゲーム | One Pick Game",
-      fr: "Tournoi de Vote | One Pick Game",
-      es: "Torneo de Votación | One Pick Game",
-      de: "Abstimmungsturnier | One Pick Game",
-      pt: "Torneio de Votação | One Pick Game",
-      ru: "Турнир голосований | One Pick Game",
-      id: "Turnamen Voting | One Pick Game",
-      hi: "वोटिंग टूर्नामेंट | One Pick Game",
-      vi: "Giải đấu bình chọn | One Pick Game",
-      zh: "淘汰赛游戏 | One Pick Game",
-      ar: "بطولة التصويت | One Pick Game",
-      bn: "ভোটিং টুর্নামেন্ট | One Pick Game",
-      th: "เกมโหวตแบบทัวร์นาเมนต์ | One Pick Game",
-      tr: "Turnuva Oyunu | One Pick Game",
-    
-"it":"Gioco di tornei | torneo preferito a scelta | One Pick Game",
-"pl":"turniej gra ulubiony-wybór turniej One Pick Game",
-"nl":"toernooi spel . . favoriete-keuze toernooi . . One Pick Game",
-"cs":"turnaj Game Oblíbený výběr turnaj ? One Pick Game"
-};
-
-const descMap = {
-  en: "Create and play tournament bracket games on One Pick Game. Vote for your favorites, build your own brackets, and discover community rankings.",
-
-  ko: "이상형 월드컵을 만들고 다양한 토너먼트 게임을 플레이해보세요. 좋아하는 후보를 선택하고 직접 월드컵을 만들며 인기 순위도 확인할 수 있습니다.",
-
-  ja: "投票トーナメントを作成してプレイしよう。お気に入りを選んで対戦を楽しみ、自分だけのトーナメントを作成したり、人気ランキングをチェックできます。",
-
-  zh: "创建并游玩投票淘汰赛，选择你最喜欢的候选项进行对决，还可以创建自己的比赛并查看社区人气排名。",
-
-  es: "Crea y juega torneos de votación en One Pick Game. Elige tus favoritos, crea tus propios torneos y descubre los rankings de la comunidad.",
-
-  fr: "Créez et jouez à des tournois de vote sur One Pick Game. Choisissez vos favoris, créez vos propres tournois et découvrez les classements de la communauté.",
-
-  de: "Erstelle und spiele Abstimmungsturniere auf One Pick Game. Wähle deine Favoriten, erstelle eigene Turniere und entdecke die Ranglisten der Community.",
-
-  pt: "Crie e jogue torneios de votação no One Pick Game. Escolha seus favoritos, monte seus próprios torneios e descubra os rankings da comunidade.",
-
-  ru: "Создавайте и играйте в турниры с голосованием на One Pick Game. Выбирайте фаворитов, создавайте собственные турниры и смотрите рейтинги сообщества.",
-
-  id: "Buat dan mainkan turnamen voting di One Pick Game. Pilih favoritmu, buat turnamen sendiri, dan lihat peringkat komunitas.",
-
-  hi: "One Pick Game पर वोटिंग टूर्नामेंट बनाएं और खेलें। अपने पसंदीदा विकल्प चुनें, अपना टूर्नामेंट बनाएं और कम्युनिटी रैंकिंग देखें।",
-
-  vi: "Tạo và chơi các giải đấu bình chọn trên One Pick Game. Chọn mục yêu thích, tạo giải đấu của riêng bạn và khám phá bảng xếp hạng cộng đồng.",
-
-  ar: "أنشئ والعب بطولات التصويت على One Pick Game. اختر مفضلاتك، وأنشئ بطولاتك الخاصة، واكتشف تصنيفات المجتمع.",
-
-  bn: "One Pick Game-এ ভোটিং টুর্নামেন্ট তৈরি করুন ও খেলুন। আপনার পছন্দের প্রতিযোগী বেছে নিন, নিজের টুর্নামেন্ট তৈরি করুন এবং কমিউনিটি র‍্যাঙ্কিং দেখুন।",
-
-  th: "สร้างและเล่นเกมโหวตแบบทัวร์นาเมนต์บน One Pick Game เลือกรายการโปรด สร้างทัวร์นาเมนต์ของคุณเอง และดูอันดับยอดนิยมจากชุมชน",
-
-  tr: "One Pick Game'de oylama turnuvaları oluştur ve oyna. Favorilerini seç, kendi turnuvanı oluştur ve topluluk sıralamalarını keşfet.",
-
-"it":"Crea e gioca ai tornei su One Pick Game. Vota i tuoi preferiti, costruisci i tuoi tornei e scopri la classifica della comunità.",
-"pl":"Tworzenie i grać w turniejach turniejowych na One Pick Game. Głosuj na swoich ulubionych, budować własne turnieje i odkryć rankingi społeczności.",
-"nl":"Maak en speel toernooien toernooien op One Pick Game. Stem op je favorieten, bouw je eigen toernooien, en ontdek community rankings.",
-"cs":"Vytvořit a hrát turnajové hry na One Pick Game. Hlasovat pro své oblíbené, vybudovat své vlastní turnaje, a objevte komunitní žebříčky."
-};
-
     /* ===============================================
        월드컵 만들기
     =============================================== */
@@ -1118,82 +1055,15 @@ function WorldcupMakerWrapper() {
   const navigate =
     useNavigate();
 
-  const makerTitleMap = {
-  en: "Create a Tournament Bracket Game | OnePickGame",
-  ko: "이상형 월드컵 만들기 | 원픽게임",
-  ja: "投票トーナメントを作成 | OnePickGame",
-  zh: "创建投票淘汰赛 | OnePickGame",
-  es: "Crear un Torneo de Votación | OnePickGame",
-  fr: "Créer un Tournoi de Vote | OnePickGame",
-  de: "Abstimmungsturnier erstellen | OnePickGame",
-  pt: "Criar um Torneio de Votação | OnePickGame",
-  ru: "Создать турнир с голосованием | OnePickGame",
-  id: "Buat Turnamen Voting | OnePickGame",
-  hi: "वोटिंग टूर्नामेंट बनाएं | OnePickGame",
-  vi: "Tạo Giải Đấu Bình Chọn | OnePickGame",
-  ar: "إنشاء بطولة تصويت | OnePickGame",
-  bn: "ভোটিং টুর্নামেন্ট তৈরি করুন | OnePickGame",
-  th: "สร้างเกมโหวตแบบทัวร์นาเมนต์ | OnePickGame",
-  tr: "Oylama Turnuvası Oluştur | OnePickGame",
-
-"it":"Crea un torneo di tornei | OnePickGame",
-"pl":"Tworzenie turnieju gry OnePickGame",
-"nl":"Maak een toernooi toernooi Spel OnePickGame",
-"cs":"Vytvořit turnaj hru OnePickGame"
-};
-
-const makerDescMap = {
-  en: "Create your own tournament bracket game on OnePickGame. Add candidates, build matchups, share your bracket, and let players vote for their favorites.",
-
-  ko: "나만의 이상형 월드컵을 만들어보세요. 후보를 추가하고 대진을 구성해 공유한 뒤, 다른 사용자들과 함께 좋아하는 후보를 선택할 수 있습니다.",
-
-  ja: "自分だけの投票トーナメントを作成できます。候補を追加して対戦を組み、共有してみんなでお気に入りに投票しましょう。",
-
-  zh: "创建属于自己的投票淘汰赛。添加候选项、生成对战、分享比赛，并让大家为喜欢的候选项投票。",
-
-  es: "Crea tu propio torneo de votación. Añade candidatos, organiza enfrentamientos, comparte el torneo y deja que los jugadores voten por sus favoritos.",
-
-  fr: "Créez votre propre tournoi de vote. Ajoutez des candidats, organisez les duels, partagez le tournoi et laissez les joueurs voter pour leurs favoris.",
-
-  de: "Erstelle dein eigenes Abstimmungsturnier. Füge Kandidaten hinzu, erstelle Duelle, teile das Turnier und lass Spieler für ihre Favoriten abstimmen.",
-
-  pt: "Crie seu próprio torneio de votação. Adicione candidatos, monte os confrontos, compartilhe o torneio e deixe os jogadores votarem em seus favoritos.",
-
-  ru: "Создайте собственный турнир с голосованием. Добавляйте участников, составляйте пары, делитесь турниром и голосуйте за любимых участников.",
-
-  id: "Buat turnamen voting milikmu sendiri. Tambahkan kandidat, susun pertandingan, bagikan turnamen, dan biarkan pemain memilih favorit mereka.",
-
-  hi: "अपना वोटिंग टूर्नामेंट बनाएं। प्रतियोगियों को जोड़ें, मुकाबले तैयार करें, टूर्नामेंट शेयर करें और खिलाड़ियों को अपने पसंदीदा विकल्प के लिए वोट करने दें।",
-
-  vi: "Tạo giải đấu bình chọn của riêng bạn. Thêm ứng viên, tạo các cặp đấu, chia sẻ giải đấu và để người chơi bình chọn cho mục yêu thích.",
-
-  ar: "أنشئ بطولة تصويت خاصة بك. أضف المتسابقين، وأنشئ المواجهات، وشارك البطولة، ودع اللاعبين يصوتون لمفضلاتهم.",
-
-  bn: "নিজের ভোটিং টুর্নামেন্ট তৈরি করুন। প্রতিযোগী যোগ করুন, ম্যাচআপ তৈরি করুন, টুর্নামেন্ট শেয়ার করুন এবং খেলোয়াড়দের পছন্দের প্রতিযোগীকে ভোট দিতে দিন।",
-
-  th: "สร้างเกมโหวตแบบทัวร์นาเมนต์ของคุณเอง เพิ่มผู้เข้าแข่งขัน จัดคู่การแข่งขัน แชร์ทัวร์นาเมนต์ และให้ผู้เล่นโหวตตัวเลือกที่ชื่นชอบ",
-
-  tr: "Kendi oylama turnuvanı oluştur. Adayları ekle, eşleşmeleri hazırla, turnuvayı paylaş ve oyuncuların favorilerine oy vermesini sağla.",
-
-"it":"Crea il tuo torneo su OnePickGame. Aggiungi candidati, costruisci incontri, condividi il tuo torneo e lascia che i giocatori votino per i loro preferiti.",
-"pl":"Stwórz własną grę turniejową na OnePickGame. Dodaj kandydatów, budować matchupy, dzielić turniej, i niech gracze głosują na swoich ulubionych.",
-"nl":"Creëer je eigen toernooitoernooispel op OnePickGame. Voeg kandidaten toe, bouw matchups, deel je toernooi en laat spelers op hun favorieten stemmen.",
-"cs":"Vytvořte si vlastní turnaj turnaj hru na OnePickGame. Přidat kandidáty, stavět matchups, sdílet svůj turnaj, a nechat hráče hlasovat pro své oblíbené."
-};
+  const makerSeo = getPrivatePageSeo(currentLang, "worldcup-maker");
 
   return (
     <>
       <Seo
         lang={currentLang}
         slug="worldcup-maker"
-        title={
-          makerTitleMap[currentLang] ||
-          makerTitleMap.en
-        }
-        description={
-          makerDescMap[currentLang] ||
-          makerDescMap.en
-        }
+        title={makerSeo.title}
+        description={makerSeo.description}
         indexable={false}
       />
 

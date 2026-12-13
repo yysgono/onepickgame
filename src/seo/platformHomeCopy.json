@@ -53,20 +53,20 @@
     ]
   },
   "en": {
-    "intro": "Pick a winner in a head-to-head bracket, test yourself with a picture quiz or rank your favorites. Make a Top 9 collage or let the wheel decide.",
+    "intro": "Play an Ideal Type World Cup, guess characters in a picture quiz or build a tier list. Share a Top 9 collage or spin the wheel to settle a tie.",
     "all": "View all",
     "loading": "Loading…",
     "empty": "No content to show yet.",
     "retry": "Try again",
     "titles": [
-      "This or That",
+      "Ideal Type World Cup",
       "Quizzes",
       "Tier Lists",
       "My Top 9",
       "Random Picker"
     ],
     "descriptions": [
-      "Which K-pop song deserves the top spot? Pick a winner in each matchup, then see how your choice stacks up against everyone else’s.",
+      "Which K-pop song wins your bracket? Pick one song in each matchup, then see how your winner ranks with other players.",
       "Can you name the character from a single picture? Try a quiz or make one to stump your friends.",
       "What belongs in S tier? Drag each pick into a row, then save your tier list as an image or share the link.",
       "Who makes your Top 9? Arrange nine favorites in a collage and share it with friends.",
@@ -76,7 +76,7 @@
     "stats": "Stats & Comments",
     "start": "Start",
     "summaries": [
-      "Which K-pop song deserves the top spot?",
+      "Which K-pop song wins your bracket?",
       "Can you name the character from a single picture?",
       "What belongs in S tier?",
       "Who makes your Top 9?",
@@ -84,8 +84,8 @@
     ],
     "descriptionLines": [
       [
-        "Which K-pop song deserves the top spot?",
-        "Pick a winner in each matchup, then see how your choice stacks up against everyone else’s."
+        "Which K-pop song wins your bracket?",
+        "Pick one song in each matchup, then see how your winner ranks with other players."
       ],
       [
         "Can you name the character from a single picture?",
@@ -106,20 +106,20 @@
     ]
   },
   "ja": {
-    "intro": "二択で推しを決めたり、画像クイズに挑戦したり。ティア表や推し9人のコラージュを作ってシェアできます。迷ったらルーレットにおまかせ。",
+    "intro": "理想型ワールドカップで推しを選んだり、画像クイズに挑戦したり。ティア表や好きなものを9つ並べた画像も作れます。迷ったときはルーレットで決めよう。",
     "all": "すべて見る",
     "loading": "読み込み中…",
     "empty": "表示するコンテンツはまだありません。",
     "retry": "再試行",
     "titles": [
-      "推しトーナメント",
+      "理想型ワールドカップ",
       "クイズ",
       "ティア表",
       "推し9選",
       "ランダム抽選"
     ],
     "descriptions": [
-      "好きなキャラが対決したら、どっちを選ぶ？二択を繰り返して決めた一番を、みんなのランキングと比べてみよう。",
+      "推し曲同士が対決したら、どっちを選ぶ？二択を勝ち抜いた一曲を、みんなのランキングと比べてみよう。",
       "写真を見ただけで名前がわかる？アニメやアイドルのクイズに挑戦したり、自作の問題を友だちに出したりできます。",
       "Sランクに入れたいのは誰？画像をドラッグしてティア表を作ったら、画像やリンクでシェアしよう。",
       "推しを9人選んで、1枚の画像に。お気に入りの写真を並べて、自分だけの推し9選を作ろう。",
@@ -129,7 +129,7 @@
     "stats": "統計・コメント",
     "start": "開始",
     "summaries": [
-      "好きなキャラが対決したら、どっちを選ぶ？",
+      "推し曲同士が対決したら、どっちを選ぶ？",
       "写真を見ただけで名前がわかる？",
       "Sランクに入れたいのは誰？",
       "推しを9人選んで、1枚の画像に。",
@@ -137,8 +137,8 @@
     ],
     "descriptionLines": [
       [
-        "好きなキャラが対決したら、どっちを選ぶ？",
-        "二択を繰り返して決めた一番を、みんなのランキングと比べてみよう。"
+        "推し曲同士が対決したら、どっちを選ぶ？",
+        "二択を勝ち抜いた一曲を、みんなのランキングと比べてみよう。"
       ],
       [
         "写真を見ただけで名前がわかる？",
@@ -159,20 +159,20 @@
     ]
   },
   "zh": {
-    "intro": "玩二选一淘汰赛，挑战看图猜角色，制作专属梯度排行榜和本命九宫格。拿不定主意时，还能转动随机转盘帮你选。",
+    "intro": "玩理想型世界杯，二选一选出你的最爱。还能看图猜角色、给喜欢的作品排个名次，或做张九宫格分享给朋友。拿不定主意时就转转转盘吧。",
     "all": "查看全部",
     "loading": "加载中…",
     "empty": "暂无可展示的内容。",
     "retry": "重试",
     "titles": [
-      "二选一",
+      "理想型世界杯",
       "看图猜题",
       "梯度排行",
       "本命九宫格",
       "随机抽签"
     ],
     "descriptions": [
-      "两个喜欢的角色碰到一起，你选谁？一路选出冠军，再看看大家的选择和你有多像。",
+      "两个喜欢的角色碰到一起，你选谁？每轮二选一，看看你的冠军在大家的榜单里排第几。",
       "只看一张图，你能猜出角色的名字吗？也可以自己出题，考考朋友的眼力。",
       "谁能排进 S 级？拖动图片给角色分级，做好后可以保存图片或分享链接。",
       "把最喜欢的九个角色排进同一张图。调整照片位置，晒出你的本命九宫格。",
@@ -191,7 +191,7 @@
     "descriptionLines": [
       [
         "两个喜欢的角色碰到一起，你选谁？",
-        "一路选出冠军，再看看大家的选择和你有多像。"
+        "每轮二选一，看看你的冠军在大家的榜单里排第几。"
       ],
       [
         "只看一张图，你能猜出角色的名字吗？",
@@ -212,7 +212,7 @@
     ]
   },
   "es": {
-    "intro": "Elige entre dos opciones en cada duelo, adivina personajes y crea tu tier list. Reúne tus 9 favoritos en un collage o deja que decida la ruleta.",
+    "intro": "Juega torneos 1 contra 1, adivina personajes en un quiz o crea tu tier list. Comparte un collage con tus nueve favoritos o deja que decida la ruleta.",
     "all": "Ver todo",
     "loading": "Cargando…",
     "empty": "Todavía no hay contenido para mostrar.",
@@ -265,7 +265,7 @@
     ]
   },
   "fr": {
-    "intro": "Départage tes favoris en duel, teste tes connaissances avec un quiz en images et crée ta tier list. Réunis ton top 9 en photo ou fais tourner la roue.",
+    "intro": "Départage tes favoris en duel, reconnais des personnages en photo ou crée ta tier list. Partage ton top 9 en images ou laisse la roue décider.",
     "all": "Tout voir",
     "loading": "Chargement…",
     "empty": "Aucun contenu à afficher pour le moment.",
@@ -371,13 +371,13 @@
     ]
   },
   "de": {
-    "intro": "Kür deinen Favoriten im direkten Duell, löse ein Bilderquiz oder erstelle eine Tier-Liste. Zeig deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
+    "intro": "Küre deinen Favoriten im K.-o.-Turnier, errate Figuren im Bilderquiz oder erstelle eine Tier-Liste. Teile deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
     "all": "Alle ansehen",
     "loading": "Wird geladen…",
     "empty": "Noch keine Inhalte vorhanden.",
     "retry": "Erneut versuchen",
     "titles": [
-      "Entweder oder",
+      "K.-o.-Turniere",
       "Quiz",
       "Tier-Listen",
       "Meine Top 9",
@@ -424,7 +424,7 @@
     ]
   },
   "ru": {
-    "intro": "Выбирай победителя в каждой паре, угадывай персонажей по фото и составляй тир-листы. Собери свой топ-9 в коллаж или доверь выбор колесу удачи.",
+    "intro": "Выбирай фаворита в турнире на выбывание, угадывай персонажей по картинкам или составляй тир-листы. Поделись коллажем из девяти любимых фото или крути колесо удачи.",
     "all": "Смотреть всё",
     "loading": "Загрузка…",
     "empty": "Пока нет материалов для показа.",
@@ -477,20 +477,20 @@
     ]
   },
   "id": {
-    "intro": "Pilih juara tiap duel, tebak nama karakter dari foto atau buat tier list sendiri. Gabungkan 9 favoritmu dalam satu kolase atau putar roda untuk memilih secara acak.",
+    "intro": "Main World Cup Tipe Ideal, tebak karakter lewat kuis gambar, atau buat tier list. Bagikan kolase 9 favoritmu atau putar roda untuk menentukan pilihan.",
     "all": "Lihat semua",
     "loading": "Memuat…",
     "empty": "Belum ada konten untuk ditampilkan.",
     "retry": "Coba lagi",
     "titles": [
-      "Pilih Satu",
+      "World Cup Tipe Ideal",
       "Kuis",
       "Tier List",
       "9 Favoritku",
       "Undian"
     ],
     "descriptions": [
-      "Kalau dua karakter favoritmu bertemu, siapa yang lolos? Tentukan juaranya lalu bandingkan pilihanmu dengan pemain lain.",
+      "Kalau dua idol favoritmu bertemu, siapa yang lolos? Pilih satu di setiap duel, lalu bandingkan pilihanmu dengan pemain lain.",
       "Bisa tebak nama karakternya hanya dari satu gambar? Coba kuisnya atau bikin pertanyaan sendiri untuk temanmu.",
       "Siapa yang pantas masuk tier S? Geser setiap gambar ke baris yang kamu mau lalu bagikan tier list-mu.",
       "Pilih sembilan favoritmu. Atur posisi fotonya dan bagikan dalam satu kolase.",
@@ -500,7 +500,7 @@
     "stats": "Statistik",
     "start": "Mulai",
     "summaries": [
-      "Kalau dua karakter favoritmu bertemu, siapa yang lolos?",
+      "Kalau dua idol favoritmu bertemu, siapa yang lolos?",
       "Bisa tebak nama karakternya hanya dari satu gambar?",
       "Siapa yang pantas masuk tier S?",
       "Pilih sembilan favoritmu.",
@@ -508,8 +508,8 @@
     ],
     "descriptionLines": [
       [
-        "Kalau dua karakter favoritmu bertemu, siapa yang lolos?",
-        "Tentukan juaranya lalu bandingkan pilihanmu dengan pemain lain."
+        "Kalau dua idol favoritmu bertemu, siapa yang lolos?",
+        "Pilih satu di setiap duel, lalu bandingkan pilihanmu dengan pemain lain."
       ],
       [
         "Bisa tebak nama karakternya hanya dari satu gambar?",
@@ -530,7 +530,7 @@
     ]
   },
   "pt": {
-    "intro": "Decida quem passa de fase no mata-mata, adivinhe personagens por fotos e crie sua tier list. Monte uma colagem com seu top 9 ou deixe a roleta escolher.",
+    "intro": "Escolha seu favorito em um torneio mata-mata, acerte o personagem no quiz ou monte uma tier list. Compartilhe seu Top 9 ou gire a roleta para decidir.",
     "all": "Ver tudo",
     "loading": "A carregar…",
     "empty": "Ainda não há conteúdo para mostrar.",
@@ -636,13 +636,13 @@
     ]
   },
   "tr": {
-    "intro": "Her eşleşmede favorini seç, fotoğraftan karakteri tahmin et veya kendi sıralamanı oluştur. En sevdiğin 9 fotoğrafı bir araya getir ya da çarkı çevir.",
+    "intro": "Eleme turnuvalarında favorini seç, resimlerden karakterleri tahmin et ya da kendi sıralamanı oluştur. En sevdiğin dokuz görselle kolaj yap veya çarkı çevir.",
     "all": "Tümünü gör",
     "loading": "Yükleniyor…",
     "empty": "Henüz gösterilecek içerik yok.",
     "retry": "Tekrar dene",
     "titles": [
-      "Hangisi?",
+      "Turnuvalar",
       "Testler",
       "Tier List",
       "İlk 9’um",
@@ -689,20 +689,20 @@
     ]
   },
   "th": {
-    "intro": "เลือกผู้ชนะทีละคู่ ทายชื่อตัวละครจากภาพ หรือจัดเทียร์ตามใจคุณ รวม 9 รูปโปรดไว้ในภาพเดียว หรือหมุนวงล้อให้ช่วยตัดสินใจ",
+    "intro": "เล่น Ideal Type World Cup เลือกคนโปรด ทายตัวละครจากภาพ หรือจัดเทียร์ในแบบของคุณ รวม 9 ภาพโปรดไว้แชร์กับเพื่อน หรือหมุนวงล้อช่วยตัดสินใจ",
     "all": "ดูทั้งหมด",
     "loading": "กำลังโหลด…",
     "empty": "ยังไม่มีเนื้อหาให้แสดง",
     "retry": "ลองอีกครั้ง",
     "titles": [
-      "เลือก 1 ใน 2",
+      "Ideal Type World Cup",
       "ควิซ",
       "จัดเทียร์",
       "9 รูปโปรด",
       "สุ่มเลือก"
     ],
     "descriptions": [
-      "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ เลือกจนได้แชมป์แล้วลองเทียบกับผลโหวตของคนอื่น",
+      "ถ้าไอดอลที่ชอบมาเจอกัน คุณจะเลือกใครเข้ารอบ เลือกทีละคู่จนได้ผู้ชนะ แล้วลองเทียบกับผลโหวตของคนอื่น",
       "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม ลองทำควิซหรือสร้างคำถามเองไว้ท้าเพื่อน",
       "ใครควรอยู่เทียร์ S ลากรูปไปวางในแต่ละแถวแล้วแชร์ผลการจัดเทียร์ของคุณ",
       "เลือกเก้ารูปที่ชอบที่สุด จัดวางรูปได้ตามใจแล้วแชร์เป็นภาพเดียวให้เพื่อนดู",
@@ -712,7 +712,7 @@
     "stats": "สถิติ",
     "start": "เริ่ม",
     "summaries": [
-      "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ",
+      "ถ้าไอดอลที่ชอบมาเจอกัน คุณจะเลือกใครเข้ารอบ",
       "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม",
       "ใครควรอยู่เทียร์ S",
       "เลือกเก้ารูปที่ชอบที่สุด",
@@ -720,8 +720,8 @@
     ],
     "descriptionLines": [
       [
-        "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ",
-        "เลือกจนได้แชมป์แล้วลองเทียบกับผลโหวตของคนอื่น"
+        "ถ้าไอดอลที่ชอบมาเจอกัน คุณจะเลือกใครเข้ารอบ",
+        "เลือกทีละคู่จนได้ผู้ชนะ แล้วลองเทียบกับผลโหวตของคนอื่น"
       ],
       [
         "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม",
@@ -848,7 +848,7 @@
     ]
   },
   "it": {
-    "intro": "Decidi chi passa il turno, indovina i personaggi dalle foto e crea la tua tier list. Raccogli i tuoi 9 preferiti in un collage o gira la ruota per scegliere a caso.",
+    "intro": "Scegli chi passa il turno, indovina i personaggi dalle immagini e crea la tua tier list. Condividi i tuoi nove preferiti in un collage o gira la ruota.",
     "all": "Vedi tutto",
     "loading": "Caricamento…",
     "empty": "Non ci sono ancora contenuti da mostrare.",
@@ -901,13 +901,13 @@
     ]
   },
   "pl": {
-    "intro": "Zdecyduj, kto przechodzi dalej, rozpoznaj postacie na zdjęciach i stwórz własną tier listę. Ułóż kolaż z dziewięciu zdjęć lub zakręć kołem.",
+    "intro": "Wybierz zwycięzcę turnieju, rozpoznaj postacie w quizie obrazkowym albo stwórz tier listę. Udostępnij kolaż z ulubioną dziewiątką lub zakręć kołem.",
     "all": "Zobacz wszystkie",
     "loading": "Wczytywanie…",
     "empty": "Brak treści do wyświetlenia.",
     "retry": "Spróbuj ponownie",
     "titles": [
-      "Co wolisz?",
+      "Turnieje",
       "Quizy",
       "Tier listy",
       "Moje top 9",

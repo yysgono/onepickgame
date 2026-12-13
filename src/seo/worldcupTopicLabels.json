@@ -1,0 +1,172 @@
+{
+  "ko": {
+    "default": "이상형 월드컵"
+  },
+  "en": {
+    "default": "Ideal Type World Cup",
+    "music": "Music Bracket",
+    "song": "Song Bracket",
+    "anime_manga": "Anime & Manga Bracket",
+    "character": "Character Bracket",
+    "game": "Gaming Bracket",
+    "food": "Food Bracket",
+    "movie_drama": "Movie & TV Bracket"
+  },
+  "ja": {
+    "default": "理想型ワールドカップ",
+    "music": "音楽トーナメント",
+    "song": "推し曲トーナメント",
+    "anime_manga": "アニメ・漫画トーナメント",
+    "character": "キャラトーナメント",
+    "game": "ゲームトーナメント",
+    "food": "グルメトーナメント",
+    "movie_drama": "映画・ドラマトーナメント"
+  },
+  "zh": {
+    "default": "理想型世界杯",
+    "music": "音乐二选一",
+    "song": "歌曲二选一",
+    "anime_manga": "动漫二选一",
+    "character": "角色二选一",
+    "game": "游戏二选一",
+    "food": "美食二选一",
+    "movie_drama": "影视二选一"
+  },
+  "id": {
+    "default": "World Cup Tipe Ideal",
+    "music": "Turnamen Musik",
+    "song": "Duel Lagu",
+    "anime_manga": "Turnamen Anime dan Manga",
+    "character": "Duel Karakter",
+    "game": "Turnamen Game",
+    "food": "Duel Makanan",
+    "movie_drama": "Duel Film dan Serial"
+  },
+  "th": {
+    "default": "Ideal Type World Cup",
+    "music": "เกมเลือก 1 ใน 2",
+    "song": "เลือกเพลงโปรด",
+    "anime_manga": "เลือกอนิเมะหรือมังงะที่ชอบ",
+    "character": "เลือกตัวละครที่ชอบ",
+    "game": "เลือกเกมโปรด",
+    "food": "เลือกอาหารจานโปรด",
+    "movie_drama": "เลือกหนังหรือซีรีส์ที่ชอบ",
+    "idol": "เลือกไอดอลคนโปรด"
+  },
+  "es": {
+    "default": "Torneo 1 contra 1",
+    "music": "Torneo musical",
+    "song": "Torneo de canciones",
+    "anime_manga": "Torneo de anime y manga",
+    "character": "Torneo de personajes",
+    "game": "Torneo de videojuegos",
+    "food": "Torneo de comida",
+    "movie_drama": "Torneo de cine y series",
+    "idol": "El mundial de tu bias"
+  },
+  "pt": {
+    "default": "Torneio mata-mata",
+    "music": "Mata-mata musical",
+    "song": "Mata-mata de músicas",
+    "anime_manga": "Mata-mata de animes e mangás",
+    "character": "Mata-mata de personagens",
+    "game": "Mata-mata de games",
+    "food": "Mata-mata de comidas",
+    "movie_drama": "Mata-mata de filmes e séries"
+  },
+  "fr": {
+    "default": "Tournoi en duel",
+    "music": "Tournoi musical",
+    "song": "Tournoi de chansons",
+    "anime_manga": "Tournoi anime et manga",
+    "character": "Tournoi de personnages",
+    "game": "Tournoi de jeux vidéo",
+    "food": "Tournoi de plats",
+    "movie_drama": "Tournoi de films et séries"
+  },
+  "de": {
+    "default": "K.-o.-Turnier",
+    "music": "Musikturnier",
+    "song": "Song-Turnier",
+    "anime_manga": "Anime- und Manga-Turnier",
+    "character": "Figuren-Turnier",
+    "game": "Gaming-Turnier",
+    "food": "Essen im Duell",
+    "movie_drama": "Film- und Serienduell"
+  },
+  "ru": {
+    "default": "Турнир на выбывание",
+    "music": "Музыкальный турнир",
+    "song": "Турнир песен",
+    "anime_manga": "Турнир аниме и манги",
+    "character": "Турнир персонажей",
+    "game": "Турнир видеоигр",
+    "food": "Турнир блюд",
+    "movie_drama": "Турнир фильмов и сериалов"
+  },
+  "tr": {
+    "default": "Eleme Turnuvası",
+    "music": "Müzik Turnuvası",
+    "song": "Şarkı Düellosu",
+    "anime_manga": "Anime ve Manga Turnuvası",
+    "character": "Karakter Turnuvası",
+    "game": "Oyun Turnuvası",
+    "food": "Yemek Düellosu",
+    "movie_drama": "Film ve Dizi Turnuvası"
+  },
+  "it": {
+    "default": "Torneo a eliminazione diretta",
+    "music": "Torneo musicale",
+    "song": "Torneo delle canzoni",
+    "anime_manga": "Torneo di anime e manga",
+    "character": "Torneo dei personaggi",
+    "game": "Torneo di videogiochi",
+    "food": "Torneo dei piatti",
+    "movie_drama": "Torneo di film e serie TV"
+  },
+  "pl": {
+    "default": "Turniej",
+    "music": "Turniej muzyczny",
+    "song": "Turniej piosenek",
+    "anime_manga": "Turniej anime i mangi",
+    "character": "Turniej postaci",
+    "game": "Turniej gier",
+    "food": "Turniej dań",
+    "movie_drama": "Turniej filmów i seriali"
+  },
+  "nl": {
+    "default": "Dit of dat?",
+    "music": "Muziektoernooi",
+    "song": "Liedjestoernooi",
+    "anime_manga": "Anime- en mangatoernooi",
+    "character": "Personagetoernooi",
+    "game": "Gametoernooi",
+    "food": "Dit of dat?",
+    "movie_drama": "Film- en serietoernooi"
+  },
+  "vi": {
+    "default": "Chọn 1 trong 2",
+    "song": "Chọn bài hát yêu thích",
+    "character": "Chọn nhân vật yêu thích"
+  },
+  "ar": {
+    "default": "بطولة خروج المغلوب",
+    "song": "بطولة الأغاني",
+    "character": "بطولة الشخصيات"
+  },
+  "hi": {
+    "default": "नॉकआउट टूर्नामेंट",
+    "song": "गानों का वर्ल्ड कप",
+    "character": "पसंदीदा किरदार चुनें"
+  },
+  "bn": {
+    "default": "পছন্দের টুর্নামেন্ট",
+    "song": "প্রিয় গান বেছে নিন",
+    "character": "প্রিয় চরিত্র বেছে নিন"
+  },
+  "cs": {
+    "default": "Vyřazovací turnaj",
+    "song": "Turnaj písní",
+    "character": "Turnaj postav"
+  }
+}

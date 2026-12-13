@@ -14,12 +14,25 @@ function compile(file, req) {
   return mod.exports;
 }
 const helper = compile('src/utils/lazyTranslations.js', require);
+const { translationAsset } = require('../translation-assets.cjs');
+// JSDOM does not fetch the hash-named translation script. Run its actual local
+// contents before starting i18n, in the same order as the production HTML.
+function loadLanguageAsset(dom, lang) {
+  const script = dom.window.document.getElementById('onepick-initial-translations');
+  if (lang === 'en') return assert.equal(script, null);
+  const asset = translationAsset(lang);
+  assert.equal(script.getAttribute('src'), asset.url);
+  assert.equal(script.dataset.language, lang);
+  assert(!script.async && !script.defer);
+  require('node:vm').runInContext(asset.source, dom.getInternalVMContext());
+}
 const languages = Object.keys(require('../src/seo/siteHomeCopy.json'));
 const shell = '<!doctype html><html lang="en"><head><title>Keep title</title><link rel="canonical" href="/ko"></head><body><div id="root"><main>Visible server content</main></div></body></html>';
 (async () => {
   for (const language of languages) {
     const html = injectInitialTranslations(shell, language);
-    const dom = new JSDOM(html, { url: `https://www.onepickgame.com/${language}` });
+    const dom = new JSDOM(html, { runScripts:'outside-only', url: `https://www.onepickgame.com/${language}` });
+    loadLanguageAsset(dom, language);
     Object.assign(global, { window: dom.window, document: dom.window.document });
     assert.equal(document.title, 'Keep title');
     assert.equal(document.querySelector('main').textContent, 'Visible server content');
@@ -35,7 +48,7 @@ const shell = '<!doctype html><html lang="en"><head><title>Keep title</title><li
     };
     const actual = compile('src/i18n.js', req).default;
     assert.equal(actual.language, language);
-    assert.deepEqual(reads, ['./locales/en/translation.json'], 'initial non-English bundle must come from HTML, not another request');
+    assert.deepEqual(reads, ['./locales/en/translation.json'], 'the initial script must avoid a second load of the same language');
     const expected = require(`../src/locales/${language}/translation.json`);
     assert.equal(actual.t('loading'), expected.loading);
     assert.equal(actual.t('create_worldcup'), expected.create_worldcup);
@@ -51,7 +64,8 @@ const shell = '<!doctype html><html lang="en"><head><title>Keep title</title><li
   assert.equal(languageFor({ query: { lang: 'ko' }, path: '/server.js' }, shell), 'ko');
   assert.equal(languageFor({ query: { path: 'ja/quiz/create' }, path: '/server.js' }, shell), 'ja');
   assert.equal(languageFor({ query: {}, path: '/fr/blog' }, shell), 'fr');
-  assert.equal(languageFor({ query: { lang: '../../other' }, path: '/' }, shell), 'en');
+  assert.equal(languageFor({ query: { lang: '../../other' }, path: '/' }, shell), 'ko');
+  assert.equal(languageFor({ query: { lang: '../../other' }, path: '/server.js' }, shell), 'en');
   let sent;
   const response = { getHeader: () => 'application/json', send(value) { sent = value; } };
   initialTranslationsMiddleware({ query: { lang: 'ko' }, path: '/ko' }, response, () => {});
@@ -62,9 +76,11 @@ const shell = '<!doctype html><html lang="en"><head><title>Keep title</title><li
   try {
     require.cache[resourcePath].exports = { text: '</script><script>bad</script>\u2028\u2029' };
     const html = injectInitialTranslations(shell, 'ko');
-    const parsed = new JSDOM(html);
+    const parsed = new JSDOM(html, {runScripts:'outside-only'});
+    loadLanguageAsset(parsed, 'ko');
+    assert(!translationAsset('ko').source.includes('</script>'));
     assert.equal(parsed.window.document.querySelectorAll('script').length, 1);
-    assert.equal(JSON.parse(parsed.window.document.querySelector('script').textContent).messages.text, require.cache[resourcePath].exports.text);
+    assert.equal(helper.readInitialTranslations(parsed.window.document, languages).messages.text, require.cache[resourcePath].exports.text);
   } finally { require.cache[resourcePath].exports = saved; }
 
   const instance = i18next.createInstance();
@@ -95,5 +111,5 @@ const shell = '<!doctype html><html lang="en"><head><title>Keep title</title><li
   fail = false; await instance.changeLanguage('fr'); assert.equal(calls.fr, 2);
   assert.equal(instance.t('title'), 'Français');
   assert(controller.isLoaded('fr'));
-  console.log('PASS: 16 initial languages without extra translation request; metadata/server DOM preserved; safe JSON injection; API isolation; deduplication, stale requests, overrides, failure/retry.');
+  console.log('PASS: all supported languages without duplicate translation requests; metadata/server DOM preserved; safe hashed assets; API isolation; deduplication, stale requests, overrides, failure/retry.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -4,23 +4,28 @@ const CATEGORY_SEO_COPY = {
     description: "{category} 카테고리의 이상형 월드컵을 인기순과 최신순으로 찾아보고 플레이하세요.",
   },
   en: {
-    title: "{category} Brackets · This or That | OnePickGame",
+    title: "{category} – Ideal Type World Cup | OnePickGame",
+    topics: { music: "{category} Brackets – Pick Your Favorite Song", anime_manga: "{category} – Character Brackets", food: "{category} Brackets – Choose Your Favorite", game: "{category} · Gaming Brackets", movie_drama: "{category} · Movie and TV Brackets" },
     description: "Explore the {category} collection. Pick a bracket, choose a winner in each matchup and see how your favorite ranks.",
   },
   ja: {
-    title: "{category}の推しトーナメント | OnePickGame",
+    title: "{category}の理想型ワールドカップ | OnePickGame",
+    topics: { music: "{category} · 推し曲トーナメント", anime_manga: "{category} · キャラトーナメント" },
     description: "「{category}」のトーナメントを集めました。気になるテーマを選んで、二択であなたの一番を決めよう。",
   },
   zh: {
-    title: "{category}二选一淘汰赛 | OnePickGame",
+    title: "{category}理想型世界杯｜二选一 | OnePickGame",
+    topics: { music: "{category} · 歌曲二选一", anime_manga: "{category} · 角色二选一" },
     description: "在“{category}”分类里找一组感兴趣的对决，每轮留下更喜欢的那一个，再看看大家选出了谁。",
   },
   es: {
-    title: "{category} · ¿Con cuál te quedas? | OnePickGame",
+    title: "{category} · Torneos 1 contra 1 | OnePickGame",
+    topics: { music: "{category} · Torneo de canciones", anime_manga: "{category} · Torneos de personajes" },
     description: "Descubre los torneos de la categoría «{category}». Elige quién pasa de ronda en cada duelo y compara tu resultado con los demás.",
   },
   fr: {
-    title: "{category} · Tournois « Tu préfères ? » | OnePickGame",
+    title: "{category} · Tournois en duel | OnePickGame",
+    topics: { music: "{category} · Tournois de chansons", anime_manga: "{category} · Tournois de personnages" },
     description: "Explore la rubrique « {category} ». Choisis un tournoi, départage chaque duo et compare ton résultat à celui des autres.",
   },
   vi: {
@@ -28,35 +33,43 @@ const CATEGORY_SEO_COPY = {
     description: "Khám phá các giải đấu trong mục “{category}”. Chọn bên bạn thích hơn ở mỗi lượt rồi so sánh kết quả với mọi người.",
   },
   de: {
-    title: "{category} · Entweder-oder-Spiele | OnePickGame",
+    title: "{category} · K.-o.-Turniere | OnePickGame",
+    topics: { music: "{category} · Song-Turniere", anime_manga: "{category} · Figuren im Duell" },
     description: "Entdecke die Turniere in der Kategorie „{category}“. Entscheide bei jedem Duell, wer weiterkommt, und vergleiche dein Ergebnis mit dem der anderen.",
   },
   ru: {
     title: "{category} · Турниры на выбывание | OnePickGame",
+    topics: { music: "{category} · Турниры песен", anime_manga: "{category} · Турниры персонажей" },
     description: "Выбирай турнир в разделе «{category}». В каждой паре решай, кто пройдёт дальше, и сравни свой выбор с общим рейтингом.",
   },
   id: {
-    title: "{category} · Game Pilih Satu | OnePickGame",
+    title: "{category} · World Cup Tipe Ideal | OnePickGame",
+    topics: { music: "{category} · Duel Lagu Favorit", anime_manga: "{category} · Duel Karakter Favorit" },
     description: "Cari turnamen di kategori “{category}”. Pilih satu di setiap duel sampai ketemu juaranya, lalu bandingkan hasilmu dengan pemain lain.",
   },
   pt: {
     title: "{category} · Torneios mata-mata | OnePickGame",
+    topics: { music: "{category} · Escolha sua faixa favorita", anime_manga: "{category} · Mata-mata de personagens" },
     description: "Explore os torneios da categoria “{category}”. Escolha quem passa de fase em cada duelo e compare sua escolha com a dos outros jogadores.",
   },
   hi: {
-    title: "{category} · दो में से एक चुनें | OnePickGame",
+    title: "{category} · नॉकआउट टूर्नामेंट | OnePickGame",
+    topics: { music: "{category} · गानों का वर्ल्ड कप", anime_manga: "{category} · अपना पसंदीदा किरदार चुनें" },
     description: "“{category}” में अपनी पसंद का टूर्नामेंट खोजें। हर दौर में एक विकल्प चुनें और देखें कि दूसरे खिलाड़ियों ने किसे चुना।",
   },
   tr: {
     title: "{category} · Eleme turnuvaları | OnePickGame",
+    topics: { music: "{category} · Şarkı Düellosu", anime_manga: "{category} · Karakter Turnuvaları" },
     description: "“{category}” kategorisinden bir turnuva seç. Her eşleşmede kimin tur atacağına karar ver ve sonucunu diğer oyuncularla karşılaştır.",
   },
   th: {
-    title: "{category} · เกมเลือก 1 ใน 2 | OnePickGame",
+    title: "{category} · Ideal Type World Cup | OnePickGame",
+    topics: { music: "{category} · เกมเลือก 1 ใน 2 หาเพลงโปรด", anime_manga: "{category} · เลือกตัวละครที่ชอบ" },
     description: "เลือกเกมในหมวด “{category}” ตัดสินใจทีละคู่ว่าใครได้เข้ารอบ แล้วดูว่าคนอื่นเลือกเหมือนคุณไหม",
   },
   ar: {
-    title: "{category} · ألعاب «أيهما تفضّل؟» | OnePickGame",
+    title: "{category} · بطولات خروج المغلوب | OnePickGame",
+    topics: { music: "{category} · بطولة الأغاني", anime_manga: "{category} · بطولة الشخصيات" },
     description: "تصفّح البطولات في فئة «{category}». حدّد من يتأهّل في كل مواجهة ثم قارن اختيارك باختيارات اللاعبين الآخرين.",
   },
   bn: {
@@ -65,18 +78,22 @@ const CATEGORY_SEO_COPY = {
   },
   it: {
     title: "{category} · Tornei a eliminazione diretta | OnePickGame",
+    topics: { music: "{category} · Torneo delle canzoni", anime_manga: "{category} · Tornei dei personaggi" },
     description: "Esplora i tornei della categoria «{category}». Decidi chi passa il turno in ogni sfida e confronta la tua scelta con quella degli altri.",
   },
   pl: {
-    title: "{category} · Turnieje „Co wolisz?” | OnePickGame",
+    title: "{category} · Turnieje | OnePickGame",
+    topics: { music: "{category} · Turnieje piosenek", anime_manga: "{category} · Turnieje postaci" },
     description: "Znajdź turniej w kategorii „{category}”. W każdej parze wybierz jedną opcję i porównaj swój wynik z wyborami innych graczy.",
   },
   nl: {
-    title: "{category} · Dit of dat | OnePickGame",
+    title: "{category} · Dit of dat? | OnePickGame",
+    topics: { music: "{category} · Kies je favoriete nummer", anime_manga: "{category} · Kies je favoriete personage" },
     description: "Kies een toernooi uit de categorie ‘{category}’. Bepaal bij elk duel wie doorgaat en ontdek hoe anderen hebben gekozen.",
   },
   cs: {
-    title: "{category} · Turnaje „Co máš radši?“ | OnePickGame",
+    title: "{category} · Vyřazovací turnaje | OnePickGame",
+    topics: { music: "{category} · Turnaje písní", anime_manga: "{category} · Turnaje postav" },
     description: "Vyber si turnaj v kategorii „{category}“. V každé dvojici rozhodni, kdo postoupí, a porovnej svůj výběr s ostatními.",
   },
 };
@@ -126,7 +143,8 @@ function getCategorySeo(lang, slug, page = 1) {
  const label = labels[lang][key];
  const copy = CATEGORY_SEO_COPY[lang] || CATEGORY_SEO_COPY.en;
  const heading = page > 1 ? label+' · '+page : label;
- const title = copy.title.replace(/\{category\}/g,label);
+ const template = copy.topics?.[key] ? copy.topics[key] + " | OnePickGame" : copy.title;
+ const title = template.replace(/\{category\}/g,label);
  return {key,label:heading,title:page > 1 ? title.replace(/(\s*\|[^|]+)?$/, match => ' · '+page+match) : title,
   description:(page > 1 ? page+' · ' : '') + copy.description.replace(/\{category\}/g,label),
   slug:categorySlug(slug,page)};

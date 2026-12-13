@@ -7,38 +7,38 @@
     "modeIntro": "나만의 최애를 고르고 이상형 월드컵,구절판 등 원픽게임을 즐겨보세요."
   },
   "en": {
-    "title": "This or That Games, Quizzes & Tier Lists | OnePickGame",
-    "description": "Pick a winner in a head-to-head bracket, test yourself with a picture quiz or rank your favorites. Make a Top 9 collage or let the wheel decide.",
+    "title": "Ideal Type World Cup, Quizzes & Tier Lists | OnePickGame",
+    "description": "Play an Ideal Type World Cup, guess characters in a picture quiz or build a tier list. Share a Top 9 collage or spin the wheel to settle a tie.",
     "heading": "Which one gets your vote?",
-    "siteIntro": "Pick a winner in a head-to-head bracket, test yourself with a picture quiz or rank your favorites. Make a Top 9 collage or let the wheel decide.",
-    "modeIntro": "Choose a matchup, pick your favorite and keep going until only one is left."
+    "siteIntro": "Play an Ideal Type World Cup, guess characters in a picture quiz or build a tier list. Share a Top 9 collage or spin the wheel to settle a tie.",
+    "modeIntro": "Pick one of two in each matchup. Who makes it all the way to the final?"
   },
   "ja": {
     "heading": "あなたの「好き」を形にしよう",
-    "title": "推しトーナメント・クイズ・ティア表作成 | OnePickGame",
-    "description": "二択で推しを決めたり、画像クイズに挑戦したり。ティア表や推し9人のコラージュを作ってシェアできます。迷ったらルーレットにおまかせ。",
-    "siteIntro": "二択で推しを決めたり、画像クイズに挑戦したり。ティア表や推し9人のコラージュを作ってシェアできます。迷ったらルーレットにおまかせ。",
-    "modeIntro": "推し同士が対決したら、どっちを選ぶ？ 二択を繰り返して一番を決めよう。"
+    "title": "理想型ワールドカップ・クイズ・ティア表作成 | OnePickGame",
+    "description": "理想型ワールドカップで推しを選んだり、画像クイズに挑戦したり。ティア表や好きなものを9つ並べた画像も作れます。迷ったときはルーレットで決めよう。",
+    "siteIntro": "理想型ワールドカップで推しを選んだり、画像クイズに挑戦したり。ティア表や好きなものを9つ並べた画像も作れます。迷ったときはルーレットで決めよう。",
+    "modeIntro": "二択で好きなほうを選んで、最後に残る推しを決めよう。"
   },
   "zh": {
     "heading": "选出你的最爱，和朋友比比看",
-    "title": "二选一淘汰赛、看图猜题和九宫格制作 | OnePickGame",
-    "description": "玩二选一淘汰赛，挑战看图猜角色，制作专属梯度排行榜和本命九宫格。拿不定主意时，还能转动随机转盘帮你选。",
-    "siteIntro": "玩二选一淘汰赛，挑战看图猜角色，制作专属梯度排行榜和本命九宫格。拿不定主意时，还能转动随机转盘帮你选。",
-    "modeIntro": "每轮留下更喜欢的那一个，看看谁能一路赢到最后。"
+    "title": "理想型世界杯、看图猜题和九宫格制作 | OnePickGame",
+    "description": "玩理想型世界杯，二选一选出你的最爱。还能看图猜角色、给喜欢的作品排个名次，或做张九宫格分享给朋友。拿不定主意时就转转转盘吧。",
+    "siteIntro": "玩理想型世界杯，二选一选出你的最爱。还能看图猜角色、给喜欢的作品排个名次，或做张九宫格分享给朋友。拿不定主意时就转转转盘吧。",
+    "modeIntro": "每轮二选一，留下更喜欢的那个，看看谁能一路赢到最后。"
   },
   "es": {
     "heading": "¿Con cuál te quedas?",
-    "title": "Juegos de elegir, quizzes y tier lists | OnePickGame",
-    "description": "Elige entre dos opciones en cada duelo, adivina personajes y crea tu tier list. Reúne tus 9 favoritos en un collage o deja que decida la ruleta.",
-    "siteIntro": "Elige entre dos opciones en cada duelo, adivina personajes y crea tu tier list. Reúne tus 9 favoritos en un collage o deja que decida la ruleta.",
+    "title": "Torneos 1 contra 1, quizzes y tier lists | OnePickGame",
+    "description": "Juega torneos 1 contra 1, adivina personajes en un quiz o crea tu tier list. Comparte un collage con tus nueve favoritos o deja que decida la ruleta.",
+    "siteIntro": "Juega torneos 1 contra 1, adivina personajes en un quiz o crea tu tier list. Comparte un collage con tus nueve favoritos o deja que decida la ruleta.",
     "modeIntro": "Elige un tema y quédate con una opción en cada duelo hasta llegar a la final."
   },
   "fr": {
     "heading": "Et toi, tu préfères quoi ?",
-    "title": "Jeux « Tu préfères ? », quiz et tier lists | OnePickGame",
-    "description": "Départage tes favoris en duel, teste tes connaissances avec un quiz en images et crée ta tier list. Réunis ton top 9 en photo ou fais tourner la roue.",
-    "siteIntro": "Départage tes favoris en duel, teste tes connaissances avec un quiz en images et crée ta tier list. Réunis ton top 9 en photo ou fais tourner la roue.",
+    "title": "Tournois en duel, quiz et tier lists | OnePickGame",
+    "description": "Départage tes favoris en duel, reconnais des personnages en photo ou crée ta tier list. Partage ton top 9 en images ou laisse la roue décider.",
+    "siteIntro": "Départage tes favoris en duel, reconnais des personnages en photo ou crée ta tier list. Partage ton top 9 en images ou laisse la roue décider.",
     "modeIntro": "Choisis un thème, puis garde ton préféré à chaque duel jusqu’à la finale."
   },
   "vi": {
@@ -50,30 +50,30 @@
   },
   "de": {
     "heading": "Wofür entscheidest du dich?",
-    "title": "Entweder-oder-Spiele, Bilderquiz und Tier-Listen | OnePickGame",
-    "description": "Kür deinen Favoriten im direkten Duell, löse ein Bilderquiz oder erstelle eine Tier-Liste. Zeig deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
-    "siteIntro": "Kür deinen Favoriten im direkten Duell, löse ein Bilderquiz oder erstelle eine Tier-Liste. Zeig deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
+    "title": "K.-o.-Turniere, Bilderquiz und Tier-Listen | OnePickGame",
+    "description": "Küre deinen Favoriten im K.-o.-Turnier, errate Figuren im Bilderquiz oder erstelle eine Tier-Liste. Teile deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
+    "siteIntro": "Küre deinen Favoriten im K.-o.-Turnier, errate Figuren im Bilderquiz oder erstelle eine Tier-Liste. Teile deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
     "modeIntro": "Wähle bei jedem Duell, wer oder was weiterkommt. Am Ende steht dein Favorit fest."
   },
   "ru": {
     "heading": "А что выберешь ты?",
-    "title": "Игры «Выбери одно из двух», викторины и тир-листы | OnePickGame",
-    "description": "Выбирай победителя в каждой паре, угадывай персонажей по фото и составляй тир-листы. Собери свой топ-9 в коллаж или доверь выбор колесу удачи.",
-    "siteIntro": "Выбирай победителя в каждой паре, угадывай персонажей по фото и составляй тир-листы. Собери свой топ-9 в коллаж или доверь выбор колесу удачи.",
+    "title": "Турниры на выбывание, викторины и тир-листы | OnePickGame",
+    "description": "Выбирай фаворита в турнире на выбывание, угадывай персонажей по картинкам или составляй тир-листы. Поделись коллажем из девяти любимых фото или крути колесо удачи.",
+    "siteIntro": "Выбирай фаворита в турнире на выбывание, угадывай персонажей по картинкам или составляй тир-листы. Поделись коллажем из девяти любимых фото или крути колесо удачи.",
     "modeIntro": "В каждой паре выбирай того, кто тебе больше нравится, и доведи своего фаворита до финала."
   },
   "id": {
     "heading": "Mana yang kamu pilih?",
-    "title": "Game Pilih Satu, Kuis Gambar dan Tier List | OnePickGame",
-    "description": "Pilih juara tiap duel, tebak nama karakter dari foto atau buat tier list sendiri. Gabungkan 9 favoritmu dalam satu kolase atau putar roda untuk memilih secara acak.",
-    "siteIntro": "Pilih juara tiap duel, tebak nama karakter dari foto atau buat tier list sendiri. Gabungkan 9 favoritmu dalam satu kolase atau putar roda untuk memilih secara acak.",
-    "modeIntro": "Tentukan siapa yang lolos di setiap duel sampai tersisa satu juara."
+    "title": "World Cup Tipe Ideal, Kuis Gambar, dan Tier List | OnePickGame",
+    "description": "Main World Cup Tipe Ideal, tebak karakter lewat kuis gambar, atau buat tier list. Bagikan kolase 9 favoritmu atau putar roda untuk menentukan pilihan.",
+    "siteIntro": "Main World Cup Tipe Ideal, tebak karakter lewat kuis gambar, atau buat tier list. Bagikan kolase 9 favoritmu atau putar roda untuk menentukan pilihan.",
+    "modeIntro": "Pilih satu dari dua di setiap babak sampai tersisa satu juara."
   },
   "pt": {
     "heading": "Qual você escolhe?",
-    "title": "Jogos de escolher, quizzes e tier lists | OnePickGame",
-    "description": "Decida quem passa de fase no mata-mata, adivinhe personagens por fotos e crie sua tier list. Monte uma colagem com seu top 9 ou deixe a roleta escolher.",
-    "siteIntro": "Decida quem passa de fase no mata-mata, adivinhe personagens por fotos e crie sua tier list. Monte uma colagem com seu top 9 ou deixe a roleta escolher.",
+    "title": "Torneios mata-mata, quizzes e tier lists | OnePickGame",
+    "description": "Escolha seu favorito em um torneio mata-mata, acerte o personagem no quiz ou monte uma tier list. Compartilhe seu Top 9 ou gire a roleta para decidir.",
+    "siteIntro": "Escolha seu favorito em um torneio mata-mata, acerte o personagem no quiz ou monte uma tier list. Compartilhe seu Top 9 ou gire a roleta para decidir.",
     "modeIntro": "Escolha um tema e decida quem passa de fase em cada duelo até sobrar só um."
   },
   "hi": {
@@ -85,17 +85,17 @@
   },
   "tr": {
     "heading": "Sen hangisini seçerdin?",
-    "title": "İki seçenekli oyunlar, resimli testler ve Tier List | OnePickGame",
-    "description": "Her eşleşmede favorini seç, fotoğraftan karakteri tahmin et veya kendi sıralamanı oluştur. En sevdiğin 9 fotoğrafı bir araya getir ya da çarkı çevir.",
-    "siteIntro": "Her eşleşmede favorini seç, fotoğraftan karakteri tahmin et veya kendi sıralamanı oluştur. En sevdiğin 9 fotoğrafı bir araya getir ya da çarkı çevir.",
+    "title": "Eleme Turnuvaları, Resimli Testler ve Tier List | OnePickGame",
+    "description": "Eleme turnuvalarında favorini seç, resimlerden karakterleri tahmin et ya da kendi sıralamanı oluştur. En sevdiğin dokuz görselle kolaj yap veya çarkı çevir.",
+    "siteIntro": "Eleme turnuvalarında favorini seç, resimlerden karakterleri tahmin et ya da kendi sıralamanı oluştur. En sevdiğin dokuz görselle kolaj yap veya çarkı çevir.",
     "modeIntro": "Her turda iki seçenekten birini finale bir adım daha yaklaştır. Son sözü sen söyle."
   },
   "th": {
     "heading": "ถ้าเลือกได้แค่อย่างเดียว คุณจะเลือกอะไร",
-    "title": "เกมเลือก 1 ใน 2 ควิซทายภาพ และจัดเทียร์ | OnePickGame",
-    "description": "เลือกผู้ชนะทีละคู่ ทายชื่อตัวละครจากภาพ หรือจัดเทียร์ตามใจคุณ รวม 9 รูปโปรดไว้ในภาพเดียว หรือหมุนวงล้อให้ช่วยตัดสินใจ",
-    "siteIntro": "เลือกผู้ชนะทีละคู่ ทายชื่อตัวละครจากภาพ หรือจัดเทียร์ตามใจคุณ รวม 9 รูปโปรดไว้ในภาพเดียว หรือหมุนวงล้อให้ช่วยตัดสินใจ",
-    "modeIntro": "เลือกคนหรือสิ่งที่ชอบมากกว่าในแต่ละคู่ แล้วลุ้นว่าใครจะอยู่จนถึงรอบสุดท้าย"
+    "title": "Ideal Type World Cup ควิซทายภาพ และจัดเทียร์ | OnePickGame",
+    "description": "เล่น Ideal Type World Cup เลือกคนโปรด ทายตัวละครจากภาพ หรือจัดเทียร์ในแบบของคุณ รวม 9 ภาพโปรดไว้แชร์กับเพื่อน หรือหมุนวงล้อช่วยตัดสินใจ",
+    "siteIntro": "เล่น Ideal Type World Cup เลือกคนโปรด ทายตัวละครจากภาพ หรือจัดเทียร์ในแบบของคุณ รวม 9 ภาพโปรดไว้แชร์กับเพื่อน หรือหมุนวงล้อช่วยตัดสินใจ",
+    "modeIntro": "เลือก 1 ใน 2 ในแต่ละรอบจนได้ผู้ชนะในใจคุณ"
   },
   "ar": {
     "heading": "ما اختيارك؟",
@@ -112,17 +112,17 @@
     "modeIntro": "প্রতি রাউন্ডে দুটো বিকল্প থেকে একটা বেছে নিন। শেষ পর্যন্ত যেটা টিকে থাকবে সেটাই আপনার সেরা পছন্দ।"
   },
   "it": {
-    "title": "Giochi a eliminazione, quiz per immagini e tier list | OnePickGame",
-    "description": "Decidi chi passa il turno, indovina i personaggi dalle foto e crea la tua tier list. Raccogli i tuoi 9 preferiti in un collage o gira la ruota per scegliere a caso.",
+    "title": "Tornei a eliminazione diretta, quiz e tier list | OnePickGame",
+    "description": "Scegli chi passa il turno, indovina i personaggi dalle immagini e crea la tua tier list. Condividi i tuoi nove preferiti in un collage o gira la ruota.",
     "heading": "Tu quale scegli?",
-    "siteIntro": "Decidi chi passa il turno, indovina i personaggi dalle foto e crea la tua tier list. Raccogli i tuoi 9 preferiti in un collage o gira la ruota per scegliere a caso.",
+    "siteIntro": "Scegli chi passa il turno, indovina i personaggi dalle immagini e crea la tua tier list. Condividi i tuoi nove preferiti in un collage o gira la ruota.",
     "modeIntro": "Scegli chi passa il turno in ogni sfida e scopri chi vince la finale."
   },
   "pl": {
-    "title": "Gry „Co wolisz?”, quizy obrazkowe i tier listy | OnePickGame",
-    "description": "Zdecyduj, kto przechodzi dalej, rozpoznaj postacie na zdjęciach i stwórz własną tier listę. Ułóż kolaż z dziewięciu zdjęć lub zakręć kołem.",
+    "title": "Turnieje, quizy obrazkowe i tier listy | OnePickGame",
+    "description": "Wybierz zwycięzcę turnieju, rozpoznaj postacie w quizie obrazkowym albo stwórz tier listę. Udostępnij kolaż z ulubioną dziewiątką lub zakręć kołem.",
     "heading": "Co wybierasz?",
-    "siteIntro": "Zdecyduj, kto przechodzi dalej, rozpoznaj postacie na zdjęciach i stwórz własną tier listę. Ułóż kolaż z dziewięciu zdjęć lub zakręć kołem.",
+    "siteIntro": "Wybierz zwycięzcę turnieju, rozpoznaj postacie w quizie obrazkowym albo stwórz tier listę. Udostępnij kolaż z ulubioną dziewiątką lub zakręć kołem.",
     "modeIntro": "Wybierz temat i w każdym pojedynku zdecyduj, kto przechodzi do kolejnej rundy."
   },
   "nl": {

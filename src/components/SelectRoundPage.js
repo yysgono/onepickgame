@@ -335,11 +335,7 @@ useEffect(() => {
 
   // ======================================================
 
-  const translatedTitle =
-
-    getWorldcupTitle(cup, normalizedLang) ||
-
-    "";
+  const translatedTitle = cup ? worldcupMetadata.entryName(cup, normalizedLang) : "";
 
   // ======================================================
 
@@ -832,7 +828,7 @@ const creatorOtherWorldcups =
         cup={cup}
         lang={normalizedLang}
         slug={`select-round/${cup.id}`}
-        title={worldcupMetadata.worldcupPageTitle(translatedTitle, normalizedLang)}
+        title={worldcupMetadata.worldcupPageTitle(translatedTitle, normalizedLang, cup.category, cup.title)}
         description={translatedDescription}
         image={previewImage}
       />

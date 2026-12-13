@@ -1,37 +1,56 @@
 const contentTitle = require('../utils/contentTitle.js');
 const {candidateMedia, publicCandidateMedia} = require('../utils/worldcupCandidateMedia.js');
-const worldCupKeywordMap = {
-  ko: "이상형 월드컵",
-  en: "Tournament Bracket",
-  ja: "人気投票トーナメント",
-  zh: "人气投票淘汰赛",
-  es: "Torneo de Votación",
-  fr: "Tournoi de Vote",
-  de: "Abstimmungsturnier",
-  pt: "Torneio de Votação",
-  ru: "Турнир голосований",
-  id: "Turnamen Voting",
-  hi: "वोटिंग टूर्नामेंट",
-  vi: "Giải đấu bình chọn",
-  ar: "بطولة التصويت",
-  bn: "ভোটিং টুর্নামেন্ট",
-  th: "เกมโหวตแบบทัวร์นาเมนต์",
-  tr: "Oylama Turnuvası",
+const topicLabels = require('./worldcupTopicLabels.json');
 
-  it: "Torneo delle preferenze",
-  pl: "Turniej ulubieńców",
-  nl: "Voorkeurstoernooi",
-  cs: "Turnaj oblíbených možností"
+// Match only within the saved category. A music cup can rank artists as well as songs.
+const songTitle = /노래|명곡|수록곡|타이틀곡|최애곡|주제곡|애니송|推し曲|楽曲|名曲|主題歌|曲(?:選|ランキング|対決|$)|ソング|歌曲|歌单|歌單|เพลง|أغاني|أغنية|गान[ाेों]|গান|песн|\b(?:songs?|tracks?|ost|canción|canciones|músicas?|chansons?|lagu|lieder|canzon[ei]|piosenk\w*|liedjes?|bài hát)\b|şarkı|písn/i;
+const characterTitle = /캐릭터|등장인물|キャラ|登場人物|角色|ตัวละคร|شخصي|किरदार|চরিত্র|персонаж|\b(?:characters?|karakter\w*|personaje[s]?|personnages?|personagen[s]?|figuren?|personaggi[oa]?|postac\w*|personages?|nhân vật|postav\w*)\b/i;
+const idolTitle = /아이돌|アイドル|偶像|ไอดอล|\b(?:idols?|bias)\b/i;
+function entryTopic(category, name, original) {
+  const key = String(category || '').trim().toLowerCase().replace(/-/g, '_');
+  const text = [name, cleanText(original)].filter(Boolean).join(' ');
+  if (key === 'music' && songTitle.test(text)) return 'song';
+  if (['anime_manga','game','movie_drama'].includes(key) && characterTitle.test(text)) return 'character';
+  if (key === 'korea' && idolTitle.test(text) && !songTitle.test(text)) return 'idol';
+  return ['music','anime_manga','game','food','movie_drama'].includes(key) ? key : 'default';
+}
+
+const formatWords = {
+  ja: /ワールドカップ|トーナメント/,
+  zh: /世界杯|世界盃|淘汰[赛賽]|二[选選]一/,
+  id: /\b(?:piala dunia|turnamen|duel)\b/i,
+  th: /เวิลด์คัพ|เกมเลือก 1 ใน 2|ทัวร์นาเมนต์/,
+  es: /\b(?:torneos?|mundial)\b/i,
+  pt: /\btorneios?\b|mata[- ]mata/i,
+  fr: /\btournois?\b/i,
+  de: /turnier|song-wm|duell/i,
+  ru: /турнир/i,
+  tr: /turnuva|düello/i,
+  it: /\btorne[oi]\b/i,
+  pl: /\bturniej/i,
+  nl: /toernooi|dit of dat/i,
+  vi: /giải đấu|chọn 1 trong 2/i,
+  ar: /بطول[ةا]/,
+  hi: /टूर्नामेंट|वर्ल्ड कप/,
+  bn: /টুর্নামেন্ট|বিশ্বকাপ/,
+  cs: /turnaj/i,
 };
-
-function worldcupPageTitle(title, lang) {
+function entryName(cup, lang) {
+  return contentTitle.worldcupTitle(cup, lang) ||
+    (Object.hasOwn(topicLabels, lang) ? topicLabels[lang] : topicLabels.en).default;
+}
+function worldcupPageTitle(title, lang, category, original) {
   const name = cleanText(title);
-  const label = worldCupKeywordMap[lang] || worldCupKeywordMap.en;
-  const hasLabel = lang === 'ko' ? /이상형\s*월드컵/.test(name)
-    : lang === 'en' ? /\b(?:tournament|bracket|world cup)\b/i.test(name)
-    : name.toLowerCase().includes(label.toLowerCase());
-  return [name, hasLabel ? '' : label, lang === 'ko' ? '원픽게임' : 'OnePickGame']
-    .filter(Boolean).join(' | ');
+  if (lang === 'ko') {
+    return [name, /이상형\s*월드컵/.test(name) ? '' : '이상형 월드컵', '원픽게임'].filter(Boolean).join(' | ');
+  }
+  const copy = Object.hasOwn(topicLabels, lang) ? topicLabels[lang] : topicLabels.en;
+  const subject = name.replace(/\s*[|｜]\s*one\s*pick\s*game$/i, '').trim();
+  const label = copy[entryTopic(category, subject, original)] || copy.default;
+  const formatted = /\b(?:tournaments?|brackets?|world[ -]?cups?)\b/i.test(subject)
+    || (Object.hasOwn(formatWords, lang) && formatWords[lang].test(subject))
+    || subject.toLowerCase().includes(label.toLowerCase());
+  return [subject, formatted ? '' : label, 'OnePickGame'].filter(Boolean).join(' | ');
 }
 
 function candidateName(candidate, lang) {
@@ -159,4 +178,4 @@ function winnerImage(cup, stats) {
   }
   return imageOf(winner) || fallbackImage(cup);
 }
-module.exports = { worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };
+module.exports = { entryName, worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };

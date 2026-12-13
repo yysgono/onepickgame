@@ -83,8 +83,8 @@
       "intro": "Choose a bracket and a starting round. Pick your favorite in each matchup until one winner remains.",
       "questions": [
         [
-          "What is an Ideal Type World Cup?",
-          "Choose your favorite of two candidates in each round until one winner remains. On OnePickGame, play and create free tournaments about idols, anime, games, movies, food, sports and more."
+          "How do you play an Ideal Type World Cup?",
+          "It starts like a game of This or That. Your pick advances to the next round of the bracket. Keep choosing between pairs until one favorite wins the final."
         ],
         [
           "How many picks does a round of 32 take?",
@@ -156,8 +156,8 @@
       "intro": "テーマと開始ラウンドを選び、対戦ごとに好きな方を選んで優勝者を決めます。",
       "questions": [
         [
-          "理想のタイプワールドカップとは？",
-          "2つの候補から好きな方を選び、最後の優勝者を決めるトーナメントゲームです。OnePickGameではアイドル、アニメ、ゲーム、映画、食べ物、スポーツなどの大会を無料で遊んだり作ったりできます。"
+          "理想型ワールドカップとは？",
+          "二つの候補から好きなほうを選び、勝ち残った候補同士でまた対決するゲームです。アイドルやアニメのキャラだけでなく、曲や食べ物でも遊べます。"
         ],
         [
           "32人で始めると何回選びますか？",
@@ -230,7 +230,7 @@
       "questions": [
         [
           "什么是理想型世界杯？",
-          "每轮从两个候选中选择更喜欢的一个，直到选出冠军。在OnePickGame，你可以免费游玩和创建偶像、动漫、游戏、电影、美食、体育等主题的比赛。"
+          "这是一个二选一的淘汰赛游戏。每次选中的一方进入下一轮，直到决出冠军。除了偶像和动漫角色，也能用歌曲、美食等主题创建自己的对决。"
         ],
         [
           "从32强开始要选几次？",
@@ -302,8 +302,8 @@
       "intro": "Elige el torneo y la ronda inicial. Escoge tu favorito en cada duelo hasta llegar a la final.",
       "questions": [
         [
-          "¿Qué es un Mundial de favoritos?",
-          "Elige tu favorito entre dos candidatos en cada ronda hasta encontrar al ganador. En OnePickGame puedes jugar y crear torneos gratis sobre ídolos, anime, juegos, cine, comida y deportes."
+          "¿Cómo funciona un torneo 1 contra 1?",
+          "Elige una de dos opciones en cada duelo. La ganadora pasa a la siguiente ronda y vuelve a competir hasta que solo queda una."
         ],
         [
           "¿Cuántas veces elijo si empiezo con 32?",
@@ -375,8 +375,8 @@
       "intro": "Choisissez un tournoi et un tour de départ. À chaque duel, choisissez votre favori jusqu’à la finale.",
       "questions": [
         [
-          "Qu’est-ce qu’un tournoi de favoris ?",
-          "Choisissez votre favori entre deux candidats à chaque tour jusqu’au vainqueur. OnePickGame propose des tournois gratuits à jouer et à créer sur les idoles, les animés, les jeux, le cinéma, la cuisine et le sport."
+          "Comment se déroule un tournoi en duel ?",
+          "Tu préfères quel personnage, quelle chanson ou quel plat ? À chaque duel, ton choix passe au tour suivant, jusqu’à la finale."
         ],
         [
           "Combien de choix pour 32 participants ?",
@@ -521,8 +521,8 @@
       "intro": "Wähle Turnier und Startrunde. Entscheide dich in jedem Duell für deinen Favoriten bis zum Finale.",
       "questions": [
         [
-          "Was ist ein Favoriten-Turnier?",
-          "Wähle in jeder Runde deinen Favoriten aus zwei Kandidaten, bis ein Sieger feststeht. Auf OnePickGame kannst du kostenlos Turniere über Idole, Anime, Spiele, Filme, Essen und Sport spielen und erstellen."
+          "Wie läuft ein K.-o.-Turnier ab?",
+          "Du wählst in jedem Duell einen von zwei Vorschlägen. Nur dein Favorit kommt weiter und tritt in der nächsten Runde wieder an."
         ],
         [
           "Wie oft wähle ich bei 32 Teilnehmern?",
@@ -594,8 +594,8 @@
       "intro": "Выберите турнир и стартовый раунд. В каждой паре выбирайте фаворита до самого финала.",
       "questions": [
         [
-          "Что такое турнир предпочтений?",
-          "В каждом раунде выбирайте одного из двух кандидатов, пока не останется победитель. На OnePickGame можно бесплатно играть и создавать турниры об айдолах, аниме, играх, кино, еде и спорте."
+          "Как проходит турнир на выбывание?",
+          "Из каждой пары выбирай одного участника. Победители встречаются в следующем раунде, пока в финале не останется один фаворит."
         ],
         [
           "Сколько выборов при 32 участниках?",
@@ -667,8 +667,8 @@
       "intro": "Pilih turnamen dan babak awal. Pilih favorit dari tiap pasangan hingga ada juara.",
       "questions": [
         [
-          "Apa itu World Cup favorit?",
-          "Pilih favorit dari dua kandidat di setiap ronde hingga tersisa satu pemenang. Di OnePickGame, mainkan dan buat turnamen gratis tentang idol, anime, gim, film, makanan dan olahraga."
+          "Apa itu World Cup Tipe Ideal?",
+          "World Cup Tipe Ideal atau Piala Dunia Tipe Ideal adalah permainan memilih satu dari dua pilihan. Pemenang tiap duel maju ke babak berikutnya sampai tersisa satu juara."
         ],
         [
           "Berapa kali memilih dari 32 peserta?",
@@ -740,8 +740,8 @@
       "intro": "Escolha o torneio e a fase inicial. Selecione seu favorito em cada duelo até a final.",
       "questions": [
         [
-          "O que é uma Copa de favoritos?",
-          "Escolha seu favorito entre dois candidatos em cada rodada até chegar ao vencedor. No OnePickGame, jogue e crie torneios gratuitos sobre ídolos, anime, jogos, filmes, comida e esportes."
+          "Como funciona um torneio mata-mata?",
+          "Você escolhe uma das duas opções em cada duelo. A vencedora passa de fase e disputa a próxima rodada até a final."
         ],
         [
           "Quantas escolhas com 32 participantes?",
@@ -886,8 +886,8 @@
       "intro": "Turnuvayı ve başlangıç turunu seç. Şampiyon belli olana kadar her eşleşmede favorini seç.",
       "questions": [
         [
-          "Favoriler Dünya Kupası nedir?",
-          "Her turda iki adaydan favorini seçerek kazananı belirle. OnePickGame’de idoller, anime, oyunlar, filmler, yemek ve spor hakkında ücretsiz turnuvalar oyna ve oluştur."
+          "Eleme turnuvası nasıl oynanır?",
+          "Her eşleşmede iki seçenekten birini seç. Kazanan bir üst tura geçer. Finalde de seçimini yapınca şampiyon belli olur."
         ],
         [
           "32 aday için kaç seçim gerekir?",
@@ -959,8 +959,8 @@
       "intro": "เลือกการแข่งและรอบเริ่มต้น เลือกคนที่ชอบในแต่ละคู่จนได้ผู้ชนะ",
       "questions": [
         [
-          "เวิลด์คัพตัวเลือกที่ชอบคืออะไร?",
-          "เลือกตัวเลือกที่ชอบมากกว่าจากสองตัวเลือกในแต่ละรอบจนได้ผู้ชนะ บน OnePickGame คุณเล่นและสร้างการแข่งขันเกี่ยวกับไอดอล อนิเมะ เกม หนัง อาหาร และกีฬาได้ฟรี"
+          "Ideal Type World Cup เล่นยังไง",
+          "เลือกสิ่งที่ชอบมากกว่าจากสองตัวเลือก ผู้ชนะของแต่ละคู่จะเข้ารอบไปเจอกันอีกครั้งจนเหลือเพียงหนึ่งเดียว เล่นได้ทั้งหัวข้อไอดอล ตัวละคร เพลง และอาหาร"
         ],
         [
           "เริ่มที่ 32 คนต้องเลือกกี่ครั้ง?",
@@ -1178,8 +1178,8 @@
       "intro": "Scegli torneo e turno iniziale. Seleziona il tuo preferito in ogni sfida fino alla finale.",
       "questions": [
         [
-          "Che cos'è un torneo delle preferenze?",
-          "Scegli il tuo preferito di due candidati in ogni turno fino a quando non rimane un vincitore. Su OnePickGame, giocare e creare tornei gratuiti su idoli, anime, giochi, film, cibo, sport e altro ancora."
+          "Come funziona un torneo a eliminazione diretta?",
+          "Scegli tra due alternative. La tua preferita passa al turno successivo, fino alla sfida finale."
         ],
         [
           "Quante scelte con 32 partecipanti?",
@@ -1324,8 +1324,8 @@
       "intro": "Kies het toernooi en de startronde. Kies je favoriet in elk duel tot er een winnaar is.",
       "questions": [
         [
-          "Wat is een voorkeurstoernooi?",
-          "Kies uw favoriet van twee kandidaten in elke ronde totdat er één winnaar blijft. Op OnePickGame, speel en maak gratis toernooien over idolen, anime, games, films, eten, sport en nog veel meer."
+          "Hoe werkt een Dit of dat-toernooi?",
+          "Kies bij elk duel één van de twee opties. Je favoriet gaat door naar de volgende ronde, tot er één winnaar overblijft."
         ],
         [
           "Hoe vaak kies ik met 32 deelnemers?",
