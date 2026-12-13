@@ -857,7 +857,16 @@ export default function QuizPage({ user = null, listingAd = null }) {
                 to={`/${lang}/quiz/${item.id}`}
                 title={item.displayTitle || ""}
               >
-                <span className="home-activity-title">
+                <span
+                  className="home-activity-title"
+                  style={metric === "playedAt" ? {
+                    display: "block",
+                    minWidth: 0,
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  } : undefined}
+                >
                   {item.displayTitle}
                 </span>
                 <span className="home-activity-time">
