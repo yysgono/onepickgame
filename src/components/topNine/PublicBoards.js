@@ -87,7 +87,23 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
  const [moderator,setModerator]=useState(false);
  useEffect(()=>{let live=true;Promise.resolve().then(()=>supabase.rpc('is_top_nine_moderator')).then(({data,error})=>{if(live)setModerator(!error&&data===true);}).catch(()=>{});return()=>{live=false;};},[]);
  const [sort,setSort]=useState('latest');
- const keyword=String(searchTerm||'').normalize('NFC').trim().slice(0,100),listingKey=JSON.stringify([category,sort,tick,keyword]);
+ // The upper search seeds the gallery. Local edits never change the preset results.
+ const parentTerm=String(searchTerm||'').normalize('NFC').trim().slice(0,100);
+ const [filter,setFilter]=useState({parentTerm,text:parentTerm,term:parentTerm,composing:false});
+ const {text,term:keyword,composing}=filter.parentTerm===parentTerm
+   ?filter:{text:parentTerm,term:parentTerm,composing:false};
+ useEffect(()=>{
+   if(filter.parentTerm!==parentTerm){
+     setFilter({parentTerm,text:parentTerm,term:parentTerm,composing:false});
+     return;
+   }
+   if(composing)return;
+   const next=text.normalize('NFC').trim().slice(0,100);
+   if(next===keyword)return;
+   const timer=setTimeout(()=>setFilter(old=>({...old,term:next})),next?300:0);
+   return()=>clearTimeout(timer);
+ },[filter.parentTerm,parentTerm,text,keyword,composing]);
+ const listingKey=JSON.stringify([category,sort,tick,keyword]);
  const [paging,setPaging]=useState({key:listingKey,page:0});const page=paging.key===listingKey?paging.page:0;
  const setPage=value=>setPaging(previous=>({key:listingKey,page:typeof value==='function'?value(previous.key===listingKey?previous.page:0):value}));
  const searchText=searchCopy[lang]||searchCopy.en;
@@ -102,7 +118,20 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
  })().then(async({data,error})=>{if(!live)return;if(error){setError(true);return;}if(keyword&&data?.length){const flags=await supabase.from('top_nine_public_boards').select('id,title_is_custom,design').in('id',data.map(row=>row.id));if(!live)return;if(flags.error){setError(true);return;}const byId=new Map((flags.data||[]).map(row=>[String(row.id),row]));data=data.map(row=>({...row,title_is_custom:byId.get(String(row.id))?.title_is_custom===true,design:byId.get(String(row.id))?.design}));}const titleSources=await loadBoardTitleSources(supabase,data);if(!live)return;const enriched=data.map(row=>({...row,titleSources}));setRows(old=>page?[...old,...enriched]:enriched);setMore(data.length===12);}).catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setBusy(false);});return()=>{live=false;controller.abort();};},[page,tick,retry,category,sort,keyword]);
  async function remove(id){if(!window.confirm(ko?'공개 목록에서 삭제할까요?':'Delete this public collage?'))return;const {error}=await supabase.rpc(moderator?'admin_delete_top_nine_board':'delete_top_nine_board',{p_id:id});if(error)setError(true);else setRows(r=>r.filter(c=>c.id!==id));}
  async function removeGuest(e){e.preventDefault();setDeleting(true);try{const saltResult=await supabase.rpc('get_top_nine_guest_salt',{p_id:guestDelete});if(saltResult.error||!saltResult.data)throw Error('GUEST');const proof=await guestProof(deletePassword,saltResult.data);const {data,error}=await supabase.rpc('delete_top_nine_guest_board',{p_id:guestDelete,p_proof:proof});if(error||!data)throw Error('GUEST');setRows(rows=>rows.filter(r=>r.id!==guestDelete));setGuestDelete(null);setDeletePassword('');}catch{setError(true);}finally{setDeleting(false);}}
- return <section className="tn-gallery"><h2>{keyword?searchText.boards:searchText.community}</h2>
+ return <section className="tn-gallery"><h2>{parentTerm?searchText.boards:searchText.community}</h2>
+ <form className="tn-community-search" role="search" aria-label={searchText.community}
+   onSubmit={event=>{
+     event.preventDefault();
+     if(!composing)setFilter(old=>({...old,term:text.normalize('NFC').trim().slice(0,100)}));
+   }}>
+   <input type="search" maxLength={100} value={text}
+     aria-label={searchText.community+' · '+searchText.search}
+     placeholder={ko?'공개 구절판 취향표 검색':searchText.search}
+     onCompositionStart={()=>setFilter(old=>({...old,composing:true}))}
+     onCompositionEnd={event=>{const value=event.currentTarget.value;setFilter(old=>({...old,text:value,composing:false}));}}
+     onChange={event=>{const value=event.currentTarget.value;setFilter(old=>({...old,text:value}));}}/>
+   <button type="submit">{searchText.search}</button>
+ </form>
  {!hideCategoryNav&&<CategoryNav lang={lang} category={category}/>}
  <div className="tn-sort-filters" role="group" aria-label={ko?'정렬':'Sort'}>{[['popular',ko?'인기순':'Popular'],['latest',ko?'최신순':'Latest']].map(([key,label])=><button key={key} type="button" aria-pressed={sort===key} onClick={()=>{if(sort===key)return;setSort(key);setPage(0);setRows([]);}}>{label}</button>)}</div>
  {error?<p role="alert">{ko?'목록을 불러오지 못했어요.':'Unable to load the gallery.'} <button onClick={()=>setRetry(n=>n+1)}>{ko?'다시 시도':'Retry'}</button></p>:!busy&&!rows.length?<p>{keyword?t.empty:ko?'아직 공개된 구절판 취향표가 없어요. 첫 구절판 취향표를 공유해 보세요.':'No public collages yet. Share the first one.'}</p>:null}

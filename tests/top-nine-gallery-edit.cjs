@@ -16,7 +16,7 @@ const Component=load('src/components/topNine/PublicBoards.js',{
 (async()=>{const root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(Component,{lang:'ko'})));
 const edits=[...document.querySelectorAll('.tn-public-edit-link')];assert.equal(edits.length,2);assert(edits.some(link=>link.getAttribute('href')==='/ko/mytop9/own?edit=1'));assert(!edits.some(link=>link.getAttribute('href').includes('/other')));
 const guest=[...document.querySelectorAll('article')].find(article=>article.textContent.includes('Guest'));
-await act(async()=>Simulate.click(guest.querySelector('button')));await act(async()=>Simulate.change(document.querySelector('input[type=password]'),{target:{value:'password123'}}));await act(async()=>Simulate.submit(document.querySelector('form')));
+await act(async()=>Simulate.click(guest.querySelector('button')));await act(async()=>Simulate.change(document.querySelector('input[type=password]'),{target:{value:'password123'}}));await act(async()=>Simulate.submit(document.querySelector('form.tn-publish-dialog')));
 assert.deepEqual(deleteArgs,{p_id:'guest',p_proof:'proof'});assert.equal(document.querySelectorAll('article').length,2);
 await act(async()=>root.unmount());console.log('Gallery: owner/guest edit links, other-author exclusion and guest deletion arguments passed.');
 })().catch(error=>{console.error(error);process.exitCode=1});

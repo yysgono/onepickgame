@@ -938,3 +938,26 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 .top-nine a.tn-more-button { width: fit-content; text-decoration: none; }
 .top-nine a.tn-more-button[aria-disabled="true"] { opacity: .6; cursor: wait; }
 .top-nine .tn-heading > a { display: inline-block; color: #6236ad; font-weight: 700; margin-bottom: 10px; }
+
+.top-nine .tn-gallery {
+  border: 2px solid #ac83e1;
+  border-radius: 16px;
+  padding: 20px clamp(10px, 2vw, 28px) 24px;
+}
+.top-nine .tn-gallery > h2 { margin-top: 0; }
+.top-nine .tn-community-search {
+  display: flex; align-items: stretch; gap: 8px;
+  max-width: 680px; margin: 16px auto 22px;
+}
+.top-nine .tn-gallery .tn-community-search input[type="search"] {
+  min-width: 0; flex: 1; width: 100%; min-height: 46px; padding: 10px 14px;
+  border: 2px solid #9561df; border-radius: 10px; background: #fff;
+  color: #251636; font-size: 16px;
+}
+.top-nine .tn-gallery .tn-community-search button {
+  width: auto; min-height: 46px; max-width: 42%; padding: 8px 16px;
+  border: 1px solid #6531b3; border-radius: 10px; background: #6531b3;
+  color: #fff; font-weight: 700; overflow-wrap: anywhere;
+}
+.top-nine .tn-gallery .tn-community-search button:hover { background: #4b2388; }
+.top-nine .tn-community-search :focus-visible { outline: 3px solid #bfa4ec; outline-offset: 2px; }

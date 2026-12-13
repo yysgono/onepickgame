@@ -48,8 +48,11 @@ export default function TemplateDiscovery({cup,kind,lang}){
   return()=>{alive=false;};
  },[id,category,kind,lang,key]);
  const groups=state.key===key?state.groups:null,c=discovery.COPY[lang]||discovery.COPY.en;if(!groups)return null;
+ const tier=discovery.tierAction?.(groups.source,kind,lang);
  return <section className="template-discovery" aria-label={c.title} dir={lang==='ar'?'rtl':undefined}>
-  {groups.source&&<div className="td-group td-source-group"><h2>{c.source}</h2><Card row={{...groups.source,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/></div>}
+  {groups.source&&<div className="td-group td-source-group"><h2>{c.source}</h2><Card row={{...groups.source,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/>
+   {tier&&<Link className="td-tier-action" to={tier.href}>{tier.label}</Link>}
+  </div>}
   <CardRail title={c[kind+'Works']} rows={groups.works} kind={kind} lang={lang} copy={c}/>
   <CardRail title={c.related} rows={groups.templates} kind={kind} lang={lang} copy={c}/>
  </section>;

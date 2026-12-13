@@ -44,3 +44,13 @@
 .result-source-actions .td-card-media>img,
 .result-source-actions .td-card-media>video{object-fit:contain!important;object-position:center!important}
 @media(max-width:680px){.template-discovery.result-source-actions{grid-template-columns:minmax(0,1fr);max-width:460px;gap:14px}.template-discovery.result-source-actions h2{min-height:0;font-size:21px}}
+
+.template-discovery .td-source-group a.td-tier-action {
+  display: flex; align-items: center; justify-content: center;
+  max-width: 460px; box-sizing: border-box; min-height: 46px;
+  margin: 14px auto 0; padding: 10px 14px; text-align: center;
+  font-size: 16px; font-weight: 750; text-decoration: none;
+  border: 1px solid #8751ce; border-radius: 10px; background: #f4edff; color: #542593;
+}
+.template-discovery .td-source-group a.td-tier-action:hover,
+.template-discovery .td-source-group a.td-tier-action:focus-visible { background: #6031a5; color: #fff; }

@@ -6,6 +6,13 @@ const {loadCatalog, relatedTemplates} = require('../components/topNine/templateC
 const {categoryValues, templateCategory} = require('../components/topNine/categoryGroups.js');
 // Shared public, read-only card metadata for the first HTML and React UI.
 const COPY=require('./templateDiscoveryCopy.json');
+const tierActions=require('../components/templates/sourceTierCopy.json');
+function tierAction(source,kind,lang){
+ if(kind!=='nine'||!source)return null;
+ const id=String(source.href||'').split('/').pop();
+ if(!UUID.test(id)||source.href!=='/'+lang+'/select-round/'+id)return null;
+ return {href:'/'+lang+'/tier-list/create/'+id+'?from=source-candidates',label:tierActions[lang]||tierActions.en};
+}
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const map=v=>{if(typeof v==='string'){try{return JSON.parse(v)||{};}catch{return {};}}return v||{};};
 const media=v=>typeof v==='string'&&/^https?:\/\//i.test(v)?v:'';
@@ -80,6 +87,8 @@ function render(groups,kind,lang,origin=''){
  const img=src=>media(src)?'<img src="'+e(src)+'" alt="" loading="lazy" width="240" height="180">':'';
  const card=(r,source=false)=>'<a class="td-card'+(source?' td-source-card':'')+'" href="'+e(origin+r.href)+'"><div class="td-card-media'+(r.slots?.some(Boolean)?' td-card-media--collage':'')+'">'+(source&&r.images?.length?'<div class="td-source-images">'+r.images.map(img).join('')+'</div>':r.slots?.some(Boolean)?'<div class="td-collage-ssr">'+r.slots.map(s=>'<div>'+img(s?.src)+'</div>').join('')+'</div>':img(r.image)||'<span aria-hidden="true">'+(source?'🏆':kind==='tier'?'📊':'▦')+'</span>')+'</div><div class="td-card-caption"><strong>'+e(r.label)+'</strong>'+'</div></a>';
  const list=(heading,rows)=>rows?.length?'<div class="td-group"><h2>'+e(heading)+'</h2><div class="td-rail-frame"><ul class="td-card-rail">'+rows.slice(0,5).map(r=>'<li>'+card(r)+'</li>').join('')+'</ul></div></div>':'';
- return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+(groups.source?'<div class="td-group td-source-group"><h2>'+e(c.source)+'</h2>'+card(groups.source,true)+'</div>':'')+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
+ const action=tierAction(groups.source,kind,lang);
+ const tierLink=action?'<a class="td-tier-action" href="'+e(origin+action.href)+'">'+e(action.label)+'</a>':'';
+ return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+(groups.source?'<div class="td-group td-source-group"><h2>'+e(c.source)+'</h2>'+card(groups.source,true)+tierLink+'</div>':'')+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
 }
-module.exports={load,render,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};
+module.exports={load,render,tierAction,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};
