@@ -2,9 +2,10 @@ import {getCommunityUi} from './communityUi';
 import { useSitePublisher } from "./SitePublishing";
 import "./communityPublishing.css";
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { supabase } from "../utils/supabaseClient";
 import Seo from "../seo/Seo";
+import blogSeo from "../seo/blogSeo";
 
 const SUPPORTED_LANGS = [
   "ko",
@@ -217,25 +218,25 @@ export default function BlogPage() {
     ? lang
     : "en";
 
-  const text = getBlogText(currentLang);
+  const startPage = blogSeo.pageNumber(new URLSearchParams(useLocation().search).get('page'));
+  return <BlogList key={currentLang + '/' + startPage} currentLang={currentLang} startPage={startPage} />;
+}
+
+function BlogList({ currentLang, startPage }) {
+  const text = { ...getBlogText(currentLang), ...blogSeo.collection(currentLang, startPage) };
   const ui=getCommunityUi(currentLang);
 
   const canPublish = useSitePublisher();
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(startPage);
   const [retry, setRetry] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const moreLock = useRef(false);
-  const previousLanguage = useRef(currentLang);
+
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (previousLanguage.current !== currentLang) {
-      previousLanguage.current = currentLang;
-      setPosts([]);setHasMore(false);setPage(0);
-      if (page !== 0) return;
-    }
     let mounted = true;
 
     async function fetchPosts() {
@@ -251,7 +252,7 @@ export default function BlogPage() {
           .eq("language", currentLang)
           .order("created_at", { ascending: false })
           .order("id", { ascending: false })
-          .range(page * 12, page * 12 + 12);
+          .range((page - 1) * blogSeo.PAGE_SIZE, page * blogSeo.PAGE_SIZE);
 
         if (!mounted) return;
 
@@ -260,14 +261,13 @@ export default function BlogPage() {
           setErrorMessage(error.message || text.error);
         } else {
           const next = Array.isArray(data) ? data : [];
-          setHasMore(next.length > 12);
-          setPosts(previous => page === 0 ? next.slice(0, 12) : [...previous, ...next.slice(0, 12)]);
+          setHasMore(next.length > blogSeo.PAGE_SIZE);
+          setPosts(previous => page === startPage ? next.slice(0, blogSeo.PAGE_SIZE) : [...previous, ...next.slice(0, blogSeo.PAGE_SIZE)]);
         }
       } catch (error) {
         if (!mounted) return;
 
         console.error("Blog posts fetch error:", error);
-        setPosts([]);
         setErrorMessage(error?.message || text.error);
       } finally {
         if (mounted) {
@@ -282,13 +282,17 @@ export default function BlogPage() {
     return () => {
       mounted = false;
     };
-  }, [currentLang, text.error, page, retry]);
+  }, [currentLang, text.error, page, startPage, retry]);
 
   return (
     <>
       <Seo
         lang={currentLang}
-        slug="blog"
+        slug={blogSeo.listSlug(startPage)}
+        hreflangLangs={startPage === 1 ? undefined : []}
+        indexable={startPage === 1 || loading || Boolean(errorMessage) || posts.length > 0}
+        image="/onepick-social.png"
+        structuredData={blogSeo.listData("https://www.onepickgame.com", currentLang, startPage, posts)}
         title={`${text.title} | OnePickGame`}
         description={text.description.replace("\n", " ")}
       />
@@ -378,7 +382,29 @@ export default function BlogPage() {
                 ))}
               </div>
             )}
-          {hasMore && !errorMessage && <div className="blog-load-more-wrap"><button className="blog-load-more" disabled={loading} onClick={()=>{if(loading||moreLock.current)return;moreLock.current=true;setPage(v=>v+1);}}>{loading ? (ui.loading) : (ui.more)}</button></div>}
+          {(startPage > 1 || hasMore) && !errorMessage && (
+            <nav className="blog-load-more-wrap" aria-label={ui.blog}>
+              {startPage > 1 && (
+                <Link className="blog-load-more" to={`/${currentLang}/${blogSeo.listSlug(startPage - 1)}`}>
+                  ← {startPage - 1}
+                </Link>
+              )}{' '}
+              {hasMore && (loading ? (
+                <button className="blog-load-more" disabled>{ui.loading}</button>
+              ) : (
+                <Link className="blog-load-more" to={`/${currentLang}/${blogSeo.listSlug(page + 1)}`}
+                  onClick={event => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (moreLock.current) return;
+                    moreLock.current = true;
+                    setPage(v => v + 1);
+                  }}>
+                  {ui.more}
+                </Link>
+              ))}
+            </nav>
+          )}
         </section>
       </main>
     </>

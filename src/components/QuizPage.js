@@ -813,7 +813,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
     items,
     metric = "date",
   }) => (
-    <aside className="home-activity-panel" data-nosnippet="true"
+    <aside className="home-activity-panel"
       style={{
         "--activity-hover-border": "#E53935",
         "--activity-hover-bg": "#f5f5f5",
@@ -1089,7 +1089,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
       >
         <div className={`home-top-layout${showQuizActivityPanels ? " has-activity-panels" : ""}`}>
           {showQuizActivityPanels && (
-            <div className="home-activity-column">
+            <div className="home-activity-column" data-nosnippet="true">
               {renderQuizActivityPanel({
                 title: quizActivityCopy.recentCreated,
                 items: recentCreatedQuizItems,
@@ -1135,7 +1135,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
             )}
           </div>
           {showQuizActivityPanels && (
-            <div className="home-activity-column">
+            <div className="home-activity-column" data-nosnippet="true">
               {renderQuizActivityPanel({
                 title: quizActivityCopy.recentPlayed,
                 items: recentPlayedQuizItems,

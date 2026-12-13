@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../utils/supabaseClient";
 import Seo from "../seo/Seo";
+import blogSeo from "../seo/blogSeo";
 
 const SUPPORTED_LANGS = [
   "ko",
@@ -291,8 +292,7 @@ export default function BlogPostPage() {
     useState("");
   const [viewCount, setViewCount] =
     useState(0);
-  const [hreflangLangs, setHreflangLangs] =
-    useState([currentLang]);
+  const [paths, setPaths] = useState({});
   const [
     viewCountLoading,
     setViewCountLoading,
@@ -308,53 +308,14 @@ export default function BlogPostPage() {
       setViewCount(0);
 
       try {
-        const [postResult, alternateResult] =
-          await Promise.all([
-            supabase
-              .from("blog_posts")
-              .select(
-                "id, language, slug, title, description, content, created_at"
-              )
-              .eq(
-                "language",
-                currentLang
-              )
-              .eq("slug", slug)
-              .maybeSingle(),
-            supabase
-              .from("blog_posts")
-              .select("language")
-              .eq("slug", slug),
-          ]);
+        const { data, error } = await supabase
+          .from("blog_posts")
+          .select("id, language, slug, title, description, content, created_at")
+          .eq("language", currentLang)
+          .eq("slug", slug)
+          .maybeSingle();
 
-        if (!mounted) {
-          return;
-        }
-
-        const { data, error } = postResult;
-
-        const alternateLanguages = [
-          ...new Set(
-            (alternateResult.data || [])
-              .map((item) => item?.language)
-              .filter((language) =>
-                SUPPORTED_LANGS.includes(language)
-              )
-          ),
-        ];
-
-        setHreflangLangs(
-          alternateLanguages.length > 0
-            ? alternateLanguages
-            : [currentLang]
-        );
-
-        if (alternateResult.error) {
-          console.warn(
-            "Blog hreflang fetch error:",
-            alternateResult.error
-          );
-        }
+        if (!mounted) return;
 
         if (error) {
           console.error(
@@ -366,6 +327,13 @@ export default function BlogPostPage() {
           );
           setPost(null);
         } else {
+          if (data) {
+            // Render the post immediately. Populate translations without blocking the reader.
+            setPaths(blogSeo.postPaths({ [data.language]: data.slug }));
+            blogSeo.translations(supabase, data).then(alternates => {
+              if (mounted) setPaths(blogSeo.postPaths(alternates));
+            });
+          }
           setPost(data || null);
         }
       } catch (error) {
@@ -584,13 +552,13 @@ export default function BlogPostPage() {
     <>
       <Seo
         lang={currentLang}
-        slug={`blog/${post.slug}`}
+        slug={`blog/${encodeURIComponent(post.slug)}`}
         title={`${post.title} | ${brandName}`}
-        description={
-          post.description ||
-          `${post.title} - ${brandName}`
-        }
-        hreflangLangs={hreflangLangs}
+        description={blogSeo.descriptionFor(post)}
+        image="/onepick-social.png"
+        hreflangLangs={Object.keys(paths)}
+        hreflangSlugs={paths}
+        structuredData={blogSeo.postData("https://www.onepickgame.com", post)}
         type="article"
       />
 
@@ -618,9 +586,9 @@ export default function BlogPostPage() {
             </h1>
 
             {post.description && (
-              <p className="blog-post-description">
+              <p className="blog-post-description"><span data-nosnippet={blogSeo.descriptionFor(post) !== post.description.trim() ? "true" : undefined}>
                 {post.description}
-              </p>
+              </span></p>
             )}
 
             <div className="blog-post-meta">

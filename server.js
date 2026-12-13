@@ -162,19 +162,6 @@ function safeJson(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-function stripHtml(value = "") {
-  return String(value)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#039;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 /*
  * =====================================================
  * 기본 상태 확인
@@ -194,140 +181,9 @@ app.get("/api/health", (req, res) => {
  * =====================================================
  */
 
-const BLOG_TEXT = {
-  ko: {
-    title: "블로그",
-    description:
-      "이상형 월드컵, 랭킹 게임, 애니메이션, 스포츠, 음악 등 다양한 주제의 콘텐츠를 확인하세요. 크리에이터를 위한 음악, 저작권 및 Epidemic Sound 관련 정보도 확인하세요.",
-    brand: "원픽게임",
-    latest: "최신 글",
-  },
-
-  en: {
-    title: "Blog",
-    description:
-      "Explore content about tournament games, ranking games, anime, sports, music, and more. Discover music, copyright, and Epidemic Sound resources for creators.",
-    brand: "OnePickGame",
-    latest: "Latest articles",
-  },
-
-  ja: {
-    title: "ブログ",
-    description:
-      "理想のタイプトーナメント、ランキングゲーム、アニメ、スポーツ、音楽など、さまざまなコンテンツをご覧ください。クリエイター向けの音楽、著作権、Epidemic Soundに関する情報も紹介しています。",
-    brand: "OnePickGame",
-    latest: "最新記事",
-  },
-
-  zh: {
-    title: "博客",
-    description:
-      "浏览理想型淘汰赛、排名游戏、动漫、体育、音乐等多种主题内容。同时查看面向创作者的音乐、版权和 Epidemic Sound 相关信息。",
-    brand: "OnePickGame",
-    latest: "最新文章",
-  },
-
-  ru: {
-    title: "Блог",
-    description:
-      "Читайте материалы о турнирах предпочтений, рейтинговых играх, аниме, спорте, музыке и других темах. Здесь также представлена информация о музыке, авторских правах и Epidemic Sound для создателей контента.",
-    brand: "OnePickGame",
-    latest: "Последние статьи",
-  },
-
-  pt: {
-    title: "Blog",
-    description:
-      "Explore conteúdos sobre torneios de preferências, jogos de classificação, anime, esportes, música e muito mais. Confira também informações sobre música, direitos autorais e Epidemic Sound para criadores.",
-    brand: "OnePickGame",
-    latest: "Artigos recentes",
-  },
-
-  es: {
-    title: "Blog",
-    description:
-      "Descubre contenido sobre torneos de preferencias, juegos de clasificación, anime, deportes, música y mucho más. Consulta también información sobre música, derechos de autor y Epidemic Sound para creadores.",
-    brand: "OnePickGame",
-    latest: "Últimos artículos",
-  },
-
-  fr: {
-    title: "Blog",
-    description:
-      "Découvrez des contenus sur les tournois de préférences, les jeux de classement, les anime, le sport, la musique et bien plus encore. Retrouvez également des informations sur la musique, les droits d’auteur et Epidemic Sound pour les créateurs.",
-    brand: "OnePickGame",
-    latest: "Derniers articles",
-  },
-
-  id: {
-    title: "Blog",
-    description:
-      "Jelajahi konten tentang turnamen pilihan, permainan peringkat, anime, olahraga, musik, dan berbagai topik lainnya. Temukan juga informasi tentang musik, hak cipta, dan Epidemic Sound untuk kreator.",
-    brand: "OnePickGame",
-    latest: "Artikel terbaru",
-  },
-
-  hi: {
-    title: "ब्लॉग",
-    description:
-      "पसंदीदा विकल्प टूर्नामेंट, रैंकिंग गेम, एनीमे, खेल, संगीत और कई अन्य विषयों से जुड़ी सामग्री देखें। क्रिएटर्स के लिए संगीत, कॉपीराइट और Epidemic Sound से संबंधित जानकारी भी प्राप्त करें।",
-    brand: "OnePickGame",
-    latest: "नवीनतम लेख",
-  },
-
-  de: {
-    title: "Blog",
-    description:
-      "Entdecke Inhalte zu Auswahlturnieren, Ranking-Spielen, Anime, Sport, Musik und vielen weiteren Themen. Hier findest du außerdem Informationen zu Musik, Urheberrecht und Epidemic Sound für Kreative.",
-    brand: "OnePickGame",
-    latest: "Neueste Artikel",
-  },
-
-  vi: {
-    title: "Blog",
-    description:
-      "Khám phá nội dung về các giải đấu lựa chọn, trò chơi xếp hạng, anime, thể thao, âm nhạc và nhiều chủ đề khác. Xem thêm thông tin về âm nhạc, bản quyền và Epidemic Sound dành cho nhà sáng tạo.",
-    brand: "OnePickGame",
-    latest: "Bài viết mới nhất",
-  },
-
-  ar: {
-    title: "المدونة",
-    description:
-      "استكشف محتوى عن بطولات الاختيار وألعاب التصنيف والأنمي والرياضة والموسيقى والعديد من الموضوعات الأخرى. واطّلع أيضًا على معلومات حول الموسيقى وحقوق النشر وEpidemic Sound لصنّاع المحتوى.",
-    brand: "OnePickGame",
-    latest: "أحدث المقالات",
-  },
-
-  bn: {
-    title: "ব্লগ",
-    description:
-      "পছন্দের টুর্নামেন্ট, র‍্যাঙ্কিং গেম, অ্যানিমে, খেলাধুলা, সঙ্গীত এবং আরও নানা বিষয়ের কনটেন্ট দেখুন। কনটেন্ট নির্মাতাদের জন্য সঙ্গীত, কপিরাইট এবং Epidemic Sound সম্পর্কিত তথ্যও জানুন।",
-    brand: "OnePickGame",
-    latest: "সর্বশেষ নিবন্ধ",
-  },
-
-  th: {
-    title: "บล็อก",
-    description:
-      "พบกับเนื้อหาเกี่ยวกับทัวร์นาเมนต์ตัวเลือก เกมจัดอันดับ อนิเมะ กีฬา ดนตรี และหัวข้ออื่น ๆ อีกมากมาย พร้อมข้อมูลเกี่ยวกับดนตรี ลิขสิทธิ์ และ Epidemic Sound สำหรับครีเอเตอร์",
-    brand: "OnePickGame",
-    latest: "บทความล่าสุด",
-  },
-
-  tr: {
-    title: "Blog",
-    description:
-      "Tercih turnuvaları, sıralama oyunları, anime, spor, müzik ve daha birçok konu hakkında içerikleri keşfedin. İçerik üreticileri için müzik, telif hakkı ve Epidemic Sound hakkında bilgilere de ulaşın.",
-    brand: "OnePickGame",
-    latest: "Son yazılar",
-  },
-
-"it":{"title":"Blog","description":"Esplora i contenuti sui giochi di tornei, i giochi di classifica, anime, sport, musica e altro ancora. Scopri musica, copyright e risorse audio epidemiche per i creatori.","brand":"OnePickGame","latest":"Ultimi articoli"},
-"pl":{"title":"Blog","description":"Poznaj treści o grach turniejowych, grach rankingowych, anime, sporcie, muzyce i innych. Odkryj muzykę, prawa autorskie i epidemiczne zasoby dźwiękowe dla twórców.","brand":"OnePickGame","latest":"Najnowsze artykuły"},
-"nl":{"title":"Blog","description":"Ontdek de inhoud van toernooigames, ranking games, anime, sport, muziek, en nog veel meer. Ontdek muziek, copyright en Epidemic Sound bronnen voor makers.","brand":"OnePickGame","latest":"Laatste artikelen"},
-"cs":{"title":"Blog","description":"Prozkoumejte obsah turnajových her, žebříčku her, anime, sport, hudbu a další. Objevte hudbu, copyright a Epidemic Sound zdroje pro tvůrce.","brand":"OnePickGame","latest":"Nejnovější články"}
-};
+const blogSeo = require("./src/seo/blogSeo");
+const blogUi = require("./src/components/communityUiCopy.json");
+const cleanBlogHtml = require("./rich-text-server.cjs");
 
 app.use(async (req, res, next) => {
   const seoType = String(req.query?.seo || "");
@@ -357,9 +213,12 @@ app.use(async (req, res, next) => {
       .send("Blog slug required");
   }
 
-  const text = BLOG_TEXT[lang] || BLOG_TEXT.en;
+  const page = blogSeo.pageNumber(req.query?.page);
+  const text = { ...blogSeo.collection(lang, page), brand: siteBrand.brandName(lang) };
+  const ui = blogUi[lang] || blogUi.en;
 
   try {
+    if (!homePublicClient) throw new Error("Public blog client unavailable");
     let html = await loadSeoTemplate(SITE_URL);
 
     /*
@@ -440,10 +299,10 @@ app.use(async (req, res, next) => {
         ""
       );
 
-    html = html.replace(
-      /<html([^>]*)lang=["'][^"']*["']([^>]*)>/i,
-      `<html$1lang="${lang}"$2>`
-    );
+    html = html.replace(/<html\b[^>]*>/i, (tag) =>
+      tag.replace(/\s(?:lang|dir)=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/>$/, ` lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">`));
+    res.setHeader("Content-Language", lang);
 
     /*
      * =================================================
@@ -452,7 +311,8 @@ app.use(async (req, res, next) => {
      */
 
     if (seoType === "blog-list") {
-      const { data: posts, error } = await supabase
+      const start = (page - 1) * blogSeo.PAGE_SIZE;
+      const { data: rows, error } = await homePublicClient
         .from("blog_posts")
         .select(
           "id, language, slug, title, description, created_at"
@@ -460,19 +320,23 @@ app.use(async (req, res, next) => {
         .eq("language", lang)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
-        .limit(12);
+        .range(start, start + blogSeo.PAGE_SIZE);
 
       if (error) {
         throw error;
       }
 
-      const canonical = `${SITE_URL}/${lang}/blog`;
+      const posts = (rows || []).slice(0, blogSeo.PAGE_SIZE);
+      const more = (rows || []).length > blogSeo.PAGE_SIZE;
+      if (page > 1 && !posts.length) return res.status(404).send("Blog page not found");
+      const listUrl = n => `${SITE_URL}/${lang}/${blogSeo.listSlug(n)}`;
+      const canonical = listUrl(page);
 
-      const seoTitle = `${text.title} | OnePickGame`;
+      const seoTitle = `${text.title} | ${text.brand}`;
 
       const image = `${SITE_URL}/onepick-social.png`;
 
-      const hreflangTags = SUPPORTED_LANGS.map(
+      const hreflangTags = (page === 1 ? SUPPORTED_LANGS : []).map(
         (language) => `
 <link data-rh="true"
   rel="alternate"
@@ -481,29 +345,17 @@ app.use(async (req, res, next) => {
 />`
       ).join("");
 
-      const xDefaultTag = `
+      const xDefaultTag = page > 1 ? "" : `
 <link data-rh="true"
   rel="alternate"
   hreflang="x-default"
   href="${SITE_URL}/${DEFAULT_LANGUAGE}/blog"
 />`;
 
-      const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        name: seoTitle,
-        description: text.description,
-        url: canonical,
-        inLanguage: lang,
-        isPartOf: {
-          "@type": "WebSite",
-          name: "OnePickGame",
-          url: SITE_URL,
-        },
-      };
+      const jsonLd = blogSeo.listData(SITE_URL, lang, page, posts);
 
       const seoHead = `
-<title>${escapeHtml(seoTitle)}</title>
+<title data-rh="true">${escapeHtml(seoTitle)}</title>
 
 <meta data-rh="true"
   name="description"
@@ -581,7 +433,7 @@ ${xDefaultTag}
   content="${image}"
 />
 
-<script type="application/ld+json">
+<script data-rh="true" type="application/ld+json">
 ${safeJson(jsonLd)}
 </script>
 `;
@@ -611,7 +463,7 @@ ${safeJson(jsonLd)}
     max-width:900px;
     margin:40px auto;
     padding:24px;
-    color:#ffffff;
+    color:#202434;background:#ffffff;
     font-family:Arial,sans-serif;
   "
 >
@@ -623,24 +475,28 @@ ${safeJson(jsonLd)}
     postItems
       ? `
   <section>
-    <h2>${escapeHtml(text.latest)}</h2>
+    <h2>${escapeHtml(ui.blog)}</h2>
     <ul>
       ${postItems}
     </ul>
   </section>`
       : ""
   }
+  <nav>
+    ${page > 1 ? `<a href="${listUrl(page - 1)}">← ${page - 1}</a>` : ""}
+    ${more ? `<a href="${listUrl(page + 1)}">${escapeHtml(ui.more)} →</a>` : ""}
+  </nav>
 </main>
 `;
 
       html = html.replace(
         /<div\s+id=["']root["']>\s*<div\s+class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>\s*<\/div>/i,
-        `<div id="root">${seoBody}</div>`
+        () => `<div id="root">${seoBody}</div>`
       );
 
       html = html.replace(
         "</head>",
-        `${seoHead}\n</head>`
+        () => `${seoHead}\n</head>`
       );
 
       res.setHeader(
@@ -661,7 +517,7 @@ ${safeJson(jsonLd)}
      * =================================================
      */
 
-    const { data: post, error } = await supabase
+    const { data: post, error } = await homePublicClient
       .from("blog_posts")
       .select(
         "id, language, slug, title, description, content, created_at"
@@ -688,113 +544,21 @@ ${safeJson(jsonLd)}
     const seoTitle =
       `${post.title} | ${text.brand}`;
 
-    const description = String(
-      post.description ||
-        stripHtml(post.content || "").slice(0, 155) ||
-        `${post.title} - ${text.brand}`
-    )
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 160);
+    const description = blogSeo.descriptionFor(post);
+    const image = `${SITE_URL}/onepick-social.png`;
+    const translations = await blogSeo.translations(homePublicClient, post);
+    const paths = blogSeo.postPaths(translations);
+    const languages = Object.keys(paths);
+    const alt = (code, language) =>
+      `<link data-rh="true" rel="alternate" hreflang="${code}" href="${escapeHtml(SITE_URL + '/' + language + '/' + paths[language])}"/>`;
+    const hreflangTags = languages.map(code => alt(code, code)).join("\n");
+    const defaultLanguage = sitePaths.defaultAlternateLanguage(languages);
+    const xDefaultTag = defaultLanguage ? alt("x-default", defaultLanguage) : "";
 
-    const image =
-      `${SITE_URL}/onepick-social.png`;
-
-    /*
-     * 같은 slug가 실제 존재하는 언어만
-     * hreflang으로 연결
-     */
-    const {
-      data: alternatePosts,
-      error: alternateError,
-    } = await supabase
-      .from("blog_posts")
-      .select("language, slug")
-      .eq("slug", post.slug);
-
-    if (alternateError) {
-      console.warn(
-        "Blog hreflang lookup failed:",
-        alternateError
-      );
-    }
-
-    const validAlternates = Array.from(
-      new Map(
-        (alternatePosts || [])
-          .filter((item) =>
-            SUPPORTED_LANGS.includes(item.language)
-          )
-          .map((item) => [item.language, item])
-      ).values()
-    );
-
-    if (!validAlternates.some((item) => item.language === lang)) {
-      validAlternates.push({
-        language: lang,
-        slug: post.slug,
-      });
-    }
-
-    const hreflangTags = validAlternates
-      .map(
-        (item) => `
-<link data-rh="true"
-  rel="alternate"
-  hreflang="${item.language}"
-  href="${SITE_URL}/${item.language}/blog/${encodeURIComponent(
-          item.slug
-        )}"
-/>`
-      )
-      .join("");
-
-    const defaultLanguage = sitePaths.defaultAlternateLanguage(validAlternates.map(item => item.language));
-    const defaultAlternate = validAlternates.find(item => item.language === defaultLanguage);
-
-    const xDefaultTag = defaultAlternate
-      ? `
-<link data-rh="true"
-  rel="alternate"
-  hreflang="x-default"
-  href="${SITE_URL}/${defaultAlternate.language}/blog/${encodeURIComponent(
-          defaultAlternate.slug
-        )}"
-/>`
-      : "";
-
-    const jsonLd = {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-
-      headline: post.title,
-
-      description,
-
-      url: canonical,
-
-      inLanguage: lang,
-
-      datePublished:
-        post.created_at || undefined,
-
-      dateModified:
-        post.created_at || undefined,
-
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": canonical,
-      },
-
-      publisher: {
-        "@type": "Organization",
-        name: "OnePickGame",
-        url: SITE_URL,
-      },
-    };
+    const jsonLd = blogSeo.postData(SITE_URL, post);
 
     const seoHead = `
-<title>${escapeHtml(seoTitle)}</title>
+<title data-rh="true">${escapeHtml(seoTitle)}</title>
 
 <meta data-rh="true"
   name="description"
@@ -875,14 +639,13 @@ ${xDefaultTag}
   content="${image}"
 />
 
-<script type="application/ld+json">
+<script data-rh="true" type="application/ld+json">
 ${safeJson(jsonLd)}
 </script>
 `;
 
-    const bodyPreview = stripHtml(
-      post.content || ""
-    ).slice(0, 1200);
+    // Serve the same public article and working links before React loads.
+    const articleHtml = cleanBlogHtml(post.content || "");
 
     const seoBody = `
 <main
@@ -891,24 +654,18 @@ ${safeJson(jsonLd)}
     max-width:900px;
     margin:40px auto;
     padding:24px;
-    color:#ffffff;
+    color:#202434;background:#ffffff;
     font-family:Arial,sans-serif;
   "
 >
+  <a href="${SITE_URL}/${lang}/blog">← ${escapeHtml(ui.blog)}</a>
   <article>
 
     <h1>
       ${escapeHtml(post.title)}
     </h1>
 
-    ${
-      post.description
-        ? `
-    <p>
-      ${escapeHtml(post.description)}
-    </p>`
-        : ""
-    }
+    ${post.description && description === post.description.trim() ? `<p>${escapeHtml(description)}</p>` : ""}
 
     ${
       post.created_at
@@ -923,29 +680,19 @@ ${safeJson(jsonLd)}
         : ""
     }
 
-    ${
-      bodyPreview
-        ? `
-    <section>
-      <p>
-        ${escapeHtml(bodyPreview)}
-      </p>
-    </section>`
-        : ""
-    }
-
+    <div class="blog-post-content">${articleHtml}</div>
   </article>
 </main>
 `;
 
     html = html.replace(
       /<div\s+id=["']root["']>\s*<div\s+class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>\s*<\/div>/i,
-      `<div id="root">${seoBody}</div>`
+      () => `<div id="root">${seoBody}</div>`
     );
 
     html = html.replace(
       "</head>",
-      `${seoHead}\n</head>`
+      () => `${seoHead}\n</head>`
     );
 
     res.setHeader(
@@ -955,7 +702,6 @@ ${safeJson(jsonLd)}
 
     // Search engines should receive the same representative-URL signals
     // in both the HTML head and the HTTP response.
-    res.setHeader("Content-Language", lang);
     res.setHeader("X-Robots-Tag", "index, follow");
     res.setHeader("Link", `<${canonical}>; rel="canonical"`);
 

@@ -313,7 +313,21 @@ export default function Header({
   ) {
     rememberHeaderLanguage(lng);
     const { pathname, search, hash } = location;
-    const newPath = sitePaths.localizedPath(pathname, lng);
+    let newPath = sitePaths.localizedPath(pathname, lng);
+    // Blog translations can use different slugs. Only follow a published
+    // alternate for the current article; otherwise open the local archive.
+    if (/^\/[a-z]{2}\/blog\/(?!write\/?$)[^/]+\/?$/.test(pathname)) {
+      newPath = `/${lng}/blog`;
+      const canonical = document.head.querySelector('link[rel="canonical"]');
+      const alternate = Array.from(document.head.querySelectorAll('link[rel="alternate"][hreflang]'))
+        .find(node => node.hreflang === lng);
+      if (canonical && alternate) {
+        const here = new URL(canonical.href);
+        const target = new URL(alternate.href);
+        if (here.pathname === pathname.replace(/\/$/, "") && target.origin === here.origin &&
+            target.pathname.startsWith(`/${lng}/blog/`)) newPath = target.pathname;
+      }
+    }
 
     try {
       const quizPathMatch = pathname.match(/^\/[a-z]{2}\/quiz\/([^/?#]+)\/?$/i);

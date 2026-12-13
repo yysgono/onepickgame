@@ -88,6 +88,8 @@ export default function Seo({
   indexable = true,
   langPrefix = true,
   hreflangLangs,
+  hreflangSlugs,
+  structuredData,
   type = "website",
 }) {
   const normalizedLang = sitePaths.language(lang);
@@ -128,7 +130,7 @@ export default function Seo({
         href: normalizeCanonical(
           origin,
           language,
-          slug,
+          hreflangSlugs?.[language] || slug,
           {
             langPrefix,
           }
@@ -210,7 +212,7 @@ export default function Seo({
           href={normalizeCanonical(
             origin,
             defaultLanguage,
-            slug,
+            hreflangSlugs?.[defaultLanguage] || slug,
             {
               langPrefix,
             }
@@ -301,7 +303,7 @@ export default function Seo({
 
       {/* JSON-LD */}
       <script type="application/ld+json">
-        {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+        {JSON.stringify(structuredData || jsonLd).replace(/</g, "\\u003c")}
       </script>
     </Helmet>
   );
