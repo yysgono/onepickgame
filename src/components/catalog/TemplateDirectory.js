@@ -3,7 +3,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import MediaRenderer from '../MediaRenderer';
 import copy from '../topNine/copy.json';
 import labels from './labels.json';
-import {slug,sorts} from './order';
+import {slug,sorts,SIZE} from './order';
 import './TemplateDirectory.css';
 
 const cache=new Map();
@@ -13,7 +13,8 @@ function initial(key){
  if(stored)return stored.expires>Date.now()?stored.data:null;
  try{
   const data=JSON.parse(document.getElementById('opg-template-data')?.textContent||'null');
-  if(data&&keyFor(data)===key&&Array.isArray(data.templates)){
+  // A cached v3 shell may still contain two disjoint lists. Refresh it once.
+  if(data&&keyFor(data)===key&&Array.isArray(data.templates)&&!data.highlights?.length){
    cache.set(key,{data,expires:Date.now()+60000});return data;
   }
  }catch{}
@@ -23,7 +24,7 @@ async function read(params,signal){
  const key=keyFor(params);
  const prior=cache.get(key);
  if(prior?.expires>Date.now())return prior.data;
- const res=await fetch('/api/template-directory?'+new URLSearchParams(params),{signal});
+ const res=await fetch('/api/template-directory?'+new URLSearchParams({...params,v:'4'}),{signal});
  if(!res.ok)throw Error('Template request failed');
  const data=await res.json();
  if(keyFor(data)!==key||!Array.isArray(data.templates))throw Error('Invalid template response');
@@ -39,24 +40,26 @@ export function useDirectory(kind,lang,category,page,enabled){
  const [data,setData]=useState(()=>enabled?initial(key):null);
  const [attempt,retry]=useState(0);
  const [small,setSmall]=useState(()=>window.matchMedia?.('(max-width:700px)').matches||false);
- const [visible,setVisible]=useState(6);
+ const batch=small?SIZE/2:SIZE;
+ const [visible,setVisible]=useState(0);
  const pending=useRef();
  const current=data&&keyFor(data)===key?data:null;
+ const featured=React.useMemo(()=>current?.templates.filter(row=>row.featured)||[],[current?.templates]);
  const preloaded=useRef(current);
  // Sorting the lower directory should not move the editor or the scroll position.
  const rail=useRef(null);
  useEffect(()=>{
   if(current?.sort==='popular'&&current?.category==='all'&&current?.page===1&&!current.error){
-   rail.current={lang,items:current.highlights};
+   rail.current={lang,items:featured};
   }
- },[current,lang]);
+ },[current,lang,featured]);
  const highlights=category==='all'&&page===1
-  ? (current?.highlights?.length ? current.highlights : (rail.current?.lang===lang?rail.current.items:[]))
+  ? (current?.sort==='popular'&&!current.error ? featured : (rail.current?.lang===lang?rail.current.items:[]))
   : [];
  useEffect(()=>{
   const mq=window.matchMedia?.('(max-width:700px)');
   if(!mq)return;
-  const change=()=>{setSmall(mq.matches);if(mq.matches)setVisible(v=>Math.max(6,v));};
+  const change=()=>setSmall(mq.matches);
   mq.addEventListener?.('change',change);
   return ()=>mq.removeEventListener?.('change',change);
  },[]);
@@ -65,7 +68,7 @@ export function useDirectory(kind,lang,category,page,enabled){
   pending.current=request;
   const stop=()=>request.abort();
   if(!enabled){preloaded.current=null;return stop;}
-  setVisible(6);
+  setVisible(0);
   const params={kind,lang,category,page,sort};
   if(preloaded.current&&keyFor(preloaded.current)===key&&!attempt){
    preloaded.current=null;return stop;
@@ -82,7 +85,9 @@ export function useDirectory(kind,lang,category,page,enabled){
 
  const list=current?.templates||[];
  const nextPage=(current?.lastPage||page)+1;
- const reveal=small&&list.length>visible;
+ // Show the next batch from the initial HTML before requesting another page.
+ const shown=Math.max(batch,visible);
+ const reveal=list.length>shown;
  function choose(next){
   if(next===sort)return;
   if(page>1)navigate('/'+lang+'/'+slug(kind,category),{state:{preserveScroll:true}});
@@ -92,7 +97,7 @@ export function useDirectory(kind,lang,category,page,enabled){
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   if(!current||current.loading)return;
-  if(reveal){setVisible(v=>v+6);return;}
+  if(reveal){setVisible(Math.min(list.length,shown+batch));return;}
   if(!current.hasNext)return;
   const request=pending.current;
   if(!request||request.signal.aborted||request.busy)return;
@@ -104,24 +109,24 @@ export function useDirectory(kind,lang,category,page,enabled){
    const unique=new Map(list.map(r=>[r.id,r]));
    next.templates.forEach(r=>unique.set(r.id,r));
    setData({...current,templates:[...unique.values()],lastPage:nextPage,hasNext:next.hasNext,error:false,loading:false});
-   setVisible(v=>small?v+6:unique.size);
+   setVisible(Math.min(unique.size,shown+batch));
   }catch{if(!request.signal.aborted)setData({...current,error:true,loading:false});}
   finally{request.busy=false;}
  }
  return {kind,lang,category,page,sort,choose,loading:!current||current.loading,error:current?.error,
-  templates:small?list.slice(0,visible):list,highlights,hasNext:current?.hasNext,
+  templates:list.slice(0,shown),loaded:list,highlights,hasNext:current?.hasNext,
   more,reveal,nextPage,retry:()=>retry(x=>x+1)};
 }
 
-function Card({row,d,rank}){
+function Card({row,d,rank,folded=false}){
  const {lang,kind}=d;
  const path=kind==='tier'?'/tier-list/create/':'/mytop9/templates/';
- return <Link to={'/'+lang+path+row.id} className="opg-card" title={row.title}>
-  <div className="opg-art">
+ return <Link to={'/'+lang+path+row.id} hidden={folded} className={folded?undefined:"opg-card"} title={row.title}>
+  {!folded&&<div className="opg-art">
    {row.thumbnail?<MediaRenderer url={row.thumbnail} alt="" playable={false} loading="lazy"
     deferUntilVisible viewportMargin="0px" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center 30%'}}/>:<span aria-hidden="true">▦</span>}
    {rank&&<b className="opg-rank">{rank}</b>}
-  </div>
+  </div>}
   <strong><span>{row.title}</span></strong>
  </Link>;
 }
@@ -146,7 +151,7 @@ export function Highlights({d}){
  </section>;
 }
 export function TemplateDirectory({d}){
- const {kind,lang,category,page,templates,sort,hasNext,reveal,error,loading}=d;
+ const {kind,lang,category,page,templates,loaded,sort,hasNext,reveal,error,loading}=d;
  const ui=copy[lang]||copy.en,words=labels[lang]||labels.en;
  const link=n=>'/'+lang+'/'+slug(kind,category,n);
  const moreText=loading?ui.loading:error?ui.retry:ui.more;
@@ -155,7 +160,10 @@ export function TemplateDirectory({d}){
    {sorts.map(value=><button type="button" key={value} aria-pressed={sort===value} onClick={()=>d.choose(value)}>{words[value]}</button>)}
   </div>
   {page>1&&<Link rel="prev" to={link(page-1)}>{ui.back} · {page-1}</Link>}
-  <div className="opg-grid" aria-busy={!!loading}>{templates.map(row=><Card d={d} key={row.id} row={row}/>)}</div>
+  <div className="opg-grid" aria-busy={!!loading}>
+   {/* Keep the loaded links in order. More reveals them without mounting media early. */}
+   {loaded.map((row,i)=><Card d={d} key={row.id} row={row} folded={i>=templates.length}/>)}
+  </div>
   <div className="opg-controls">
    {!templates.length&&(loading?<span role="status">{ui.loading}</span>:error?<button type="button" onClick={d.retry}>{ui.retry}</button>:<span>{ui.empty}</span>)}
    {(reveal&&!hasNext)||sort!=='popular'?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:

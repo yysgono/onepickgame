@@ -1,4 +1,4 @@
-// Covers tier templates and My Top 9. These now share 12-card canonical pages.
+// Covers tier templates and My Top 9. The first 24 ranked links include the rail, never skip it.
 const assert=require('node:assert/strict'),fs=require('node:fs'),babel=require('@babel/core');
 const {JSDOM}=require('jsdom');
 const {windowFor,sorts,slug}=require('../src/components/catalog/order');
@@ -38,19 +38,29 @@ for(const sorted of sorts)for(const count of [0,1,6,11,12,13,24,25,58,100]){
   if(page===1){
    pinned.push(...r.highlights);
    assert(!r.highlights.some(t=>t.mature));
-   assert(!r.highlights.some(t=>r.templates.includes(t)));
+   assert(r.highlights.every(t=>r.templates.includes(t)));
    // The highest totals win even when all twelve come from one category.
    if(sorted==='popular')assert.deepEqual(r.highlights,s.filter(t=>!t.mature).slice(0,Math.max(0,Math.min(12,count-12))));
   }
   if(page>1)assert.equal(r.highlights.length,0);
-  assert(r.templates.length<=12);links.push(...r.templates);
+  assert(r.templates.length<=12+r.highlights.length);links.push(...r.templates);
   if(!r.hasNext)break;
   assert(page<12);
  }
  assert.equal(new Set([...pinned,...links]).size,count);
- assert.equal(pinned.length+links.length,count);
+ assert.equal(links.length,count);
  if(sorted==='latest'&&count)assert.equal(links[0],s.at(-1));
- if(sorted==='popular')assert.deepEqual(links,s.filter(x=>!pinned.includes(x)));
+ if(sorted==='popular')assert.deepEqual(links,s);
+}
+// Simulate the two reported grids: one card excluded from the rail but not the list.
+for(const position of [5,11]){
+ const rows=input.map((x,i)=>({...x,mature:i===position}));
+ const first=windowFor(rows,'all',1);
+ assert.deepEqual(first.templates,rows.slice(0,24));
+ assert.equal(first.templates[position],rows[position]);
+ assert(!first.highlights.includes(rows[position]));
+ assert.equal(first.highlights[0],rows[0]);
+ assert.deepEqual(windowFor(rows,'all',2).templates,rows.slice(24,36));
 }
 assert.equal(slug('tier','animation',2),'tier-list?category=animation&page=2');
 assert.equal(slug('nine','all',1),'mytop9');
@@ -88,14 +98,17 @@ async function scenario(kind,lang,mobile){
  assert.equal(grid().length,size);
  assert.equal(all('.opg-hot .opg-card').length,12);
  const titles=()=>grid().map(a=>a.title);
- assert(!all('.opg-hot a').some(a=>titles().includes(a.title)));
+ assert.equal(grid()[0].href,get('.opg-hot a').href);
+ assert.equal(all('.opg-grid a').length,24);
+ assert.equal(all('.opg-grid a[hidden]').length,24-size);
+ assert(!get('.opg-grid a[hidden] .opg-art'));
  assert.equal(get('a[rel=next]').getAttribute('href'),'/'+lang+'/'+slug(kind,'all',2));
  const tabs=all('.opg-tabs button');
  assert.equal(tabs.length,2);
  if(lang==='ko')assert.deepEqual(tabs.map(el=>el.textContent),['인기순','최신순']);
  assert.equal(tabs[0].getAttribute('aria-pressed'),'true');
  const pinned=all('.opg-hot a').map(a=>a.title);
- const remaining=Array.from({length:total},(_,i)=>'Test '+i).filter(name=>!pinned.includes(name));
+ const remaining=Array.from({length:total},(_,i)=>'Test '+i);
  assert.deepEqual(titles(),remaining.slice(0,size));
  await press(tabs[1]);
  assert.equal(tabs[1].getAttribute('aria-pressed'),'true');
@@ -105,17 +118,22 @@ async function scenario(kind,lang,mobile){
  await press(tabs[0]);
  assert.deepEqual(titles(),remaining.slice(0,size));
  assert.equal(requests,before);
- if(mobile){await press(get('.opg-controls a'));assert.equal(requests,before);}
- assert.equal(grid().length,12);
+ for(let old=size;old<24;old+=size){
+  await press(get('.opg-controls a'));
+  assert.equal(requests,before);
+  assert.deepEqual(titles(),remaining.slice(0,old+size));
+ }
+ assert.equal(all('.opg-grid a[hidden]').length,0);
  fail=true;await press(get('.opg-controls a'));fail=false;
- assert.equal(grid().length,12);
+ assert.equal(grid().length,24);
  assert(get('.opg-controls a'));
- for(let old=12;old<remaining.length;old+=size){
+ for(let old=24;old<remaining.length;old+=size){
   await press(get('.opg-controls :is(button,a)'));
   assert.equal(grid().length,Math.min(old+size,remaining.length));
  }
  assert.deepEqual(titles(),remaining);
- assert.equal(new Set([...pinned,...titles()]).size,total);
+ assert.equal(new Set(titles()).size,total);
+ assert.deepEqual(all('.opg-hot a').map(a=>a.title),pinned);
  await press(tabs[1]);
  for(let old=size;old<total;old+=size)await press(get('.opg-controls button'));
  assert.deepEqual(titles(),Array.from({length:total},(_,i)=>'Test '+(total-1-i)));

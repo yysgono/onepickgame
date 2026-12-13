@@ -53,7 +53,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '<a href="' + escape(base + listSlug(key, 1)) + '">' + escape(label) + '</a>').join(' ');
   const list = presets.map(row => '<li><a href="' + escape(base + 'mytop9/templates/' + row.id) +
     '">' + escape(templatePageTitle(row, lang)) + '</a></li>').join('');
-  const hot=(links.highlights||[]).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
+  const hot=presets.filter(row=>row.featured).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
   const previous = page > 1 ? '<a rel="prev" href="' + path(lang, page - 1) + '">' + escape(copy.back) + '</a>' : '';
   const next = hasNext ? '<a rel="next" href="' + path(lang, page + 1) + '">' + escape(copy.more) + '</a>' : '';
   const works = publicBoards.map(row => '<li><a href="' + escape(base + 'mytop9/' + row.id) +

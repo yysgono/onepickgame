@@ -85,14 +85,16 @@ function createDirectory(client,admin) {
   // If the daily ranking is temporarily unavailable, preserve distinct curated
   // positions for the directory; never label manual order as live popularity.
   const result=windowFor(indexed,category,page,sort);
+  // Send each title and thumbnail once. The rail reuses rows from the ranked list.
+  const featured=new Set(result.highlights.map(row=>row.id));
   const localize=({raw:r,id})=>{
    const title=templateTitle(r,kind,lang);
    const thumbnail=originalStorageImageUrl(photos?.get(id)||r.tier_preset_thumbnail_url||r.thumbnail||'');
-   return {id,title,thumbnail,localizedFor:lang};
+   return {id,title,thumbnail,localizedFor:lang,featured:featured.has(id)||undefined};
   };
   return {kind,lang,page,sort,category,total:result.total,hasNext:result.hasNext,
    redirectPage:!catalog.partial?result.redirectPage:undefined,
-   templates:result.templates.map(localize),highlights:result.highlights.map(localize),
+   templates:result.templates.map(localize),highlights:[],
    partial:!photos||!ranking||Boolean(catalog.partial)};
  }
  const sitemap=memo(async ()=>{

@@ -93,7 +93,7 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
          items.map(item=>'<li><a href="'+escape(origin+item.href)+'">'+escape(item.label)+'</a></li>').join('')+'</ul></section>';
       }
       const presetSection=meta.indexable?'<nav>'+categories+'</nav>'+
-        section(words.hotTier,discovery.homeLinks(initial?.highlights||[],'tier',lang))+
+        section(words.hotTier,discovery.homeLinks(initial?.templates.filter(row=>row.featured)||[],'tier',lang))+
         section(words.tier,presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>':'';
       const bootstrap=initial?'<script type="application/json" id="opg-template-data">'+safeJson(initial)+'</script>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
