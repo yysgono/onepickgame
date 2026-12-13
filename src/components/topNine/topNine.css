@@ -940,8 +940,7 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 .top-nine .tn-heading > a { display: inline-block; color: #6236ad; font-weight: 700; margin-bottom: 10px; }
 
 .top-nine .tn-gallery {
-  border: 2px solid #ac83e1;
-  border-radius: 16px;
+  border: 0;
   padding: 20px clamp(10px, 2vw, 28px) 24px;
 }
 .top-nine .tn-gallery > h2 { margin-top: 0; }
