@@ -3,7 +3,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import MediaRenderer from '../MediaRenderer';
 import copy from '../topNine/copy.json';
 import labels from './labels.json';
-import {slug,sorts,SIZE} from './order';
+import {slug,sorts} from './order';
 import './TemplateDirectory.css';
 
 const cache=new Map();
@@ -33,16 +33,20 @@ async function read(params,signal){
  return data;
 }
 
+// Match the 6 / 4 / 2 columns in TemplateDirectory.css without changing
+// the canonical server pages or the twelve-card highlights carousel.
+function threeRows(){
+ if(window.matchMedia?.('(max-width:700px)').matches)return 6;
+ return window.matchMedia?.('(max-width:1100px)').matches?12:18;
+}
 export function useDirectory(kind,lang,category,page,enabled){
  const navigate=useNavigate();
  const [sort,setSort]=useState('popular');
  const key=keyFor({kind,lang,category,page,sort});
  const [data,setData]=useState(()=>enabled?initial(key):null);
  const [attempt,retry]=useState(0);
- const [small,setSmall]=useState(()=>window.matchMedia?.('(max-width:700px)').matches||false);
- const batch=small?SIZE/2:SIZE;
+ const [batch,setBatch]=useState(threeRows);
  const [visible,setVisible]=useState(0);
- const pending=useRef();
  const current=data&&keyFor(data)===key?data:null;
  const featured=React.useMemo(()=>current?.templates.filter(row=>row.featured)||[],[current?.templates]);
  const preloaded=useRef(current);
@@ -57,15 +61,13 @@ export function useDirectory(kind,lang,category,page,enabled){
   ? (current?.sort==='popular'&&!current.error ? featured : (rail.current?.lang===lang?rail.current.items:[]))
   : [];
  useEffect(()=>{
-  const mq=window.matchMedia?.('(max-width:700px)');
-  if(!mq)return;
-  const change=()=>setSmall(mq.matches);
-  mq.addEventListener?.('change',change);
-  return ()=>mq.removeEventListener?.('change',change);
+  const queries=['(max-width:700px)','(max-width:1100px)'].map(q=>window.matchMedia?.(q));
+  const change=()=>setBatch(threeRows());
+  queries.forEach(q=>q?.addEventListener?.('change',change));
+  return ()=>queries.forEach(q=>q?.removeEventListener?.('change',change));
  },[]);
  useEffect(()=>{
   const request=new AbortController();
-  pending.current=request;
   const stop=()=>request.abort();
   if(!enabled){preloaded.current=null;return stop;}
   setVisible(0);
@@ -88,32 +90,36 @@ export function useDirectory(kind,lang,category,page,enabled){
  // Show the next batch from the initial HTML before requesting another page.
  const shown=Math.max(batch,visible);
  const reveal=list.length>shown;
+ // The first popular response already has up to 24 cards. Only read a
+ // continuation when the requested rows actually cross a server page.
+ const filling=!!(enabled&&current?.hasNext&&!current.error&&list.length<shown);
+ useEffect(()=>{
+  if(!filling)return;
+  const request=new AbortController();
+  read({kind,lang,category,page:nextPage,sort},request.signal).then(next=>{
+   if(request.signal.aborted)return;
+   const unique=new Map(current.templates.map(row=>[row.id,row]));
+   next.templates.forEach(row=>unique.set(row.id,row));
+   if(next.hasNext&&unique.size===current.templates.length)throw Error("Repeated template page");
+   setData({...current,templates:[...unique.values()],lastPage:nextPage,hasNext:next.hasNext,error:false});
+  }).catch(()=>{
+   if(!request.signal.aborted)setData({...current,error:true});
+  });
+  return ()=>request.abort();
+ },[filling,current,kind,lang,category,nextPage,sort]);
  function choose(next){
   if(next===sort)return;
   if(page>1)navigate('/'+lang+'/'+slug(kind,category),{state:{preserveScroll:true}});
   setSort(next);
  }
- async function more(event){
+ function more(event){
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
-  if(!current||current.loading)return;
-  if(reveal){setVisible(Math.min(list.length,shown+batch));return;}
-  if(!current.hasNext)return;
-  const request=pending.current;
-  if(!request||request.signal.aborted||request.busy)return;
-  request.busy=true;
-  setData({...current,loading:true,error:false});
-  try{
-   const next=await read({kind,lang,category,page:nextPage,sort},request.signal);
-   if(request.signal.aborted)return;
-   const unique=new Map(list.map(r=>[r.id,r]));
-   next.templates.forEach(r=>unique.set(r.id,r));
-   setData({...current,templates:[...unique.values()],lastPage:nextPage,hasNext:next.hasNext,error:false,loading:false});
-   setVisible(Math.min(unique.size,shown+batch));
-  }catch{if(!request.signal.aborted)setData({...current,error:true,loading:false});}
-  finally{request.busy=false;}
+  if(!current||filling)return;
+  if(current.error){setData({...current,error:false});return;}
+  if(reveal||current.hasNext)setVisible(shown+batch);
  }
- return {kind,lang,category,page,sort,choose,loading:!current||current.loading,error:current?.error,
+ return {kind,lang,category,page,sort,choose,loading:!current||filling,error:current?.error,
   templates:list.slice(0,shown),loaded:list,highlights,hasNext:current?.hasNext,
   more,reveal,nextPage,retry:()=>retry(x=>x+1)};
 }

@@ -89,9 +89,9 @@ function Test({kind,lang}){
 }
 const get=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 async function press(node){await act(async()=>{node.click();await tick();});}
-async function scenario(kind,lang,mobile){
- const size=mobile?6:12, total=kind==='tier'?100:58;
- window.matchMedia=()=>({matches:mobile});
+async function scenario(kind,lang,width,size){
+ const total=kind==='tier'?100:58;
+ window.matchMedia=q=>({matches:width<=Number(q.match(/(\d+)px/)[1])});
  const root=createRoot(get('#root'));
  await act(async()=>{root.render(h(MemoryRouter,{future:{v7_startTransition:true,v7_relativeSplatPath:true}},h(Test,{kind,lang})));await tick();});
  const grid=()=>all('.opg-grid .opg-card');
@@ -113,21 +113,22 @@ async function scenario(kind,lang,mobile){
  await press(tabs[1]);
  assert.equal(tabs[1].getAttribute('aria-pressed'),'true');
  assert.equal(titles()[0],'Test '+(total-1));
+ assert.equal(grid().length,size);
  assert(!get('a[rel=next]'));
  const before=requests;
  await press(tabs[0]);
  assert.deepEqual(titles(),remaining.slice(0,size));
  assert.equal(requests,before);
- for(let old=size;old<24;old+=size){
+ for(let old=size;old+size<=24;old+=size){
   await press(get('.opg-controls a'));
   assert.equal(requests,before);
   assert.deepEqual(titles(),remaining.slice(0,old+size));
  }
- assert.equal(all('.opg-grid a[hidden]').length,0);
+ assert.equal(all('.opg-grid a[hidden]').length,24%size);
  fail=true;await press(get('.opg-controls a'));fail=false;
  assert.equal(grid().length,24);
  assert(get('.opg-controls a'));
- for(let old=24;old<remaining.length;old+=size){
+ for(let old=24-(24%size);old<remaining.length;old+=size){
   await press(get('.opg-controls :is(button,a)'));
   assert.equal(grid().length,Math.min(old+size,remaining.length));
  }
@@ -143,8 +144,9 @@ async function scenario(kind,lang,mobile){
 }
 (async()=>{
  for(const kind of ['tier','nine']){
-  await scenario(kind,'ko',false);
-  await scenario(kind,'ar',true);
+  await scenario(kind,'ko',1440,18);
+  await scenario(kind,'en',1100,12);
+  await scenario(kind,'ar',700,6);
  }
  assert.equal(rankReads,1);assert(reads<=5);
  const src=fs.readFileSync(filename,'utf8');

@@ -593,7 +593,18 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  <PoolCandidateName candidate={c} copy={t} disabled={busy} onSave={name=>renamePoolCandidate(c.id,name)}/>
  <button type="button" className="tn-remove-candidate" aria-label={c.name?`${t.remove} ${c.name}`:t.remove} title={t.remove} disabled={busy} onClick={()=>removeCandidate(c.id)}>×</button>
  </div>;})}</div>
- {!visibleCandidates.length&&<p className="tn-pool-placeholder">{templateSource&&!templatePoolLoaded?t.templateCandidatePrompt:t.empty}</p>}{visibleCandidates.length>limit&&<button className="tn-more-button" onClick={()=>setLimit(n=>n+CANDIDATE_PAGE_SIZE)}>{t.more}</button>}
+ {!visibleCandidates.length&&(stage==='home'&&!templateSource&&!publicId
+  ? <div className="tn-pool-placeholder tn-pool-start">
+     <p role="status"><strong>{t.poolEmptyTitle}</strong><span>{t.poolEmptyHint}</span></p>
+     <button type="button" className="tn-pool-start-upload" disabled={busy} onClick={()=>pickUpload()}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+       <path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
+      </svg>
+      {t.upload}
+     </button>
+    </div>
+  : <p className="tn-pool-placeholder">{templateSource&&!templatePoolLoaded?t.templateCandidatePrompt:t.empty}</p>)}
+ {visibleCandidates.length>limit&&<button className="tn-more-button" onClick={()=>setLimit(n=>n+CANDIDATE_PAGE_SIZE)}>{t.more}</button>}
  </div>
  {!templateSource&&<div className="tn-pool-game"><div className="tn-game-start"><GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={candidates.length} disabled={busy}/><button className="tn-primary" disabled={busy||candidates.length<9} onClick={startGame}>{t.game}</button></div></div>}
  </section>}
