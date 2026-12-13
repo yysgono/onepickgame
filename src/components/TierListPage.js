@@ -1041,7 +1041,7 @@ maxWidth: isMobile ? 430 : 1780,
   <GameSearchTerms lang={lang} game="tier" value={searchInput} onSelect={searchBoth}/>
 )}
 {!mineOnly && searchInput.trim() === searchKeyword && (!searchKeyword || presetSearchFilter) && <section id="tier-presets" className="tier-recommendations" style={{ width: "100%", maxWidth: "none", boxSizing: "border-box" }}>
-  <h2 style={{textAlign:'center',color:'#1d4ed8',fontSize:isMobile?24:32}}>{(labels[lang]||labels.en)[5]}</h2>
+  <h2 style={{textAlign:'center',color:'#1d4ed8',fontSize:isMobile?24:32}}>{(labels[lang]||labels.en).tier}</h2>
   <nav className="tier-recommendation-filters" style={{display:'flex',flexWrap:'wrap',gap:7,justifyContent:'center'}}>
    {CATEGORY_VALUES.map(value=><Link key={value} className="tier-filter" aria-current={category===value?'page':undefined}
      state={{preserveScroll:true}} to={'/'+lang+'/tier-list'+(value==='all'?'':'?category='+value)}

@@ -1,6 +1,6 @@
 // Shared window size for SSR, API and deep links. A phone reveals it six cards at a time.
 const SIZE=12;
-const sorts=['recommended','popular','latest'];
+const sorts=['popular','latest'];
 function slug(kind,category='all',page=1) {
  const params=new URLSearchParams();
  if(category!=='all')params.set('category',category);
@@ -21,44 +21,26 @@ function highlights(rows) {
  }
  return result;
 }
-// Split each dozen between popular, fresh and hand-picked. Reserve the fresh
-// slots before selecting popular items and interleave them for small screens.
-function mix(rows) {
- const queues=[[...rows].sort(byScore),[...rows].sort(byDate),[...rows].sort(byOrder)];
- const used=new Set(),result=[];
- while(result.length<rows.length) {
-  const buckets=[[],[],[]];
-  const counts=new Map();
-  for(const k of [1,2,0]) {
-   for(const limit of [4,Infinity]) {
-    for(const row of queues[k]) {
-     if(buckets[k].length===(k===0?6:3))break;
-     const count=counts.get(row.group)||0;
-     if(used.has(row.id)||count>=limit)continue;
-     used.add(row.id);buckets[k].push(row);counts.set(row.group,count+1);
-    }
-   }
-  }
-  for(const k of [0,1,2,0,1,0,2,0,1,0,2,0]) {
-   const next=buckets[k].shift();if(next)result.push(next);
-  }
- }
- return result;
-}
-function windowFor(input,category,page,sort) {
+// On the default landing page the top rail is part of the public list.
+// Reserve the same IDs on every page before slicing so page 2 and subsequent
+// pages continue exactly where the grid left off. Category and date views
+// sort the entire matching set, including any item shown in the top rail.
+function windowFor(input,category,page,sort='popular') {
  const rows=[...new Map(input.filter(r=>category==='all'||r.group===category).map(r=>[r.id,r])).values()];
- const featured=category==='all' && sort==='recommended' && rows.length>SIZE?highlights(rows).slice(0,Math.max(0,rows.length-SIZE)):[];
- const ids=new Set(featured.map(x=>x.id));
- // The full directory remains reachable. Only move the highlighted topics
- // beyond the first window; never subtract them from the total page count.
- let ordered;
- if (sort==='popular') ordered=rows.sort(byScore);
- else if(sort==='latest') ordered=rows.sort(byDate);
- else {
-  const rest=mix(rows.filter(r=>!ids.has(r.id)));
-  ordered=featured.length?rest.slice(0,SIZE).concat(mix(rest.slice(SIZE).concat(featured))):rest;
- }
- return {templates:ordered.slice((page-1)*SIZE,page*SIZE),highlights:page===1?featured:[],
-  total:rows.length,hasNext:ordered.length>page*SIZE};
+ const featured=category==='all' && sort==='popular' && rows.length>SIZE
+  ? highlights(rows).slice(0,rows.length-SIZE) : [];
+ const pinned=new Set(featured.map(row=>row.id));
+ const ordered=rows.filter(row=>!pinned.has(row.id)).sort(sort==='latest'?byDate:byScore);
+ const start=(page-1)*SIZE;
+ // A formerly valid last page can move into the preceding page when the rail
+ // reserves cards. Expose the new page only for that specific old address.
+ const previousLast=Math.ceil(rows.length/SIZE);
+ const last=Math.max(1,Math.ceil(ordered.length/SIZE));
+ return {
+  templates:ordered.slice(start,start+SIZE),
+  highlights:page===1?featured:[],
+  total:rows.length,hasNext:ordered.length>start+SIZE,
+  redirectPage:page===previousLast && page>last ? last : undefined
+ };
 }
 module.exports={slug,windowFor,SIZE,sorts};

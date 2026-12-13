@@ -397,3 +397,28 @@ test('home search shares paged public titles across locales and honours quiz res
     server.close();
   }
 });
+
+test('recent My Top 9 titles match public details across languages, with one cached batch and intact manual titles',async()=>{
+ const source=uuid(9),en='My Top 9 Cookie Run Cookies Template',ko='최애 쿠키런 쿠키 구절판 만들기';
+ const boards=[nine(12,source,{title:en+' - admin',title_is_custom:false}),
+  nine(13,source,{title:en+' - reader',title_is_custom:true}),
+  nine(14,source,{title:'My own title',title_is_custom:false}),
+  nine(15,source,{source_worldcup_ids:[],title:'Another custom title'})];
+ const f=fixture({get_recent_top_nine_board_ids:boards.map(row=>({board_id:row.id})),
+  top_nine_public_boards:boards,worldcups:[worldcup(9)],
+  top_nine_templates:[{source_worldcup_id:source,title_translations:{ko,en}}]});
+ const service=createDiscovery(f.db);
+ const [korean,english]=await Promise.all([service.recentTopNine('ko'),service.recentTopNine('en')]);
+ assert.deepEqual(korean.map(row=>row.label),[ko+' - admin',...boards.slice(1).map(row=>row.title)]);
+ assert.deepEqual(english.map(row=>row.label),boards.map(row=>row.title));
+ assert.equal(korean[0].href,'/ko/mytop9/'+boards[0].id);
+ assert.equal(english[0].href,'/en/mytop9/'+boards[0].id);
+ assert(!JSON.stringify(korean).includes('titleSources'));
+ assert(!JSON.stringify(korean).includes('title_translations'));
+ for(const table of ['top_nine_templates','worldcups','top_nine_public_boards'])
+  assert.equal(f.calls.filter(c=>c.table===table).length,1);
+ assert(!f.calls.filter(c=>c.table==='worldcups').some(c=>c.fields.includes('data')));
+ const custom=fixture({get_recent_top_nine_board_ids:[{board_id:boards[1].id}],top_nine_public_boards:boards});
+ assert.equal((await createDiscovery(custom.db).recentTopNine('ko'))[0].label,boards[1].title);
+ assert(!custom.calls.some(c=>c.table==='worldcups'||c.table==='top_nine_templates'));
+});

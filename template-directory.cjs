@@ -56,7 +56,7 @@ function createDirectory(client,admin) {
   return new Map(data.map(row=>[row.source_worldcup_id,row.image_url]));
  },120000);
  const thumbs={tier:images('tier'),nine:images('nine')};
- async function list(kind,lang,category='all',page=1,sort='recommended'){
+ async function list(kind,lang,category='all',page=1,sort='popular'){
   if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!sorts.includes(sort)||
     !Number.isInteger(page)||page<1||page>9999)throw Error('Invalid template request');
   const [catalog,ranking,photos]=await Promise.all([
@@ -90,6 +90,7 @@ function createDirectory(client,admin) {
    return {id,title,thumbnail,localizedFor:lang};
   };
   return {kind,lang,page,sort,category,total:result.total,hasNext:result.hasNext,
+   redirectPage:!catalog.partial?result.redirectPage:undefined,
    templates:result.templates.map(localize),highlights:result.highlights.map(localize),
    partial:!photos||!ranking||Boolean(catalog.partial)};
  }
@@ -105,7 +106,7 @@ function createDirectory(client,admin) {
 function install(app,client,admin,origin){
  const directory=createDirectory(client,admin);
  app.get('/api/template-directory',async(req,res)=>{
-  const {kind,lang,category='all',sort='recommended',page='1'}=req.query;
+  const {kind,lang,category='all',sort='popular',page='1'}=req.query;
   if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!sorts.includes(sort)||
     typeof page!=='string'||!/^[1-9]\d{0,3}$/.test(page))return res.sendStatus(400);
   try{

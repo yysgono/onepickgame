@@ -472,7 +472,7 @@ export function generateSitemapIndex() {
   xml +=
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
-  for (const lang of LANGS) {
+  for (const lang of [sitePaths.DEFAULT_LANGUAGE, ...LANGS.filter(code => code !== sitePaths.DEFAULT_LANGUAGE)]) {
     xml += `
   <sitemap>
     <loc>${BASE_URL}/sitemaps/sitemap-${lang}-v2.xml</loc>

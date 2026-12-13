@@ -18,9 +18,10 @@ const tables={
 };
 const recentBoard=makeId(9), removedBoard=makeId(10);
 tables.top_nine_public_boards.push({
- id:recentBoard,title:'최근 본 구절판',created_at:'2026-11-22',design:'cards',
+ id:recentBoard,title:'My Top 9 Cookie Run Cookies Template - admin',title_is_custom:false,source_worldcup_ids:[older],created_at:'2026-11-22',design:'cards',
  slots:[{id:'tn-empty-cell',src:'https://example.com/empty.png'},{id:'one',src:'https://example.com/preview.webp',zoom:1.5},{id:'two',src:'https://example.com/second.webp'}],
 });
+tables.top_nine_templates=[{source_worldcup_id:older,title_translations:{en:'My Top 9 Cookie Run Cookies Template',ko:'최애 쿠키런 쿠키 구절판 만들기'}}];
 tables.get_recent_top_nine_board_ids=[{board_id:removedBoard},{board_id:recentBoard},{board_id:relatedNine}];
 const recentTier=makeId(8);
 tables.tier_lists[0].last_viewed_at='2026-11-30';
@@ -101,13 +102,15 @@ test('actual Express routes keep old links, add new links and restrict discovery
  const topNineList=await call('seo=top-nine&lang=ko');
  const randomList=await call('seo=random-pick&lang=ko');
  assert.equal(list.doc.querySelectorAll('.game-guide details').length,3);
- for(const {doc} of [quizList,tierList,topNineList,randomList]){
+ assert.equal(topNineList.doc.querySelectorAll('.game-guide details').length,3);
+ for(const {doc} of [quizList,tierList,randomList]){
    assert.equal(doc.querySelectorAll('.game-guide details').length,2,doc.title);
  }
  assert.equal(cup.doc.querySelector('.game-guide'),null);
  const recentBoards=topNineList.doc.querySelector('[data-discovery=recent-nine-views]');
  assert.equal(recentBoards.querySelector('h2').textContent,'최근 조회된 구절판 취향표');
  assert.deepEqual([...recentBoards.querySelectorAll('a')].map(a=>a.getAttribute('href')),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
+ assert.equal(recentBoards.querySelector('a').textContent.trim(),'최애 쿠키런 쿠키 구절판 만들기 - admin');
  const fullBoard=recentBoards.querySelector('.discovery-board-preview.is-grid');
  assert.equal(fullBoard.children.length,9);
  assert.deepEqual([...fullBoard.querySelectorAll('img')].map(img=>img.getAttribute('src')),['https://example.com/preview.webp','https://example.com/second.webp']);
@@ -118,6 +121,9 @@ test('actual Express routes keep old links, add new links and restrict discovery
  const recentPayload=(await nineApi.json()).links;
  assert.deepEqual(recentPayload.map(link=>link.href),[recentBoard,relatedNine].map(id=>'/ko/mytop9/'+id));
  assert.deepEqual(recentPayload[0].boardPreview,snapshot);
+ assert.equal(recentPayload[0].label,'최애 쿠키런 쿠키 구절판 만들기 - admin');
+ const enRecent=await (await realFetch(base+'/api/content-discovery?kind=nine&lang=en')).json();
+ assert.equal(enRecent.links[0].label,'My Top 9 Cookie Run Cookies Template - admin');
  assert(requests.some(item=>item.table==='get_recent_top_nine_board_ids'&&item.authorization==='Bearer test-anon'));
  const nine=await call('seo=top-nine-board&lang=ko&id='+relatedNine);
  assert.deepEqual(nine.links,[]);

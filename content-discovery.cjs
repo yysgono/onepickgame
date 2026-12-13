@@ -1,3 +1,4 @@
+const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
 const {loadCatalog} = require('./src/components/topNine/templateCatalog.js');
 const {candidateMediaFields, publicCandidateMedia} = require('./src/utils/worldcupCandidateMedia.js');
@@ -221,11 +222,17 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       if (error) throw error;
       const ids = [...new Set((data || []).map(row=>row.board_id).filter(id=>UUID.test(String(id))))].slice(0,4);
       if (!ids.length) return [];
-      const rows = await read('nine','id,title,slots,design',q=>q.in('id',ids).limit(ids.length));
+      const rows = await read('nine','id,title,slots,design,source_worldcup_ids,title_is_custom',q=>q.in('id',ids).limit(ids.length));
       const byId = new Map(rows.map(row=>[row.id,row]));
-      return ids.map(id=>byId.get(id)).filter(Boolean);
+      const ordered = ids.map(id=>byId.get(id)).filter(Boolean);
+      // Cache the source metadata once for the group, never a language-specific
+      // title. Only generated titles need a lookup, and custom entries are kept.
+      const generated = ordered.filter(row=>row.title_is_custom!==true && Array.isArray(row.source_worldcup_ids));
+      const titleSources = await loadBoardTitleSources(client,generated,AbortSignal.timeout(1800));
+      return ordered.map(row=>({...row,titleSources}));
     }).then(rows=>rows.flatMap(row=>{
-      const item = link('nine',row,lang);
+      const title = localizedBoardTitle(row,row.titleSources,lang);
+      const item = link('nine',{...row,title},lang);
       if (!item) return [];
       const slots = Array.from({length:9},(_,index)=>boardPreviewSlot(row.slots?.[index]));
       return [slots.some(Boolean) ? {...item,boardPreview:{slots,design:row.design==='cards'?'cards':'classic'}} : item];

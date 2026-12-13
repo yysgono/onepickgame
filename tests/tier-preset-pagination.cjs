@@ -15,24 +15,36 @@ new Function('require','module','exports',code)(name=>name.endsWith('.css')?{}:n
 const {useDirectory,TemplateDirectory,Highlights,recordSelection}=component.exports;
 const id=i=>'caef0b12-abab-4ddd-8012-'+String(i).padStart(12,'0');
 const input=Array.from({length:100},(_,i)=>({id:id(i),group:'g'+(i<44?0:i%5),order:i,added:i,score:100-i,mature:i===0}));
+assert.deepEqual(sorts,['popular','latest']);
+for(const labels of Object.values(require('../src/components/catalog/labels.json'))){
+ assert(labels.popular && labels.latest && labels.tier && labels.nine && labels.hotTier && labels.hotNine);
+}
+assert.deepEqual(windowFor(input,'all',1),windowFor(input,'all',1,'popular'));
+assert.equal(windowFor(input,'all',9).redirectPage,8);
+assert.equal(windowFor(input,'all',10).redirectPage,undefined);
+assert.equal(windowFor(input,'all',9,'latest').redirectPage,undefined);
+assert.deepEqual(windowFor(input,'g0',1).templates,input.filter(x=>x.group==='g0').slice(0,12));
+assert.equal(windowFor(input,'g0',1).highlights.length,0);
 for(const sorted of sorts)for(const count of [0,1,6,11,12,13,24,25,58,100]){
- const links=[],s=input.slice(0,count);
+ const links=[],pinned=[],s=input.slice(0,count);
  let page=0;
  for(;;){
   const r=windowFor(s,'all',++page,sorted);
-  if(!links.length){
+  if(page===1){
+   pinned.push(...r.highlights);
    assert(!r.highlights.some(t=>t.mature));
    assert(!r.highlights.some(t=>r.templates.includes(t)));
    for(const a of r.highlights)assert(r.highlights.filter(b=>a.group===b.group).length<=4);
   }
+  if(page>1)assert.equal(r.highlights.length,0);
   assert(r.templates.length<=12);links.push(...r.templates);
   if(!r.hasNext)break;
   assert(page<12);
  }
- assert.equal(new Set(links).size,count);
- assert.equal(links.length,count);
+ assert.equal(new Set([...pinned,...links]).size,count);
+ assert.equal(pinned.length+links.length,count);
  if(sorted==='latest'&&count)assert.equal(links[0],s.at(-1));
- if(sorted==='popular')assert.deepEqual(links,s);
+ if(sorted==='popular')assert.deepEqual(links,s.filter(x=>!pinned.includes(x)));
 }
 assert.equal(slug('tier','animation',2),'tier-list?category=animation&page=2');
 assert.equal(slug('nine','all',1),'mytop9');
@@ -72,23 +84,35 @@ async function scenario(kind,lang,mobile){
  const titles=()=>grid().map(a=>a.title);
  assert(!all('.opg-hot a').some(a=>titles().includes(a.title)));
  assert.equal(get('a[rel=next]').getAttribute('href'),'/'+lang+'/'+slug(kind,'all',2));
- await press(all('.opg-tabs button')[2]);
+ const tabs=all('.opg-tabs button');
+ assert.equal(tabs.length,2);
+ if(lang==='ko')assert.deepEqual(tabs.map(el=>el.textContent),['인기순','최신순']);
+ assert.equal(tabs[0].getAttribute('aria-pressed'),'true');
+ const pinned=all('.opg-hot a').map(a=>a.title);
+ const remaining=Array.from({length:total},(_,i)=>'Test '+i).filter(name=>!pinned.includes(name));
+ assert.deepEqual(titles(),remaining.slice(0,size));
+ await press(tabs[1]);
+ assert.equal(tabs[1].getAttribute('aria-pressed'),'true');
  assert.equal(titles()[0],'Test '+(total-1));
- await press(all('.opg-tabs button')[1]);
- assert.equal(titles()[0],'Test 0');
+ assert(!get('a[rel=next]'));
  const before=requests;
- await press(all('.opg-tabs button')[0]);
+ await press(tabs[0]);
+ assert.deepEqual(titles(),remaining.slice(0,size));
  assert.equal(requests,before);
  if(mobile){await press(get('.opg-controls a'));assert.equal(requests,before);}
  assert.equal(grid().length,12);
  fail=true;await press(get('.opg-controls a'));fail=false;
  assert.equal(grid().length,12);
  assert(get('.opg-controls a'));
- for(let old=12;old<total;old+=size){
+ for(let old=12;old<remaining.length;old+=size){
   await press(get('.opg-controls :is(button,a)'));
-  assert.equal(grid().length,Math.min(old+size,total));
+  assert.equal(grid().length,Math.min(old+size,remaining.length));
  }
- assert.equal(new Set(titles()).size,total);
+ assert.deepEqual(titles(),remaining);
+ assert.equal(new Set([...pinned,...titles()]).size,total);
+ await press(tabs[1]);
+ for(let old=size;old<total;old+=size)await press(get('.opg-controls button'));
+ assert.deepEqual(titles(),Array.from({length:total},(_,i)=>'Test '+(total-1-i)));
  assert(!get('.opg-controls a,.opg-controls button'));
  await act(async()=>root.unmount());
  console.log('PASS',kind,lang,size,total);

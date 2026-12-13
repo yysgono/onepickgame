@@ -66,6 +66,10 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
         const [works, templates] = await Promise.allSettled([community, presets]);
         rows = works.value || [];
         initial=directory?templates.value:null;
+        if(initial?.redirectPage) {
+          res.setHeader('Cache-Control','no-store');
+          return res.redirect(302,'/'+lang+'/'+listSlug('tier',category,initial.redirectPage));
+        }
         if(page>1 && (!initial || !initial.templates.length))return res.status(!initial||initial.partial?503:404).send('Page unavailable');
         presetLinks = discovery.homeLinks(initial?.templates || templates.value || [], 'tier', lang);
         partial = !!initial?.partial || works.status === 'rejected' || templates.status === 'rejected';
@@ -89,8 +93,8 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
          items.map(item=>'<li><a href="'+escape(origin+item.href)+'">'+escape(item.label)+'</a></li>').join('')+'</ul></section>';
       }
       const presetSection=meta.indexable?'<nav>'+categories+'</nav>'+
-        section(words[3],discovery.homeLinks(initial?.highlights||[],'tier',lang))+
-        section(words[5],presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>':'';
+        section(words.hotTier,discovery.homeLinks(initial?.highlights||[],'tier',lang))+
+        section(words.tier,presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>':'';
       const bootstrap=initial?'<script type="application/json" id="opg-template-data">'+safeJson(initial)+'</script>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/${DEFAULT_LANGUAGE}/${meta.slug}`)}">` : '';

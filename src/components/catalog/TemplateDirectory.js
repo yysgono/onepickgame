@@ -34,7 +34,7 @@ async function read(params,signal){
 
 export function useDirectory(kind,lang,category,page,enabled,isAdmin){
  const navigate=useNavigate();
- const [sort,setSort]=useState('recommended');
+ const [sort,setSort]=useState('popular');
  const key=keyFor({kind,lang,category,page,sort});
  const [data,setData]=useState(()=>enabled?initial(key):null);
  const [attempt,retry]=useState(0);
@@ -46,7 +46,7 @@ export function useDirectory(kind,lang,category,page,enabled,isAdmin){
  // Sorting the lower directory should not move the editor or the scroll position.
  const rail=useRef(null);
  useEffect(()=>{
-  if(current?.sort==='recommended'&&current?.category==='all'&&current?.page===1&&!current.error){
+  if(current?.sort==='popular'&&current?.category==='all'&&current?.page===1&&!current.error){
    rail.current={lang,items:current.highlights};
   }
  },[current,lang]);
@@ -149,7 +149,7 @@ export function Highlights({d}){
   el.scrollBy({left:(lang==='ar'?-dir:dir)*step,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  };
  return <section className={'opg-catalog opg-hot opg-'+kind} aria-labelledby="opg-trending">
-  <h2 id="opg-trending">{(labels[lang]||labels.en)[kind==='tier'?3:4]}</h2>
+  <h2 id="opg-trending">{(labels[lang]||labels.en)[kind==='tier'?'hotTier':'hotNine']}</h2>
   <div className="opg-rail">
    <button type="button" aria-label={ui.back} onClick={()=>move(-1)}>{lang==='ar'?'›':'‹'}</button>
    <div className="opg-track" ref={ref}>{highlights.map((row,i)=><Card d={d} key={row.id} row={row} rank={i+1}/>)}</div>
@@ -163,14 +163,14 @@ export function TemplateDirectory({d}){
  const link=n=>'/'+lang+'/'+slug(kind,category,n);
  const moreText=loading?ui.loading:error?ui.retry:ui.more;
  return <div className={'opg-catalog opg-'+kind}>
-  <div className="opg-tabs" role="group" aria-label={words[kind==='tier'?5:6]}>
-   {sorts.map((value,i)=><button type="button" key={value} aria-pressed={sort===value} onClick={()=>d.choose(value)}>{words[i]}</button>)}
+  <div className="opg-tabs" role="group" aria-label={words[kind]}>
+   {sorts.map(value=><button type="button" key={value} aria-pressed={sort===value} onClick={()=>d.choose(value)}>{words[value]}</button>)}
   </div>
   {page>1&&<Link rel="prev" to={link(page-1)}>{ui.back} · {page-1}</Link>}
   <div className="opg-grid" aria-busy={!!loading}>{templates.map(row=><Card d={d} key={row.id} row={row}/>)}</div>
   <div className="opg-controls">
    {!templates.length&&(loading?<span role="status">{ui.loading}</span>:error?<button type="button" onClick={d.retry}>{ui.retry}</button>:<span>{ui.empty}</span>)}
-   {(reveal&&!hasNext)||sort!=='recommended'?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:
+   {(reveal&&!hasNext)||sort!=='popular'?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:
     hasNext&&<Link rel="next" to={link(d.nextPage)} aria-disabled={!!loading} onClick={d.more}>{moreText}</Link>}
   </div>
  </div>;

@@ -60,8 +60,8 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '">' + escape(localizedBoardTitle(row, titleSources, lang)) + '</a></li>').join('');
   const body = '<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>' + escape(heading) +
     '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
-    (hot ? '<section><h2>'+escape(labels[lang][4])+'</h2><ul>'+hot+'</ul></section>' : '') +
-    (list ? '<section><h2>' + escape(links.directory ? labels[lang][6] : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
+    (hot ? '<section><h2>'+escape(labels[lang].hotNine)+'</h2><ul>'+hot+'</ul></section>' : '') +
+    (list ? '<section><h2>' + escape(links.directory ? labels[lang].nine : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
     (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');
@@ -127,6 +127,10 @@ module.exports = function(app, origin, supabase, discovery, directory) {
         loadSeoTemplate(origin), cache((directory?lang:'')+listSlug(category, page), () => loadHomeLinks(supabase, category, page,directory,lang)),
         page === 1 && category === 'all' && discovery ? discoverySeo.optional(discovery.recentTopNine(lang)) : []
       ]);
+      if (links.directory?.redirectPage && !['search','q','edit','clone','mine'].some(k=>Object.hasOwn(req.query,k))) {
+        res.setHeader('Cache-Control','no-store');
+        return res.redirect(302,'/'+lang+'/'+listSlug(category,links.directory.redirectPage));
+      }
       if (page > 1 && !links.templates.length) {
         return res.status(links.partial ? 503 : 404).send(links.partial ? 'Please try again' : 'Not found');
       }
