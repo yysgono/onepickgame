@@ -1,4 +1,5 @@
 const copy = require('./homeSearchCopy.json');
+const RANKING_LIMIT = 14;
 
 // Native Unicode classes keep the full character tables out of the initial bundle.
 let wordPattern;
@@ -36,13 +37,13 @@ function popularTerms(rows, lang) {
   // Preserve the RPC's ordering for ties and legacy responses without counts.
   return [...terms.values()]
     .sort((a, b) => b.count - a.count)
-    .slice(0, 10)
+    .slice(0, RANKING_LIMIT)
     .map(term => term.name);
 }
 
 function searchSuggestions(lang, popular) {
   const words = copy[lang];
-  if (popular?.length) return {label: words.popular, terms: popular, ranked: true};
+  if (popular?.length) return {label: words.popular, terms: popular.slice(0, RANKING_LIMIT), ranked: true};
   return {label: words.recommended, terms: words.topics, ranked: false};
 }
 

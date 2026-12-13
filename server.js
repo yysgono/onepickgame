@@ -1169,25 +1169,34 @@ app.get('/api/worldcup-directory', async (req, res) => {
 });
 const loadHomeCards = homePublicClient ? platformHome.makeLoader(homePublicClient) : async lang => platformHome.empty(lang);
 const { popularTerms } = require('./src/seo/homeSearchTerms.js');
-const searchTermCache = discoverySeo.makeCache(Date.now, SUPPORTED_LANGS.length, 5 * 60 * 1000);
-// One small, public ranking per language serves every game during a visit.
+// Share the same ranking across the main page and every game.
 const gameTermCache = discoverySeo.makeCache(Date.now, SUPPORTED_LANGS.length, 5 * 60 * 1000);
+function loadGameSearches(lang, timeout = 1800) {
+  return gameTermCache(lang, async () => {
+    const { data, error } = await homePublicClient.rpc('get_game_searches', {p_language: lang})
+      .abortSignal(AbortSignal.timeout(timeout));
+    if (error?.code === 'PGRST202') {
+      // Older installations only have site-wide rankings.
+      const legacy = await homePublicClient.rpc('get_popular_searches', {p_language: lang, p_limit: 20})
+        .abortSignal(AbortSignal.timeout(500));
+      if (legacy.error || !Array.isArray(legacy.data)) throw new Error('Search ranking unavailable');
+      return {all: popularTerms(legacy.data, lang)};
+    }
+    if (error || !Array.isArray(data)) throw new Error('Search ranking unavailable');
+    const lists = {};
+    for (const game of ['all', 'worldcup', 'quiz', 'tier', 'nine', 'random']) {
+      lists[game] = popularTerms(data.filter(row => row.game === game), lang);
+    }
+    return lists;
+  });
+}
 app.get('/api/game-searches', async (req, res) => {
   const lang = req.query.lang;
   res.set('Cache-Control', 'no-store');
   if (!SUPPORTED_LANGS.includes(lang)) return res.sendStatus(400);
   if (!homePublicClient) return res.sendStatus(503);
   try {
-    const rankings = await gameTermCache(lang, async () => {
-      const { data, error } = await homePublicClient.rpc('get_game_searches', {p_language: lang})
-        .abortSignal(AbortSignal.timeout(1800));
-      if (error || !Array.isArray(data)) throw new Error('Search ranking unavailable');
-      const lists = {};
-      for (const game of ['all', 'worldcup', 'quiz', 'tier', 'nine', 'random']) {
-        lists[game] = popularTerms(data.filter(row => row.game === game), lang);
-      }
-      return lists;
-    });
+    const rankings = await loadGameSearches(lang);
     res.set('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=300');
     return res.json(rankings);
   } catch {
@@ -1195,19 +1204,11 @@ app.get('/api/game-searches', async (req, res) => {
   }
 });
 
-async function loadSearchTerms(lang) {
-  return searchTermCache(lang, async () => {
-    const request = homePublicClient.rpc('get_popular_searches', {p_language: lang, p_limit: 20});
-    const {data, error} = await request.abortSignal(AbortSignal.timeout(500));
-    if (error || !Array.isArray(data)) return [];
-    return popularTerms(data, lang);
-  }).catch(() => []);
-}
 async function loadPlatformHome(lang, options = {}) {
   const cards = loadHomeCards(lang, options);
   if (!homePublicClient || options.kind || options.offset) return cards;
-  const [home, popularSearches] = await Promise.all([cards, loadSearchTerms(lang)]);
-  return {...home, popularSearches};
+  const [home, rankings] = await Promise.all([cards, loadGameSearches(lang, 500).catch(() => null)]);
+  return {...home, popularSearches: rankings?.all || []};
 }
 // Optional presentation files must not prevent the function from starting.
 function readHomeStyles(read) {

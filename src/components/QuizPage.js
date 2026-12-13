@@ -8,7 +8,6 @@ import ContentLanguageSelect from "./ContentLanguageSelect";
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import "../styles/activityPanels.css";
 import useClickTargetDebug from "../hooks/useClickTargetDebug";
-import NavigationLink from "./NavigationLink";
 import QuizCategorySections from "./QuizCategorySections";
 import { FeaturedQuizzes, QuizPreview } from "./QuizPreview";
 import "./QuizBrowse.css";
@@ -831,7 +830,6 @@ export default function QuizPage({ user = null, listingAd = null }) {
         style={{
           margin: "0 0 11px",
           color: "#E53935",
-          fontSize: 20,
           lineHeight: 1.25,
           fontWeight: 950,
           textAlign: "left",
@@ -854,53 +852,20 @@ export default function QuizPage({ user = null, listingAd = null }) {
         >
           {items.slice(0, 4).map((item,eventIndex) => (
             <li key={`${title}-${item.id}-${eventIndex}`}>
-              <NavigationLink className="home-activity-link"
-
-                to={`/${lang}/quiz/${item.id}`} appearance="button"
+              <Link
+                className="home-activity-link"
+                to={`/${lang}/quiz/${item.id}`}
                 title={item.displayTitle || ""}
-                style={{
-                  width: "100%",
-                  minWidth: 0,
-                  boxSizing: "border-box",
-                  textDecoration: "none",
-                  border: "1px solid transparent",
-                  borderRadius: 8,
-                  background: "#ffffff",
-                  color: "#111111",
-                  padding: "11px 11px",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  display: "grid",
-                  gridTemplateColumns: "minmax(0, 1fr) auto",
-                  gap: 10,
-                  alignItems: "center",
-                }}
               >
-                <span
-                  style={{
-                    minWidth: 0,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    fontSize: 15,
-                    fontWeight: 900,
-                  }}
-                >
+                <span className="home-activity-title">
                   {item.displayTitle}
                 </span>
-                <span
-                  style={{
-                    color: "#111111",
-                    fontSize: 13,
-                    fontWeight: 850,
-                    whiteSpace: "nowrap",
-                  }}
-                >
+                <span className="home-activity-time">
                   {metric === "playedAt"
                     ? formatRecentActivity(item.lastPlayedAt || item.created_at,lang)
                     : formatActivityDate(item.created_at)}
                 </span>
-              </NavigationLink>
+              </Link>
             </li>
           ))}
         </ul>

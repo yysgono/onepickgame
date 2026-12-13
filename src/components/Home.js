@@ -1435,7 +1435,6 @@ const renderHomeActivityPanel = ({
         style={{
           margin: "0 0 13px",
           color: "#F97316",
-          fontSize: 22,
           lineHeight: 1.25,
           fontWeight: 900,
           textAlign: "left",
@@ -1466,45 +1465,12 @@ const renderHomeActivityPanel = ({
                   className="home-activity-link"
                   to={`/${lang}/select-round/${cup.id}`}
                   title={titleText}
-                  style={{
-                    width: "100%",
-                    minWidth: 0,
-                    boxSizing: "border-box",
-                    textDecoration: "none",
-                    border: "1px solid transparent",
-                    borderRadius: 8,
-                    background: "#ffffff",
-                    color: "#111111",
-                    padding: "11px 11px",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    display: "grid",
-                    gridTemplateColumns: "minmax(0, 1fr) auto",
-                    gap: 10,
-                    alignItems: "center",
-                  }}
                 >
-                  <span
-                    style={{
-                      minWidth: 0,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      fontSize: 15,
-                      fontWeight: 900,
-                    }}
-                  >
+                  <span className="home-activity-title">
                     {titleText}
                   </span>
 
-                  <span
-                    style={{
-                      color: "#111111",
-                      fontSize: 13,
-                      fontWeight: 800,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
+                  <span className="home-activity-time">
                     {formatRecentActivity(time,lang)}
                   </span>
                 </Link>

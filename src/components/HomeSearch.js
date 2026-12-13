@@ -186,7 +186,7 @@ export default function HomeSearch({lang, popular}) {
       <strong>{suggestions.label}</strong>
       <div>
         {suggestions.terms.map(word =>
-          <button type="button" key={word} aria-pressed={word === term}
+          <button type="button" key={word} title={word} aria-pressed={word === term}
             onClick={() => { setDraft(word); if (word !== term) change(word); }}>
             <bdi>{word}</bdi>
           </button>

@@ -56,7 +56,7 @@ export default function GameSearchTerms({lang, game, value, onSelect}) {
         {terms.map((word, index) => {
           const pressed = selected === word.toLowerCase();
           return (
-            <button key={word} type="button" aria-pressed={pressed}
+            <button key={word} type="button" title={word} aria-pressed={pressed}
               onClick={() => onSelect(pressed ? '' : word)}>
               {ranked && <span>{index + 1}</span>}
               <bdi>{word}</bdi>

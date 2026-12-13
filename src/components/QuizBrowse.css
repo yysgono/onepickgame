@@ -12,7 +12,7 @@
   box-sizing: border-box;
   padding-inline: 44px 12px;
   border-radius: 12px;
-  border: 1.5px solid #e44342;
+  border: 2px solid #e53935 !important;
   background: #fff;
   color: #202534;
   font: inherit;
@@ -21,6 +21,7 @@
   text-overflow: ellipsis;
 }
 .quiz-search input:focus-visible {
+  border-color: #c5222d !important;
   outline: 3px solid #ffe3e3;
   outline-offset: 1px;
 }

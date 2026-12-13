@@ -1,11 +1,12 @@
 .game-search-terms {
   --chip-accent: #673ab7;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 4px 12px;
   width: 100%;
-  max-width: 800px;
+  max-width: 930px;
   min-width: 0;
   margin: 10px auto 14px;
   padding: 0 4px;
@@ -21,20 +22,27 @@
 .game-search-terms strong { flex: none; max-width: 32%; overflow-wrap: anywhere; font-weight: 800; }
 .game-search-chips {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   gap: 6px;
   padding: 3px;
+}
+.game-search-chips:has(button:nth-child(8)) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1 1 640px;
 }
 .game-search-terms .game-search-chips button {
   display: inline-flex;
   align-items: center;
-  flex: none;
+  justify-content: center;
+  min-width: 0;
+  max-width: 14em;
   gap: 5px;
   min-height: 38px;
   margin: 0;
-  padding: 5px 11px;
+  padding: 5px 9px;
   color: #31364a;
   background: white;
   border: 1px solid #dedfea;
@@ -44,7 +52,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.game-search-chips button span { color: var(--chip-accent); font-weight: 800; white-space: nowrap; }
+.game-search-chips button span { flex: none; color: var(--chip-accent); font-weight: 800; }
+.game-search-chips button bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .game-search-terms .game-search-chips button:hover { border-color: var(--chip-accent); }
 .game-search-terms .game-search-chips button:focus-visible { outline: 2px solid var(--chip-accent); outline-offset: 1px; }
 .game-search-terms .game-search-chips button[aria-pressed="true"],
@@ -54,32 +68,27 @@
   border-color: var(--chip-accent);
 }
 .game-search-chips button[aria-pressed="true"] span { color: inherit; }
-@media (min-width: 761px) {
-  .game-search-chips:has(button:nth-child(9)) {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .game-search-terms .game-search-chips button {
-    justify-content: center;
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+.game-search-terms .game-search-chips:has(button:nth-child(8)) button {
+  padding-inline: 4px;
+  gap: 3px;
 }
-@media (min-width: 1200px) and (max-width: 1439px) {
-  .home-top-layout .game-search-chips:has(button:nth-child(9)) button {
-    padding-inline: 5px;
-    gap: 4px;
+.rp-dialog .game-search-chips:has(button:nth-child(8)) button {
+  padding-inline: 2px;
+  font-size: 15px;
+}
+@media (min-width: 1200px) and (max-width: 1349px) {
+  .home-top-layout .game-search-chips:has(button:nth-child(8)) button {
+    padding-inline: 2px;
+    font-size: 15px;
   }
 }
 @media (max-width: 760px) {
-  .game-search-terms { gap: 6px; margin: 6px auto 10px; padding: 0; font-size: 15px; }
+  .game-search-terms { flex-wrap: nowrap; gap: 6px; margin: 6px auto 10px; padding: 0; font-size: 15px; }
   .game-search-chips {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
   }
-  .game-search-terms .game-search-chips button { min-height: 40px; }
+  .game-search-chips:has(button:nth-child(8)) { grid-template-columns: repeat(7, 100px); }
+  .game-search-terms .game-search-chips button { min-height: 40px; flex: none; }
 }

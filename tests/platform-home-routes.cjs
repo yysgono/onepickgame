@@ -1,13 +1,17 @@
 const assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),fixture=require('./platform-home-fixtures.cjs');
-const rankedTopics = ['Movies', 'Soccer', 'Games', 'Books', 'Music', 'Chess', 'Art', 'Food', 'Sports', 'Travel'];
+const rankedTopics = ['Movies', 'Soccer', 'Games', 'Books', 'Music', 'Chess', 'Art', 'Food', 'Sports', 'Travel', 'Shows', 'Space', 'Dance', 'Plants'];
 process.env.SUPABASE_URL=process.env.REACT_APP_SUPABASE_URL=process.env.NEXT_PUBLIC_SUPABASE_URL='https://test.invalid';process.env.SUPABASE_ANON_KEY=process.env.REACT_APP_SUPABASE_ANON_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-key';
 const fs = require('node:fs');
 const shell = fs.readFileSync(process.argv[2] || 'public/index.html', 'utf8')
   .replace('</body>', '<script src="/static/js/app.js"></script></body>');
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};const original=global.fetch,calls=[];
-global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');const table=u.pathname.split('/').at(-1);calls.push({table,fields:u.searchParams.get('select'),method:init?.method||'GET'});if(table==='get_popular_searches'){
+global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.hostname,'test.invalid');const table=u.pathname.split('/').at(-1);calls.push({table,fields:u.searchParams.get('select'),method:init?.method||'GET'});
+if(table==='get_game_searches'||table==='get_popular_searches'){
  const {p_language,p_limit}=JSON.parse(init.body);
- assert.equal(p_limit,20);
+ if (table==='get_game_searches' && p_language==='cs') {
+   return Response.json({code:'PGRST202',message:'Missing ranking function'},{status:404});
+ }
+ if (table==='get_popular_searches') assert.equal(p_limit,20);
  const data=[
    {query:p_language+' Soccer',search_count:10},
    {query:p_language+' soccer',search_count:7},
@@ -16,13 +20,14 @@ global.fetch=async(input,init)=>{const u=new URL(String(input));assert.equal(u.h
    {query:p_language+' Books',search_count:9},
    {query:p_language+' Music',search_count:9},
    {query:p_language+' Movies',search_count:'101'},
-   ...['Art', 'Food', 'Sports', 'Travel', 'Shows'].map(topic => ({query: p_language+' '+topic, search_count:3})),
+   ...['Art', 'Food', 'Sports', 'Travel', 'Shows', 'Space', 'Dance', 'Plants', 'Extra'].map(topic => ({query: p_language+' '+topic, search_count:3})),
    {query:'private@example.com',search_count:5},
    {query:'rare',search_count:1},
    {query:'wrong language',language:'xx',search_count:12},
    {query:'<script>example</script>',search_count:4}
  ];
- return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}});
+ if (table==='get_popular_searches') return Response.json(data);
+ return Response.json([...data.map(row=>({...row,game:'all'})),{game:'quiz',query:'Quiz only',search_count:9}]);
 }
 let data=table==='get_worldcup_play_counts'?[{cup_id:fixture.id,play_count:99}]:fixture.tables[table]||[];return new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}})};
 const home=require('../src/seo/platformHome'),app=require('../server');const server=app.listen(0,'127.0.0.1',async()=>{try{
@@ -123,7 +128,11 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
  const homeData = await api.json();
  assert.deepEqual(homeData.popularSearches,rankedTopics.map(word=>'ko '+word));
- const countPopular=()=>calls.filter(c=>c.table==='get_popular_searches').length;
+ const lists=await original(base+'/api/game-searches?lang=ko').then(res=>res.json());
+ assert.deepEqual(lists.all,homeData.popularSearches);
+ assert.deepEqual(lists.quiz,['Quiz only']);
+ assert.equal(calls.filter(c=>c.table==='get_popular_searches').length,1);
+ const countPopular=()=>calls.filter(c=>c.table==='get_game_searches').length;
  assert.equal(countPopular(),20);
  const pageData=await original(base+'/api/platform-home?lang=ko&kind=nine&offset=5').then(res=>res.json());
  assert.equal(pageData.popularSearches,undefined);
@@ -137,6 +146,6 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
   assert(xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=music</loc>`));
   assert(!xml.includes(`<loc>https://www.onepickgame.com/${lang}/mytop9?category=person</loc>`));
  }
- assert(!calls.some(c=>!['GET','POST'].includes(c.method)));assert(calls.filter(c=>c.method==='POST').every(c=>['get_worldcup_play_counts','get_popular_searches'].includes(c.table)));
+ assert(!calls.some(c=>!['GET','POST'].includes(c.method)));assert(calls.filter(c=>c.method==='POST').every(c=>['get_worldcup_play_counts','get_game_searches','get_popular_searches'].includes(c.table)));
  console.log('PASS: server home/listing canonicals and hreflangs in 20 languages, five sections and source URLs, legacy query redirects, public API, existing detail sitemap URLs and read-only requests.');
  }catch(e){console.error(e);process.exitCode=1;}finally{server.close();global.fetch=original;}});
