@@ -24,7 +24,7 @@ export default function RouteGuide() {
   if (rest.length || !LANGUAGES.includes(lang) || !Object.hasOwn(routes,route)) return null;
   const params = new URLSearchParams(search);
   if (['mine','source','preset','tag','search','creator','exclude'].some(key => params.get(key))) return null;
-  if (route === 'ideal-type-world-cup' && Number(params.get('page')) > 1) return null;
+  if (route === 'ideal-type-world-cup' && params.has('page')) return null;
   if (params.has('category') && params.get('category') !== 'all') return null;
   return <HomeGuide lang={lang} kind={routes[route]}/>;
 }

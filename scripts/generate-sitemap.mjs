@@ -256,8 +256,14 @@ export function generateLanguageSitemap(
     priority: "1.0",
   });
 
+  // Keep the main page and every numbered list reachable, with one indexable
+  // order. User-selected sorting must not duplicate the sitemap.
+  xml += makeUrlEntry({
+    loc: BASE_URL + sitePaths.worldcupHome(lang),
+    changefreq: "daily", priority: "0.9"
+  });
   const total = worldcups.filter(cup => cup?.id).length;
-  const pageCount = Math.max(1, Math.ceil(total / directory.PAGE_SIZE));
+  const pageCount = Math.ceil(total / directory.PAGE_SIZE);
   for (let page = 1; page <= pageCount; page++) {
     xml += makeUrlEntry({
       loc: `${BASE_URL}/${lang}/${directory.directorySlug(page)}`,

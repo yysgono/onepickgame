@@ -1,6 +1,6 @@
 const worldcupMetadataRules = require('./src/seo/worldcupMetadata.js');
 const platformHome = require('./src/seo/platformHome.js');
-const { directoryPage, directorySeo, directorySlug } = require('./src/seo/worldcupDirectory.js');
+const { directoryView, directorySeo, directorySlug } = require('./src/seo/worldcupDirectory.js');
 const sitePaths = require('./src/seo/sitePaths.js');
 const { DEFAULT_LANGUAGE } = sitePaths;
 const siteBrand = require('./src/seo/siteBrand.js');
@@ -902,12 +902,12 @@ ko: {
 // Direct visits include the same snapshot in HTML. SPA navigation uses JSON.
 app.get('/api/worldcup-directory', async (req, res) => {
   const lang = req.query.lang;
-  const page = directoryPage(req.query.page);
+  const view = directoryView(req.query.page, req.query.sort);
   res.set('Cache-Control', 'no-store');
-  if (!page || !SUPPORTED_LANGS.includes(lang)) return res.sendStatus(400);
+  if (!view || !SUPPORTED_LANGS.includes(lang)) return res.sendStatus(400);
   try {
-    const directory = await contentDiscovery.directory(lang, page);
-    if (!directory.items.length) return res.sendStatus(page === 1 ? 503 : 404);
+    const directory = await contentDiscovery.directory(lang, view.page, view);
+    if (!directory.items.length) return res.sendStatus(view.page === 1 ? 503 : 404);
     return res.set('Cache-Control', 'public,s-maxage=300,stale-while-revalidate=600').json(directory);
   } catch {
     return res.sendStatus(503);
@@ -1004,16 +1004,19 @@ app.use(async (req, res, next) => {
     for(const [key,value] of Object.entries(req.query))if(!['seo','lang','path'].includes(key))for(const item of Array.isArray(value)?value:[value])if(typeof item==='string')query.append(key,item);
     return res.redirect(302,SITE_URL+sitePaths.worldcupHome(lang)+(query.toString()?'?'+query:'') );
   }
-  const page = isWorldcupHome ? directoryPage(req.query.page) : 1;
-  if (!page) return res.set('Cache-Control', 'no-store').sendStatus(404);
-  const homePath = code => isWorldcupHome ? '/' + code + '/' + directorySlug(page) : sitePaths.siteHome(code);
-  const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...(isWorldcupHome ? directorySeo(lang, page) : SITE_HOME_COPY[lang]) };
+  const view = isWorldcupHome ? directoryView(req.query.page, req.query.sort) : null;
+  if (isWorldcupHome && !view) return res.set('Cache-Control', 'no-store').sendStatus(404);
+  const {page = 1, preview = false, sort = 'popular'} = view || {};
+  const listingPage = preview ? undefined : page;
+  const homePath = code => isWorldcupHome ? '/' + code + '/' + directorySlug(listingPage,sort) : sitePaths.siteHome(code);
+  const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...(isWorldcupHome ? directorySeo(lang, listingPage,sort) : SITE_HOME_COPY[lang]) };
+  const indexable = sort !== 'latest';
   try {
     const [shell, platformData, directory, latest] = await Promise.all([
       loadSeoTemplate(SITE_URL),
       isWorldcupHome ? null : loadPlatformHome(lang),
-      isWorldcupHome ? contentDiscovery.directory(lang, page).catch(() => null) : null,
-      isWorldcupHome && page === 1 ? discoverySeo.optional(contentDiscovery.latestWorldcups(lang)) : []
+      isWorldcupHome ? contentDiscovery.directory(lang, page, view).catch(() => null) : null,
+      preview ? discoverySeo.optional(contentDiscovery.latestWorldcups(lang)) : []
     ]);
     if (directory && page > 1 && !directory.items.length) {
       return res.set('Cache-Control', 'no-store').sendStatus(404);
@@ -1143,21 +1146,20 @@ html = html.replace(
 
 <meta data-rh="true"
   name="robots"
-  content="index, follow, max-image-preview:large"
+  content="${indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow'}"
 />
 
 <link data-rh="true"
   rel="canonical"
-  href="${canonical}"
+  href="${escapeHtml(canonical)}"
 />
 
-${hreflangTags}
-
+${indexable ? hreflangTags + `
 <link data-rh="true"
   rel="alternate"
   hreflang="x-default"
   href="${SITE_URL + homePath(DEFAULT_LANGUAGE)}"
-/>
+/>` : ''}
 
 <meta data-rh="true"
   property="og:type"
@@ -1180,7 +1182,7 @@ ${hreflangTags}
 
 <meta data-rh="true"
   property="og:url"
-  content="${canonical}"
+  content="${escapeHtml(canonical)}"
 />
 
 <meta data-rh="true"
@@ -1244,7 +1246,7 @@ ${safeJson(jsonLd)}
 let seoBody;
 if (isWorldcupHome) {
   seoBody = renderHomeBody(directory?.items || [], lang, seo, discoverySeo.block(latest, lang, 'latest-worldcups'),
-    {page, total: directory?.total || 0, css: directoryCss});
+    {page, preview, sort, total: directory?.total || 0, css: directoryCss});
   if (!unavailable) {
     html = html.replace('</body>', () => '<script type="application/json" id="worldcup-directory-data">' +
       safeJson(directory) + '</script></body>');

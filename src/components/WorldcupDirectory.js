@@ -1,43 +1,63 @@
-// The server and the browser render the same public links, including the pager.
-// Plain anchors also work without a router or a successful client-side RPC.
-const { createElement: element } = require('react');
+// Server and browser use the same anchors, including the complete pager.
+const { createElement: el } = require('react');
 const { categoryLinks, pagination } = require('../seo/categorySeo');
 const { PAGE_SIZE, POPULAR_SIZE, directorySlug } = require('../seo/worldcupDirectory');
+const labels = require('../seo/worldcupDirectoryCopy.json');
 const home = require('../seo/worldcupHomeCopy.json');
+const shell = require('../seo/homeShellCopy.json');
 const cards = require('../seo/worldcupCardCopy.json');
 const stats = require('../locales/statsTableLabels.json');
 
-function WorldcupDirectory({directory}) {
-  const {lang, page, total, items} = directory;
+function WorldcupDirectory({directory, Link}) {
+  const {lang, page, total, items, preview = false, sort = 'popular'} = directory;
   if (!items.length) return null;
-  const labels = new Map(categoryLinks(lang).map(row => [row.key, row.label]));
-  const links = pagination(lang, page, Math.ceil(total / PAGE_SIZE),
-    number => '/' + lang + '/' + directorySlug(number));
+  const [all, popular, latest, viewAll] = labels[lang];
+  const category = new Map(categoryLinks(lang).map(row => [row.key, row.label]));
   const format = new Intl.NumberFormat(lang);
-  const heading = home[lang].heading;
-  const title = lang === 'ko' ? '전체 이상형 월드컵' : heading;
-  const count = format.format(total) + (lang === 'ko' ? '개' : '');
-  const games = items.map(({id, title, plays, category, leader}, index) => {
-    const popular = page === 1 && index < POPULAR_SIZE && plays > 0;
-    return element('li', {key: id, className: popular ? 'cup-directory-popular' : undefined},
-      element('a', {href: '/' + lang + '/select-round/' + id},
-        element('span', {className: 'cup-directory-meta'},
-          element('span', null, labels.get(category)),
-          plays != null && element('span', null, '▶ ', cards[lang].plays, ' ', format.format(plays))),
-        element('strong', null, title),
-        leader && element('span', {className: 'cup-directory-leader'},
-          '🏆 ', element('bdi', null, leader.name), ' · ',
+  const title = preview ? shell[lang].popular : all;
+  const path = (n, order) => '/' + lang + '/' + directorySlug(n, order);
+  const link = (href, props, text) => Link
+    ? el(Link, Object.assign({to:href}, props), text)
+    : el('a', Object.assign({href}, props), text);
+  const arrow = lang === 'ar' ? '←' : '→';
+  const number = format.format(total);
+  const heading = preview
+    ? el('div', {className:'cup-directory-intro'},
+        el('h2', null, title),
+        el('a', {href:path(1), className:'cup-directory-all'}, viewAll.replace('{count}', number),
+          el('span', {'aria-hidden':true}, arrow)))
+    : el('div', {className:'cup-directory-intro'},
+        el('h1', null, all, ' ', el('span', null, number + (lang === 'ko' ? '개' : ''))),
+        el('nav', {className:'cup-directory-sort', 'aria-label':all},
+          ...[['popular',popular],['latest',latest]].map(([value,label]) =>
+            sort === value ? el('span', {key:value,'aria-current':'true'}, label)
+              : link(path(1,value),{key:value},label))));
+  const rows = preview ? items.slice(0,POPULAR_SIZE) : items;
+  const games = rows.map(({id, title, plays, category:key, leader}, index) => {
+    const top = sort === 'popular' && page === 1 && index < POPULAR_SIZE;
+    return el('li', {key:id, className:top ? 'cup-directory-popular' : undefined},
+      el('a', {href:'/' + lang + '/select-round/' + id, className:'cup-directory-card'},
+        el('span', {className:'cup-directory-meta'},
+          el('span', {className:'cup-directory-category'},
+            top && el('span', {className:'cup-directory-rank'}, format.format(index+1)),
+            category.get(key)),
+          plays != null && el('span', {className:'cup-directory-plays'},
+            el('span', {'aria-hidden':true}, '▶ '), cards[lang].plays, ' ', format.format(plays))),
+        el('strong', null, title),
+        leader && el('span', {className:'cup-directory-leader'},
+          '🏆 ', el('bdi', null, leader.name), ' · ',
           lang === 'ko' ? format.format(leader.wins) + '회 우승' : stats[lang].win_count + ' ' + format.format(leader.wins))
       )
     );
   });
+  const links = preview ? [] : pagination(lang, page, Math.ceil(total / PAGE_SIZE), n => path(n,sort));
   const pager = links.map(({href, label, current, rel}) =>
-    element('a', {key: rel || label, href, rel, 'aria-current': current ? 'page' : undefined}, label));
-  return element('section', {className: 'cup-directory', 'aria-label': title},
-    element('h2', null, title, ' ', element('span', null, count)),
-    element('ul', {className: 'home-shell-list'}, games),
-    links.length > 0 && element('nav', {'aria-label': heading}, pager)
+    link(href, {key:rel || label, rel, 'aria-current':current ? 'page' : undefined}, label));
+  return el('section', {className:'cup-directory ' + (preview ? 'cup-directory-preview' : 'cup-directory-full'), 'aria-label':title},
+    !preview && el('a', {className:'cup-directory-back',href:path()}, lang === 'ar' ? '→ ' : '← ', home[lang].heading),
+    heading,
+    el('ul', {className:'home-shell-list'}, games),
+    pager.length > 0 && el('nav', {className:'cup-directory-pager', 'aria-label':home[lang].heading}, pager)
   );
 }
-
 module.exports = WorldcupDirectory;

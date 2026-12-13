@@ -3623,7 +3623,7 @@ return (
   </div>
 
 )}
-{remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} visible={showDirectory}/>}
+{remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} preview visible={showDirectory}/>}
 {showDirectory && (
   <nav className="worldcup-categories" aria-label={navigation[lang].category}>
     {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}

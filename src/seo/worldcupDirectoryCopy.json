@@ -1,0 +1,22 @@
+{
+  "ko": ["전체 이상형 월드컵", "인기순", "최신순", "전체 이상형 월드컵 {count}개 보기"],
+  "en": ["All Tournament Brackets", "Most played", "Newest", "View all {count} brackets"],
+  "ja": ["すべてのトーナメント", "人気順", "新着順", "全{count}件のトーナメントを見る"],
+  "zh": ["全部二选一淘汰赛", "最受欢迎", "最新", "查看全部 {count} 场淘汰赛"],
+  "es": ["Todos los torneos", "Más jugados", "Más recientes", "Ver los {count} torneos"],
+  "fr": ["Tous les tournois", "Les plus joués", "Les plus récents", "Voir les {count} tournois"],
+  "vi": ["Tất cả giải đấu", "Chơi nhiều nhất", "Mới nhất", "Xem tất cả {count} giải đấu"],
+  "de": ["Alle Turniere", "Meistgespielt", "Neueste", "Alle {count} Turniere ansehen"],
+  "ru": ["Все турниры", "По популярности", "Сначала новые", "Смотреть все турниры ({count})"],
+  "id": ["Semua turnamen", "Terpopuler", "Terbaru", "Lihat semua turnamen ({count})"],
+  "pt": ["Todos os torneios", "Mais jogados", "Mais recentes", "Ver todos os torneios ({count})"],
+  "hi": ["सभी टूर्नामेंट", "सबसे लोकप्रिय", "सबसे नए", "सभी {count} टूर्नामेंट देखें"],
+  "tr": ["Tüm turnuvalar", "En çok oynanan", "En yeni", "{count} turnuvanın tümünü gör"],
+  "th": ["ทัวร์นาเมนต์ทั้งหมด", "ยอดนิยม", "ล่าสุด", "ดูทัวร์นาเมนต์ทั้งหมด {count} รายการ"],
+  "ar": ["كل البطولات", "الأكثر لعبًا", "الأحدث", "عرض كل البطولات ({count})"],
+  "bn": ["সব টুর্নামেন্ট", "সবচেয়ে জনপ্রিয়", "নতুন", "সব {count}টি টুর্নামেন্ট দেখুন"],
+  "it": ["Tutti i tornei", "Più giocati", "Più recenti", "Vedi tutti i tornei ({count})"],
+  "pl": ["Wszystkie turnieje", "Najpopularniejsze", "Najnowsze", "Zobacz wszystkie turnieje ({count})"],
+  "nl": ["Alle toernooien", "Meest gespeeld", "Nieuwste", "Alle {count} toernooien bekijken"],
+  "cs": ["Všechny turnaje", "Nejhranější", "Nejnovější", "Zobrazit všechny turnaje ({count})"]
+}

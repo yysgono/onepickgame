@@ -1,7 +1,7 @@
 import ContentDiscoveryLinks, { ContentDiscoveryProvider } from './components/ContentDiscoveryLinks';
 import PlatformHome from "./components/PlatformHome";
 import RouteGuide from "./components/HomeGuide";
-import {directoryPage, directorySeo, directorySlug} from "./seo/worldcupDirectory";
+import {directoryView, directorySeo, directorySlug} from "./seo/worldcupDirectory";
 import WorldcupDirectoryPanel from "./components/WorldcupDirectoryPanel";
 import {categoryLinks, navigation} from "./seo/categorySeo";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
@@ -119,15 +119,19 @@ function LanguageWrapper(props) {
   }, [lang, i18n]);
 
   const {search} = useLocation();
-  const page = directoryPage(new URLSearchParams(search).get('page'));
-  const copy = directorySeo(lang, page);
-  if (!page || !copy) return <NotFoundPage/>;
+  const params = new URLSearchParams(search);
+  const view = directoryView(params.get('page'), params.get('sort'));
+  if (!view || params.getAll('page').length > 1) return <NotFoundPage/>;
+  const {page, preview, sort} = view;
+  const listingPage = preview ? undefined : page;
+  const copy = directorySeo(lang, listingPage, sort);
+  if (!copy) return <NotFoundPage/>;
   return <>
-    <Seo lang={lang} slug={directorySlug(page)} title={copy.title} description={copy.description}/>
-    {page === 1 ? <Home {...props}/> : (
+    <Seo lang={lang} slug={directorySlug(listingPage, sort)} title={copy.title}
+      indexable={sort !== 'latest'} description={copy.description}/>
+    {preview ? <Home {...props}/> : (
       <main className="cup-directory-page">
-        <h1><a href={sitePaths.worldcupHome(lang)}>{copy.heading}</a></h1>
-        <WorldcupDirectoryPanel lang={lang} page={page}/>
+        <WorldcupDirectoryPanel lang={lang} page={page} sort={sort}/>
         <nav className="worldcup-categories" aria-label={navigation[lang].category}>
           {categoryLinks(lang).map(({href,label}) => <a key={href} href={href}>{label}</a>)}
         </nav>

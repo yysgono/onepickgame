@@ -11,12 +11,13 @@ const {LANGUAGES} = require('../src/seo/sitePaths');
 const id = i => '00000000-0000-4000-8000-' + String(i).padStart(12, '0');
 const categories = Object.values(CATEGORY_KEYS);
 const cups = Array.from({length: 556}, (_, i) => ({
-  id: id(i), category: categories[i % categories.length],
+  id: id(i), created_at: new Date(Date.UTC(2026, 0, 1) - i * 1000).toISOString(), category: categories[i % categories.length],
   title: 'Game ' + i, title_translations: {ko:'월드컵 ' + i + ' <script>bad()</script>'}
 }));
 
 function fixture() {
   let now = 0, offline = false, reads = 0, counts = 0;
+  const sizes = [];
   const client = {
     from(table) {
       const rows = table === 'worldcup_card_previews'
@@ -40,6 +41,7 @@ function fixture() {
       in(field, ids) {
         assert.equal(field,'id');
         assert(ids.length <= PAGE_SIZE);
+        sizes.push(ids.length);
         result = cups.filter(cup => ids.includes(cup.id));
         return this;
       },
@@ -52,7 +54,7 @@ function fixture() {
     return new Map(cups.map((cup,i) => [cup.id,i]));
   };
   const load = createDirectory({client, read, loadPlayCounts, makeCache, now:()=>now});
-  return {load, fail:time=>{offline=true;now=time;}, metrics:()=>({reads,counts})};
+  return {load, sizes, fail:time=>{offline=true;now=time;}, metrics:()=>({reads,counts})};
 }
 
 test('one public read per slice across languages, real winners and a bounded outage fallback', async () => {
@@ -91,14 +93,43 @@ test('all public games are reachable once. Page URLs, localized links and sitema
   for (const lang of LANGUAGES) {
     const sitemap = generateLanguageSitemap(lang,cups,[]);
     const base = '/' + lang + '/ideal-type-world-cup';
+    assert(sitemap.includes(base + '</loc>'));
+    assert(sitemap.includes(base + '?page=1</loc>'));
+    assert(!sitemap.includes('sort=latest'));
     assert(sitemap.includes(base + '?page=16</loc>'));
     assert(!sitemap.includes(base + '?page=17</loc>'));
     const data = await load(lang,2);
     const html = renderHomeBody(data.items,lang,directorySeo(lang,2),'',data);
     const doc = new JSDOM(html).window.document;
     assert.equal(doc.querySelectorAll('.cup-directory li a').length,36);
-    assert.equal(doc.querySelector('.cup-directory a[rel=prev]').getAttribute('href'),base);
+    assert.equal(doc.querySelector('.cup-directory a[rel=prev]').getAttribute('href'),base+'?page=1');
     assert.equal(doc.querySelector('.cup-directory a[rel=next]').getAttribute('href'),base+'?page=3');
     assert.equal(doc.querySelector('.cup-directory script'),null);
   }
+});
+
+test('preview, pages and languages share rankings. No latest page is prefetched', async () => {
+  const {load, sizes, metrics} = fixture();
+  const main = await load('ko',1,{preview:true});
+  assert.equal(main.items.length,6);
+  assert.equal(main.total,556);
+  assert.deepEqual(sizes,[6]);
+  assert.deepEqual(metrics(),{reads:2,counts:1});
+  const first = await load('ko',1);
+  assert.deepEqual(first.items.slice(0,6),main.items);
+  assert.deepEqual(sizes,[6,36]);
+  const latest = await load('ko',1,{sort:'latest'});
+  assert.equal(latest.items[0].id, id(0));
+  assert.equal(latest.items[0].plays, 0);
+  assert.equal(first.items[0].id,id(555));
+  assert.equal(latest.items.length,36);
+  assert(!latest.items.some(row=>row.leader));
+  await load('en',1,{sort:'latest'});
+  await load('en',1,{preview:true});
+  await load('ko',1);
+  assert.deepEqual(sizes,[6,36,36]);
+  assert.deepEqual(metrics(),{reads:4,counts:1});
+  const second = await load('ko',2,{sort:'latest'});
+  assert.equal(second.items[0].id,id(36));
+  await assert.rejects(load('ko',2,{preview:true}),/INVALID_DIRECTORY_VIEW/);
 });

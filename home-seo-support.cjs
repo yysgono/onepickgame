@@ -21,7 +21,7 @@ function insertRoot(html, body) {
 const {categoryLinks, navigation} = require('./src/seo/categorySeo.js');
 const HOME_SHELL_COPY = require('./src/seo/homeShellCopy.json');
 const TOP_NINE_COPY = require('./src/components/topNine/copy.json');
-function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = ''} = {}) {
+function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular'} = {}) {
   const categories = categoryLinks(lang).map(({href,label}) =>
     `<a href="${escape(href)}">${escape(label)}</a>`).join(' ');
   const ui = HOME_SHELL_COPY[lang] || HOME_SHELL_COPY.en;
@@ -31,7 +31,7 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
   const items = rows.filter(row => /^[0-9a-f-]{36}$/i.test(row.id))
     .map(row => ({...row, title: worldcupTitle(row, lang)})).filter(row => row.title);
   const links = renderToStaticMarkup(createElement(WorldcupDirectory, {
-    directory: {items, lang, page, total}
+    directory: {items, lang, page, total, preview, sort}
   }));
   return `<div id="seo-content" class="home-shell" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
 <style>
@@ -50,7 +50,7 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
 ${css}
 </style>
 <header class="home-shell-header"><a class="home-shell-brand" href="${siteHome(lang)}"><img src="/ui/onepick-logo-v78.webp" alt="OnePickGame" width="72" height="72">One Pick Game</a><nav class="home-shell-nav">${navLabels.map((name,i)=>`<a href="${paths[i]}"${i===0?' aria-current="page"':''}><span aria-hidden="true">${icons[i]}</span>${escape(name)}</a>`).join('')}</nav></header>
-<main class="home-shell-main"><section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section>${links}${latest}<nav class="worldcup-categories" aria-label="${escape(navigation[lang].category)}">${categories}</nav>${page === 1 ? renderGameGuide(lang,'worldcup') : ''}</main></div>`;
+<main class="${preview ? 'home-shell-main' : 'cup-directory-page'}">${preview ? `<section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section>` : ''}${links}${latest}<nav class="worldcup-categories" aria-label="${escape(navigation[lang].category)}">${categories}</nav>${preview ? renderGameGuide(lang,'worldcup') : ''}</main></div>`;
 }
 function verifyHome(html) {
   if (!/id="seo-content"/.test(html) || (html.match(/<title\b/gi)||[]).length !== 1 || !/<link\b[^>]*rel=["']canonical["']/i.test(html)) throw new Error('Home SEO output incomplete');

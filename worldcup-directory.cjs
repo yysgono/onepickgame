@@ -5,27 +5,16 @@ const { PAGE_SIZE, POPULAR_SIZE } = require('./src/seo/worldcupDirectory.js');
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const categories = new Set(Object.values(CATEGORY_KEYS));
 
-// Reserve the first six slots for the overall leaders, then give each category
-// a turn. Every subsequent page continues the same ranking without repeats.
-function rankCups(rows, plays) {
-  const ranked = rows.map(row => ({
+// Both sort orders use the same public snapshot. Break ties deterministically
+// so two requests for adjacent pages cannot shuffle equally ranked games.
+function orderedCups(rows, plays) {
+  const latest = rows.map(row => ({
     id: row.id,
     category: categories.has(row.category) ? row.category : 'etc',
     plays: plays ? Number(plays.get(row.id) || 0) : null
-  })).sort((a,b) => b.plays - a.plays);
-  const first = new Set(ranked.slice(0, POPULAR_SIZE));
-  const groups = new Map();
-  for (const row of ranked.slice(POPULAR_SIZE)) {
-    if (!groups.has(row.category)) groups.set(row.category, []);
-    groups.get(row.category).push(row);
-  }
-  for (let i = 0; first.size < Math.min(ranked.length, PAGE_SIZE); i++) {
-    for (const group of groups.values()) {
-      if (group[i]) first.add(group[i]);
-      if (first.size === PAGE_SIZE) break;
-    }
-  }
-  return [...first, ...ranked.filter(row => !first.has(row))];
+  }));
+  const popular = [...latest].sort((a, b) => b.plays - a.plays);
+  return {latest, popular};
 }
 
 // Use the already computed card leaders. Only look up names for those candidates,
@@ -59,9 +48,10 @@ async function loadLeaders(client, ids) {
 }
 
 function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
-  // Keys are page numbers, shared across all locales. Only IDs and categories
-  // are needed for ranking. Fetch translations for the requested slice only.
+  // The preview, sort orders and languages share the ranking cache. Keep the
+  // existing bound on cached detail pages, including both sort orders.
   const index = makeCache(now, 1, 300000);
+  const leaders = makeCache(now, 1, 300000);
   const pages = makeCache(now, 24, 300000, page => page.items.length > 0, 600000);
 
   async function loadIndex() {
@@ -80,39 +70,48 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
       if (!next || (cursor && next >= cursor)) throw Error('INVALID_DIRECTORY_CURSOR');
       cursor = next;
     } while (true);
-    return [...ids.values()].sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return [...ids.values()].sort((a,b) =>
+      String(b.created_at || '').localeCompare(String(a.created_at || '')) ||
+      b.id.localeCompare(a.id));
   }
 
-  async function loadPage(page) {
+  async function loadPage(page, sort, preview) {
     const deadline = AbortSignal.timeout(8500);
-    const ranked = await index('all', async () => {
+    const orders = await index('all', async () => {
       const [rows, plays] = await Promise.all([loadIndex(), loadPlayCounts('worldcup', 5500).catch(() => null)]);
-      return rankCups(rows, plays);
+      return orderedCups(rows, plays);
     });
+    const ranked = orders[sort];
     const start = (page - 1) * PAGE_SIZE;
-    const slice = ranked.slice(start, start + PAGE_SIZE);
+    const slice = ranked.slice(start, start + (preview ? POPULAR_SIZE : PAGE_SIZE));
     const total = ranked.length;
     if (!slice.length) return {total, items: []};
-    const [titles, leaders] = await Promise.all([
+    const topIds = slice.slice(0, POPULAR_SIZE).map(row => row.id);
+    const [titles, winners] = await Promise.all([
       read('worldcup', 'id,title,title_translations,original_language',
-        query => query.in('id', slice.map(row => row.id)).limit(PAGE_SIZE), deadline),
-      page === 1
-        ? loadLeaders(client, slice.slice(0, POPULAR_SIZE).map(row => row.id)).catch(() => new Map())
+        query => query.in('id', slice.map(row => row.id)).limit(slice.length), deadline),
+      page === 1 && sort === 'popular'
+        ? leaders(topIds.join(','), () => loadLeaders(client, topIds)).catch(() => new Map())
         : new Map()
     ]);
     const byId = new Map(titles.map(row => [row.id, row]));
     const items = slice.filter(row => byId.has(row.id)).map(row => ({
-      ...row, source: byId.get(row.id), leader: leaders.get(row.id)
+      ...row, source: byId.get(row.id), leader: winners.get(row.id)
     }));
     return {total, items};
   }
 
-  return async function directory(lang, page) {
-    const {total, items} = await pages(page, () => loadPage(page));
-    return {lang, page, total, items: items.map(({source, ...row}) => ({
+  return async function directory(lang, page, {sort = 'popular', preview = false} = {}) {
+    if (!Number.isInteger(page) || page < 1 || page > 9999 ||
+        !['popular', 'latest'].includes(sort) || (preview && (page !== 1 || sort !== 'popular'))) {
+      throw Error('INVALID_DIRECTORY_VIEW');
+    }
+    const key = preview ? 'preview' : sort + ':' + page;
+    const {total, items} = await pages(key, () => loadPage(page, sort, preview));
+    return {lang, page, preview, sort, total, items: items.map(({source, ...row}) => ({
       ...row, title: worldcupTitle(source, lang)
     })).filter(row => row.title)};
   };
 }
 
-module.exports = {createDirectory, rankCups};
+module.exports = {createDirectory, rankCups: (rows, plays) => orderedCups(rows, plays).popular};
