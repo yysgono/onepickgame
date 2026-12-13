@@ -50,7 +50,7 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
 ${css}
 </style>
 <header class="home-shell-header"><a class="home-shell-brand" href="${siteHome(lang)}"><img src="/ui/onepick-logo-v78.webp" alt="OnePickGame" width="72" height="72">One Pick Game</a><nav class="home-shell-nav">${navLabels.map((name,i)=>`<a href="${paths[i]}"${i===0?' aria-current="page"':''}><span aria-hidden="true">${icons[i]}</span>${escape(name)}</a>`).join('')}</nav></header>
-<main class="home-shell-main"><section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section><nav class="worldcup-categories" aria-label="${escape(navigation[lang].category)}">${categories}</nav>${links}${latest}${page === 1 ? renderGameGuide(lang,'worldcup') : ''}</main></div>`;
+<main class="home-shell-main"><section class="home-shell-intro"><h1>🏆 ${escape(copy.heading || ui.modes[0])}</h1><p class="home-shell-summary">${escape(copy.modeIntro || copy.description || "")}</p><a class="home-shell-create" href="/${lang}/worldcup-maker">＋ ${escape(ui.create)}</a></section>${links}${latest}<nav class="worldcup-categories" aria-label="${escape(navigation[lang].category)}">${categories}</nav>${page === 1 ? renderGameGuide(lang,'worldcup') : ''}</main></div>`;
 }
 function verifyHome(html) {
   if (!/id="seo-content"/.test(html) || (html.match(/<title\b/gi)||[]).length !== 1 || !/<link\b[^>]*rel=["']canonical["']/i.test(html)) throw new Error('Home SEO output incomplete');

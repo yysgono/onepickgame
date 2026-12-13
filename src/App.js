@@ -127,10 +127,10 @@ function LanguageWrapper(props) {
     {page === 1 ? <Home {...props}/> : (
       <main className="cup-directory-page">
         <h1><a href={sitePaths.worldcupHome(lang)}>{copy.heading}</a></h1>
+        <WorldcupDirectoryPanel lang={lang} page={page}/>
         <nav className="worldcup-categories" aria-label={navigation[lang].category}>
           {categoryLinks(lang).map(({href,label}) => <a key={href} href={href}>{label}</a>)}
         </nav>
-        <WorldcupDirectoryPanel lang={lang} page={page}/>
       </main>
     )}
   </>;

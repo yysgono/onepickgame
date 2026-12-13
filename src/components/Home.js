@@ -828,7 +828,7 @@ useEffect(() => {
 
   async function fetchRecentPlays() {
     try {
-      const rows=await loadRecentContentActivity(supabase,'worldcup',5);
+      const rows=await loadRecentContentActivity(supabase, 'worldcup');
       if(mounted)setRecentPlayLogs(rows);
     } catch (error) {
       console.error("최근 플레이 조회 오류:", error);
@@ -1457,7 +1457,7 @@ const renderHomeActivityPanel = ({
             gap: 9,
           }}
         >
-          {items.slice(0, 5).map(({ cup, time }, eventIndex) => {
+          {items.slice(0, 4).map(({ cup, time }, eventIndex) => {
             const titleText = getDisplayTitle(cup);
 
             return (
@@ -3345,7 +3345,7 @@ return (
 
           maxWidth: isMobile ? 430 : 1000,
 
-          margin: isMobile ? "4px auto 10px" : "6px auto 12px",
+          margin: isMobile ? "4px auto 0" : "6px auto 0",
 
           padding: showHomeActivityPanels ? "0" : isMobile ? "0 12px" : "0 16px",
 
@@ -3473,11 +3473,6 @@ return (
           <GameSearchTerms lang={lang} game="worldcup" value={search} onSelect={setSearch}/>
         )}
       </div>
-      {remoteHome && (
-        <nav className="worldcup-categories" aria-label={navigation[lang].category}>
-          {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
-        </nav>
-      )}
     </div>
 
     {showHomeActivityPanels && (
@@ -3663,6 +3658,11 @@ return (
 
 )}
 {remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} visible={showDirectory}/>}
+{showDirectory && (
+  <nav className="worldcup-categories" aria-label={navigation[lang].category}>
+    {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
+  </nav>
+)}
 
 
 

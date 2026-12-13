@@ -793,7 +793,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
       }
 
       try {
-        const rows=await loadRecentContentActivity(supabase,'quiz',5);
+        const rows=await loadRecentContentActivity(supabase, 'quiz');
         if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
       }catch(error){console.warn('Failed to load recent quiz plays',error);if(alive)setRecentPlayedQuizItems([]);}
 
@@ -852,7 +852,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
             gap: 9,
           }}
         >
-          {items.slice(0, 5).map((item,eventIndex) => (
+          {items.slice(0, 4).map((item,eventIndex) => (
             <li key={`${title}-${item.id}-${eventIndex}`}>
               <NavigationLink className="home-activity-link"
 
@@ -1150,13 +1150,15 @@ export default function QuizPage({ user = null, listingAd = null }) {
             {!mineOnly && (
               <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>
             )}
-            <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav}>
-              {shortcuts.map(value => (
-                <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
-                  {c[value]}
-                </Link>
-              ))}
-            </nav>
+            {category !== 'all' && (
+              <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav}>
+                {shortcuts.map(value => (
+                  <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
+                    {c[value]}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </div>
           {showQuizActivityPanels && (
             <div className="home-activity-column">

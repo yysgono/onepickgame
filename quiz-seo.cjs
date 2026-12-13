@@ -239,7 +239,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
       const sections = detail && options.discovery && indexable
         ? await options.discovery.current('quiz',id).then(row => row ? options.discovery.quizSections(row,lang) : null).catch(() => null)
         : null;
-      const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + categories + links +
+      const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links + categories +
         discoverySeo.block(latestLinks,lang,'latest') +
         discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';

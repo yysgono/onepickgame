@@ -143,7 +143,7 @@ export async function getRecentCreatedQuizCards({ contentLanguage = "", category
   return getCachedQuizList(key, async () => {
     let query = supabase.from("quizzes").select("id,title,title_translations,original_language,source_worldcup_ids,created_at").is("deleted_at", null)
       .eq("is_published", true).order("created_at", { ascending: false })
-      .order("id", { ascending: true }).limit(6);
+      .order("id", { ascending: true }).limit(4);
     if (contentLanguage) query = quizRules.filterPlayable(query, contentLanguage);
     if (category && category !== "all") query = query.eq("category", category);
     const { data, error } = await query;

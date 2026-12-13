@@ -157,7 +157,7 @@
   align-items: center;
   gap: 12px;
   margin: 0 auto 20px;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.4;
 }
 .home-search-terms strong { flex: none; color: #523494; font-weight: 750; }
@@ -322,7 +322,7 @@
 }
 @media (max-width: 700px) {
   .platform-home .home-search { padding: 4px; margin-bottom: 9px; }
-  .home-search-terms { gap: 6px; margin-bottom: 6px; font-size: 14px; }
+  .home-search-terms { gap: 6px; margin-bottom: 6px; font-size: 15px; }
   .home-search-terms strong { max-width: 32%; overflow-wrap: anywhere; }
   .home-search-terms > div { gap: 6px; }
   .home-search-terms button { padding: 6px 12px; min-height: 38px; }
