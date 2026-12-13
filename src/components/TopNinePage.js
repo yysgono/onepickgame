@@ -503,7 +503,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
  const list = listText(lang, activeCategory, page, templates);
  const heading = templateSource ? templatePageTitle(templateSource,lang) : list.title;
- const seoTitle = publicId ? displayTitle : templateSource ? templateSearchTitle(templateSource,lang) : list.title;
+ const seoTitle = publicId ? displayTitle : templateSource ? templateSearchTitle(templateSource,lang) : (list.searchTitle || list.title);
  const templateInfo = useMemo(() => templateSource ? {
    intro: templatePageIntro(templateSource,lang), image: templateImage(templateSource,lang)
  } : null, [templateSource, lang]);
@@ -511,7 +511,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    templateInfo?.intro || list.intro;
  const slug = publicId ? 'mytop9/'+publicId : templateSource ? 'mytop9/templates/'+templateSource.id : listSlug(activeCategory,page);
  const previewImage = publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots)
-   : templateInfo?.image;
+   : templateInfo?.image || (!publicId && !templateSource ? list.image : undefined);
  const lines = !templateSource && activeCategory==='all' && page===1 ? t.introLines : [description];
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
  <Seo image={previewImage} title={seoTitle+' | One Pick Game'} description={description} lang={lang} slug={slug}
@@ -605,6 +605,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {shareURL&&<div className="tn-share"><span>{t.share}</span><div className="tn-share-row"><input ref={shareInputRef} aria-label={t.share} type="text" readOnly value={shareURL} onFocus={e=>e.target.select()}/><button type="button" onClick={copyShareLink}>{t.copyLink}</button></div>{copyStatus&&<p className="tn-copy-status" role="status">{copyStatus==='copied'?t.linkCopied:t.copyLinkFailed}</p>}</div>}
  </>}
  {stage==='home'&&<>
+ {!templateSource&&!publicId&&list.frames&&<section className="tn-blank-frames">
+   <h2>{list.frameLabel}</h2>
+   {list.frames.map(frame=><a key={frame.src} href={frame.src} download>{frame.label} PNG</a>)}
+ </section>}
  {listingAd}
  <CategoryNav lang={lang} category={activeCategory}/>
  <form className="tn-search" onSubmit={search}>

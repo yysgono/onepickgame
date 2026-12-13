@@ -961,3 +961,9 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 }
 .top-nine .tn-gallery .tn-community-search button:hover { background: #4b2388; }
 .top-nine .tn-community-search :focus-visible { outline: 3px solid #bfa4ec; outline-offset: 2px; }
+
+.top-nine .tn-blank-frames{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px auto 24px}
+.top-nine .tn-blank-frames h2{font-size:15px;line-height:1.5;margin:0 4px;text-align:center}
+.top-nine .tn-blank-frames a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;text-decoration:none;font-size:14px;font-weight:700;color:#522697;background:#f6f1ff;border:1px solid #ab8cda;border-radius:10px}
+.top-nine .tn-blank-frames a:hover,.top-nine .tn-blank-frames a:focus-visible{background:#6031a5;color:#fff}
+@media(max-width:540px){.top-nine .tn-blank-frames h2{flex-basis:100%}}

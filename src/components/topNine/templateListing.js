@@ -27,7 +27,8 @@ function listSlug(category, page) {
 function listText(lang, category, page, templates) {
   const words = copy[lang];
   const topic = category === 'all' ? '' : categoryLabels[lang][category];
-  const heading = topic ? topic + ' · ' + words.title : words.title;
+  const heading = !topic ? words.title : lang === 'ko'
+    ? topic + ' 구절판 템플릿' : topic + ' · ' + words.title;
   const title = page > 1 ? heading + ' · ' + page : heading;
   let intro = words.subtitle;
   if (topic && lang === 'ko') {
@@ -38,6 +39,18 @@ function listText(lang, category, page, templates) {
   if (page > 1) {
     const examples = templates.slice(0, 2).map(row => templateTitle(row, 'nine', lang)).filter(Boolean);
     intro = [words.templates, ...examples].join(' · ');
+  }
+  if (lang === 'ko' && category === 'all' && page === 1) {
+    return {
+      title, intro,
+      searchTitle: '최애 이상형 취향 구절판 만들기',
+      image: '/ui/mytop9-ko.png',
+      frameLabel: '구절판 빈 틀 다운로드',
+      frames: [
+        {label: '기본형', src: '/ui/mytop9-classic.png'},
+        {label: '카드형', src: '/ui/mytop9-cards.png'}
+      ]
+    };
   }
   return {title, intro};
 }

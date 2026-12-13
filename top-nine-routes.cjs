@@ -21,8 +21,15 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const copy = COPY[lang];
   const presets = templates.filter(row => UUID.test(String(row.id)));
   const publicBoards = boards.filter(row => UUID.test(String(row.id))).slice(0, 12);
-  const {title: heading, intro} = listText(lang, category, page, presets);
-  const title = siteBrand.localizeTitle(heading + ' | One Pick Game', lang);
+  const {title: heading, searchTitle, intro, image, frames, frameLabel} = listText(lang, category, page, presets);
+  const title = siteBrand.localizeTitle((searchTitle || heading) + ' | One Pick Game', lang);
+  const preview = image ? '<meta data-rh="true" property="og:type" content="website">' +
+    '<meta data-rh="true" property="og:image" content="' + escape(origin + image) + '">' +
+    '<meta data-rh="true" name="twitter:card" content="summary_large_image">' +
+    '<meta data-rh="true" name="twitter:image" content="' + escape(origin + image) + '">' : '';
+  const downloads = frames ? '<section class="tn-blank-frames"><h2>' + escape(frameLabel) + '</h2>' +
+    frames.map(frame => '<a download href="' + escape(frame.src) + '">' + escape(frame.label) + ' PNG</a>').join(' ') +
+    '</section>' : '';
   const path = (code, number = page) => escape(origin + '/' + code + '/' + listSlug(category, number));
   const url = path(lang);
   const html = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
@@ -39,7 +46,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '<link data-rh="true" rel="alternate" hreflang="x-default" href="' + path(DEFAULT_LANGUAGE) + '">' +
     '<meta data-rh="true" property="og:title" content="' + escape(title) + '">' +
     '<meta data-rh="true" property="og:description" content="' + escape(intro) + '">' +
-    '<meta data-rh="true" property="og:url" content="' + url + '">';
+    '<meta data-rh="true" property="og:url" content="' + url + '">' + preview;
   const base = origin + '/' + lang + '/';
   const categories = Object.entries(categoryLabels[lang]).map(([key, label]) =>
     '<a href="' + escape(base + listSlug(key, 1)) + '">' + escape(label) + '</a>').join(' ');
@@ -50,7 +57,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const works = publicBoards.map(row => '<li><a href="' + escape(base + 'mytop9/' + row.id) +
     '">' + escape(localizedBoardTitle(row, titleSources, lang)) + '</a></li>').join('');
   const body = '<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>' + escape(heading) +
-    '</h1><p>' + escape(intro) + '</p><nav>' + categories + '</nav>' +
+    '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
     (list ? '<section><h2>' + escape(copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
