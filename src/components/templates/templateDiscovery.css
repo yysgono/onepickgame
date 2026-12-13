@@ -45,15 +45,33 @@
 .result-source-actions .td-card-media>video{object-fit:contain!important;object-position:center!important}
 @media(max-width:680px){.template-discovery.result-source-actions{grid-template-columns:minmax(0,1fr);max-width:460px;gap:14px}.template-discovery.result-source-actions h2{min-height:0;font-size:21px}}
 
-.template-discovery .td-source-group a.td-tier-action {
-  display: flex; align-items: center; justify-content: center;
-  max-width: 460px; box-sizing: border-box; min-height: 46px;
-  margin: 14px auto 0; padding: 0; overflow: hidden; flex-direction: column; text-align: center;
-  font-size: 16px; font-weight: 750; text-decoration: none;
-  border: 1px solid #8751ce; border-radius: 10px; background: #f4edff; color: #542593;
-}
-.template-discovery .td-source-group a.td-tier-action:hover,
-.template-discovery .td-source-group a.td-tier-action:focus-visible { background: #6031a5; color: #fff; }
 
-.td-tier-action .td-tier-preview,.td-tier-action>img { position:relative; width:100%; aspect-ratio:16/9; height:auto; object-fit:contain; background:#fff; }
-.td-tier-action strong { padding:10px 14px; }
+/* Template actions share one row whenever two readable cards fit. */
+.template-discovery:has(> .td-action-pair) { max-width:1280px; }
+.template-discovery:has(> .td-action-pair) > .td-group:not(.td-action-pair) {
+  max-width:1100px; margin-inline:auto;
+}
+.template-discovery .td-action-pair {
+  display:flex; flex-wrap:wrap;
+  gap:16px 20px; padding:clamp(12px,2vw,24px);
+}
+.td-action-pair > h2 { flex:0 0 100%; margin:0; }
+.template-discovery .td-action-pair > .td-source-card,
+.template-discovery .td-action-pair > .td-tier-action {
+  display:flex; flex:1 1 290px; flex-direction:column; width:100%; min-width:0; max-width:none;
+  box-sizing:border-box; margin:0; padding:0; overflow:hidden; border-radius:12px;
+  text-decoration:none; text-align:center;
+}
+.td-action-pair .td-tier-action { border:1px solid #8751ce; background:#f4edff; color:#542593; }
+.td-action-pair .td-tier-action:hover,.td-action-pair .td-tier-action:focus-visible { background:#6031a5; color:#fff; }
+.td-action-pair .td-card-media,.td-action-pair .td-tier-preview,.td-action-pair .td-tier-action > img {
+  position:relative; width:100%; height:auto; min-height:0; flex:none; aspect-ratio:16/9;
+  overflow:hidden; object-fit:contain; background:#fff;
+}
+.td-action-pair .td-tier-preview > :first-child {
+  position:absolute; inset:0; width:100%; height:100%; min-height:0; min-width:0;
+}
+.td-action-pair .td-card-caption,.td-action-pair .td-tier-action > strong {
+  flex:1; display:grid; place-items:center; padding:12px 8px;
+  font-size:15px; font-weight:800; line-height:1.5; overflow-wrap:anywhere;
+}

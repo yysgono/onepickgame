@@ -53,7 +53,7 @@ export default function TemplateDiscovery({cup,kind,lang}){
  // Older cached HTML may include unrelated category fillers. Hide those until refreshed.
  const works=kind==='nine'&&groups.scope!=='source'?[]:groups.works;
  return <section className="template-discovery" aria-label={c.title} dir={lang==='ar'?'rtl':undefined}>
-  {groups.source&&<div className="td-group td-source-group"><h2>{c.source}</h2><Card row={{...groups.source,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/>
+  {groups.source&&<div className={tier?'td-group td-source-group td-action-pair':'td-group td-source-group'}><h2>{tier?c.title:c.source}</h2><Card row={{...groups.source,label:tier?c.source:groups.source.label,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/>
    {tier&&<Link className="td-tier-action" to={tier.href}>
     {/^https?:\/\//i.test(tierImage||'')&&<div className="td-tier-preview"><MediaRenderer url={tierImage} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>}
     <strong>{tier.label}</strong></Link>}

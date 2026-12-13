@@ -95,6 +95,6 @@ function render(groups,kind,lang,origin=''){
  const list=(heading,rows)=>rows?.length?'<div class="td-group"><h2>'+e(heading)+'</h2><div class="td-rail-frame"><ul class="td-card-rail">'+rows.slice(0,5).map(r=>'<li>'+card(r)+'</li>').join('')+'</ul></div></div>':'';
  const action=tierAction(groups.source,kind,lang);
  const tierLink=action?'<a class="td-tier-action" href="'+e(origin+action.href)+'">'+img(action.image)+e(action.label)+'</a>':'';
- return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+(groups.source?'<div class="td-group td-source-group"><h2>'+e(c.source)+'</h2>'+card(groups.source,true)+tierLink+'</div>':'')+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
+ return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+(groups.source?'<div class="td-group td-source-group'+(action?' td-action-pair':'')+'"><h2>'+e(action?c.title:c.source)+'</h2>'+card(action?{...groups.source,label:c.source}:groups.source,true)+tierLink+'</div>':'')+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
 }
 module.exports={load,render,tierAction,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};
