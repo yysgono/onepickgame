@@ -27,7 +27,7 @@ import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
 import {createShortLink} from './topNine/shortLinks';
 import {createPrivateCompletionTracker} from './topNine/privateCompletions';
-import {TemplateDirectory, Highlights, useDirectory, recordSelection} from './catalog/TemplateDirectory';
+import {TemplateDirectory, Highlights, useDirectory} from './catalog/TemplateDirectory';
 import labels from './catalog/labels.json';
 import {pageNumber, listSlug, listText} from './topNine/templateListing';
 import {templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
@@ -133,7 +133,7 @@ function YoutubeCandidateForm({lang,disabled,onAdd}) {
   {invalid&&<p role="alert">{ko?'유튜브 영상 링크를 입력해 주세요.':'Enter a valid YouTube video link.'}</p>}
  </form>;
 }
-export default function TopNinePage({isAdmin=false,publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false,listingAd=null}={}){
+export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false,listingAd=null}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
  const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
@@ -153,7 +153,7 @@ export default function TopNinePage({isAdmin=false,publicBoard=null,publicId='',
  const CardSection=cardDesign?'div':React.Fragment;
  const names=namePreference??cardDesign;
  const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
- const listing = useDirectory('nine',lang,activeCategory,page,stage==='home',isAdmin);
+ const listing = useDirectory('nine',lang,activeCategory,page,stage==='home');
  const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
  const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
@@ -628,7 +628,7 @@ export default function TopNinePage({isAdmin=false,publicBoard=null,publicId='',
    if(!query.trim()||sourceSearch.term===query.trim())return true;
    const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
    return [templateTitle(c,'nine',lang,t.nav),c.title].some(value=>normalize(value).includes(normalize(query)));
- }).map(c=><Link key={c.id} className="tn-template-link" onClick={()=>recordSelection('nine',c.id,isAdmin)} to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
+ }).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
  {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
  </>}

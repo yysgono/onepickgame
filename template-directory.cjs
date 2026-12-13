@@ -36,8 +36,8 @@ async function readPages(make) {
 }
 function createDirectory(client,admin) {
  // Only publicly listed cards can enter the response. The private RPC supplies
- // numeric order weights, never candidate arrays, profiles or visitor records.
- const scores=memo(async()=>{
+ // lifetime result views, never candidate arrays, profiles or visitor records.
+ const viewTotals=memo(async()=>{
   if(!admin)return null;
   const data=await rows(admin.rpc('opg_template_scores_v1'));
   return new Map(data.map(row=>[row.kind+row.source,row]));
@@ -60,7 +60,7 @@ function createDirectory(client,admin) {
   if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!sorts.includes(sort)||
     !Number.isInteger(page)||page<1||page>9999)throw Error('Invalid template request');
   const [catalog,ranking,photos]=await Promise.all([
-   kind==='tier'?tier():nine(),scores().catch(()=>null),thumbs[kind]().catch(()=>null)
+   kind==='tier'?tier():nine(),viewTotals().catch(()=>null),thumbs[kind]().catch(()=>null)
   ]);
   let cards=kind==='tier'?catalog:catalog.rows;
   if(kind==='nine' && category!=='all'){
@@ -75,11 +75,12 @@ function createDirectory(client,admin) {
   }
   const indexed=cards.filter(row=>uuid.test(row.id)).map((row,order)=>{
    const rank=ranking?.get(kind+row.id);
+   // The existing service RPC retains its score field for v2 clients.
    const group=kind==='tier'?Object.keys(categoryGroups).find(k=>categoryGroups[k].includes(row.category))||'other':templateCategory(row);
    // New arrivals have not reached the daily snapshot yet.
    const added=rank?Date.parse(rank.added):Number.MAX_SAFE_INTEGER;
    const mature=/19금|야동|성인용|(?:^|[\s(])AV\s*배우/i.test(templateTitle(row,kind,'ko'));
-   return {id:row.id,raw:row,order,group,added,score:Number(rank?.score)||0,mature};
+   return {id:row.id,raw:row,order,group,added,views:Number(rank?.score)||0,mature};
   });
   // If the daily ranking is temporarily unavailable, preserve distinct curated
   // positions for the directory; never label manual order as live popularity.
@@ -115,23 +116,8 @@ function install(app,client,admin,origin){
    return res.json(result);
   }catch{return res.sendStatus(503);}
  });
- // Aggregate selections only. No tracking cookies, accounts, IP or referrer logs.
- // Bound the short-lived in-memory rate limiter, including on serverless instances.
- const counts=new Map();
- let minute=0;
- app.post('/api/template-selection',async(req,res)=>{
-  res.setHeader('Cache-Control','no-store');
-  const {kind,id}=req.body||{};
-  if(!admin||!req.is('application/json')||req.get('origin')!==origin||
-    !['tier','nine'].includes(kind)||typeof id!=='string'||!uuid.test(id))return res.sendStatus(204);
-  const now=Math.floor(Date.now()/60000);
-  if(minute!==now){counts.clear();minute=now;}
-  const key=kind+id;
-  if(counts.size>=2000||(counts.get(key)||0)>=90)return res.sendStatus(204);
-  counts.set(key,(counts.get(key)||0)+1);
-  try{await admin.rpc('opg_select_template_v1',{p_kind:kind,p_source:id}).abortSignal(AbortSignal.timeout(1800));}catch{}
-  return res.status(204).end();
- });
+ // Older, cached clients may still send selection events. Do not store them.
+ app.post('/api/template-selection',(_req,res)=>res.status(204).end());
  app.use(async(req,res,next)=>{
   if(req.path!=='/sitemap-tier-templates.xml'&&req.query?.seo!=='tier-template-sitemap')return next();
   try{

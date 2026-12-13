@@ -670,7 +670,7 @@ function handleMakeWorldcup() {
 />
 <Route path="/:lang/mytop9/templates/:templateId" element={<TopNineTemplatePage />}/>
 <Route path="/:lang/mytop9/:id" element={<PublicBoardPage />} />
-<Route path="/:lang/mytop9" element={<TopNinePage isAdmin={isAdmin || nicknameLoading} listingAd={listingAd} />} />
+<Route path="/:lang/mytop9" element={<TopNinePage listingAd={listingAd} />} />
 <Route path="/:lang/top-nine" element={<LegacyTopNineRedirect />} />
 <Route path="/:lang/random-pick" element={<RandomPickPage user={user} listingAd={listingAd} />} />
 <Route path="/:lang/random-pick/:mode" element={<RandomPickPage user={user} />} />
@@ -679,7 +679,7 @@ function handleMakeWorldcup() {
   element={
     new URLSearchParams(location.search).get('mine') === '1'
       ? <PrivateContentCards kind="tier-list" user={user} />
-      : <TierListPage isAdmin={isAdmin || nicknameLoading} worldcupList={worldcupList} listingAd={listingAd} />
+      : <TierListPage worldcupList={worldcupList} listingAd={listingAd} />
   }
 />
 <Route

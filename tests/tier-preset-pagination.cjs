@@ -12,10 +12,15 @@ const {code}=babel.transformFileSync(filename,{presets:[['@babel/preset-env',{ta
 const imp=require('node:module').createRequire(require('path').resolve(filename));
 const component={exports:{}};
 new Function('require','module','exports',code)(name=>name.endsWith('.css')?{}:name==='../MediaRenderer'?()=>null:imp(name),component,component.exports);
-const {useDirectory,TemplateDirectory,Highlights,recordSelection}=component.exports;
+const {useDirectory,TemplateDirectory,Highlights}=component.exports;
 const id=i=>'caef0b12-abab-4ddd-8012-'+String(i).padStart(12,'0');
-const input=Array.from({length:100},(_,i)=>({id:id(i),group:'g'+(i<44?0:i%5),order:i,added:i,score:100-i,mature:i===0}));
+const input=Array.from({length:100},(_,i)=>({id:id(i),group:'g'+(i<44?0:i%5),order:i,added:i,views:100-i,mature:i===0}));
 assert.deepEqual(sorts,['popular','latest']);
+const cases=[{views:3,added:10,clones:10000},{views:10,added:3},{views:0,added:80},{views:10,added:22}].map((row,i)=>({...row,order:i,group:'g',id:id(i)}));
+assert.deepEqual(windowFor([...cases].reverse(),'all',1).templates.map(r=>r.order),[1,3,0,2]);
+assert.deepEqual(windowFor(cases,'g',1,'latest').templates.map(r=>r.order),[2,3,0,1]);
+assert.deepEqual(windowFor(input.map(row=>({...row,views:0})),'all',1).highlights,[]);
+assert.deepEqual(windowFor(input,'all',1).highlights,input.slice(1,13));
 for(const labels of Object.values(require('../src/components/catalog/labels.json'))){
  assert(labels.popular && labels.latest && labels.tier && labels.nine && labels.hotTier && labels.hotNine);
 }
@@ -34,7 +39,8 @@ for(const sorted of sorts)for(const count of [0,1,6,11,12,13,24,25,58,100]){
    pinned.push(...r.highlights);
    assert(!r.highlights.some(t=>t.mature));
    assert(!r.highlights.some(t=>r.templates.includes(t)));
-   for(const a of r.highlights)assert(r.highlights.filter(b=>a.group===b.group).length<=4);
+   // The highest totals win even when all twelve come from one category.
+   if(sorted==='popular')assert.deepEqual(r.highlights,s.filter(t=>!t.mature).slice(0,Math.max(0,Math.min(12,count-12))));
   }
   if(page>1)assert.equal(r.highlights.length,0);
   assert(r.templates.length<=12);links.push(...r.templates);
@@ -54,12 +60,12 @@ const client={from(name){
  const rows=name==='worldcup_tier_preset_cards'?shared:[];
  return {select(cols){assert(!cols.split(',').includes('data'));return this;},order(){return this;},range(a,b){reads++;return {data:rows.slice(a,b+1)};}};
 },rpc(name,opt){assert.equal(name,'search_top_nine_sources');return {data:shared.slice(0,58).slice(opt.p_offset,opt.p_offset+30)};}};
-const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:r.score})))};}};
+const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:String(r.views)})))};}};
 const dir=createDirectory(client,admin);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-let requests=0,events=0;
+let requests=0;
 global.fetch=async url=>{
- if(url==='/api/template-selection'){events++;return {};}
+ assert(url.startsWith('/api/template-directory?'));
  requests++;
  const {kind,lang,category,page,sort}=Object.fromEntries(new URL(url,'https://test.invalid').searchParams);
  if(fail)return {ok:false};
@@ -68,7 +74,7 @@ global.fetch=async url=>{
  return {ok:true,json:async()=>reply};
 };
 function Test({kind,lang}){
- const d=useDirectory(kind,lang,'all',1,true,false);
+ const d=useDirectory(kind,lang,'all',1,true);
  return h('div',null,h(Highlights,{d}),h(TemplateDirectory,{d}));
 }
 const get=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
@@ -123,9 +129,9 @@ async function scenario(kind,lang,mobile){
   await scenario(kind,'ar',true);
  }
  assert.equal(rankReads,1);assert(reads<=5);
- recordSelection('tier',id(1),true);assert.equal(events,0);
- recordSelection('tier',id(1),false);recordSelection('tier',id(1),false);assert.equal(events,1);
  const src=fs.readFileSync(filename,'utf8');
+ assert(!src.includes('template-selection'));
+ for(const f of ['TierListPage','TopNinePage'])assert(!fs.readFileSync('src/components/'+f+'.js','utf8').includes('recordSelection'));
  assert(src.includes('deferUntilVisible viewportMargin="0px"'));
  assert(fs.readFileSync('src/components/TierListPage.js','utf8').includes('mineOnly || !presetSearchFilter'));
  dom.window.close();

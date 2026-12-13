@@ -32,7 +32,7 @@ async function read(params,signal){
  return data;
 }
 
-export function useDirectory(kind,lang,category,page,enabled,isAdmin){
+export function useDirectory(kind,lang,category,page,enabled){
  const navigate=useNavigate();
  const [sort,setSort]=useState('popular');
  const key=keyFor({kind,lang,category,page,sort});
@@ -108,27 +108,15 @@ export function useDirectory(kind,lang,category,page,enabled,isAdmin){
   }catch{if(!request.signal.aborted)setData({...current,error:true,loading:false});}
   finally{request.busy=false;}
  }
- return {kind,lang,category,page,sort,choose,isAdmin,loading:!current||current.loading,error:current?.error,
+ return {kind,lang,category,page,sort,choose,loading:!current||current.loading,error:current?.error,
   templates:small?list.slice(0,visible):list,highlights,hasNext:current?.hasNext,
   more,reveal,nextPage,retry:()=>retry(x=>x+1)};
 }
 
-export function recordSelection(kind,id,isAdmin){
- if(isAdmin)return;
- try{
-  const key='opg-choice:'+kind+':'+id;
-  if(sessionStorage.getItem(key))return;
-  sessionStorage.setItem(key,'1');
-  fetch('/api/template-selection',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({kind,id}),keepalive:true,credentials:'omit'}).catch(()=>{});
- }catch{}
-}
-
 function Card({row,d,rank}){
- const {lang,kind,isAdmin}=d;
+ const {lang,kind}=d;
  const path=kind==='tier'?'/tier-list/create/':'/mytop9/templates/';
- return <Link to={'/'+lang+path+row.id} className="opg-card" title={row.title}
-  onClick={()=>recordSelection(kind,row.id,isAdmin)}>
+ return <Link to={'/'+lang+path+row.id} className="opg-card" title={row.title}>
   <div className="opg-art">
    {row.thumbnail?<MediaRenderer url={row.thumbnail} alt="" playable={false} loading="lazy"
     deferUntilVisible viewportMargin="0px" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center 30%'}}/>:<span aria-hidden="true">▦</span>}

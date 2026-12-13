@@ -1,7 +1,7 @@
 // Dependencies of the editor outside the registration and navigation flows.
 const noop=()=>null;
 module.exports={
- './catalog/TemplateDirectory':{useDirectory:()=>({templates:[]}),Highlights:noop,TemplateDirectory:noop,recordSelection:noop},
+ './catalog/TemplateDirectory':{useDirectory:()=>({templates:[]}),Highlights:noop,TemplateDirectory:noop},
  './catalog/labels.json':require('../src/components/catalog/labels.json'),
  './collageLayoutCore.js':require('../src/components/topNine/collageLayoutCore.js'),
  './GameSearchTerms':{__esModule:true,default:noop,useTypedSearch:()=>noop},
