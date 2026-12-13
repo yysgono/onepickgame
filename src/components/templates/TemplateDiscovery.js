@@ -7,9 +7,9 @@ import {BoardThumbnail} from '../topNine/PublicBoards';
 import layout from '../topNine/collageLayout';
 import './templateDiscovery.css';
 function bootstrap(id,kind,lang){try{const value=JSON.parse(document.getElementById('template-discovery-data')?.textContent||'null');return value?.id===id&&value.kind===kind&&value.lang===lang?value.groups:null;}catch{return null;}}
-export function Card({row,source=false,kind,versusImage=false}){
+export function Card({row,source=false,kind,versusImage=false,action=false}){
  const collage=row.slots?.some(Boolean);
- return <Link className={'td-card'+(source?' td-source-card':'')} to={row.href}>
+ return <Link className={'td-card'+(source?' td-source-card':'')+(action?' td-tier-action':'')} to={row.href}>
   <div className={'td-card-media'+(collage?' td-card-media--collage':'')}>
    {source&&row.images?.length?<div className={'td-source-images'+(row.images.length===1?' td-source-single':'')}>{row.images.map((url,index)=><MediaRenderer key={index+':'+url} url={url} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>)}{row.images.length>1&&(versusImage?<img className="td-versus-badge" src="/ui/vs-badge-v78.webp" width="88" height="88" alt="" aria-hidden="true" loading="lazy" decoding="async"/>:<b className="td-versus" aria-hidden="true">VS</b>)}</div>:collage?<div className="td-collage">{row.slots.map((slot,index)=><div className="td-collage-cell" key={index} style={layout.layouts[index]?.style}>{slot&&<BoardThumbnail candidate={slot} index={index}/>}</div>)}<svg viewBox="0 0 100 100" aria-hidden="true"><path d={layout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>:row.image?<MediaRenderer url={row.image} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center 25%'}}/>:<span className="td-card-placeholder" aria-hidden="true">{source?'🏆':kind==='tier'?'📊':'▦'}</span>}
   </div>
@@ -52,12 +52,18 @@ export default function TemplateDiscovery({cup,kind,lang}){
  const tierImage=tier?.image||(sourcePreview?.key===key&&sourcePreview.images?.[0])||cup?.data?.[0]?.image;
  // Older cached HTML may include unrelated category fillers. Hide those until refreshed.
  const works=kind==='nine'&&groups.scope!=='source'?[]:groups.works;
+ const sourceCard=groups.source&&<div className="td-group td-source-group">
+  <h2>{c.source}</h2>
+  <div className="result-source-worldcup-grid"><Card row={{...groups.source,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind} versusImage={Boolean(tier)}/></div>
+ </div>;
  return <section className="template-discovery" aria-label={c.title} dir={lang==='ar'?'rtl':undefined}>
-  {groups.source&&<div className={tier?'td-group td-source-group td-action-pair':'td-group td-source-group'}><h2>{tier?c.title:c.source}</h2><Card row={{...groups.source,label:tier?c.source:groups.source.label,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/>
-   {tier&&<Link className="td-tier-action" to={tier.href}>
-    {/^https?:\/\//i.test(tierImage||'')&&<div className="td-tier-preview"><MediaRenderer url={tierImage} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>}
-    <strong>{tier.label}</strong></Link>}
-  </div>}
+  {tier?<div className="template-discovery result-source-worldcups result-source-actions tn-template-actions">
+   {sourceCard}
+   <div className="td-group td-source-group td-source-tier-group">
+    <h2>{tier.label}</h2>
+    <div className="result-source-worldcup-grid"><Card action kind="tier" row={{href:tier.href,label:groups.source.tierTitle||groups.source.label,image:/^https?:\/\//i.test(tierImage||'')?tierImage:''}}/></div>
+   </div>
+  </div>:sourceCard}
   <CardRail title={c[kind+'Works']} rows={works} kind={kind} lang={lang} copy={c}/>
   <CardRail title={c.related} rows={groups.templates} kind={kind} lang={lang} copy={c}/>
  </section>;

@@ -43,6 +43,19 @@ const wait=()=>act(async()=>new Promise(r=>setTimeout(r,380)));
  await render(Gallery,{lang:'ko',hideCategoryNav:true,searchTerm:'치어리더'});
  assert.equal(input.value,'치어리더');assert.equal(calls.at(-1).keyword,'치어리더');
  const script=document.createElement('script');script.id='template-discovery-data';script.type='application/json';document.body.append(script);
+ const css=fs.readFileSync('src/components/templates/templateDiscovery.css','utf8');
+ const style=document.createElement('style');style.textContent=css;document.head.append(style);
+ function verifyPair(container){
+   const pair=container.querySelector('.tn-template-actions.result-source-actions');
+   assert(pair);assert.equal(pair.children.length,2);
+   assert(pair.children[0].querySelector('.td-source-card'));
+   assert(pair.children[1].querySelector('.td-tier-action'));
+   assert.equal(pair.querySelectorAll('h2').length,2);
+   const computed=window.getComputedStyle(pair);
+   assert.equal(computed.display,'grid');
+   assert.equal(computed.gridTemplateColumns,'repeat(2,minmax(0,1fr))');
+ }
+ const server=document.createElement('div');document.body.append(server);
  for(const lang of Object.keys(discovery.COPY)){
    const source={href:'/'+lang+'/select-round/'+id,label:'Original',images:[],tierImage:'https://example.com/tier.jpg'};
    const expected='/'+lang+'/tier-list/create/'+id+'?from=source-candidates';
@@ -54,6 +67,8 @@ const wait=()=>act(async()=>new Promise(r=>setTimeout(r,380)));
    assert(!discovery.render(groups,'tier',lang).includes(expected));
    script.textContent=JSON.stringify({kind:'nine',lang,id,groups});
    await render(Discovery,{cup:{id},kind:'nine',lang});
+   verifyPair(document.getElementById('app'));
+   server.innerHTML=discovery.render(groups,'nine',lang);verifyPair(server);server.innerHTML='';
    assert.equal(document.querySelector('.td-tier-action img').src,source.tierImage);
    assert(discovery.render(groups,'nine',lang).includes(source.tierImage));
    assert.equal(document.querySelector('.td-tier-action').getAttribute('href'),expected);

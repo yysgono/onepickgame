@@ -46,7 +46,7 @@ async function load(client,cup,kind,lang){
   const [matchingWorks,templates,sourcePreview,tierThumbs,tierPresets]=await Promise.all([
    readWorks(),presets,sharedCards.loadSourcePreview(client,cup),
    kind==='nine'?read(client.from('tier_preset_thumbnails').select('source_worldcup_id,image_url').eq('source_worldcup_id',id).limit(1)):[],
-   kind==='nine'?read(client.from('worldcup_tier_preset_cards').select('id,tier_preset_thumbnail_url').eq('id',id).limit(1)):[]
+   kind==='nine'?read(client.from('worldcup_tier_preset_cards').select('id,tier_preset_thumbnail_url,tier_preset_title_translations').eq('id',id).limit(1)):[]
   ]);
   let works=matchingWorks;
   const related = kind === 'nine' ? relatedTemplates(templates, cup) :
@@ -76,11 +76,12 @@ async function load(client,cup,kind,lang){
    }
   }
   const source=byId.get(id)||cup;
+  const tierPreset=tierPresets.find(r=>r.id===id);
   const sourceImages=sourcePreview.status==='stored'?sourcePreview.images:[];
   return {
    category,scope:kind==='nine'?'source':undefined,
-   source:{tierImage:kind==='nine'?(media(tierThumbs.find(r=>r.source_worldcup_id===id)?.image_url)||
-     media(tierPresets.find(r=>r.id===id)?.tier_preset_thumbnail_url)||sourceImages[0]||image(cup.data?.[0])||image(cup.preview)):undefined,
+   source:{tierTitle:kind==='nine'?title(Object.assign({},cup,{tier_preset_title_translations:tierPreset?.tier_preset_title_translations}),'tier',lang):undefined,tierImage:kind==='nine'?(media(tierThumbs.find(r=>r.source_worldcup_id===id)?.image_url)||
+     media(tierPreset?.tier_preset_thumbnail_url)||sourceImages[0]||image(cup.data?.[0])||image(cup.preview)):undefined,
      href:`/${lang}/select-round/${id}`,label:String(map(source.title_translations)[lang]||source.title||c.source),action:c.source,images:sourceImages,rankingStatus:sourcePreview.status},
    works:works.map(r=>({href:`/${lang}/${kind==='tier'?'tier-list':'mytop9'}/${r.id}`,label:kind==='nine'?localizedBoardTitle(r,Array.from(titleSources.values()),lang):tierCardTitles.localizedTierCardTitle(r,tierSources.concat([cup]),lang),image:media(r.thumbnail_url),views:Number(r.view_count)||0,slots:kind==='nine'?(Array.isArray(r.slots)?r.slots:[]).slice(0,9).map(s=>s?.id==='tn-empty-cell'||!media(s?.src)?null:{src:media(s.src),zoom:s.zoom,x:s.x,y:s.y}):undefined})),
    templates:homeLinks(related.map(r=>Object.assign({},r,{thumbnail:custom.get(String(r.id))||r.thumbnail||image(byId.get(String(r.id))?.preview),tier_preset_thumbnail_url:custom.get(String(r.id))||r.tier_preset_thumbnail_url})),kind,lang)
@@ -91,10 +92,14 @@ function render(groups,kind,lang,origin=''){
  if(!groups)return '';const c=COPY[lang]||COPY.en;
  const e=v=>String(v||'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const img=src=>media(src)?'<img src="'+e(src)+'" alt="" loading="lazy" width="240" height="180">':'';
- const card=(r,source=false)=>'<a class="td-card'+(source?' td-source-card':'')+'" href="'+e(origin+r.href)+'"><div class="td-card-media'+(r.slots?.some(Boolean)?' td-card-media--collage':'')+'">'+(source&&r.images?.length?'<div class="td-source-images">'+r.images.map(img).join('')+'</div>':r.slots?.some(Boolean)?'<div class="td-collage-ssr">'+r.slots.map(s=>'<div>'+img(s?.src)+'</div>').join('')+'</div>':img(r.image)||'<span aria-hidden="true">'+(source?'🏆':kind==='tier'?'📊':'▦')+'</span>')+'</div><div class="td-card-caption"><strong>'+e(r.label)+'</strong>'+'</div></a>';
+ const card=(r,source=false)=>'<a class="td-card'+(source?' td-source-card':'')+(r.tierAction?' td-tier-action':'')+'" href="'+e(origin+r.href)+'"><div class="td-card-media'+(r.slots?.some(Boolean)?' td-card-media--collage':'')+'">'+(source&&r.images?.length?'<div class="td-source-images">'+r.images.map(img).join('')+'</div>':r.slots?.some(Boolean)?'<div class="td-collage-ssr">'+r.slots.map(s=>'<div>'+img(s?.src)+'</div>').join('')+'</div>':img(r.image)||'<span aria-hidden="true">'+(source?'🏆':kind==='tier'?'📊':'▦')+'</span>')+'</div><div class="td-card-caption"><strong>'+e(r.label)+'</strong>'+'</div></a>';
  const list=(heading,rows)=>rows?.length?'<div class="td-group"><h2>'+e(heading)+'</h2><div class="td-rail-frame"><ul class="td-card-rail">'+rows.slice(0,5).map(r=>'<li>'+card(r)+'</li>').join('')+'</ul></div></div>':'';
  const action=tierAction(groups.source,kind,lang);
- const tierLink=action?'<a class="td-tier-action" href="'+e(origin+action.href)+'">'+img(action.image)+e(action.label)+'</a>':'';
- return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+(groups.source?'<div class="td-group td-source-group'+(action?' td-action-pair':'')+'"><h2>'+e(action?c.title:c.source)+'</h2>'+card(action?{...groups.source,label:c.source}:groups.source,true)+tierLink+'</div>':'')+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
+ const panel=(heading,body,extra='')=>'<div class="td-group td-source-group'+extra+'"><h2>'+e(heading)+'</h2><div class="result-source-worldcup-grid">'+body+'</div></div>';
+ const original=groups.source?panel(c.source,card(groups.source,true)):'';
+ const actions=action?'<div class="template-discovery result-source-worldcups result-source-actions tn-template-actions">'+original+
+  panel(action.label,card(Object.assign({},action,{tierAction:true,label:groups.source.tierTitle||groups.source.label})),' td-source-tier-group')+'</div>':original;
+ return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+actions+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
+
 }
 module.exports={load,render,tierAction,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};
