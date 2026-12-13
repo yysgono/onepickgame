@@ -1,3 +1,5 @@
+const {tierMakerMetadata}=require('./src/seo/tierMakerMetadata.js');
+const {renderTierMakerHtml}=require('./tier-maker-routes.cjs');
 const {originalStorageImageUrl,isPublicStorageImage}=require('./src/utils/originalStorageImageUrl.js');
 const {candidateName}=require('./src/seo/worldcupMetadata.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
@@ -13,7 +15,8 @@ function cleanTemplateShell(shell,lang){
 }
 function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const route=kind==='tier'?'tier-list/create':'mytop9/templates';
- const title=templatePageTitle(cup,lang,kind),description=templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
+ const tier=kind==='tier'?tierMakerMetadata({...cup,is_tier_preset:true},lang):null;
+ const title=templatePageTitle(cup,lang,kind),description=tier?.description||templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
  const clean=cleanTemplateShell(shell,lang);
  const searchTitle=kind==='nine'?templateSearchTitle(cup,lang):title;
  const image=kind==='nine'?new URL(templateImage(cup,lang), origin).href:'';
@@ -25,7 +28,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
     '<script type="application/ld+json">'+breadcrumbJson(origin,cup,lang)+'</script>':'';
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
  const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
- const head=preview+'<title data-rh="true">'+escape(siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
+ const head=preview+'<title data-rh="true">'+escape(tier?.title||siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(tier?.title||title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
  const items = Array.isArray(cup.data) ? cup.data : [];
  let candidates;
  if (kind === 'nine') {
@@ -38,9 +41,13 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
       src: originalStorageImageUrl(candidateMedia(item))
     })).filter(item => item.src && !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(item.src));
  } else {
-  candidates = items.map(c => ({name:candidateName(c,lang),src:candidateMedia(c)})).filter(c=>c.name&&c.src).slice(0,12);
+  // Keep 12 SEO labels, but request images only for the smaller initial grid.
+  const collator = new Intl.Collator(lang === 'ko' ? 'ko' : undefined, {numeric:true, sensitivity:'base'});
+  candidates = items.map(c => ({name:candidateName(c,lang),src:originalStorageImageUrl(candidateMedia(c))}))
+    .filter(c=>c.name&&c.src).sort((a,b)=>collator.compare(a.name,b.name)).slice(0,12);
  }
- const candidateHtml = candidates.map(({src, name}) => {
+ const candidateHtml = candidates.map(({src, name}, index) => {
+  if (kind === 'tier' && index >= 9) return '<li>' + escape(name) + '</li>';
   const cors = kind === 'nine' && isPublicStorageImage(src) ? ' crossorigin="anonymous"' : '';
   return '<li><img' + cors + ' src="' + escape(src) + '" alt="' + escape(name) +
     '" width="120" height="120" loading="lazy">' + escape(name) + '</li>';
@@ -74,9 +81,11 @@ module.exports=function(app,supabase,origin,publicClient=supabase){app.use(async
   ]);
   if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
-  if(isTier&&(!cup.data.is_tier_preset||req.query?.edit||req.query?.clone)){
-   const shell=cleanTemplateShell(await loadSeoTemplate(origin),lang);
-   return res.type('html').send(shell.replace('</head>','<meta data-rh="true" name="robots" content="noindex,follow"></head>'));
+  const privateMode=Object.hasOwn(req.query,'edit')||Object.hasOwn(req.query,'clone');
+  if(isTier&&(!cup.data.is_tier_preset||privateMode)){
+   const metadata=privateMode?null:{id,...tierMakerMetadata(cup.data,lang)};
+   res.setHeader('X-Robots-Tag','noindex,follow');
+   return res.type('html').send(renderTierMakerHtml(await loadSeoTemplate(origin),origin,lang,false,metadata));
   }
   if(!isTier&&!hasTemplateMedia(cup.data.data))return res.status(404).send('Not found');
   const source={...cup.data,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};

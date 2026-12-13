@@ -2,9 +2,10 @@ const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const COPY=require('./src/seo/tierMakerSeoCopy.json');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-function renderTierMakerHtml(shell,origin,lang,indexable=true){
- const copy=COPY[lang];if(!copy)return null;
- const canonical=origin+'/'+lang+'/tier-list/create';
+function renderTierMakerHtml(shell,origin,lang,indexable=true,metadata=null){
+ if(!COPY[lang])return null;
+ const copy={...COPY[lang],...metadata};
+ const canonical=origin+'/'+lang+'/tier-list/create'+(metadata?.id?'/'+encodeURIComponent(metadata.id):'');
  const html=shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
  .replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'')
  .replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'')

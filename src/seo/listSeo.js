@@ -22,7 +22,9 @@ function getListSeo(kind, lang, search = '') {
     : base.heading || base.name;
   return { category, slug, heading, indexable: !privateView,
     title: params.get('mine') === '1' && base.mineTitle ? base.mineTitle : category === 'all' ? base.title : `${label} · ${base.title}`,
-    description: category === 'all' ? base.description : base.categoryDescription ? base.categoryDescription.replace('{category}', label) : `${label}: ${base.description}`,
+    description: kind === 'tier-list' && params.get('mine') === '1' && base.mineTitle
+      ? base.mineTitle.split('|')[0].trim() + ' · ' + base.description
+      : category === 'all' ? base.description : base.categoryDescription ? base.categoryDescription.replace('{category}', label) : `${label}: ${base.description}`,
   };
 }
 module.exports = { getListSeo };

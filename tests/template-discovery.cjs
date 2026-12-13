@@ -36,8 +36,10 @@ const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v}
  const before=privateReads;res=response();await handler({path:'/en/tier-list/create/'+id,query:{edit:work}},res,()=>assert.fail());assert(res.body.includes('noindex,follow'));assert.equal(privateReads,before,'Edit views must not fetch public discovery works');
  tierListRoute({use:fn=>handler=fn},client,'https://www.onepickgame.com');res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,200);assert(res.body.includes('/en/tier-list/create/'+related));assert(res.body.includes('Other tier'));assert(!res.body.includes('/create/not-a-uuid'));
  const count=calls.length;res=response();await handler({query:{seo:'tier-list-list',lang:'en',mine:'1'}},res,()=>assert.fail());assert(res.body.includes('noindex'));assert.equal(calls.length,count,'Personal lists must not request public preset metadata');
- failPresets=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,200);assert.equal(res.headers['Cache-Control'],'no-store');assert(!res.body.includes('/en/tier-list/create/'+related));failPresets=false;
- failOptional=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,503); // main list also failed, preserve existing error behavior.
+ // Use a fresh route cache for each simulated outage.
+ const resetRoute=()=>tierListRoute({use:fn=>handler=fn},client,'https://www.onepickgame.com');
+ resetRoute();failPresets=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,200);assert.equal(res.headers['Cache-Control'],'no-store');assert(!res.body.includes('/en/tier-list/create/'+related));failPresets=false;
+ resetRoute();failOptional=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,503); // main list also failed, preserve existing error behavior.
  failOptional=false;
  for(const [first,retries] of [
   [{data:[]},0],

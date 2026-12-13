@@ -47,6 +47,7 @@ import imageCompression from "browser-image-compression";
 
 import MediaRenderer from "./MediaRenderer";
 import Seo from "../seo/Seo";
+import makerMetadata from "../seo/tierMakerMetadata";
 import { getCreatorSafetyCopy, creatorWarningStyle } from "./creatorSafetyCopy";
 
 import {
@@ -60,8 +61,10 @@ import { supabase } from "../utils/supabaseClient";
 
 const MAX_UPLOAD = 50;
 const MAX_CANDIDATES = 1024;
-const PRESET_CANDIDATE_PAGE_SIZE = 24;
-const DEFAULT_CANDIDATE_PAGE_SIZE = 24;
+// First view: two rows of eight on desktop, three rows of three on mobile.
+function candidateLimit(isMobile, pages) {
+  return isMobile ? 9 + (pages - 1) * 12 : pages * 16;
+}
 const IMAGE_MAX_INPUT_BYTES =
   6 * 1024 * 1024;
 
@@ -1709,8 +1712,7 @@ const list = keyword
     (selectedCup.is_tier_preset ??
       presetMetadata.some(row => String(row.id) === String(id) && row.is_tier_preset === true))
   );
-  const candidatePageSize = isPresetEntry ? PRESET_CANDIDATE_PAGE_SIZE : DEFAULT_CANDIDATE_PAGE_SIZE;
-  const visibleCandidateCount = candidatePageSize * visibleCandidatePages;
+  const visibleCandidateCount = candidateLimit(isMobile, visibleCandidatePages);
   const presetTitleTranslations = useMemo(() => {
     if (!isPresetEntry) return null;
     const metadata = presetMetadata.find(row => String(row.id) === String(id));
@@ -2031,7 +2033,7 @@ const sourceCandidates =
 
   useEffect(() => {
     setVisibleCandidatePages(1);
-  }, [candidatePageSize, searchKeyword, selectedCup?.id]);
+  }, [isMobile, searchKeyword, selectedCup?.id]);
 
 
  const isBuilderMode =
@@ -4119,8 +4121,20 @@ if (editingTierListId) {
 
 
 
-  const seoTitle = t("tierList.seo.makerTitle");
-  const seoDescription = t("tierList.seo.makerDescription");
+  const privateMode = queryParams.has("clone") || queryParams.has("edit");
+  const sourceEntry = Boolean(id && !privateMode && selectedCup && String(selectedCup.id) === String(id));
+  const seoLanguage = routeLanguage || lang;
+  const {title: seoTitle, description: seoDescription} = useMemo(() => {
+    if (!sourceEntry) return makerMetadata.tierMakerMetadata(null, seoLanguage);
+    const preset = presetMetadata.find(row => String(row.id) === String(id));
+    const isPublic = selectedCup.is_tier_preset ?? preset?.is_tier_preset;
+    return makerMetadata.tierMakerMetadata({
+      ...selectedCup,
+      is_tier_preset: isPublic,
+      tier_preset_title_translations: preset?.tier_preset_title_translations ?? selectedCup.tier_preset_title_translations,
+      intro_sources: isPublic && presetIntro?.id === id ? presetIntro.sources : [],
+    }, seoLanguage);
+  }, [id, sourceEntry, selectedCup, presetMetadata, presetIntro, seoLanguage]);
 
       /* =========================
      id 로딩
@@ -4350,11 +4364,11 @@ if (editingTierListId) {
   return (
     <>
       {!embedded && <Seo
-        lang={lang}
-        slug={isPresetEntry ? `tier-list/create/${id}` : "tier-list/create"}
-        title={isPresetEntry ? presetTitle : seoTitle}
-        description={isPresetEntry ? presetDescription : seoDescription}
-        indexable={isPresetEntry || (!id && !cloneTierListId && !editTierListId)}
+        lang={seoLanguage}
+        slug={sourceEntry ? `tier-list/create/${id}` : "tier-list/create"}
+        title={seoTitle}
+        description={seoDescription}
+        indexable={!privateMode && (isPresetEntry || !id)}
       />}
     <div
       style={{
