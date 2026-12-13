@@ -10,7 +10,7 @@ const service={
  auth:{getUser:async()=>({data:{}})},rpc:async()=>({data:false}),
  from:()=>({select(){return this},order(){return this},range:async()=>({data:[]})})
 };
-const mocks={react:React,'react-router-dom':{Link:p=>React.createElement('a',{href:p.to,className:p.className},p.children)},
+const mocks={'../MediaRenderer':p=>React.createElement('img',{src:p.url}),react:React,'react-router-dom':{Link:p=>React.createElement('a',{href:p.to,className:p.className},p.children)},
  '../../utils/supabaseClient':{supabase:service},'./copy.json':require('../src/components/topNine/copy.json'),
  './searchCopy.json':require('../src/components/topNine/searchCopy.json'),
  './localizedTitle':{loadBoardTitleSources:async()=>[]},
@@ -44,7 +44,7 @@ const wait=()=>act(async()=>new Promise(r=>setTimeout(r,380)));
  assert.equal(input.value,'치어리더');assert.equal(calls.at(-1).keyword,'치어리더');
  const script=document.createElement('script');script.id='template-discovery-data';script.type='application/json';document.body.append(script);
  for(const lang of Object.keys(discovery.COPY)){
-   const source={href:'/'+lang+'/select-round/'+id,label:'Original',images:[]};
+   const source={href:'/'+lang+'/select-round/'+id,label:'Original',images:[],tierImage:'https://example.com/tier.jpg'};
    const expected='/'+lang+'/tier-list/create/'+id+'?from=source-candidates';
    assert.equal(discovery.tierAction(source,'tier',lang),null);
    assert.equal(discovery.tierAction(null,'nine',lang),null);
@@ -54,6 +54,8 @@ const wait=()=>act(async()=>new Promise(r=>setTimeout(r,380)));
    assert(!discovery.render(groups,'tier',lang).includes(expected));
    script.textContent=JSON.stringify({kind:'nine',lang,id,groups});
    await render(Discovery,{cup:{id},kind:'nine',lang});
+   assert.equal(document.querySelector('.td-tier-action img').src,source.tierImage);
+   assert(discovery.render(groups,'nine',lang).includes(source.tierImage));
    assert.equal(document.querySelector('.td-tier-action').getAttribute('href'),expected);
  }
  await act(async()=>root.unmount());

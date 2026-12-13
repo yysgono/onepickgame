@@ -15,6 +15,13 @@ const Component=load('src/components/topNine/PublicBoards.js',{
  './searchCopy.json':require('../src/components/topNine/searchCopy.json'),react:React,'react-dom':require('react-dom'),'react-router-dom':{Link:props=>React.createElement('a',{href:props.to,className:props.className},props.children)},'./publicTitle':{},'./memberImages':{},'./copy.json':copy,'./guestProof':{guestProof:async()=> 'proof'},'../../utils/supabaseClient':{supabase},'./core':core,'./media':{isVideo:()=>false},'../../badwords-multilang':{hasBadword:()=>false}}).default;
 (async()=>{const root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(Component,{lang:'ko'})));
 const edits=[...document.querySelectorAll('.tn-public-edit-link')];assert.equal(edits.length,2);assert(edits.some(link=>link.getAttribute('href')==='/ko/mytop9/own?edit=1'));assert(!edits.some(link=>link.getAttribute('href').includes('/other')));
+const input=document.querySelector('.tn-community-search input');
+const type=value=>act(async()=>{input.value=value;Simulate.change(input)});
+await type('gu');
+assert.equal(document.querySelectorAll('article').length,1);
+assert(document.querySelector('article').textContent.includes('Guest'));
+await type('');
+assert.equal(document.querySelectorAll('article').length,3);
 const guest=[...document.querySelectorAll('article')].find(article=>article.textContent.includes('Guest'));
 await act(async()=>Simulate.click(guest.querySelector('button')));await act(async()=>Simulate.change(document.querySelector('input[type=password]'),{target:{value:'password123'}}));await act(async()=>Simulate.submit(document.querySelector('form.tn-publish-dialog')));
 assert.deepEqual(deleteArgs,{p_id:'guest',p_proof:'proof'});assert.equal(document.querySelectorAll('article').length,2);

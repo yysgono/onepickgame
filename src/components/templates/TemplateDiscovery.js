@@ -49,11 +49,16 @@ export default function TemplateDiscovery({cup,kind,lang}){
  },[id,category,kind,lang,key]);
  const groups=state.key===key?state.groups:null,c=discovery.COPY[lang]||discovery.COPY.en;if(!groups)return null;
  const tier=discovery.tierAction?.(groups.source,kind,lang);
+ const tierImage=tier?.image||(sourcePreview?.key===key&&sourcePreview.images?.[0])||cup?.data?.[0]?.image;
+ // Older cached HTML may include unrelated category fillers. Hide those until refreshed.
+ const works=kind==='nine'&&groups.scope!=='source'?[]:groups.works;
  return <section className="template-discovery" aria-label={c.title} dir={lang==='ar'?'rtl':undefined}>
   {groups.source&&<div className="td-group td-source-group"><h2>{c.source}</h2><Card row={{...groups.source,images:sourcePreview?.key===key?sourcePreview.images:(groups.source.rankingStatus==='stored'?groups.source.images:[])}} source kind={kind}/>
-   {tier&&<Link className="td-tier-action" to={tier.href}>{tier.label}</Link>}
+   {tier&&<Link className="td-tier-action" to={tier.href}>
+    {/^https?:\/\//i.test(tierImage||'')&&<div className="td-tier-preview"><MediaRenderer url={tierImage} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>}
+    <strong>{tier.label}</strong></Link>}
   </div>}
-  <CardRail title={c[kind+'Works']} rows={groups.works} kind={kind} lang={lang} copy={c}/>
+  <CardRail title={c[kind+'Works']} rows={works} kind={kind} lang={lang} copy={c}/>
   <CardRail title={c.related} rows={groups.templates} kind={kind} lang={lang} copy={c}/>
  </section>;
 }

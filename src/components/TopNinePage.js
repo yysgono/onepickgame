@@ -620,7 +620,11 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {!searched&&page>1&&<Link rel="prev" to={'/'+lang+'/'+listSlug(activeCategory,page-1)}>{t.back} · {page-1}</Link>}
  {!searched&&listing.loading&&<p role="status">{t.loading}</p>}
  {!searched&&listing.error&&<div className="tn-message">{t.error} {!templates.length&&<button onClick={listing.retry}>{t.retry}</button>}</div>}
- <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{(searched?sources:templates).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
+ <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{(searched?sources:templates).filter(c=>{
+   if(!query.trim()||sourceSearch.term===query.trim())return true;
+   const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
+   return [templateTitle(c,'nine',lang,t.nav),c.title].some(value=>normalize(value).includes(normalize(query)));
+ }).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
  {searched ? moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button> :
    listing.hasNext&&<Link className="tn-more-button" rel="next" aria-disabled={listing.loading}

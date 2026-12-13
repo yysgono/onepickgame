@@ -48,9 +48,12 @@
 .template-discovery .td-source-group a.td-tier-action {
   display: flex; align-items: center; justify-content: center;
   max-width: 460px; box-sizing: border-box; min-height: 46px;
-  margin: 14px auto 0; padding: 10px 14px; text-align: center;
+  margin: 14px auto 0; padding: 0; overflow: hidden; flex-direction: column; text-align: center;
   font-size: 16px; font-weight: 750; text-decoration: none;
   border: 1px solid #8751ce; border-radius: 10px; background: #f4edff; color: #542593;
 }
 .template-discovery .td-source-group a.td-tier-action:hover,
 .template-discovery .td-source-group a.td-tier-action:focus-visible { background: #6031a5; color: #fff; }
+
+.td-tier-action .td-tier-preview,.td-tier-action>img { position:relative; width:100%; aspect-ratio:16/9; height:auto; object-fit:contain; background:#fff; }
+.td-tier-action strong { padding:10px 14px; }

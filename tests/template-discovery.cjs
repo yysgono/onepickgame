@@ -12,7 +12,7 @@ const client={rpc:async name=>{assert.equal(name,'search_top_nine_sources');retu
   else if(table.endsWith('_thumbnails'))data=[{source_worldcup_id:related,image_url:'https://example.com/custom.jpg'}];
   else if(table==='top_nine_templates')data=[{title_translations:{en:'Source grid'},enabled:true}];
   else if(table.endsWith('_intros'))data=[{candidate_sources:[]}];
-  else if(table==='tier_lists'||table==='top_nine_public_boards'){privateReads++;data=[{id:work,title:'<script>alert(1)</script> Public work',source_worldcup_id:id,view_count:12,thumbnail_url:'https://example.com/work.jpg',slots:Array(9).fill({src:'https://example.com/slot.jpg'})}];}
+  else if(table==='tier_lists'||table==='top_nine_public_boards'){privateReads++;data=[{id:work,title:'<script>alert(1)</script> Public work',source_worldcup_id:id,source_worldcup_ids:[id],view_count:12,thumbnail_url:'https://example.com/work.jpg',slots:Array(9).fill({src:'https://example.com/slot.jpg'})}];}
   data=data.filter(r=>q.filters.every(f=>f(r))).slice(0,q.cap);
   return Promise.resolve((failOptional&&!q.single||failPresets&&table==='worldcups'&&!q.single)?{error:Error('Optional unavailable')}:{data:q.single?data[0]||null:data}).then(resolve,reject);
  }};return api;
@@ -41,6 +41,20 @@ const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v}
  resetRoute();failPresets=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,200);assert.equal(res.headers['Cache-Control'],'no-store');assert(!res.body.includes('/en/tier-list/create/'+related));failPresets=false;
  resetRoute();failOptional=true;res=response();await handler({query:{seo:'tier-list-list',lang:'en'}},res,()=>assert.fail());assert.equal(res.statusCode,503); // main list also failed, preserve existing error behavior.
  failOptional=false;
+ sourceResponse=()=>({data:[
+   {id:work,title:'Uma',source_worldcup_ids:[id]},
+   {id:related,title:'Different game',source_worldcup_ids:[related]}
+ ]});
+ calls=[];
+ const exact=await discovery.load(client,cup,'nine','ko');
+ assert.deepEqual(exact.works.map(w=>w.href),['/ko/mytop9/'+work]);
+ assert.equal(calls.filter(q=>q.table==='top_nine_public_boards').length,1);
+ assert.equal(exact.scope,'source');
+ assert.equal(exact.source.tierImage,'https://example.com/p.jpg');
+ sourceResponse=()=>({data:[]});
+ const empty=await discovery.load(client,cup,'nine','ko');
+ assert.deepEqual(empty.works,[]);
+ assert(!discovery.render(empty,'nine','ko').includes('같은 주제의 다른 구절판'));
  for(const [first,retries] of [
   [{data:[]},0],
   [{error:{code:'57014',message:'canceling statement due to statement timeout'}},0],
