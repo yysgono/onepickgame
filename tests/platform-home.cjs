@@ -21,7 +21,15 @@ const assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),home=require
   assert.equal(d.querySelector('.home-search-terms strong').textContent, text.recommended);
   assert.equal(d.querySelector('.home-search-terms').dataset.ranked,'false');
   assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),text.topics);
-  assert.equal(new Set(text.topics).size,5);
+  assert.equal(new Set(text.topics).size,14);
+  const {searchSuggestions}=require('../src/seo/homeSearchTerms');
+  const topTen=text.topics.slice(0,10);
+  const mixed=searchSuggestions(lang,topTen,[topTen[0],text.topics[12]]);
+  assert.equal(new Set(mixed.terms.map(term=>term.word)).size,14);
+  assert.deepEqual(mixed.terms.slice(0,10).map(term=>term.word),topTen);
+  assert.equal(mixed.terms[9].marker,'10');
+  assert.equal(mixed.terms[10].word,text.topics[12]);
+  assert(mixed.terms.slice(10).every(term=>term.marker==='★'));
   assert.equal(d.querySelectorAll('.platform-language option').length,20);assert.equal(d.querySelectorAll('.platform-section').length,5);assert.equal(d.querySelectorAll('.platform-section-main-link').length,5);assert.equal(d.querySelectorAll('a a').length,0);const titles=[...d.querySelectorAll('.platform-section h2 a')].map(e=>e.textContent.trim().replace(/^\S+\s/,''));assert.equal(d.querySelectorAll('.platform-section-heading>a').length,5);assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelectorAll('.platform-section-nine .platform-collage-cell').length,9);assert([...d.querySelectorAll('.platform-section-nine .platform-collage-cell')].every(cell=>cell.style.clipPath.startsWith('polygon(')));assert(d.querySelector('.platform-section-nine .platform-collage path'));assert.equal(d.querySelector('.platform-section-nine .platform-nine'),null);
   [...d.querySelectorAll('.platform-section')].forEach(section=>assert.equal(section.querySelector('h2 a').href,section.querySelector('.platform-section-heading>a').href));
   if(lang==='ko')assert.deepEqual(home.COPY.ko.titles,['이상형 월드컵','퀴즈 맞히기','티어표','최애 구절판','랜덤 뽑기']);

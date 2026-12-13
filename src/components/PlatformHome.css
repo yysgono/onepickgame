@@ -201,11 +201,9 @@
   text-overflow: ellipsis;
 }
 .home-search-terms button:hover { border-color: #9370de; color: #5632ac; }
-.home-search-terms[data-ranked="true"] > div { counter-reset: search-rank; }
 .home-search-terms[data-ranked="true"] button::before {
   flex: none;
-  counter-increment: search-rank;
-  content: counter(search-rank);
+  content: attr(data-marker);
   margin-inline-end: 0.4em;
   color: #7042bf;
   font-weight: 800;

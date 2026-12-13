@@ -41,10 +41,29 @@ function popularTerms(rows, lang) {
     .map(term => term.name);
 }
 
-function searchSuggestions(lang, popular) {
+function searchSuggestions(lang, popular = [], siteWide = []) {
   const words = copy[lang];
-  if (popular?.length) return {label: words.popular, terms: popular.slice(0, RANKING_LIMIT), ranked: true};
-  return {label: words.recommended, terms: words.topics, ranked: false};
+  const terms = [];
+  const seen = new Set();
+  const ranked = Boolean(popular?.length);
+
+  // Only the first list has ranks for this page. Fill spare slots without
+  // counting site-wide suggestions or editorial picks as local search hits.
+  for (const list of [popular, siteWide, words.topics]) {
+    for (const word of list || []) {
+      if (terms.length === RANKING_LIMIT) break;
+      const key = word.normalize('NFKC').trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const suggested = ranked && list !== popular;
+      terms.push({
+        word,
+        marker: suggested ? '★' : ranked ? String(terms.length + 1) : '',
+        title: suggested ? words.recommended + ' · ' + word : word,
+      });
+    }
+  }
+  return {label: ranked ? words.popular : words.recommended, terms, ranked};
 }
 
 module.exports = {searchTerm, popularTerms, searchSuggestions};

@@ -46,19 +46,21 @@ export default function GameSearchTerms({lang, game, value, onSelect}) {
   }, [lang]);
 
   const lists = result?.lang === lang ? result.data : null;
-  const popular = lists?.[game]?.length ? lists[game] : lists?.all;
-  const {label, terms, ranked} = searchSuggestions(lang, popular);
+  const local = lists?.[game];
+  const {label, terms} = local?.length
+    ? searchSuggestions(lang, local, lists.all)
+    : searchSuggestions(lang, lists?.all);
   const selected = value.trim().toLowerCase();
   return (
     <div className="game-search-terms" data-game={game} data-nosnippet="true" role="group" aria-label={label}>
       <strong>{label}</strong>
       <div className="game-search-chips">
-        {terms.map((word, index) => {
+        {terms.map(({word, marker, title}) => {
           const pressed = selected === word.toLowerCase();
           return (
-            <button key={word} type="button" title={word} aria-pressed={pressed}
+            <button key={word} type="button" title={title} aria-label={title} aria-pressed={pressed}
               onClick={() => onSelect(pressed ? '' : word)}>
-              {ranked && <span>{index + 1}</span>}
+              {marker && <span aria-hidden="true">{marker}</span>}
               <bdi>{word}</bdi>
             </button>
           );

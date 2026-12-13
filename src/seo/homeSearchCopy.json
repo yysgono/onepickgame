@@ -16,7 +16,16 @@
       "포켓몬",
       "음식",
       "애니",
-      "축구"
+      "축구",
+      "캐릭터",
+      "게임",
+      "영화",
+      "배우",
+      "가수",
+      "야구",
+      "강아지",
+      "동물",
+      "노래"
     ]
   },
   "en": {
@@ -36,7 +45,16 @@
       "Pokémon",
       "Food",
       "Anime",
-      "Football"
+      "Football",
+      "Character",
+      "Game",
+      "Movie",
+      "Actor",
+      "Singer",
+      "Baseball",
+      "Dog",
+      "Animal",
+      "Song"
     ]
   },
   "ja": {
@@ -56,7 +74,16 @@
       "ポケモン",
       "食べ物",
       "アニメ",
-      "サッカー"
+      "サッカー",
+      "キャラクター",
+      "ゲーム",
+      "映画",
+      "俳優",
+      "歌手",
+      "野球",
+      "犬",
+      "動物",
+      "曲"
     ]
   },
   "zh": {
@@ -76,7 +103,16 @@
       "宝可梦",
       "美食",
       "动漫",
-      "足球"
+      "足球",
+      "角色",
+      "游戏",
+      "电影",
+      "演员",
+      "歌手",
+      "棒球",
+      "狗",
+      "动物",
+      "歌曲"
     ]
   },
   "es": {
@@ -96,7 +132,16 @@
       "Pokémon",
       "Comida",
       "Anime",
-      "Fútbol"
+      "Fútbol",
+      "Personajes",
+      "Juegos",
+      "Películas",
+      "Actores",
+      "Cantantes",
+      "Béisbol",
+      "Perros",
+      "Animales",
+      "Canciones"
     ]
   },
   "fr": {
@@ -116,7 +161,16 @@
       "Pokémon",
       "Cuisine",
       "Anime",
-      "Football"
+      "Football",
+      "Personnages",
+      "Jeux",
+      "Films",
+      "Acteurs",
+      "Chanteurs",
+      "Baseball",
+      "Chiens",
+      "Animaux",
+      "Chansons"
     ]
   },
   "vi": {
@@ -136,7 +190,16 @@
       "Pokémon",
       "Món ăn",
       "Anime",
-      "Bóng đá"
+      "Bóng đá",
+      "Nhân vật",
+      "Trò chơi",
+      "Phim",
+      "Diễn viên",
+      "Ca sĩ",
+      "Bóng chày",
+      "Chó",
+      "Động vật",
+      "Bài hát"
     ]
   },
   "de": {
@@ -156,7 +219,16 @@
       "Pokémon",
       "Essen",
       "Anime",
-      "Fußball"
+      "Fußball",
+      "Figuren",
+      "Spiele",
+      "Filme",
+      "Schauspieler",
+      "Sänger",
+      "Baseball",
+      "Hunde",
+      "Tiere",
+      "Lieder"
     ]
   },
   "ru": {
@@ -176,7 +248,16 @@
       "Покемоны",
       "Еда",
       "Аниме",
-      "Футбол"
+      "Футбол",
+      "Персонажи",
+      "Игры",
+      "Фильмы",
+      "Актёры",
+      "Певцы",
+      "Бейсбол",
+      "Собаки",
+      "Животные",
+      "Песни"
     ]
   },
   "id": {
@@ -196,7 +277,16 @@
       "Pokémon",
       "Makanan",
       "Anime",
-      "Sepak bola"
+      "Sepak bola",
+      "Karakter",
+      "Game",
+      "Film",
+      "Aktor",
+      "Penyanyi",
+      "Bisbol",
+      "Anjing",
+      "Hewan",
+      "Lagu"
     ]
   },
   "pt": {
@@ -216,7 +306,16 @@
       "Pokémon",
       "Comida",
       "Anime",
-      "Futebol"
+      "Futebol",
+      "Personagens",
+      "Jogos",
+      "Filmes",
+      "Atores",
+      "Cantores",
+      "Beisebol",
+      "Cães",
+      "Animais",
+      "Músicas"
     ]
   },
   "hi": {
@@ -236,7 +335,16 @@
       "पोकेमॉन",
       "खाना",
       "एनीमे",
-      "फ़ुटबॉल"
+      "फ़ुटबॉल",
+      "किरदार",
+      "गेम",
+      "फ़िल्म",
+      "अभिनेता",
+      "गायक",
+      "बेसबॉल",
+      "कुत्ते",
+      "जानवर",
+      "गाने"
     ]
   },
   "tr": {
@@ -256,7 +364,16 @@
       "Pokémon",
       "Yemek",
       "Anime",
-      "Futbol"
+      "Futbol",
+      "Karakterler",
+      "Oyunlar",
+      "Filmler",
+      "Oyuncular",
+      "Şarkıcılar",
+      "Beyzbol",
+      "Köpekler",
+      "Hayvanlar",
+      "Şarkılar"
     ]
   },
   "th": {
@@ -276,7 +393,16 @@
       "โปเกมอน",
       "อาหาร",
       "อนิเมะ",
-      "ฟุตบอล"
+      "ฟุตบอล",
+      "ตัวละคร",
+      "เกม",
+      "ภาพยนตร์",
+      "นักแสดง",
+      "นักร้อง",
+      "เบสบอล",
+      "สุนัข",
+      "สัตว์",
+      "เพลง"
     ]
   },
   "ar": {
@@ -296,7 +422,16 @@
       "بوكيمون",
       "طعام",
       "أنمي",
-      "كرة القدم"
+      "كرة القدم",
+      "شخصيات",
+      "ألعاب",
+      "أفلام",
+      "ممثلون",
+      "مغنون",
+      "بيسبول",
+      "كلاب",
+      "حيوانات",
+      "أغاني"
     ]
   },
   "bn": {
@@ -316,7 +451,16 @@
       "পোকেমন",
       "খাবার",
       "অ্যানিমে",
-      "ফুটবল"
+      "ফুটবল",
+      "চরিত্র",
+      "গেম",
+      "সিনেমা",
+      "অভিনেতা",
+      "গায়ক",
+      "বেসবল",
+      "কুকুর",
+      "প্রাণী",
+      "গান"
     ]
   },
   "it": {
@@ -336,7 +480,16 @@
       "Pokémon",
       "Cibo",
       "Anime",
-      "Calcio"
+      "Calcio",
+      "Personaggi",
+      "Giochi",
+      "Film",
+      "Attori",
+      "Cantanti",
+      "Baseball",
+      "Cani",
+      "Animali",
+      "Canzoni"
     ]
   },
   "pl": {
@@ -356,7 +509,16 @@
       "Pokémon",
       "Jedzenie",
       "Anime",
-      "Piłka nożna"
+      "Piłka nożna",
+      "Postacie",
+      "Gry",
+      "Filmy",
+      "Aktorzy",
+      "Piosenkarze",
+      "Baseball",
+      "Psy",
+      "Zwierzęta",
+      "Piosenki"
     ]
   },
   "nl": {
@@ -376,7 +538,16 @@
       "Pokémon",
       "Eten",
       "Anime",
-      "Voetbal"
+      "Voetbal",
+      "Personages",
+      "Spellen",
+      "Films",
+      "Acteurs",
+      "Zangers",
+      "Honkbal",
+      "Honden",
+      "Dieren",
+      "Liedjes"
     ]
   },
   "cs": {
@@ -396,7 +567,16 @@
       "Pokémon",
       "Jídlo",
       "Anime",
-      "Fotbal"
+      "Fotbal",
+      "Postavy",
+      "Hry",
+      "Filmy",
+      "Herci",
+      "Zpěváci",
+      "Baseball",
+      "Psi",
+      "Zvířata",
+      "Písně"
     ]
   }
 }
