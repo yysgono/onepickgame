@@ -24,7 +24,7 @@ const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'.
  await act(async()=>root.render(React.createElement(Social,{title,url:'data:text/plain,private',lang:'ko'})));assert.equal(document.querySelector('.opg-social-share'),null);
  // One RPC for simultaneous mounts and revisits; resolved database errors must
  // surface, remain retryable, and never mark the board successfully counted.
- const tracker=load('src/components/topNine/viewTracking.js'),id='a1111111-1111-4111-8111-111111111111';let calls=0;
+ const tracker=load('src/components/topNine/viewTracking.js',{'../../utils/viewAudience':require('../src/utils/viewAudience')}),id='a1111111-1111-4111-8111-111111111111';let calls=0;
  const client={rpc:async(name,params)=>{calls++;assert.equal(name,'record_top_nine_view_v2');assert.match(params.p_visitor,/^[a-f0-9-]{36}$/);return{};}};
  await Promise.all([tracker.recordBoardView(client,id),tracker.recordBoardView(client,id)]);assert.equal(calls,1);await tracker.recordBoardView(client,id);assert.equal(calls,1);
  const retryId='b2222222-2222-4222-8222-222222222222';await assert.rejects(tracker.recordBoardView({rpc:async()=>({error:Error('permission denied')})},retryId));assert.equal(await tracker.recordBoardView(client,retryId),true);
@@ -45,7 +45,7 @@ const Social=load('src/components/sharing/SocialShareButtons.js',{react:React,'.
   const q={orders:[],select(){return q},eq(){return q},order(key,options){q.orders.push([key,options]);return q},range(start,end){queries.push({orders:q.orders,start,end});const rows=[...data].sort((a,b)=>{for(const [key,options]of q.orders){const direction=options?.ascending===false?-1:1;if(a[key]!==b[key])return(a[key]<b[key]?-1:1)*direction;}return 0;});return Promise.resolve({data:rows.slice(start,end+1)});}};return q;
  }};
  const noop=()=>null;
- const Gallery=load('src/components/topNine/PublicBoards.js',{'./CategoryNav':noop, './categoryGroups':require('../src/components/topNine/categoryGroups'),
+ const Gallery=load('src/components/topNine/PublicBoards.js',{'./BoardThumbnail':{BoardThumbnail:noop},'./CategoryNav':noop, './categoryGroups':require('../src/components/topNine/categoryGroups'),
  './searchCategoryBoards':{}, './searchCopy.json':require('../src/components/topNine/searchCopy.json'),
  '../../utils/guestContentUpload':{},'./collageLayout.js':{layouts:Array(9).fill({style:{}}),boundaryPath:''},'./guestEditSession':{},'./guestOwnership':{ownsGuestBoard:()=>false},'./categoryLabels.json':{en:{all:'All'}},'./localizedTitle':{localizedBoardTitle:row=>row.title,loadBoardTitleSources:async()=>[]},'react-router-dom':{Link:p=>React.createElement('a',{href:p.to,className:p.className},p.children)},'react-dom':require('react-dom'),'./publicTitle':{},'./memberImages':{},'./copy.json':require('../src/components/topNine/copy.json'),'./guestProof':{},react:React,'../../utils/supabaseClient':{supabase:db},'./core':{makeShareHash:slots=>slots,readShared:slots=>({slots}),isShareable:()=>true},'./media':{isVideo:()=>false},'../../badwords-multilang':{hasBadword:()=>false}}).default;
  await act(async()=>root.render(React.createElement(Gallery,{lang:'en'})));assert.equal(document.querySelector('.tn-public-card-link strong').textContent,'Board 0');assert.equal(document.querySelectorAll('.tn-public-card-link').length,12);

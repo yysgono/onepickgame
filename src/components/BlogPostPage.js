@@ -1,3 +1,4 @@
+import {shouldRecordView} from '../utils/viewAudience';
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import {blogDisplayHtml} from '../utils/richText';
 import {getCommunityUi} from './communityUi';
@@ -387,26 +388,28 @@ export default function BlogPostPage() {
       setViewCountLoading(true);
 
       try {
-        const visitorId =
-          getVisitorId();
+        if (shouldRecordView()) {
+          const visitorId =
+            getVisitorId();
 
-        const { error: recordError } =
-          await supabase.rpc(
-            "record_blog_view_v149",
-            {
-              p_slug: post.slug,
-              p_language:
-                post.language,
-              p_visitor_id:
-                visitorId,
-            }
-          );
+          const { error: recordError } =
+            await supabase.rpc(
+              "record_blog_view_v149",
+              {
+                p_slug: post.slug,
+                p_language:
+                  post.language,
+                p_visitor_id:
+                  visitorId,
+              }
+            );
 
-        if (recordError) {
-          console.error(
-            "Blog view recording error:",
-            recordError
-          );
+          if (recordError) {
+            console.error(
+              "Blog view recording error:",
+              recordError
+            );
+          }
         }
 
         const {

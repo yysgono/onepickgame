@@ -1,3 +1,4 @@
+import {shouldRecordView} from '../../utils/viewAudience';
 const completed=new Set(),pending=new Map();
 let fallbackVisitor;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -12,7 +13,7 @@ function visitorId(){
  return fallbackVisitor;
 }
 export function recordBoardView(client,id){
- if(!uuid.test(id||''))return Promise.resolve(false);
+ if(!uuid.test(id||'') || !shouldRecordView())return Promise.resolve(false);
  if(completed.has(id))return Promise.resolve(false);
  if(pending.has(id))return pending.get(id);
  const request=Promise.resolve().then(async()=>{

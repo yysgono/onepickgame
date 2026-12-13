@@ -1,3 +1,4 @@
+import {shouldRecordView} from '../utils/viewAudience';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import SocialShareButtons from './sharing/SocialShareButtons';
 import {currentActivityLanguage} from '../utils/activityLanguage';
@@ -505,7 +506,7 @@ if (mounted) {
      ========================= */
 
   useEffect(() => {
-    if (!id) {
+    if (!id || !shouldRecordView()) {
       return;
     }
 
