@@ -9,7 +9,6 @@ import NaverAccountLink from "./NaverAccountLink";
 import {getCommunityUi} from './communityUi';
 import headerCommunityCopy from "./headerCommunityCopy.json";
 import useHeaderLanguage, {rememberHeaderLanguage} from "../utils/useHeaderLanguage";
-import randomPickLabels from "./randomPick/randomPickLabels.json";
 import { Link } from "react-router-dom";
 import "../registerHeaderTranslations";
 import "./OnePickHeader.css";
@@ -620,12 +619,13 @@ export default function Header({
     (modePath === 'tier-list' && headerSearchParams.get('mine') === '1') ||
     (modePath === 'quiz' && headerSearchParams.get('mine') === '1');
   const activeMode = personalPage ? '' : ['mytop9','top-nine'].includes(modePath) ? 'top-nine' : modePath === 'random-pick' ? 'random-pick' : modePath.startsWith('tier-list') ? 'tier-list' : modePath.startsWith('quiz') ? 'quiz' : ['ideal-type-world-cup','category','select-round','match','result','worldcup-maker','edit-worldcup','stats'].some(key => modePath === key || (key && modePath.startsWith(key))) ? 'worldcup' : '';
+  const modeTitles = (homeCopy[currentLang] || homeCopy.en).titles;
   const headerModes = [
-    {key:'worldcup',icon:'trophy',label:t('gameModeNav.worldcup'),path:sitePaths.worldcupHome(currentLang)},
-    {key:'quiz',icon:'question',label:currentLang === 'ko' ? '퀴즈 맞히기' : t('gameModeNav.quiz'),path:`/${currentLang}/quiz`},
-    {key:'tier-list',icon:'chart',label:t('gameModeNav.tierList'),path:`/${currentLang}/tier-list`},
-    {key:'random-pick',icon:'dice',label:randomPickLabels[currentLang] || randomPickLabels.en,path:`/${currentLang}/random-pick`},
-    {key:'top-nine',icon:'grid',label:(homeCopy[currentLang] || homeCopy.en).titles[3],path:`/${currentLang}/mytop9`},
+    {key:'worldcup',icon:'trophy',label:modeTitles[0],path:sitePaths.worldcupHome(currentLang)},
+    {key:'quiz',icon:'question',label:modeTitles[1],path:`/${currentLang}/quiz`},
+    {key:'tier-list',icon:'chart',label:modeTitles[2],path:`/${currentLang}/tier-list`},
+    {key:'random-pick',icon:'dice',label:modeTitles[4],path:`/${currentLang}/random-pick`},
+    {key:'top-nine',icon:'grid',label:modeTitles[3],path:`/${currentLang}/mytop9`},
   ].sort((a,b)=>platformModes.MODES.findIndex(mode=>mode.headerKey===a.key)-platformModes.MODES.findIndex(mode=>mode.headerKey===b.key));
   useEffect(() => {
     document.querySelectorAll('.onepick-header details[open]').forEach(el => el.removeAttribute('open'));

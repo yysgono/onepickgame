@@ -53,219 +53,219 @@
     ]
   },
   "en": {
-    "intro": "Play tournaments and quizzes, make tier lists and Top 9 collages (3x3 Grid), or try a random picker on OnePickGame.",
+    "intro": "Pick a winner in a head-to-head bracket, test yourself with a picture quiz or rank your favorites. Make a Top 9 collage or let the wheel decide.",
     "all": "View all",
     "loading": "Loading…",
     "empty": "No content to show yet.",
     "retry": "Try again",
     "titles": [
-      "Tournament Bracket Games",
-      "Quiz",
-      "Tier List",
+      "This or That",
+      "Quizzes",
+      "Tier Lists",
       "My Top 9",
       "Random Picker"
     ],
     "descriptions": [
-      "Compare idols, characters, food and more in pairs. Keep choosing until you find your winner, then explore how other people ranked the candidates.",
-      "Test what you know with quizzes about photos, names and many other topics. You can also create your own quiz and challenge your friends.",
-      "Place candidates in tiers such as S, A and B to build your own ranking. Download the finished tier list as an image or share its link.",
-      "Choose nine favorites and arrange them in a Top 9 collage. Adjust the photos and layout to show your taste, then share an image or link.",
-      "Let a wheel, pinball, a ladder or another random tool make the choice. Use them to pick a meal, decide an order or settle everyday decisions."
+      "Which K-pop song deserves the top spot? Pick a winner in each matchup, then see how your choice stacks up against everyone else’s.",
+      "Can you name the character from a single picture? Try a quiz or make one to stump your friends.",
+      "What belongs in S tier? Drag each pick into a row, then save your tier list as an image or share the link.",
+      "Who makes your Top 9? Arrange nine favorites in a collage and share it with friends.",
+      "Can’t agree on dinner or who goes first? Add your options and spin the wheel."
     ],
     "failed": "Could not load content. Please try again.",
     "stats": "Stats & Comments",
     "start": "Start",
     "summaries": [
-      "Choose between two candidates to find your favorite.",
-      "Test what you know with a quiz.",
-      "Arrange candidates into tiers and make your ranking.",
-      "Choose nine favorites and bring them together.",
-      "Let wheels, pinball and other random tools decide."
+      "Which K-pop song deserves the top spot?",
+      "Can you name the character from a single picture?",
+      "What belongs in S tier?",
+      "Who makes your Top 9?",
+      "Can’t agree on dinner or who goes first?"
     ],
     "descriptionLines": [
       [
-        "Compare idols, characters, food and more in pairs.",
-        "Keep choosing until you find your winner, then explore how other people ranked the candidates."
+        "Which K-pop song deserves the top spot?",
+        "Pick a winner in each matchup, then see how your choice stacks up against everyone else’s."
       ],
       [
-        "Test what you know with quizzes about photos, names and many other topics.",
-        "You can also create your own quiz and challenge your friends."
+        "Can you name the character from a single picture?",
+        "Try a quiz or make one to stump your friends."
       ],
       [
-        "Place candidates in tiers such as S, A and B to build your own ranking.",
-        "Download the finished tier list as an image or share its link."
+        "What belongs in S tier?",
+        "Drag each pick into a row, then save your tier list as an image or share the link."
       ],
       [
-        "Choose nine favorites and arrange them in a Top 9 collage.",
-        "Adjust the photos and layout to show your taste, then share an image or link."
+        "Who makes your Top 9?",
+        "Arrange nine favorites in a collage and share it with friends."
       ],
       [
-        "Let a wheel, pinball, a ladder or another random tool make the choice.",
-        "Use them to pick a meal, decide an order or settle everyday decisions."
+        "Can’t agree on dinner or who goes first?",
+        "Add your options and spin the wheel."
       ]
     ]
   },
   "ja": {
-    "intro": "OnePickGameで推しトーナメントやクイズを楽しもう。ティア表やマイトップ9、ランダム抽選も。",
+    "intro": "二択で推しを決めたり、画像クイズに挑戦したり。ティア表や推し9人のコラージュを作ってシェアできます。迷ったらルーレットにおまかせ。",
     "all": "すべて見る",
     "loading": "読み込み中…",
     "empty": "表示するコンテンツはまだありません。",
     "retry": "再試行",
     "titles": [
-      "トーナメント",
+      "推しトーナメント",
       "クイズ",
-      "Tier表",
-      "マイトップ9",
+      "ティア表",
+      "推し9選",
       "ランダム抽選"
     ],
     "descriptions": [
-      "アイドルやキャラクター、食べ物などを二択で比べましょう。選択を重ねて一番を決めたら、ほかの人のランキングも確認できます。",
-      "写真や名前など、さまざまなテーマのクイズで知識を試しましょう。自分でクイズを作って友達に挑戦してもらうこともできます。",
-      "候補をS・A・Bなどのランクに並べて、自分だけのランキングを作りましょう。完成したTier表は画像で保存したり、リンクで共有したりできます。",
-      "お気に入りを9つ選んで、1枚のマイトップ9にまとめましょう。写真や配置を調整して、自分の好みを画像やリンクで共有できます。",
-      "ルーレットやピンボール、あみだくじなどに選択を任せましょう。食事選びや順番決めなど、迷ったときに手軽に使えます。"
+      "好きなキャラが対決したら、どっちを選ぶ？二択を繰り返して決めた一番を、みんなのランキングと比べてみよう。",
+      "写真を見ただけで名前がわかる？アニメやアイドルのクイズに挑戦したり、自作の問題を友だちに出したりできます。",
+      "Sランクに入れたいのは誰？画像をドラッグしてティア表を作ったら、画像やリンクでシェアしよう。",
+      "推しを9人選んで、1枚の画像に。お気に入りの写真を並べて、自分だけの推し9選を作ろう。",
+      "今日のごはんや遊ぶ順番に迷ったら？候補を入れてルーレットを回してみよう。"
     ],
     "failed": "コンテンツを読み込めませんでした。もう一度お試しください。",
     "stats": "統計・コメント",
     "start": "開始",
     "summaries": [
-      "二択を繰り返して一番のお気に入りを見つけよう。",
-      "クイズで知識を試してみよう。",
-      "候補をランク別に並べて自分だけのランキングを作ろう。",
-      "お気に入り9つを選んで1枚にまとめよう。",
-      "ルーレットやピンボールでランダムに選ぼう。"
+      "好きなキャラが対決したら、どっちを選ぶ？",
+      "写真を見ただけで名前がわかる？",
+      "Sランクに入れたいのは誰？",
+      "推しを9人選んで、1枚の画像に。",
+      "今日のごはんや遊ぶ順番に迷ったら？"
     ],
     "descriptionLines": [
       [
-        "アイドルやキャラクター、食べ物などを二択で比べましょう。",
-        "選択を重ねて一番を決めたら、ほかの人のランキングも確認できます。"
+        "好きなキャラが対決したら、どっちを選ぶ？",
+        "二択を繰り返して決めた一番を、みんなのランキングと比べてみよう。"
       ],
       [
-        "写真や名前など、さまざまなテーマのクイズで知識を試しましょう。",
-        "自分でクイズを作って友達に挑戦してもらうこともできます。"
+        "写真を見ただけで名前がわかる？",
+        "アニメやアイドルのクイズに挑戦したり、自作の問題を友だちに出したりできます。"
       ],
       [
-        "候補をS・A・Bなどのランクに並べて、自分だけのランキングを作りましょう。",
-        "完成したTier表は画像で保存したり、リンクで共有したりできます。"
+        "Sランクに入れたいのは誰？",
+        "画像をドラッグしてティア表を作ったら、画像やリンクでシェアしよう。"
       ],
       [
-        "お気に入りを9つ選んで、1枚のマイトップ9にまとめましょう。",
-        "写真や配置を調整して、自分の好みを画像やリンクで共有できます。"
+        "推しを9人選んで、1枚の画像に。",
+        "お気に入りの写真を並べて、自分だけの推し9選を作ろう。"
       ],
       [
-        "ルーレットやピンボール、あみだくじなどに選択を任せましょう。",
-        "食事選びや順番決めなど、迷ったときに手軽に使えます。"
+        "今日のごはんや遊ぶ順番に迷ったら？",
+        "候補を入れてルーレットを回してみよう。"
       ]
     ]
   },
   "zh": {
-    "intro": "来 OnePickGame 玩二选一淘汰赛和趣味问答，制作分级排行榜和九宫格，或试试随机抽签。",
+    "intro": "玩二选一淘汰赛，挑战看图猜角色，制作专属梯度排行榜和本命九宫格。拿不定主意时，还能转动随机转盘帮你选。",
     "all": "查看全部",
     "loading": "加载中…",
     "empty": "暂无可展示的内容。",
     "retry": "重试",
     "titles": [
       "二选一",
-      "竞猜",
-      "等级榜",
-      "我的九宫格",
+      "看图猜题",
+      "梯度排行",
+      "本命九宫格",
       "随机抽签"
     ],
     "descriptions": [
-      "将偶像、角色、美食等候选项两两比较。不断选择直到选出冠军，还可以查看其他玩家的排名。",
-      "通过照片、名字等不同主题的问答测试你的知识。你也可以创建自己的题目，邀请朋友一起挑战。",
-      "将候选项放入S、A、B等等级，制作自己的排行榜。完成后可以保存为图片，或通过链接分享。",
-      "挑选九个最爱，组合成一张专属九宫格。调整照片和布局来展现你的喜好，再分享图片或链接。",
-      "让转盘、弹球、爬梯等随机工具帮你做选择。无论挑选食物还是决定顺序，都能轻松解决日常纠结。"
+      "两个喜欢的角色碰到一起，你选谁？一路选出冠军，再看看大家的选择和你有多像。",
+      "只看一张图，你能猜出角色的名字吗？也可以自己出题，考考朋友的眼力。",
+      "谁能排进 S 级？拖动图片给角色分级，做好后可以保存图片或分享链接。",
+      "把最喜欢的九个角色排进同一张图。调整照片位置，晒出你的本命九宫格。",
+      "今天吃什么，谁先上场？填好选项，转一下转盘就有答案。"
     ],
     "failed": "无法加载内容，请重试。",
     "stats": "统计与评论",
     "start": "开始",
     "summaries": [
-      "通过二选一找出你的最爱。",
-      "通过问答挑战你的知识。",
-      "将候选项目按等级排列，创建你的排名。",
-      "选出九个最爱，组合成一张图。",
-      "用轮盘、弹球等工具随机选择。"
+      "两个喜欢的角色碰到一起，你选谁？",
+      "只看一张图，你能猜出角色的名字吗？",
+      "谁能排进 S 级？",
+      "把最喜欢的九个角色排进同一张图。",
+      "今天吃什么，谁先上场？"
     ],
     "descriptionLines": [
       [
-        "将偶像、角色、美食等候选项两两比较。",
-        "不断选择直到选出冠军，还可以查看其他玩家的排名。"
+        "两个喜欢的角色碰到一起，你选谁？",
+        "一路选出冠军，再看看大家的选择和你有多像。"
       ],
       [
-        "通过照片、名字等不同主题的问答测试你的知识。",
-        "你也可以创建自己的题目，邀请朋友一起挑战。"
+        "只看一张图，你能猜出角色的名字吗？",
+        "也可以自己出题，考考朋友的眼力。"
       ],
       [
-        "将候选项放入S、A、B等等级，制作自己的排行榜。",
-        "完成后可以保存为图片，或通过链接分享。"
+        "谁能排进 S 级？",
+        "拖动图片给角色分级，做好后可以保存图片或分享链接。"
       ],
       [
-        "挑选九个最爱，组合成一张专属九宫格。",
-        "调整照片和布局来展现你的喜好，再分享图片或链接。"
+        "把最喜欢的九个角色排进同一张图。",
+        "调整照片位置，晒出你的本命九宫格。"
       ],
       [
-        "让转盘、弹球、爬梯等随机工具帮你做选择。",
-        "无论挑选食物还是决定顺序，都能轻松解决日常纠结。"
+        "今天吃什么，谁先上场？",
+        "填好选项，转一下转盘就有答案。"
       ]
     ]
   },
   "es": {
-    "intro": "Juega torneos y quizzes, crea tier lists y collages de tus 9 favoritos o haz un sorteo en OnePickGame.",
+    "intro": "Elige entre dos opciones en cada duelo, adivina personajes y crea tu tier list. Reúne tus 9 favoritos en un collage o deja que decida la ruleta.",
     "all": "Ver todo",
     "loading": "Cargando…",
     "empty": "Todavía no hay contenido para mostrar.",
     "retry": "Reintentar",
     "titles": [
       "Torneos",
-      "Quiz",
-      "Tier List",
+      "Quizzes",
+      "Tier lists",
       "Mis 9 favoritos",
-      "Sorteo aleatorio"
+      "Sorteos"
     ],
     "descriptions": [
-      "Compara ídolos, personajes, comida y mucho más por parejas. Sigue eligiendo hasta encontrar a tu ganador y descubre las clasificaciones de otros jugadores.",
-      "Pon a prueba tus conocimientos con quizzes de fotos, nombres y muchos otros temas. También puedes crear tu propio quiz y retar a tus amigos.",
-      "Coloca los candidatos en niveles como S, A y B para crear tu clasificación. Descarga la tier list como imagen o comparte su enlace.",
-      "Elige nueve favoritos y organízalos en un collage Top 9. Ajusta las fotos y la distribución para mostrar tus gustos y comparte la imagen o el enlace.",
-      "Deja que una ruleta, el pinball, una escalera u otra herramienta aleatoria decida. Úsalas para elegir comida, establecer un orden o resolver dudas cotidianas."
+      "Si tus dos personajes favoritos se enfrentan, ¿quién pasa de ronda? Elige al ganador y compara tu resultado con el de los demás.",
+      "¿Reconoces al personaje con solo ver una foto? Juega o prepara tus propias preguntas para retar a tus amigos.",
+      "¿A quién pondrías en el nivel S? Arrastra cada imagen a su fila y comparte la clasificación con un enlace o una imagen.",
+      "Escoge tus nueve favoritos y crea un collage. Coloca cada foto donde quieras y comparte el resultado.",
+      "¿Quién empieza o qué hay para cenar? Añade las opciones y deja que decida la ruleta."
     ],
     "failed": "No se pudo cargar el contenido. Inténtalo de nuevo.",
     "stats": "Estadísticas",
     "start": "Empezar",
     "summaries": [
-      "Elige entre dos candidatos hasta encontrar tu favorito.",
-      "Pon a prueba tus conocimientos con un quiz.",
-      "Ordena candidatos por niveles y crea tu clasificación.",
-      "Elige nueve favoritos y reúnelos en una imagen.",
-      "Deja que la ruleta, el pinball y el azar decidan."
+      "Si tus dos personajes favoritos se enfrentan, ¿quién pasa de ronda?",
+      "¿Reconoces al personaje con solo ver una foto?",
+      "¿A quién pondrías en el nivel S?",
+      "Escoge tus nueve favoritos y crea un collage.",
+      "¿Quién empieza o qué hay para cenar?"
     ],
     "descriptionLines": [
       [
-        "Compara ídolos, personajes, comida y mucho más por parejas.",
-        "Sigue eligiendo hasta encontrar a tu ganador y descubre las clasificaciones de otros jugadores."
+        "Si tus dos personajes favoritos se enfrentan, ¿quién pasa de ronda?",
+        "Elige al ganador y compara tu resultado con el de los demás."
       ],
       [
-        "Pon a prueba tus conocimientos con quizzes de fotos, nombres y muchos otros temas.",
-        "También puedes crear tu propio quiz y retar a tus amigos."
+        "¿Reconoces al personaje con solo ver una foto?",
+        "Juega o prepara tus propias preguntas para retar a tus amigos."
       ],
       [
-        "Coloca los candidatos en niveles como S, A y B para crear tu clasificación.",
-        "Descarga la tier list como imagen o comparte su enlace."
+        "¿A quién pondrías en el nivel S?",
+        "Arrastra cada imagen a su fila y comparte la clasificación con un enlace o una imagen."
       ],
       [
-        "Elige nueve favoritos y organízalos en un collage Top 9.",
-        "Ajusta las fotos y la distribución para mostrar tus gustos y comparte la imagen o el enlace."
+        "Escoge tus nueve favoritos y crea un collage.",
+        "Coloca cada foto donde quieras y comparte el resultado."
       ],
       [
-        "Deja que una ruleta, el pinball, una escalera u otra herramienta aleatoria decida.",
-        "Úsalas para elegir comida, establecer un orden o resolver dudas cotidianas."
+        "¿Quién empieza o qué hay para cenar?",
+        "Añade las opciones y deja que decida la ruleta."
       ]
     ]
   },
   "fr": {
-    "intro": "Jouez à des tournois et à des quiz, créez des tier lists et des collages Top 9 ou faites un tirage au sort sur OnePickGame.",
+    "intro": "Départage tes favoris en duel, teste tes connaissances avec un quiz en images et crée ta tier list. Réunis ton top 9 en photo ou fais tourner la roue.",
     "all": "Tout voir",
     "loading": "Chargement…",
     "empty": "Aucun contenu à afficher pour le moment.",
@@ -273,784 +273,789 @@
     "titles": [
       "Tournois",
       "Quiz",
-      "Tier List",
-      "Mes 9 favoris",
+      "Tier lists",
+      "Mon top 9",
       "Tirage au sort"
     ],
     "descriptions": [
-      "Comparez deux par deux des idoles, personnages, plats et bien plus. Continuez jusqu’à trouver votre gagnant, puis découvrez les classements des autres joueurs.",
-      "Testez vos connaissances avec des quiz sur les photos, les noms et bien d’autres sujets. Vous pouvez aussi créer votre quiz et défier vos amis.",
-      "Placez les candidats dans des niveaux comme S, A et B pour créer votre classement. Téléchargez la tier list en image ou partagez son lien.",
-      "Choisissez neuf favoris et réunissez-les dans un collage Top 9. Ajustez les photos et leur disposition, puis partagez vos goûts avec une image ou un lien.",
-      "Laissez une roue, un flipper, une échelle ou un autre outil aléatoire décider. Choisissez un repas, définissez un ordre ou tranchez les petits dilemmes du quotidien."
+      "Tes deux personnages préférés s’affrontent. Qui passe au tour suivant ? Va jusqu’à la finale et compare ton choix à celui des autres.",
+      "Tu reconnais ce personnage sur une simple photo ? Teste tes connaissances ou crée ton propre quiz pour tes amis.",
+      "Qui mérite le rang S ? Fais glisser les images dans les bonnes lignes, puis partage ta tier list.",
+      "Choisis tes neuf coups de cœur. Dispose les photos à ta guise et partage ton top 9 en une seule image.",
+      "Qui commence ? Qu’est-ce qu’on mange ce soir ? Entre les possibilités, puis fais tourner la roue."
     ],
     "failed": "Impossible de charger le contenu. Réessayez.",
     "stats": "Statistiques",
     "start": "Commencer",
     "summaries": [
-      "Départagez deux candidats pour trouver votre favori.",
-      "Testez vos connaissances avec un quiz.",
-      "Classez les candidats par niveaux et créez votre classement.",
-      "Réunissez vos neuf favoris dans une seule image.",
-      "Laissez la roue, le flipper et le hasard choisir."
+      "Tes deux personnages préférés s’affrontent. Qui passe au tour suivant ?",
+      "Tu reconnais ce personnage sur une simple photo ?",
+      "Qui mérite le rang S ?",
+      "Choisis tes neuf coups de cœur.",
+      "Qui commence ? Qu’est-ce qu’on mange ce soir ?"
     ],
     "descriptionLines": [
       [
-        "Comparez deux par deux des idoles, personnages, plats et bien plus.",
-        "Continuez jusqu’à trouver votre gagnant, puis découvrez les classements des autres joueurs."
+        "Tes deux personnages préférés s’affrontent. Qui passe au tour suivant ?",
+        "Va jusqu’à la finale et compare ton choix à celui des autres."
       ],
       [
-        "Testez vos connaissances avec des quiz sur les photos, les noms et bien d’autres sujets.",
-        "Vous pouvez aussi créer votre quiz et défier vos amis."
+        "Tu reconnais ce personnage sur une simple photo ?",
+        "Teste tes connaissances ou crée ton propre quiz pour tes amis."
       ],
       [
-        "Placez les candidats dans des niveaux comme S, A et B pour créer votre classement.",
-        "Téléchargez la tier list en image ou partagez son lien."
+        "Qui mérite le rang S ?",
+        "Fais glisser les images dans les bonnes lignes, puis partage ta tier list."
       ],
       [
-        "Choisissez neuf favoris et réunissez-les dans un collage Top 9.",
-        "Ajustez les photos et leur disposition, puis partagez vos goûts avec une image ou un lien."
+        "Choisis tes neuf coups de cœur.",
+        "Dispose les photos à ta guise et partage ton top 9 en une seule image."
       ],
       [
-        "Laissez une roue, un flipper, une échelle ou un autre outil aléatoire décider.",
-        "Choisissez un repas, définissez un ordre ou tranchez les petits dilemmes du quotidien."
+        "Qui commence ? Qu’est-ce qu’on mange ce soir ?",
+        "Entre les possibilités, puis fais tourner la roue."
       ]
     ]
   },
   "vi": {
-    "intro": "Chơi đấu loại, giải đố, làm tier list, ghép ảnh Top 9 hoặc bốc thăm trên OnePickGame.",
+    "intro": "Chọn người thắng từng cặp, đoán tên nhân vật qua ảnh hoặc tự xếp hạng bằng tier list. Ghép 9 ảnh yêu thích thành một tấm hay quay vòng quay để chọn ngẫu nhiên.",
     "all": "Xem tất cả",
     "loading": "Đang tải…",
     "empty": "Chưa có nội dung để hiển thị.",
     "retry": "Thử lại",
     "titles": [
-      "Đấu loại",
+      "Chọn 1 trong 2",
       "Đố vui",
-      "Tier List",
+      "Tier list",
       "Top 9 của tôi",
-      "Bốc thăm ngẫu nhiên"
+      "Bốc thăm"
     ],
     "descriptions": [
-      "So sánh từng cặp thần tượng, nhân vật, món ăn và nhiều chủ đề khác. Tiếp tục chọn đến khi tìm ra người thắng và xem bảng xếp hạng của mọi người.",
-      "Thử kiến thức với các câu đố về hình ảnh, tên gọi và nhiều chủ đề khác. Bạn cũng có thể tự tạo câu đố để thách thức bạn bè.",
-      "Xếp các ứng viên vào hạng S, A, B hoặc hạng bạn muốn để tạo bảng xếp hạng riêng. Lưu tier list thành ảnh hoặc chia sẻ bằng liên kết.",
-      "Chọn chín mục yêu thích và ghép thành một ảnh Top 9. Điều chỉnh ảnh và bố cục để thể hiện sở thích, rồi chia sẻ ảnh hoặc liên kết.",
-      "Để vòng quay, pinball, thang hoặc công cụ ngẫu nhiên khác đưa ra lựa chọn. Dùng chúng khi chọn món ăn, sắp xếp thứ tự hay phân vân trong cuộc sống."
+      "Nếu hai nhân vật bạn thích gặp nhau, ai sẽ đi tiếp? Chọn đến vòng cuối rồi xem mọi người có cùng lựa chọn với bạn không.",
+      "Chỉ nhìn ảnh, bạn có đoán được tên nhân vật không? Thử sức với câu đố có sẵn hoặc tự ra đề cho bạn bè.",
+      "Ai xứng đáng ở hạng S? Kéo từng ảnh vào hàng bạn muốn rồi chia sẻ bảng xếp hạng.",
+      "Chọn ra chín gương mặt bạn thích nhất. Sắp xếp ảnh thành một tấm hình để khoe với bạn bè.",
+      "Chưa biết ăn gì hay ai chơi trước? Nhập các lựa chọn rồi quay thử một vòng."
     ],
     "failed": "Không tải được nội dung. Vui lòng thử lại.",
     "stats": "Thống kê",
     "start": "Bắt đầu",
     "summaries": [
-      "Chọn giữa hai ứng viên để tìm ra người bạn thích nhất.",
-      "Thử kiến thức của bạn qua các câu đố.",
-      "Xếp ứng viên vào các hạng và tạo bảng xếp hạng riêng.",
-      "Chọn chín mục yêu thích và ghép vào một ảnh.",
-      "Để vòng quay, pinball và các công cụ ngẫu nhiên quyết định."
+      "Nếu hai nhân vật bạn thích gặp nhau, ai sẽ đi tiếp?",
+      "Chỉ nhìn ảnh, bạn có đoán được tên nhân vật không?",
+      "Ai xứng đáng ở hạng S?",
+      "Chọn ra chín gương mặt bạn thích nhất.",
+      "Chưa biết ăn gì hay ai chơi trước?"
     ],
     "descriptionLines": [
       [
-        "So sánh từng cặp thần tượng, nhân vật, món ăn và nhiều chủ đề khác.",
-        "Tiếp tục chọn đến khi tìm ra người thắng và xem bảng xếp hạng của mọi người."
+        "Nếu hai nhân vật bạn thích gặp nhau, ai sẽ đi tiếp?",
+        "Chọn đến vòng cuối rồi xem mọi người có cùng lựa chọn với bạn không."
       ],
       [
-        "Thử kiến thức với các câu đố về hình ảnh, tên gọi và nhiều chủ đề khác.",
-        "Bạn cũng có thể tự tạo câu đố để thách thức bạn bè."
+        "Chỉ nhìn ảnh, bạn có đoán được tên nhân vật không?",
+        "Thử sức với câu đố có sẵn hoặc tự ra đề cho bạn bè."
       ],
       [
-        "Xếp các ứng viên vào hạng S, A, B hoặc hạng bạn muốn để tạo bảng xếp hạng riêng.",
-        "Lưu tier list thành ảnh hoặc chia sẻ bằng liên kết."
+        "Ai xứng đáng ở hạng S?",
+        "Kéo từng ảnh vào hàng bạn muốn rồi chia sẻ bảng xếp hạng."
       ],
       [
-        "Chọn chín mục yêu thích và ghép thành một ảnh Top 9.",
-        "Điều chỉnh ảnh và bố cục để thể hiện sở thích, rồi chia sẻ ảnh hoặc liên kết."
+        "Chọn ra chín gương mặt bạn thích nhất.",
+        "Sắp xếp ảnh thành một tấm hình để khoe với bạn bè."
       ],
       [
-        "Để vòng quay, pinball, thang hoặc công cụ ngẫu nhiên khác đưa ra lựa chọn.",
-        "Dùng chúng khi chọn món ăn, sắp xếp thứ tự hay phân vân trong cuộc sống."
+        "Chưa biết ăn gì hay ai chơi trước?",
+        "Nhập các lựa chọn rồi quay thử một vòng."
       ]
     ]
   },
   "de": {
-    "intro": "Spiele Turniere und Quizze, erstelle Tierlisten und Top-9-Collagen oder lose auf OnePickGame.",
+    "intro": "Kür deinen Favoriten im direkten Duell, löse ein Bilderquiz oder erstelle eine Tier-Liste. Zeig deine Top 9 als Collage oder lass das Glücksrad entscheiden.",
     "all": "Alle ansehen",
     "loading": "Wird geladen…",
     "empty": "Noch keine Inhalte vorhanden.",
     "retry": "Erneut versuchen",
     "titles": [
-      "Turniere",
+      "Entweder oder",
       "Quiz",
-      "Tier-Liste",
+      "Tier-Listen",
       "Meine Top 9",
-      "Zufallsauswahl"
+      "Zufallsgenerator"
     ],
     "descriptions": [
-      "Vergleiche Idole, Figuren, Essen und mehr in Zweierduellen. Wähle weiter, bis dein Gewinner feststeht, und entdecke die Ranglisten anderer Spieler.",
-      "Teste dein Wissen mit Quizzen über Bilder, Namen und viele weitere Themen. Du kannst auch eigene Quizze erstellen und deine Freunde herausfordern.",
-      "Ordne Kandidaten in Stufen wie S, A und B ein und erstelle deine eigene Rangliste. Lade die fertige Tierliste als Bild herunter oder teile ihren Link.",
-      "Wähle neun Favoriten und ordne sie in einer Top-9-Collage an. Passe Fotos und Anordnung an und teile deinen Geschmack als Bild oder Link.",
-      "Lass Glücksrad, Pinball, Leiter oder andere Zufallstools entscheiden. Nutze sie für die Essenswahl, die Reihenfolge oder kleine Entscheidungen im Alltag."
+      "Welcher deiner beiden Lieblingscharaktere kommt weiter? Entscheide jedes Duell und vergleiche deinen Sieger mit dem der anderen.",
+      "Erkennst du die Figur auf dem Bild? Probiere ein Quiz aus oder stell deinen Freunden eigene Fragen.",
+      "Wer gehört in den S-Rang? Zieh die Bilder in die passenden Reihen und teile deine Tier-Liste.",
+      "Stell deine neun Favoriten zusammen. Ordne die Fotos an und teile deine Top 9 als Collage.",
+      "Wer fängt an und was gibt’s zu essen? Trag die Optionen ein und dreh am Glücksrad."
     ],
     "failed": "Die Inhalte konnten nicht geladen werden. Bitte versuche es erneut.",
     "stats": "Statistik",
     "start": "Starten",
     "summaries": [
-      "Wähle zwischen zwei Kandidaten, bis dein Favorit feststeht.",
-      "Teste dein Wissen mit einem Quiz.",
-      "Ordne Kandidaten in Stufen und erstelle deine Rangliste.",
-      "Vereine deine neun Favoriten in einem Bild.",
-      "Lass Glücksrad, Pinball und Zufall entscheiden."
+      "Welcher deiner beiden Lieblingscharaktere kommt weiter?",
+      "Erkennst du die Figur auf dem Bild?",
+      "Wer gehört in den S-Rang?",
+      "Stell deine neun Favoriten zusammen.",
+      "Wer fängt an und was gibt’s zu essen?"
     ],
     "descriptionLines": [
       [
-        "Vergleiche Idole, Figuren, Essen und mehr in Zweierduellen.",
-        "Wähle weiter, bis dein Gewinner feststeht, und entdecke die Ranglisten anderer Spieler."
+        "Welcher deiner beiden Lieblingscharaktere kommt weiter?",
+        "Entscheide jedes Duell und vergleiche deinen Sieger mit dem der anderen."
       ],
       [
-        "Teste dein Wissen mit Quizzen über Bilder, Namen und viele weitere Themen.",
-        "Du kannst auch eigene Quizze erstellen und deine Freunde herausfordern."
+        "Erkennst du die Figur auf dem Bild?",
+        "Probiere ein Quiz aus oder stell deinen Freunden eigene Fragen."
       ],
       [
-        "Ordne Kandidaten in Stufen wie S, A und B ein und erstelle deine eigene Rangliste.",
-        "Lade die fertige Tierliste als Bild herunter oder teile ihren Link."
+        "Wer gehört in den S-Rang?",
+        "Zieh die Bilder in die passenden Reihen und teile deine Tier-Liste."
       ],
       [
-        "Wähle neun Favoriten und ordne sie in einer Top-9-Collage an.",
-        "Passe Fotos und Anordnung an und teile deinen Geschmack als Bild oder Link."
+        "Stell deine neun Favoriten zusammen.",
+        "Ordne die Fotos an und teile deine Top 9 als Collage."
       ],
       [
-        "Lass Glücksrad, Pinball, Leiter oder andere Zufallstools entscheiden.",
-        "Nutze sie für die Essenswahl, die Reihenfolge oder kleine Entscheidungen im Alltag."
+        "Wer fängt an und was gibt’s zu essen?",
+        "Trag die Optionen ein und dreh am Glücksrad."
       ]
     ]
   },
   "ru": {
-    "intro": "На OnePickGame можно играть в турниры и викторины, делать тир-листы и коллажи «Мой топ-9» или проводить жеребьёвки.",
+    "intro": "Выбирай победителя в каждой паре, угадывай персонажей по фото и составляй тир-листы. Собери свой топ-9 в коллаж или доверь выбор колесу удачи.",
     "all": "Смотреть всё",
     "loading": "Загрузка…",
     "empty": "Пока нет материалов для показа.",
     "retry": "Повторить",
     "titles": [
       "Турниры",
-      "Викторина",
-      "Тир-лист",
-      "Мои топ-9",
-      "Случайный выбор"
+      "Викторины",
+      "Тир-листы",
+      "Мой топ-9",
+      "Жеребьёвка"
     ],
     "descriptions": [
-      "Сравнивайте попарно кумиров, персонажей, блюда и многое другое. Выбирайте, пока не определится победитель, а затем смотрите рейтинги других игроков.",
-      "Проверьте знания в викторинах по фотографиям, именам и другим темам. Можно также создать свою викторину и предложить друзьям пройти её.",
-      "Распределите кандидатов по уровням S, A, B и другим, чтобы составить свой рейтинг. Сохраните готовый тир-лист как изображение или поделитесь ссылкой.",
-      "Выберите девять любимых вариантов и соберите коллаж «Мой топ-9». Настройте фотографии и расположение, затем поделитесь изображением или ссылкой.",
-      "Пусть колесо, пинбол, лесенка или другой случайный инструмент сделает выбор. Используйте их для выбора еды, порядка участников и повседневных решений."
+      "Два любимых героя встретились в одной паре. Кто пройдёт дальше? Доведи турнир до финала и сравни свой выбор с общим рейтингом.",
+      "Узнаешь героя по одной картинке? Пройди викторину или придумай вопросы для друзей.",
+      "Кто достоин уровня S? Перетащи картинки в нужные ряды и поделись своим тир-листом.",
+      "Выбери девять любимых персонажей. Расставь фотографии по местам и поделись коллажем.",
+      "Кто ходит первым и что заказать на ужин? Впиши варианты и крути колесо."
     ],
     "failed": "Не удалось загрузить материалы. Попробуйте ещё раз.",
     "stats": "Статистика",
     "start": "Начать",
     "summaries": [
-      "Выбирайте из двух кандидатов, пока не останется любимый.",
-      "Проверьте свои знания в викторине.",
-      "Распределяйте кандидатов по уровням и создавайте свой рейтинг.",
-      "Соберите девять любимых вариантов в одном изображении.",
-      "Пусть колесо, пинбол и случай сделают выбор."
+      "Два любимых героя встретились в одной паре. Кто пройдёт дальше?",
+      "Узнаешь героя по одной картинке?",
+      "Кто достоин уровня S?",
+      "Выбери девять любимых персонажей.",
+      "Кто ходит первым и что заказать на ужин?"
     ],
     "descriptionLines": [
       [
-        "Сравнивайте попарно кумиров, персонажей, блюда и многое другое.",
-        "Выбирайте, пока не определится победитель, а затем смотрите рейтинги других игроков."
+        "Два любимых героя встретились в одной паре. Кто пройдёт дальше?",
+        "Доведи турнир до финала и сравни свой выбор с общим рейтингом."
       ],
       [
-        "Проверьте знания в викторинах по фотографиям, именам и другим темам.",
-        "Можно также создать свою викторину и предложить друзьям пройти её."
+        "Узнаешь героя по одной картинке?",
+        "Пройди викторину или придумай вопросы для друзей."
       ],
       [
-        "Распределите кандидатов по уровням S, A, B и другим, чтобы составить свой рейтинг.",
-        "Сохраните готовый тир-лист как изображение или поделитесь ссылкой."
+        "Кто достоин уровня S?",
+        "Перетащи картинки в нужные ряды и поделись своим тир-листом."
       ],
       [
-        "Выберите девять любимых вариантов и соберите коллаж «Мой топ-9».",
-        "Настройте фотографии и расположение, затем поделитесь изображением или ссылкой."
+        "Выбери девять любимых персонажей.",
+        "Расставь фотографии по местам и поделись коллажем."
       ],
       [
-        "Пусть колесо, пинбол, лесенка или другой случайный инструмент сделает выбор.",
-        "Используйте их для выбора еды, порядка участников и повседневных решений."
+        "Кто ходит первым и что заказать на ужин?",
+        "Впиши варианты и крути колесо."
       ]
     ]
   },
   "id": {
-    "intro": "Main turnamen dan kuis, bikin tier list dan kolase 9 favorit, atau coba undian di OnePickGame.",
+    "intro": "Pilih juara tiap duel, tebak nama karakter dari foto atau buat tier list sendiri. Gabungkan 9 favoritmu dalam satu kolase atau putar roda untuk memilih secara acak.",
     "all": "Lihat semua",
     "loading": "Memuat…",
     "empty": "Belum ada konten untuk ditampilkan.",
     "retry": "Coba lagi",
     "titles": [
-      "Turnamen",
+      "Pilih Satu",
       "Kuis",
       "Tier List",
-      "9 Favorit Saya",
-      "Pilihan Acak"
+      "9 Favoritku",
+      "Undian"
     ],
     "descriptions": [
-      "Bandingkan idola, karakter, makanan, dan lainnya secara berpasangan. Terus pilih sampai menemukan pemenangmu, lalu lihat peringkat pemain lain.",
-      "Uji pengetahuanmu lewat kuis tentang foto, nama, dan beragam topik lainnya. Kamu juga bisa membuat kuis sendiri untuk menantang teman.",
-      "Susun kandidat ke tingkat S, A, B, atau tingkat lain untuk membuat peringkatmu. Unduh tier list sebagai gambar atau bagikan tautannya.",
-      "Pilih sembilan favorit dan susun menjadi kolase Top 9. Atur foto dan tata letaknya untuk menunjukkan seleramu, lalu bagikan gambar atau tautannya.",
-      "Biarkan roda, pinball, tangga, atau alat acak lain yang memilih. Gunakan untuk memilih makanan, menentukan urutan, atau memutuskan hal sehari-hari."
+      "Kalau dua karakter favoritmu bertemu, siapa yang lolos? Tentukan juaranya lalu bandingkan pilihanmu dengan pemain lain.",
+      "Bisa tebak nama karakternya hanya dari satu gambar? Coba kuisnya atau bikin pertanyaan sendiri untuk temanmu.",
+      "Siapa yang pantas masuk tier S? Geser setiap gambar ke baris yang kamu mau lalu bagikan tier list-mu.",
+      "Pilih sembilan favoritmu. Atur posisi fotonya dan bagikan dalam satu kolase.",
+      "Bingung mau makan apa atau siapa yang mulai duluan? Masukkan pilihanmu dan putar rodanya."
     ],
     "failed": "Konten tidak dapat dimuat. Silakan coba lagi.",
     "stats": "Statistik",
     "start": "Mulai",
     "summaries": [
-      "Pilih di antara dua kandidat hingga menemukan favoritmu.",
-      "Uji pengetahuanmu lewat kuis.",
-      "Susun kandidat menurut tingkat dan buat peringkatmu.",
-      "Pilih sembilan favorit dan gabungkan dalam satu gambar.",
-      "Biarkan roda, pinball, dan alat acak menentukan pilihan."
+      "Kalau dua karakter favoritmu bertemu, siapa yang lolos?",
+      "Bisa tebak nama karakternya hanya dari satu gambar?",
+      "Siapa yang pantas masuk tier S?",
+      "Pilih sembilan favoritmu.",
+      "Bingung mau makan apa atau siapa yang mulai duluan?"
     ],
     "descriptionLines": [
       [
-        "Bandingkan idola, karakter, makanan, dan lainnya secara berpasangan.",
-        "Terus pilih sampai menemukan pemenangmu, lalu lihat peringkat pemain lain."
+        "Kalau dua karakter favoritmu bertemu, siapa yang lolos?",
+        "Tentukan juaranya lalu bandingkan pilihanmu dengan pemain lain."
       ],
       [
-        "Uji pengetahuanmu lewat kuis tentang foto, nama, dan beragam topik lainnya.",
-        "Kamu juga bisa membuat kuis sendiri untuk menantang teman."
+        "Bisa tebak nama karakternya hanya dari satu gambar?",
+        "Coba kuisnya atau bikin pertanyaan sendiri untuk temanmu."
       ],
       [
-        "Susun kandidat ke tingkat S, A, B, atau tingkat lain untuk membuat peringkatmu.",
-        "Unduh tier list sebagai gambar atau bagikan tautannya."
+        "Siapa yang pantas masuk tier S?",
+        "Geser setiap gambar ke baris yang kamu mau lalu bagikan tier list-mu."
       ],
       [
-        "Pilih sembilan favorit dan susun menjadi kolase Top 9.",
-        "Atur foto dan tata letaknya untuk menunjukkan seleramu, lalu bagikan gambar atau tautannya."
+        "Pilih sembilan favoritmu.",
+        "Atur posisi fotonya dan bagikan dalam satu kolase."
       ],
       [
-        "Biarkan roda, pinball, tangga, atau alat acak lain yang memilih.",
-        "Gunakan untuk memilih makanan, menentukan urutan, atau memutuskan hal sehari-hari."
+        "Bingung mau makan apa atau siapa yang mulai duluan?",
+        "Masukkan pilihanmu dan putar rodanya."
       ]
     ]
   },
   "pt": {
-    "intro": "Jogue torneios e quizzes, crie tier lists e colagens com seus 9 favoritos ou faça um sorteio no OnePickGame.",
+    "intro": "Decida quem passa de fase no mata-mata, adivinhe personagens por fotos e crie sua tier list. Monte uma colagem com seu top 9 ou deixe a roleta escolher.",
     "all": "Ver tudo",
     "loading": "A carregar…",
     "empty": "Ainda não há conteúdo para mostrar.",
     "retry": "Tentar novamente",
     "titles": [
       "Torneios",
-      "Quiz",
-      "Tier List",
-      "Meus 9 favoritos",
-      "Sorteio aleatório"
+      "Quizzes",
+      "Tier lists",
+      "Meu top 9",
+      "Sorteios"
     ],
     "descriptions": [
-      "Compare ídolos, personagens, comidas e muito mais em pares. Continue escolhendo até encontrar o vencedor e veja como outras pessoas classificaram os candidatos.",
-      "Teste seus conhecimentos com quizzes sobre fotos, nomes e muitos outros temas. Você também pode criar seu próprio quiz e desafiar os amigos.",
-      "Distribua os candidatos por níveis como S, A e B para criar seu ranking. Salve a tier list como imagem ou compartilhe o link.",
-      "Escolha nove favoritos e monte uma colagem Top 9. Ajuste as fotos e a disposição para mostrar seu gosto e compartilhe a imagem ou o link.",
-      "Deixe uma roleta, o pinball, uma escada ou outra ferramenta aleatória decidir. Use para escolher uma refeição, definir uma ordem ou resolver dúvidas do dia a dia."
+      "Se seus dois personagens favoritos se enfrentassem, quem passaria de fase? Escolha o campeão e compare seu resultado com o da galera.",
+      "Reconhece o personagem só pela foto? Responda ao quiz ou crie perguntas para desafiar seus amigos.",
+      "Quem merece ficar no nível S? Arraste as imagens para cada linha e compartilhe sua tier list.",
+      "Escolha seus nove favoritos. Organize as fotos em uma colagem e compartilhe seu top 9.",
+      "Quem começa a partida ou qual vai ser o jantar? Adicione as opções e gire a roleta."
     ],
     "failed": "Não foi possível carregar o conteúdo. Tente novamente.",
     "stats": "Estatísticas",
     "start": "Começar",
     "summaries": [
-      "Escolha entre dois candidatos até encontrar o seu favorito.",
-      "Teste os seus conhecimentos num quiz.",
-      "Organize candidatos por níveis e crie a sua classificação.",
-      "Reúna nove favoritos numa só imagem.",
-      "Deixe a roleta, o pinball e o acaso decidir."
+      "Se seus dois personagens favoritos se enfrentassem, quem passaria de fase?",
+      "Reconhece o personagem só pela foto?",
+      "Quem merece ficar no nível S?",
+      "Escolha seus nove favoritos.",
+      "Quem começa a partida ou qual vai ser o jantar?"
     ],
     "descriptionLines": [
       [
-        "Compare ídolos, personagens, comidas e muito mais em pares.",
-        "Continue escolhendo até encontrar o vencedor e veja como outras pessoas classificaram os candidatos."
+        "Se seus dois personagens favoritos se enfrentassem, quem passaria de fase?",
+        "Escolha o campeão e compare seu resultado com o da galera."
       ],
       [
-        "Teste seus conhecimentos com quizzes sobre fotos, nomes e muitos outros temas.",
-        "Você também pode criar seu próprio quiz e desafiar os amigos."
+        "Reconhece o personagem só pela foto?",
+        "Responda ao quiz ou crie perguntas para desafiar seus amigos."
       ],
       [
-        "Distribua os candidatos por níveis como S, A e B para criar seu ranking.",
-        "Salve a tier list como imagem ou compartilhe o link."
+        "Quem merece ficar no nível S?",
+        "Arraste as imagens para cada linha e compartilhe sua tier list."
       ],
       [
-        "Escolha nove favoritos e monte uma colagem Top 9.",
-        "Ajuste as fotos e a disposição para mostrar seu gosto e compartilhe a imagem ou o link."
+        "Escolha seus nove favoritos.",
+        "Organize as fotos em uma colagem e compartilhe seu top 9."
       ],
       [
-        "Deixe uma roleta, o pinball, uma escada ou outra ferramenta aleatória decidir.",
-        "Use para escolher uma refeição, definir uma ordem ou resolver dúvidas do dia a dia."
+        "Quem começa a partida ou qual vai ser o jantar?",
+        "Adicione as opções e gire a roleta."
       ]
     ]
   },
   "hi": {
-    "intro": "OnePickGame पर टूर्नामेंट और क्विज़ खेलें, टियर लिस्ट और टॉप 9 कोलाज बनाएँ या रैंडम चुनाव करें।",
+    "intro": "हर मुकाबले में अपना पसंदीदा चुनें, तस्वीर से किरदार पहचानें या टियर लिस्ट बनाएँ। अपनी 9 पसंद का कोलाज बनाएँ या फैसला घूमते पहिए पर छोड़ दें।",
     "all": "सभी देखें",
     "loading": "लोड हो रहा है…",
     "empty": "अभी दिखाने के लिए कोई सामग्री नहीं है।",
     "retry": "फिर कोशिश करें",
     "titles": [
-      "टूर्नामेंट",
+      "दो में से एक",
       "क्विज़",
       "टियर लिस्ट",
       "मेरे टॉप 9",
-      "रैंडम चयन"
+      "लकी ड्रॉ"
     ],
     "descriptions": [
-      "आइडल, किरदार, खाने और अन्य विकल्पों की जोड़ों में तुलना करें। अपना विजेता मिलने तक चुनते रहें और फिर दूसरे खिलाड़ियों की रैंकिंग देखें।",
-      "तस्वीरों, नामों और कई अन्य विषयों के क्विज़ से अपना ज्ञान परखें। अपना क्विज़ बनाकर दोस्तों को चुनौती भी दे सकते हैं।",
-      "विकल्पों को S, A और B जैसी श्रेणियों में रखकर अपनी रैंकिंग बनाएँ। तैयार टियर लिस्ट को तस्वीर के रूप में डाउनलोड करें या उसका लिंक साझा करें।",
-      "नौ पसंदीदा चुनें और उन्हें टॉप 9 कोलाज में सजाएँ। तस्वीरों और लेआउट को अपनी पसंद के अनुसार बदलें, फिर तस्वीर या लिंक साझा करें।",
-      "व्हील, पिनबॉल, सीढ़ी या दूसरे रैंडम टूल को चुनाव करने दें। खाने का चुनाव, क्रम तय करना और रोज़मर्रा के फैसले आसान बनाएँ।"
+      "आपके दो पसंदीदा किरदार आमने-सामने हों तो कौन आगे जाएगा? विजेता चुनें और देखें कि दूसरों की पसंद आपसे कितनी मिलती है।",
+      "क्या आप सिर्फ़ तस्वीर देखकर नाम बता सकते हैं? क्विज़ खेलें या अपने दोस्तों के लिए सवाल बनाएँ।",
+      "आप किसे S टियर में रखेंगे? तस्वीरों को सही पंक्ति में खींचें और अपनी टियर लिस्ट शेयर करें।",
+      "अपने नौ पसंदीदा किरदार चुनें। तस्वीरों को मनचाहे क्रम में लगाएँ और कोलाज शेयर करें।",
+      "पहले कौन खेलेगा या आज क्या खाएँगे? विकल्प लिखें और पहिया घुमाएँ।"
     ],
     "failed": "सामग्री लोड नहीं हो सकी। कृपया फिर कोशिश करें।",
     "stats": "आँकड़े",
     "start": "शुरू करें",
     "summaries": [
-      "दो विकल्पों में से चुनते हुए अपना पसंदीदा खोजें।",
-      "क्विज़ से अपने ज्ञान को परखें।",
-      "विकल्पों को श्रेणियों में रखकर अपनी रैंकिंग बनाएँ।",
-      "नौ पसंदीदा चुनकर एक तस्वीर में सजाएँ।",
-      "व्हील, पिनबॉल और अन्य रैंडम टूल को चुनने दें।"
+      "आपके दो पसंदीदा किरदार आमने-सामने हों तो कौन आगे जाएगा?",
+      "क्या आप सिर्फ़ तस्वीर देखकर नाम बता सकते हैं?",
+      "आप किसे S टियर में रखेंगे?",
+      "अपने नौ पसंदीदा किरदार चुनें।",
+      "पहले कौन खेलेगा या आज क्या खाएँगे?"
     ],
     "descriptionLines": [
       [
-        "आइडल, किरदार, खाने और अन्य विकल्पों की जोड़ों में तुलना करें।",
-        "अपना विजेता मिलने तक चुनते रहें और फिर दूसरे खिलाड़ियों की रैंकिंग देखें।"
+        "आपके दो पसंदीदा किरदार आमने-सामने हों तो कौन आगे जाएगा?",
+        "विजेता चुनें और देखें कि दूसरों की पसंद आपसे कितनी मिलती है।"
       ],
       [
-        "तस्वीरों, नामों और कई अन्य विषयों के क्विज़ से अपना ज्ञान परखें।",
-        "अपना क्विज़ बनाकर दोस्तों को चुनौती भी दे सकते हैं।"
+        "क्या आप सिर्फ़ तस्वीर देखकर नाम बता सकते हैं?",
+        "क्विज़ खेलें या अपने दोस्तों के लिए सवाल बनाएँ।"
       ],
       [
-        "विकल्पों को S, A और B जैसी श्रेणियों में रखकर अपनी रैंकिंग बनाएँ।",
-        "तैयार टियर लिस्ट को तस्वीर के रूप में डाउनलोड करें या उसका लिंक साझा करें।"
+        "आप किसे S टियर में रखेंगे?",
+        "तस्वीरों को सही पंक्ति में खींचें और अपनी टियर लिस्ट शेयर करें।"
       ],
       [
-        "नौ पसंदीदा चुनें और उन्हें टॉप 9 कोलाज में सजाएँ।",
-        "तस्वीरों और लेआउट को अपनी पसंद के अनुसार बदलें, फिर तस्वीर या लिंक साझा करें।"
+        "अपने नौ पसंदीदा किरदार चुनें।",
+        "तस्वीरों को मनचाहे क्रम में लगाएँ और कोलाज शेयर करें।"
       ],
       [
-        "व्हील, पिनबॉल, सीढ़ी या दूसरे रैंडम टूल को चुनाव करने दें।",
-        "खाने का चुनाव, क्रम तय करना और रोज़मर्रा के फैसले आसान बनाएँ।"
+        "पहले कौन खेलेगा या आज क्या खाएँगे?",
+        "विकल्प लिखें और पहिया घुमाएँ।"
       ]
     ]
   },
   "tr": {
-    "intro": "OnePickGame’de turnuvaya katıl, quiz çöz, tier list ve ilk 9 kolajı hazırla ya da kura çek.",
+    "intro": "Her eşleşmede favorini seç, fotoğraftan karakteri tahmin et veya kendi sıralamanı oluştur. En sevdiğin 9 fotoğrafı bir araya getir ya da çarkı çevir.",
     "all": "Tümünü gör",
     "loading": "Yükleniyor…",
     "empty": "Henüz gösterilecek içerik yok.",
     "retry": "Tekrar dene",
     "titles": [
-      "Turnuvalar",
-      "Quiz",
-      "Tier Listesi",
-      "İlk 9 Favorim",
-      "Rastgele Seçim"
+      "Hangisi?",
+      "Testler",
+      "Tier List",
+      "İlk 9’um",
+      "Çekiliş"
     ],
     "descriptions": [
-      "İdolleri, karakterleri, yemekleri ve daha fazlasını ikili karşılaştır. Kazananını bulana kadar seçim yap, ardından diğer oyuncuların sıralamalarına göz at.",
-      "Fotoğraflar, isimler ve daha birçok konudaki testlerle bilgini sına. Kendi testini oluşturup arkadaşlarına da meydan okuyabilirsin.",
-      "Adayları S, A ve B gibi seviyelere yerleştirerek kendi sıralamanı yap. Hazırladığın tier listesini görsel olarak indir veya bağlantısını paylaş.",
-      "Dokuz favorini seçerek bir İlk 9 kolajı oluştur. Fotoğrafları ve yerleşimi zevkine göre düzenle, ardından görseli veya bağlantıyı paylaş.",
-      "Çark, pinball, merdiven veya başka bir rastgele araç senin için seçsin. Yemek seçmek, sıra belirlemek ve günlük kararsızlıkları çözmek için kullan."
+      "En sevdiğin iki karakter karşılaşsa hangisi tur atlar? Şampiyonunu seç, sonra diğer oyuncuların kimi seçtiğine bak.",
+      "Tek fotoğraftan karakteri tanıyabilir misin? Bir testi çöz ya da arkadaşların için kendi sorularını hazırla.",
+      "S seviyesine kimi koyardın? Görselleri istediğin satıra sürükle ve sıralamanı paylaş.",
+      "En sevdiğin dokuz karakteri seç. Fotoğrafları dilediğin gibi yerleştir ve kolajını paylaş.",
+      "İlk kim oynayacak, akşama ne yenecek? Seçenekleri yaz ve çarkı çevir."
     ],
     "failed": "İçerik yüklenemedi. Lütfen tekrar dene.",
     "stats": "İstatistikler",
     "start": "Başlat",
     "summaries": [
-      "İki aday arasında seçim yaparak favorini bul.",
-      "Bir testle bilgini sına.",
-      "Adayları seviyelere ayır ve kendi sıralamanı oluştur.",
-      "Dokuz favorini seç ve tek görselde birleştir.",
-      "Çark, pinball ve rastgele araçlar senin için seçsin."
+      "En sevdiğin iki karakter karşılaşsa hangisi tur atlar?",
+      "Tek fotoğraftan karakteri tanıyabilir misin?",
+      "S seviyesine kimi koyardın?",
+      "En sevdiğin dokuz karakteri seç.",
+      "İlk kim oynayacak, akşama ne yenecek?"
     ],
     "descriptionLines": [
       [
-        "İdolleri, karakterleri, yemekleri ve daha fazlasını ikili karşılaştır.",
-        "Kazananını bulana kadar seçim yap, ardından diğer oyuncuların sıralamalarına göz at."
+        "En sevdiğin iki karakter karşılaşsa hangisi tur atlar?",
+        "Şampiyonunu seç, sonra diğer oyuncuların kimi seçtiğine bak."
       ],
       [
-        "Fotoğraflar, isimler ve daha birçok konudaki testlerle bilgini sına.",
-        "Kendi testini oluşturup arkadaşlarına da meydan okuyabilirsin."
+        "Tek fotoğraftan karakteri tanıyabilir misin?",
+        "Bir testi çöz ya da arkadaşların için kendi sorularını hazırla."
       ],
       [
-        "Adayları S, A ve B gibi seviyelere yerleştirerek kendi sıralamanı yap.",
-        "Hazırladığın tier listesini görsel olarak indir veya bağlantısını paylaş."
+        "S seviyesine kimi koyardın?",
+        "Görselleri istediğin satıra sürükle ve sıralamanı paylaş."
       ],
       [
-        "Dokuz favorini seçerek bir İlk 9 kolajı oluştur.",
-        "Fotoğrafları ve yerleşimi zevkine göre düzenle, ardından görseli veya bağlantıyı paylaş."
+        "En sevdiğin dokuz karakteri seç.",
+        "Fotoğrafları dilediğin gibi yerleştir ve kolajını paylaş."
       ],
       [
-        "Çark, pinball, merdiven veya başka bir rastgele araç senin için seçsin.",
-        "Yemek seçmek, sıra belirlemek ve günlük kararsızlıkları çözmek için kullan."
+        "İlk kim oynayacak, akşama ne yenecek?",
+        "Seçenekleri yaz ve çarkı çevir."
       ]
     ]
   },
   "th": {
-    "intro": "เล่นทัวร์นาเมนต์และควิซ จัดเทียร์ลิสต์ ทำภาพรวม 9 อันดับโปรด หรือสุ่มตัวเลือกบน OnePickGame",
+    "intro": "เลือกผู้ชนะทีละคู่ ทายชื่อตัวละครจากภาพ หรือจัดเทียร์ตามใจคุณ รวม 9 รูปโปรดไว้ในภาพเดียว หรือหมุนวงล้อให้ช่วยตัดสินใจ",
     "all": "ดูทั้งหมด",
     "loading": "กำลังโหลด…",
     "empty": "ยังไม่มีเนื้อหาให้แสดง",
     "retry": "ลองอีกครั้ง",
     "titles": [
-      "ทัวร์นาเมนต์",
+      "เลือก 1 ใน 2",
       "ควิซ",
-      "Tier List",
-      "9 อันดับของฉัน",
+      "จัดเทียร์",
+      "9 รูปโปรด",
       "สุ่มเลือก"
     ],
     "descriptions": [
-      "เปรียบเทียบไอดอล ตัวละคร อาหาร และตัวเลือกอื่น ๆ ทีละคู่ เลือกต่อไปจนได้ผู้ชนะที่ชอบที่สุด แล้วดูอันดับของผู้เล่นคนอื่นได้ด้วย",
-      "ทดสอบความรู้ด้วยควิซเกี่ยวกับรูปภาพ ชื่อ และหัวข้ออีกมากมาย คุณยังสร้างควิซของตัวเองเพื่อท้าทายเพื่อนได้ด้วย",
-      "จัดตัวเลือกไว้ในระดับ S, A, B หรือระดับที่ต้องการเพื่อสร้างอันดับของคุณ บันทึกเทียร์ลิสต์ที่เสร็จแล้วเป็นรูปภาพหรือแชร์ลิงก์ได้",
-      "เลือกเก้าสิ่งที่ชอบแล้วจัดเป็นภาพรวม Top 9 ปรับรูปภาพและการจัดวางให้แสดงรสนิยมของคุณ แล้วแชร์เป็นรูปภาพหรือลิงก์ได้",
-      "ให้วงล้อ พินบอล บันได หรือเครื่องมือสุ่มอื่น ๆ ช่วยเลือก ใช้เลือกอาหาร จัดลำดับ หรือช่วยตัดสินใจเรื่องเล็ก ๆ ในชีวิตประจำวัน"
+      "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ เลือกจนได้แชมป์แล้วลองเทียบกับผลโหวตของคนอื่น",
+      "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม ลองทำควิซหรือสร้างคำถามเองไว้ท้าเพื่อน",
+      "ใครควรอยู่เทียร์ S ลากรูปไปวางในแต่ละแถวแล้วแชร์ผลการจัดเทียร์ของคุณ",
+      "เลือกเก้ารูปที่ชอบที่สุด จัดวางรูปได้ตามใจแล้วแชร์เป็นภาพเดียวให้เพื่อนดู",
+      "วันนี้กินอะไรดี หรือใครจะได้เล่นก่อน ใส่ตัวเลือกแล้วลองหมุนวงล้อดู"
     ],
     "failed": "โหลดเนื้อหาไม่ได้ โปรดลองอีกครั้ง",
     "stats": "สถิติ",
     "start": "เริ่ม",
     "summaries": [
-      "เลือกจากสองตัวเลือกจนพบสิ่งที่ชอบที่สุด",
-      "ทดสอบความรู้ของคุณด้วยควิซ",
-      "จัดตัวเลือกตามระดับและสร้างอันดับของคุณ",
-      "เลือกเก้าสิ่งที่ชอบแล้วรวมไว้ในภาพเดียว",
-      "ให้วงล้อ พินบอล และเครื่องมือสุ่มช่วยตัดสินใจ"
+      "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ",
+      "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม",
+      "ใครควรอยู่เทียร์ S",
+      "เลือกเก้ารูปที่ชอบที่สุด",
+      "วันนี้กินอะไรดี หรือใครจะได้เล่นก่อน"
     ],
     "descriptionLines": [
       [
-        "เปรียบเทียบไอดอล ตัวละคร อาหาร และตัวเลือกอื่น ๆ ทีละคู่ เลือกต่อไปจนได้ผู้ชนะที่ชอบที่สุด แล้วดูอันดับของผู้เล่นคนอื่นได้ด้วย"
+        "ถ้าตัวละครโปรดสองคนมาเจอกัน คุณจะเลือกใครเข้ารอบ",
+        "เลือกจนได้แชมป์แล้วลองเทียบกับผลโหวตของคนอื่น"
       ],
       [
-        "ทดสอบความรู้ด้วยควิซเกี่ยวกับรูปภาพ ชื่อ และหัวข้ออีกมากมาย คุณยังสร้างควิซของตัวเองเพื่อท้าทายเพื่อนได้ด้วย"
+        "เห็นแค่รูปเดียวก็ทายชื่อได้ไหม",
+        "ลองทำควิซหรือสร้างคำถามเองไว้ท้าเพื่อน"
       ],
       [
-        "จัดตัวเลือกไว้ในระดับ S, A, B หรือระดับที่ต้องการเพื่อสร้างอันดับของคุณ บันทึกเทียร์ลิสต์ที่เสร็จแล้วเป็นรูปภาพหรือแชร์ลิงก์ได้"
+        "ใครควรอยู่เทียร์ S",
+        "ลากรูปไปวางในแต่ละแถวแล้วแชร์ผลการจัดเทียร์ของคุณ"
       ],
       [
-        "เลือกเก้าสิ่งที่ชอบแล้วจัดเป็นภาพรวม Top 9 ปรับรูปภาพและการจัดวางให้แสดงรสนิยมของคุณ แล้วแชร์เป็นรูปภาพหรือลิงก์ได้"
+        "เลือกเก้ารูปที่ชอบที่สุด",
+        "จัดวางรูปได้ตามใจแล้วแชร์เป็นภาพเดียวให้เพื่อนดู"
       ],
       [
-        "ให้วงล้อ พินบอล บันได หรือเครื่องมือสุ่มอื่น ๆ ช่วยเลือก ใช้เลือกอาหาร จัดลำดับ หรือช่วยตัดสินใจเรื่องเล็ก ๆ ในชีวิตประจำวัน"
+        "วันนี้กินอะไรดี หรือใครจะได้เล่นก่อน",
+        "ใส่ตัวเลือกแล้วลองหมุนวงล้อดู"
       ]
     ]
   },
   "ar": {
-    "intro": "العب البطولات والمسابقات، وأنشئ قوائم تصنيف وصورًا لأفضل 9 اختيارات، أو جرّب القرعة على OnePickGame.",
+    "intro": "اختر الفائز في كل مواجهة، وخمّن أسماء الشخصيات من الصور، ورتّب مفضّلاتك حسب المستوى. اجمع تسع صور في لوحة واحدة أو اترك القرار لعجلة الحظ.",
     "all": "عرض الكل",
     "loading": "جارٍ التحميل…",
     "empty": "لا يوجد محتوى لعرضه بعد.",
     "retry": "حاول مجددًا",
     "titles": [
-      "البطولات",
-      "اختبار",
-      "قائمة مستويات",
-      "أفضل 9 لديّ",
-      "اختيار عشوائي"
+      "أيهما تفضّل؟",
+      "اختبارات",
+      "تصنيف المستويات",
+      "أفضل 9",
+      "القرعة"
     ],
     "descriptions": [
-      "قارن بين الآيدولز والشخصيات والأطعمة وغيرها في مواجهات ثنائية. واصل الاختيار حتى تصل إلى الفائز المفضل لديك، ثم اطّلع على تصنيفات اللاعبين الآخرين.",
-      "اختبر معلوماتك بمسابقات عن الصور والأسماء وموضوعات أخرى كثيرة. يمكنك أيضًا إنشاء اختبارك الخاص وتحدي أصدقائك.",
-      "وزّع المرشحين على مستويات مثل S وA وB لإنشاء ترتيبك الخاص. نزّل القائمة المكتملة كصورة أو شارك رابطها.",
-      "اختر تسعة من مفضلاتك ورتبها في صورة لأفضل 9 اختيارات. عدّل الصور والتخطيط لإظهار ذوقك، ثم شارك الصورة أو الرابط.",
-      "دع العجلة أو البنبال أو السلم أو أداة عشوائية أخرى تختار لك. استخدمها لاختيار وجبة أو تحديد الترتيب أو حسم القرارات اليومية."
+      "لو تقابلت شخصيتان تحبّهما، فمن ستختار؟ حدّد الفائز في النهائي ثم قارن اختيارك باختيارات الآخرين.",
+      "هل تعرف اسم الشخصية من صورة واحدة؟ جرّب اختبارًا أو اكتب أسئلتك لتتحدّى أصدقاءك.",
+      "من يستحقّ أعلى تصنيف؟ اسحب الصور إلى الصفوف المناسبة وشارك ترتيبك.",
+      "اختر تسع شخصيات تحبّها. رتّب صورها كما تشاء وشاركها في صورة واحدة.",
+      "من يبدأ اللعب؟ وماذا نأكل اليوم؟ أدخل الخيارات وأدر عجلة الحظ."
     ],
     "failed": "تعذّر تحميل المحتوى. يُرجى المحاولة مجددًا.",
     "stats": "الإحصاءات",
     "start": "ابدأ",
     "summaries": [
-      "اختر بين مرشحين حتى تصل إلى المفضل لديك.",
-      "اختبر معلوماتك من خلال الاختبارات.",
-      "رتب المرشحين في مستويات وأنشئ تصنيفك.",
-      "اختر تسعة من مفضلاتك واجمعها في صورة واحدة.",
-      "دع العجلة والبنبال وأدوات الاختيار العشوائي تقرر."
+      "لو تقابلت شخصيتان تحبّهما، فمن ستختار؟",
+      "هل تعرف اسم الشخصية من صورة واحدة؟",
+      "من يستحقّ أعلى تصنيف؟",
+      "اختر تسع شخصيات تحبّها.",
+      "من يبدأ اللعب؟ وماذا نأكل اليوم؟"
     ],
     "descriptionLines": [
       [
-        "قارن بين الآيدولز والشخصيات والأطعمة وغيرها في مواجهات ثنائية.",
-        "واصل الاختيار حتى تصل إلى الفائز المفضل لديك، ثم اطّلع على تصنيفات اللاعبين الآخرين."
+        "لو تقابلت شخصيتان تحبّهما، فمن ستختار؟",
+        "حدّد الفائز في النهائي ثم قارن اختيارك باختيارات الآخرين."
       ],
       [
-        "اختبر معلوماتك بمسابقات عن الصور والأسماء وموضوعات أخرى كثيرة.",
-        "يمكنك أيضًا إنشاء اختبارك الخاص وتحدي أصدقائك."
+        "هل تعرف اسم الشخصية من صورة واحدة؟",
+        "جرّب اختبارًا أو اكتب أسئلتك لتتحدّى أصدقاءك."
       ],
       [
-        "وزّع المرشحين على مستويات مثل S وA وB لإنشاء ترتيبك الخاص.",
-        "نزّل القائمة المكتملة كصورة أو شارك رابطها."
+        "من يستحقّ أعلى تصنيف؟",
+        "اسحب الصور إلى الصفوف المناسبة وشارك ترتيبك."
       ],
       [
-        "اختر تسعة من مفضلاتك ورتبها في صورة لأفضل 9 اختيارات.",
-        "عدّل الصور والتخطيط لإظهار ذوقك، ثم شارك الصورة أو الرابط."
+        "اختر تسع شخصيات تحبّها.",
+        "رتّب صورها كما تشاء وشاركها في صورة واحدة."
       ],
       [
-        "دع العجلة أو البنبال أو السلم أو أداة عشوائية أخرى تختار لك.",
-        "استخدمها لاختيار وجبة أو تحديد الترتيب أو حسم القرارات اليومية."
+        "من يبدأ اللعب؟ وماذا نأكل اليوم؟",
+        "أدخل الخيارات وأدر عجلة الحظ."
       ]
     ]
   },
   "bn": {
-    "intro": "OnePickGame-এ টুর্নামেন্ট ও কুইজ খেলুন, টিয়ার লিস্ট ও সেরা ৯-এর কোলাজ বানান, কিংবা লটারিতে বেছে নিন।",
+    "intro": "প্রতি জোড়া থেকে পছন্দের একটি বেছে নিন, ছবি দেখে নাম বলুন বা টিয়ার লিস্ট বানান। নয়টি প্রিয় ছবি দিয়ে কোলাজ বানান কিংবা চাকা ঘুরিয়ে সিদ্ধান্ত নিন।",
     "all": "সব দেখুন",
     "loading": "লোড হচ্ছে…",
     "empty": "এখনও দেখানোর মতো কোনো বিষয় নেই।",
     "retry": "আবার চেষ্টা করুন",
     "titles": [
-      "টুর্নামেন্ট",
+      "দুটোর মধ্যে একটি",
       "কুইজ",
-      "Tier List",
+      "টিয়ার লিস্ট",
       "আমার সেরা ৯",
-      "এলোমেলো বাছাই"
+      "লাকি ড্র"
     ],
     "descriptions": [
-      "আইডল, চরিত্র, খাবারসহ নানা বিকল্প জোড়ায় জোড়ায় তুলনা করুন। নিজের বিজয়ী পাওয়া পর্যন্ত বেছে যান, তারপর অন্যদের র‍্যাঙ্কিংও দেখুন।",
-      "ছবি, নাম ও আরও নানা বিষয়ের কুইজে নিজের জ্ঞান যাচাই করুন। নিজেও কুইজ তৈরি করে বন্ধুদের চ্যালেঞ্জ জানাতে পারেন।",
-      "বিকল্পগুলো S, A ও B-এর মতো স্তরে সাজিয়ে নিজের র‍্যাঙ্কিং তৈরি করুন। তৈরি টিয়ার লিস্ট ছবি হিসেবে নামান বা লিংক শেয়ার করুন।",
-      "নয়টি পছন্দ বেছে নিয়ে একটি সেরা ৯ কোলাজে সাজান। ছবি ও বিন্যাস নিজের মতো করে বদলে ছবিটি বা লিংক শেয়ার করুন।",
-      "চাকা, পিনবল, মই বা অন্য র‍্যান্ডম টুলকে বেছে নিতে দিন। খাবার বাছাই, ক্রম নির্ধারণ বা দৈনন্দিন সিদ্ধান্ত নিতে এগুলো ব্যবহার করুন।"
+      "প্রিয় দুই চরিত্র মুখোমুখি হলে কাকে এগিয়ে দেবেন? বিজয়ী ঠিক করে দেখুন অন্যদের পছন্দের সঙ্গে আপনার কতটা মিল।",
+      "একটা ছবি দেখেই চরিত্রের নাম বলতে পারবেন? কুইজ খেলুন বা বন্ধুদের জন্য নিজেই প্রশ্ন তৈরি করুন।",
+      "কাকে রাখবেন S টিয়ারে? ছবিগুলো টেনে পছন্দের সারিতে রাখুন আর নিজের তালিকা শেয়ার করুন।",
+      "আপনার প্রিয় নয়টি ছবি বেছে নিন। নিজের মতো করে সাজিয়ে কোলাজটি বন্ধুদের সঙ্গে শেয়ার করুন।",
+      "কে আগে খেলবে বা আজ কী খাবেন? বিকল্পগুলো লিখে চাকা ঘুরিয়ে দিন।"
     ],
     "failed": "বিষয়বস্তু লোড করা যায়নি। আবার চেষ্টা করুন।",
     "stats": "পরিসংখ্যান",
     "start": "শুরু করুন",
     "summaries": [
-      "দুটি বিকল্প থেকে বেছে নিয়ে আপনার প্রিয়টি খুঁজুন।",
-      "কুইজের মাধ্যমে নিজের জ্ঞান যাচাই করুন।",
-      "বিকল্পগুলো স্তরে সাজিয়ে নিজের র‍্যাঙ্কিং তৈরি করুন।",
-      "নয়টি পছন্দ বেছে একটি ছবিতে সাজান।",
-      "চাকা, পিনবল ও র‍্যান্ডম টুলকে বেছে নিতে দিন।"
+      "প্রিয় দুই চরিত্র মুখোমুখি হলে কাকে এগিয়ে দেবেন?",
+      "একটা ছবি দেখেই চরিত্রের নাম বলতে পারবেন?",
+      "কাকে রাখবেন S টিয়ারে?",
+      "আপনার প্রিয় নয়টি ছবি বেছে নিন।",
+      "কে আগে খেলবে বা আজ কী খাবেন?"
     ],
     "descriptionLines": [
       [
-        "আইডল, চরিত্র, খাবারসহ নানা বিকল্প জোড়ায় জোড়ায় তুলনা করুন।",
-        "নিজের বিজয়ী পাওয়া পর্যন্ত বেছে যান, তারপর অন্যদের র‍্যাঙ্কিংও দেখুন।"
+        "প্রিয় দুই চরিত্র মুখোমুখি হলে কাকে এগিয়ে দেবেন?",
+        "বিজয়ী ঠিক করে দেখুন অন্যদের পছন্দের সঙ্গে আপনার কতটা মিল।"
       ],
       [
-        "ছবি, নাম ও আরও নানা বিষয়ের কুইজে নিজের জ্ঞান যাচাই করুন।",
-        "নিজেও কুইজ তৈরি করে বন্ধুদের চ্যালেঞ্জ জানাতে পারেন।"
+        "একটা ছবি দেখেই চরিত্রের নাম বলতে পারবেন?",
+        "কুইজ খেলুন বা বন্ধুদের জন্য নিজেই প্রশ্ন তৈরি করুন।"
       ],
       [
-        "বিকল্পগুলো S, A ও B-এর মতো স্তরে সাজিয়ে নিজের র‍্যাঙ্কিং তৈরি করুন।",
-        "তৈরি টিয়ার লিস্ট ছবি হিসেবে নামান বা লিংক শেয়ার করুন।"
+        "কাকে রাখবেন S টিয়ারে?",
+        "ছবিগুলো টেনে পছন্দের সারিতে রাখুন আর নিজের তালিকা শেয়ার করুন।"
       ],
       [
-        "নয়টি পছন্দ বেছে নিয়ে একটি সেরা ৯ কোলাজে সাজান।",
-        "ছবি ও বিন্যাস নিজের মতো করে বদলে ছবিটি বা লিংক শেয়ার করুন।"
+        "আপনার প্রিয় নয়টি ছবি বেছে নিন।",
+        "নিজের মতো করে সাজিয়ে কোলাজটি বন্ধুদের সঙ্গে শেয়ার করুন।"
       ],
       [
-        "চাকা, পিনবল, মই বা অন্য র‍্যান্ডম টুলকে বেছে নিতে দিন।",
-        "খাবার বাছাই, ক্রম নির্ধারণ বা দৈনন্দিন সিদ্ধান্ত নিতে এগুলো ব্যবহার করুন।"
+        "কে আগে খেলবে বা আজ কী খাবেন?",
+        "বিকল্পগুলো লিখে চাকা ঘুরিয়ে দিন।"
       ]
     ]
   },
   "it": {
-    "intro": "Su OnePickGame puoi giocare a tornei e quiz, creare tier list e collage dei tuoi 9 preferiti o fare un sorteggio.",
+    "intro": "Decidi chi passa il turno, indovina i personaggi dalle foto e crea la tua tier list. Raccogli i tuoi 9 preferiti in un collage o gira la ruota per scegliere a caso.",
     "all": "Vedi tutto",
     "loading": "Caricamento…",
     "empty": "Non ci sono ancora contenuti da mostrare.",
     "retry": "Riprova",
     "titles": [
-      "Torneo",
+      "Tornei",
       "Quiz",
-      "Classifica a livelli",
-      "I miei 9 preferiti",
-      "Estrattore casuale"
+      "Tier list",
+      "La mia top 9",
+      "Sorteggio"
     ],
     "descriptions": [
-      "Confronta a coppie idoli, personaggi, cibi e molto altro. Continua a scegliere fino a trovare il vincitore, poi scopri le classifiche degli altri giocatori.",
-      "Metti alla prova le tue conoscenze con quiz su foto, nomi e tanti altri temi. Puoi anche creare un quiz e sfidare i tuoi amici.",
-      "Disponi i candidati in livelli come S, A e B per creare la tua classifica. Scarica la tier list come immagine oppure condividi il link.",
-      "Scegli nove preferiti e disponili in un collage Top 9. Regola foto e disposizione per mostrare i tuoi gusti, poi condividi immagine o link.",
-      "Lascia scegliere a ruota, flipper, scala o altri strumenti casuali. Usali per decidere un pasto, stabilire un ordine o risolvere i dubbi quotidiani."
+      "Se i tuoi due personaggi preferiti si sfidassero, chi passerebbe il turno? Scegli il vincitore e confronta il risultato con quello degli altri.",
+      "Riconosci il personaggio da una sola foto? Prova un quiz o scrivi le tue domande per sfidare gli amici.",
+      "Chi merita il livello S? Trascina le immagini nelle righe e condividi la tua tier list.",
+      "Scegli i tuoi nove preferiti. Sistema le foto come vuoi e condividi la tua top 9 in un collage.",
+      "Chi comincia? Cosa si mangia stasera? Inserisci le opzioni e gira la ruota."
     ],
     "failed": "Impossibile caricare i contenuti. Riprova.",
     "stats": "Statistiche",
     "start": "Inizia",
     "summaries": [
-      "Scegli tra due candidati fino a trovare il tuo preferito.",
-      "Metti alla prova ciò che sai con un quiz.",
-      "Ordina i candidati per livello e crea la tua classifica.",
-      "Riunisci nove preferiti in una sola immagine.",
-      "Lascia decidere a ruota, flipper e strumenti casuali."
+      "Se i tuoi due personaggi preferiti si sfidassero, chi passerebbe il turno?",
+      "Riconosci il personaggio da una sola foto?",
+      "Chi merita il livello S?",
+      "Scegli i tuoi nove preferiti.",
+      "Chi comincia? Cosa si mangia stasera?"
     ],
     "descriptionLines": [
       [
-        "Confronta a coppie idoli, personaggi, cibi e molto altro.",
-        "Continua a scegliere fino a trovare il vincitore, poi scopri le classifiche degli altri giocatori."
+        "Se i tuoi due personaggi preferiti si sfidassero, chi passerebbe il turno?",
+        "Scegli il vincitore e confronta il risultato con quello degli altri."
       ],
       [
-        "Metti alla prova le tue conoscenze con quiz su foto, nomi e tanti altri temi.",
-        "Puoi anche creare un quiz e sfidare i tuoi amici."
+        "Riconosci il personaggio da una sola foto?",
+        "Prova un quiz o scrivi le tue domande per sfidare gli amici."
       ],
       [
-        "Disponi i candidati in livelli come S, A e B per creare la tua classifica.",
-        "Scarica la tier list come immagine oppure condividi il link."
+        "Chi merita il livello S?",
+        "Trascina le immagini nelle righe e condividi la tua tier list."
       ],
       [
-        "Scegli nove preferiti e disponili in un collage Top 9.",
-        "Regola foto e disposizione per mostrare i tuoi gusti, poi condividi immagine o link."
+        "Scegli i tuoi nove preferiti.",
+        "Sistema le foto come vuoi e condividi la tua top 9 in un collage."
       ],
       [
-        "Lascia scegliere a ruota, flipper, scala o altri strumenti casuali.",
-        "Usali per decidere un pasto, stabilire un ordine o risolvere i dubbi quotidiani."
+        "Chi comincia? Cosa si mangia stasera?",
+        "Inserisci le opzioni e gira la ruota."
       ]
     ]
   },
   "pl": {
-    "intro": "Na OnePickGame zagrasz w turnieje i quizy, stworzysz tier listy i kolaże z ulubioną dziewiątką albo zdasz się na losowanie.",
+    "intro": "Zdecyduj, kto przechodzi dalej, rozpoznaj postacie na zdjęciach i stwórz własną tier listę. Ułóż kolaż z dziewięciu zdjęć lub zakręć kołem.",
     "all": "Zobacz wszystkie",
     "loading": "Wczytywanie…",
     "empty": "Brak treści do wyświetlenia.",
     "retry": "Spróbuj ponownie",
     "titles": [
-      "Turniej",
-      "Quiz",
-      "Ranking poziomów",
+      "Co wolisz?",
+      "Quizy",
+      "Tier listy",
       "Moje top 9",
       "Losowanie"
     ],
     "descriptions": [
-      "Porównuj parami idoli, postacie, jedzenie i wiele innych propozycji. Wybieraj aż do wyłonienia zwycięzcy, a potem sprawdź rankingi innych graczy.",
-      "Sprawdź swoją wiedzę w quizach o zdjęciach, imionach i wielu innych tematach. Możesz też stworzyć własny quiz i rzucić wyzwanie znajomym.",
-      "Umieść kandydatów na poziomach takich jak S, A i B, aby stworzyć swój ranking. Pobierz gotową tier listę jako obraz lub udostępnij link.",
-      "Wybierz dziewięć ulubionych elementów i ułóż kolaż Top 9. Dopasuj zdjęcia i układ do swojego gustu, a potem udostępnij obraz lub link.",
-      "Niech koło, pinball, drabinka lub inne narzędzie losujące wybierze za Ciebie. Używaj ich do wyboru posiłku, ustalania kolejności i codziennych decyzji."
+      "Dwie ulubione postacie w jednej parze. Która przejdzie dalej? Wybierz zwycięzcę i porównaj swój wynik z wyborami innych graczy.",
+      "Rozpoznasz postać po jednym zdjęciu? Rozwiąż quiz lub wymyśl pytania dla znajomych.",
+      "Kto zasługuje na poziom S? Przeciągnij zdjęcia do odpowiednich rzędów i udostępnij swoją tier listę.",
+      "Wybierz dziewięć ulubionych zdjęć. Ułóż z nich kolaż i pokaż znajomym swoje top 9.",
+      "Kto zaczyna grę? Co dziś na obiad? Wpisz opcje i zakręć kołem."
     ],
     "failed": "Nie udało się wczytać treści. Spróbuj ponownie.",
     "stats": "Statystyki",
     "start": "Rozpocznij",
     "summaries": [
-      "Wybieraj spośród dwóch kandydatów, aż znajdziesz ulubieńca.",
-      "Sprawdź swoją wiedzę w quizie.",
-      "Ułóż kandydatów w poziomy i stwórz własny ranking.",
-      "Wybierz dziewięć ulubionych elementów i połącz je w jeden obraz.",
-      "Niech koło, pinball i narzędzia losujące zdecydują."
+      "Dwie ulubione postacie w jednej parze. Która przejdzie dalej?",
+      "Rozpoznasz postać po jednym zdjęciu?",
+      "Kto zasługuje na poziom S?",
+      "Wybierz dziewięć ulubionych zdjęć.",
+      "Kto zaczyna grę? Co dziś na obiad?"
     ],
     "descriptionLines": [
       [
-        "Porównuj parami idoli, postacie, jedzenie i wiele innych propozycji.",
-        "Wybieraj aż do wyłonienia zwycięzcy, a potem sprawdź rankingi innych graczy."
+        "Dwie ulubione postacie w jednej parze. Która przejdzie dalej?",
+        "Wybierz zwycięzcę i porównaj swój wynik z wyborami innych graczy."
       ],
       [
-        "Sprawdź swoją wiedzę w quizach o zdjęciach, imionach i wielu innych tematach.",
-        "Możesz też stworzyć własny quiz i rzucić wyzwanie znajomym."
+        "Rozpoznasz postać po jednym zdjęciu?",
+        "Rozwiąż quiz lub wymyśl pytania dla znajomych."
       ],
       [
-        "Umieść kandydatów na poziomach takich jak S, A i B, aby stworzyć swój ranking.",
-        "Pobierz gotową tier listę jako obraz lub udostępnij link."
+        "Kto zasługuje na poziom S?",
+        "Przeciągnij zdjęcia do odpowiednich rzędów i udostępnij swoją tier listę."
       ],
       [
-        "Wybierz dziewięć ulubionych elementów i ułóż kolaż Top 9.",
-        "Dopasuj zdjęcia i układ do swojego gustu, a potem udostępnij obraz lub link."
+        "Wybierz dziewięć ulubionych zdjęć.",
+        "Ułóż z nich kolaż i pokaż znajomym swoje top 9."
       ],
       [
-        "Niech koło, pinball, drabinka lub inne narzędzie losujące wybierze za Ciebie.",
-        "Używaj ich do wyboru posiłku, ustalania kolejności i codziennych decyzji."
+        "Kto zaczyna grę? Co dziś na obiad?",
+        "Wpisz opcje i zakręć kołem."
       ]
     ]
   },
   "nl": {
-    "intro": "Speel toernooien en quizzen, maak tierlijsten en top 9-collages of laat het lot beslissen op OnePickGame.",
+    "intro": "Kies bij elk duel wie doorgaat, raad personages aan de hand van foto’s en maak je eigen tierlijst. Zet je top 9 in een collage of draai aan het rad.",
     "all": "Alles bekijken",
     "loading": "Laden…",
     "empty": "Er is nog geen inhoud om te tonen.",
     "retry": "Opnieuw proberen",
     "titles": [
-      "Toernooi",
-      "Quiz",
-      "Tierlijst",
+      "Dit of dat",
+      "Quizzen",
+      "Tierlijsten",
       "Mijn top 9",
-      "Willekeurige kiezer"
+      "Loting"
     ],
     "descriptions": [
-      "Vergelijk idolen, personages, eten en meer in tweetallen. Blijf kiezen tot je winnaar overblijft en bekijk daarna de ranglijsten van andere spelers.",
-      "Test je kennis met quizzen over foto’s, namen en allerlei andere onderwerpen. Je kunt ook zelf een quiz maken en je vrienden uitdagen.",
-      "Plaats kandidaten in niveaus zoals S, A en B om je eigen ranglijst te maken. Download de tierlijst als afbeelding of deel de link.",
-      "Kies negen favorieten en maak er een Top 9-collage van. Pas foto’s en indeling aan om je smaak te tonen en deel de afbeelding of link.",
-      "Laat een rad, pinball, ladder of andere willekeurige tool kiezen. Gebruik ze om eten te kiezen, een volgorde te bepalen of dagelijkse knopen door te hakken."
+      "Welke van je twee favoriete personages gaat door? Kies een winnaar en kijk hoe de rest heeft gestemd.",
+      "Herken jij het personage op de foto? Speel een quiz of verzin zelf vragen voor je vrienden.",
+      "Wie hoort in de S-tier? Sleep de afbeeldingen naar de juiste rij en deel je tierlijst.",
+      "Kies je negen favoriete foto’s. Zet ze bij elkaar in een collage en deel je top 9.",
+      "Wie mag beginnen of wat eten we vanavond? Vul de opties in en draai aan het rad."
     ],
     "failed": "De inhoud kon niet worden geladen. Probeer het opnieuw.",
     "stats": "Statistieken",
     "start": "Starten",
     "summaries": [
-      "Kies tussen twee kandidaten tot je favoriet overblijft.",
-      "Test wat je weet met een quiz.",
-      "Verdeel kandidaten over niveaus en maak je eigen ranglijst.",
-      "Breng negen favorieten samen in één afbeelding.",
-      "Laat het rad, pinball en andere willekeurige tools kiezen."
+      "Welke van je twee favoriete personages gaat door?",
+      "Herken jij het personage op de foto?",
+      "Wie hoort in de S-tier?",
+      "Kies je negen favoriete foto’s.",
+      "Wie mag beginnen of wat eten we vanavond?"
     ],
     "descriptionLines": [
       [
-        "Vergelijk idolen, personages, eten en meer in tweetallen.",
-        "Blijf kiezen tot je winnaar overblijft en bekijk daarna de ranglijsten van andere spelers."
+        "Welke van je twee favoriete personages gaat door?",
+        "Kies een winnaar en kijk hoe de rest heeft gestemd."
       ],
       [
-        "Test je kennis met quizzen over foto’s, namen en allerlei andere onderwerpen.",
-        "Je kunt ook zelf een quiz maken en je vrienden uitdagen."
+        "Herken jij het personage op de foto?",
+        "Speel een quiz of verzin zelf vragen voor je vrienden."
       ],
       [
-        "Plaats kandidaten in niveaus zoals S, A en B om je eigen ranglijst te maken.",
-        "Download de tierlijst als afbeelding of deel de link."
+        "Wie hoort in de S-tier?",
+        "Sleep de afbeeldingen naar de juiste rij en deel je tierlijst."
       ],
       [
-        "Kies negen favorieten en maak er een Top 9-collage van.",
-        "Pas foto’s en indeling aan om je smaak te tonen en deel de afbeelding of link."
+        "Kies je negen favoriete foto’s.",
+        "Zet ze bij elkaar in een collage en deel je top 9."
       ],
       [
-        "Laat een rad, pinball, ladder of andere willekeurige tool kiezen.",
-        "Gebruik ze om eten te kiezen, een volgorde te bepalen of dagelijkse knopen door te hakken."
+        "Wie mag beginnen of wat eten we vanavond?",
+        "Vul de opties in en draai aan het rad."
       ]
     ]
   },
   "cs": {
-    "intro": "Na OnePickGame si zahrajete turnaje a kvízy, vytvoříte žebříčky a koláže z devíti oblíbenců nebo necháte rozhodnout los.",
+    "intro": "Vyber vítěze každé dvojice, poznávej postavy podle obrázků a sestav si vlastní tier list. Z devíti fotek vytvoř koláž nebo nech rozhodnout kolo štěstí.",
     "all": "Zobrazit vše",
     "loading": "Načítání…",
     "empty": "Zatím není co zobrazit.",
     "retry": "Zkusit znovu",
     "titles": [
-      "Turnaj",
-      "Kvíz",
-      "Žebříček",
-      "Mých top 9",
-      "Náhodný výběr"
+      "Co máš radši?",
+      "Kvízy",
+      "Tier listy",
+      "Moje top 9",
+      "Losování"
     ],
     "descriptions": [
-      "Porovnávejte ve dvojicích idoly, postavy, jídla a další možnosti. Vybírejte až do určení vítěze a pak si prohlédněte žebříčky ostatních hráčů.",
-      "Otestujte své znalosti v kvízech o fotografiích, jménech a mnoha dalších tématech. Můžete také vytvořit vlastní kvíz a vyzvat přátele.",
-      "Rozdělte kandidáty do úrovní jako S, A a B a sestavte vlastní žebříček. Hotový žebříček stáhněte jako obrázek nebo sdílejte jeho odkaz.",
-      "Vyberte devět oblíbenců a uspořádejte je do koláže Top 9. Upravte fotografie a rozložení podle svého vkusu a sdílejte obrázek nebo odkaz.",
-      "Nechte rozhodnout kolo, pinball, žebřík nebo jiný náhodný nástroj. Použijte je při výběru jídla, určování pořadí i každodenním rozhodování."
+      "Když se proti sobě postaví dvě oblíbené postavy, která půjde dál? Vyber vítěze a porovnej svůj výběr s ostatními.",
+      "Poznáš postavu podle jediné fotky? Zkus si kvíz nebo vymysli vlastní otázky pro kamarády.",
+      "Kdo si zaslouží úroveň S? Přetáhni obrázky do jednotlivých řádků a sdílej svůj tier list.",
+      "Vyber devět oblíbených fotek. Uspořádej je do koláže a ukaž ostatním svoje top 9.",
+      "Kdo začne hrát nebo co bude k večeři? Zadej možnosti a roztoč kolo štěstí."
     ],
     "failed": "Obsah se nepodařilo načíst. Zkuste to znovu.",
     "stats": "Statistiky",
     "start": "Spustit",
     "summaries": [
-      "Vybírejte ze dvou kandidátů, dokud nenajdete svého favorita.",
-      "Ověřte své znalosti v kvízu.",
-      "Rozdělte kandidáty do úrovní a vytvořte vlastní žebříček.",
-      "Spojte devět oblíbených položek do jednoho obrázku.",
-      "Nechte rozhodnout kolo, pinball a náhodné nástroje."
+      "Když se proti sobě postaví dvě oblíbené postavy, která půjde dál?",
+      "Poznáš postavu podle jediné fotky?",
+      "Kdo si zaslouží úroveň S?",
+      "Vyber devět oblíbených fotek.",
+      "Kdo začne hrát nebo co bude k večeři?"
     ],
     "descriptionLines": [
       [
-        "Porovnávejte ve dvojicích idoly, postavy, jídla a další možnosti.",
-        "Vybírejte až do určení vítěze a pak si prohlédněte žebříčky ostatních hráčů."
+        "Když se proti sobě postaví dvě oblíbené postavy, která půjde dál?",
+        "Vyber vítěze a porovnej svůj výběr s ostatními."
       ],
       [
-        "Otestujte své znalosti v kvízech o fotografiích, jménech a mnoha dalších tématech.",
-        "Můžete také vytvořit vlastní kvíz a vyzvat přátele."
+        "Poznáš postavu podle jediné fotky?",
+        "Zkus si kvíz nebo vymysli vlastní otázky pro kamarády."
       ],
       [
-        "Rozdělte kandidáty do úrovní jako S, A a B a sestavte vlastní žebříček.",
-        "Hotový žebříček stáhněte jako obrázek nebo sdílejte jeho odkaz."
+        "Kdo si zaslouží úroveň S?",
+        "Přetáhni obrázky do jednotlivých řádků a sdílej svůj tier list."
       ],
       [
-        "Vyberte devět oblíbenců a uspořádejte je do koláže Top 9.",
-        "Upravte fotografie a rozložení podle svého vkusu a sdílejte obrázek nebo odkaz."
+        "Vyber devět oblíbených fotek.",
+        "Uspořádej je do koláže a ukaž ostatním svoje top 9."
       ],
       [
-        "Nechte rozhodnout kolo, pinball, žebřík nebo jiný náhodný nástroj.",
-        "Použijte je při výběru jídla, určování pořadí i každodenním rozhodování."
+        "Kdo začne hrát nebo co bude k večeři?",
+        "Zadej možnosti a roztoč kolo štěstí."
       ]
     ]
   }

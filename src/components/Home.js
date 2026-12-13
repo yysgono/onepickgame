@@ -11,6 +11,7 @@ import "../styles/homeResponsive.css";
 import useClickTargetDebug from "../hooks/useClickTargetDebug";
 import trashCopy from "../utils/contentTrashCopy.json";
 import NavigationLink from "./NavigationLink";
+import shellCopy from "../seo/homeShellCopy.json";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
 import { categoryLinks, navigation } from "../seo/categorySeo";
 import sitePaths from "../seo/sitePaths";
@@ -90,29 +91,7 @@ const LANGUAGES = [
   { code: "cs", label: "Čeština" },
 ];
 
-const WORLDCUP_CARD_META_COPY = {
-  ko: { candidates: "후보", plays: "플레이", updated: "수정" },
-  en: { candidates: "Candidates", plays: "Plays", updated: "Updated" },
-  ja: { candidates: "候補", plays: "プレイ", updated: "更新" },
-  zh: { candidates: "候选", plays: "游玩", updated: "更新" },
-  es: { candidates: "Candidatos", plays: "Partidas", updated: "Actualizado" },
-  fr: { candidates: "Candidats", plays: "Parties", updated: "Mis à jour" },
-  vi: { candidates: "Ứng viên", plays: "Lượt chơi", updated: "Cập nhật" },
-  de: { candidates: "Kandidaten", plays: "Spiele", updated: "Aktualisiert" },
-  ru: { candidates: "Кандидаты", plays: "Игры", updated: "Обновлено" },
-  id: { candidates: "Kandidat", plays: "Main", updated: "Diperbarui" },
-  pt: { candidates: "Candidatos", plays: "Jogadas", updated: "Atualizado" },
-  hi: { candidates: "उम्मीदवार", plays: "खेल", updated: "अपडेट" },
-  tr: { candidates: "Aday", plays: "Oynama", updated: "Güncellendi" },
-  th: { candidates: "ผู้สมัคร", plays: "เล่น", updated: "อัปเดต" },
-  ar: { candidates: "المرشحون", plays: "مرات اللعب", updated: "تحديث" },
-  bn: { candidates: "প্রার্থী", plays: "খেলা", updated: "আপডেট" },
-
-"it":{"candidates":"Candidati","plays":"Riproduzioni","updated":"Aggiornato"},
-"pl":{"candidates":"Kandydaci","plays":"Odtwarzanie","updated":"Zaktualizowano"},
-"nl":{"candidates":"Kandidaten","plays":"Afspeelt","updated":"Bijgewerkt"},
-"cs":{"candidates":"Kandidáti","plays":"Hraje","updated":"Aktualizováno"}
-};
+const WORLDCUP_CARD_META_COPY = worldcupCardContent.COPY;
 
 const HOME_SIDE_PANEL_COPY = {
   ko: {
@@ -126,9 +105,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "No brackets to show yet.",
   },
   ja: {
-    recentCreated: "最近作成されたワールドカップ",
-    recentPlayed: "最近プレイされたワールドカップ",
-    empty: "表示できるワールドカップがありません。",
+    recentCreated: "新着の推しトーナメント",
+    recentPlayed: "最近遊ばれたトーナメント",
+    empty: "まだトーナメントがありません。",
   },
   zh: {
     recentCreated: "最近创建的淘汰赛",
@@ -146,9 +125,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "Aucun tournoi à afficher.",
   },
   vi: {
-    recentCreated: "Bracket mới tạo",
-    recentPlayed: "Giải đấu được chơi gần đây",
-    empty: "Chưa có bracket để hiển thị.",
+    recentCreated: "Giải đấu mới tạo",
+    recentPlayed: "Giải đấu vừa được chơi",
+    empty: "Chưa có giải đấu nào.",
   },
   de: {
     recentCreated: "Neu erstellte Turniere",
@@ -161,9 +140,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "Пока нечего показать.",
   },
   id: {
-    recentCreated: "Bracket Terbaru",
-    recentPlayed: "Turnamen Terakhir Dimainkan",
-    empty: "Belum ada bracket untuk ditampilkan.",
+    recentCreated: "Turnamen terbaru",
+    recentPlayed: "Baru dimainkan",
+    empty: "Belum ada turnamen.",
   },
   pt: {
     recentCreated: "Torneios recentes",
@@ -171,9 +150,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "Nenhum torneio para mostrar.",
   },
   hi: {
-    recentCreated: "हाल में बनाए गए ब्रैकेट",
+    recentCreated: "नए टूर्नामेंट",
     recentPlayed: "हाल में खेले गए टूर्नामेंट",
-    empty: "दिखाने के लिए कोई ब्रैकेट नहीं है।",
+    empty: "अभी कोई टूर्नामेंट नहीं है।",
   },
   tr: {
     recentCreated: "Yeni Oluşturulan Turnuvalar",
@@ -181,9 +160,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "Gösterilecek turnuva yok.",
   },
   th: {
-    recentCreated: "เวิลด์คัพที่สร้างล่าสุด",
-    recentPlayed: "เวิลด์คัพที่เล่นล่าสุด",
-    empty: "ยังไม่มีรายการให้แสดง",
+    recentCreated: "เกมที่สร้างล่าสุด",
+    recentPlayed: "เกมที่เล่นล่าสุด",
+    empty: "ยังไม่มีเกมให้แสดง",
   },
   ar: {
     recentCreated: "بطولات أُنشئت حديثًا",
@@ -191,9 +170,9 @@ const HOME_SIDE_PANEL_COPY = {
     empty: "لا توجد بطولات لعرضها.",
   },
   bn: {
-    recentCreated: "সাম্প্রতিক তৈরি ব্র্যাকেট",
+    recentCreated: "নতুন টুর্নামেন্ট",
     recentPlayed: "সম্প্রতি খেলা টুর্নামেন্ট",
-    empty: "দেখানোর মতো কোনো ব্র্যাকেট নেই।",
+    empty: "এখনও কোনো টুর্নামেন্ট নেই।",
   },
 
 "it":{"recentCreated":"Tornei creati di recente","recentPlayed":"Tornei giocati di recente","empty":"Non ci sono ancora tornei da mostrare."},
@@ -2062,10 +2041,10 @@ fontWeight: 800,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          flexWrap: isMobile ? "wrap" : "nowrap",
+          flexWrap: isMobile || lang !== "ko" ? "wrap" : "nowrap",
           gap: isMobile ? "3px 8px" : "0 10px",
           color: "#596579",
-          fontSize: isMobile ? 14 : 16,
+          fontSize: isMobile || lang !== "ko" ? 14 : 16,
           fontWeight: 800,
           lineHeight: 1.3,
           padding: isMobile
@@ -2080,7 +2059,7 @@ fontWeight: 800,
         <span>
           👤 {cardMetaCopy.candidates}{" "}
           <strong style={{ color: "#202534" }}>
-            {candidateCount.toLocaleString()}
+            {candidateCount.toLocaleString(lang)}
           </strong>
         </span>
 
@@ -2091,7 +2070,7 @@ fontWeight: 800,
         <span>
           ▶ {cardMetaCopy.plays}{" "}
           <strong style={{ color: "#C2410C" }}>
-            {totalPlays.toLocaleString()}
+            {totalPlays.toLocaleString(lang)}
           </strong>
         </span>
 
@@ -3299,7 +3278,7 @@ return (
     )}
 
     <div className="home-intro-column" style={{ minWidth: 0 }}>
-      <PageIntro icon="🏆" title={SITE_HOME_COPY[lang]?.heading || t('gameModeNav.worldcup')} description={homeSeoSummary} hideDescription={Boolean(search.trim())} buttonLabel={t('create_worldcup')} createTo={`/${lang}/worldcup-maker`} onCreate={() => onMakeWorldcup ? onMakeWorldcup() : goto(`/${lang}/worldcup-maker`)} personal={false} accentColor="#F97316" />
+      <PageIntro icon="🏆" title={SITE_HOME_COPY[lang]?.heading || t('gameModeNav.worldcup')} description={homeSeoSummary} hideDescription={Boolean(search.trim())} buttonLabel={shellCopy[lang]?.create || t('create_worldcup')} createTo={`/${lang}/worldcup-maker`} onCreate={() => onMakeWorldcup ? onMakeWorldcup() : goto(`/${lang}/worldcup-maker`)} personal={false} accentColor="#F97316" />
 
       {/* 언어 선택 / 검색 */}
 
@@ -3344,7 +3323,7 @@ return (
 
           type="text"
 
-          placeholder={t("search_placeholder")}
+          placeholder={shellCopy[lang]?.search || t("search_placeholder")}
 
           value={search}
 

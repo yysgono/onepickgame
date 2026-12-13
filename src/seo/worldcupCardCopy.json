@@ -5,98 +5,98 @@
     "updated": "수정"
   },
   "en": {
-    "candidates": "Candidates",
+    "candidates": "Entries",
     "plays": "Plays",
     "updated": "Updated"
   },
   "ja": {
     "candidates": "候補",
-    "plays": "プレイ",
-    "updated": "更新"
+    "plays": "プレイ回数",
+    "updated": "更新日"
   },
   "zh": {
-    "candidates": "候选",
-    "plays": "游玩",
-    "updated": "更新"
+    "candidates": "选项",
+    "plays": "游玩次数",
+    "updated": "更新于"
   },
   "es": {
-    "candidates": "Candidatos",
+    "candidates": "Opciones",
     "plays": "Partidas",
     "updated": "Actualizado"
   },
   "fr": {
-    "candidates": "Candidats",
+    "candidates": "Choix",
     "plays": "Parties",
-    "updated": "Mis à jour"
+    "updated": "Mise à jour"
   },
   "vi": {
-    "candidates": "Ứng viên",
+    "candidates": "Lựa chọn",
     "plays": "Lượt chơi",
     "updated": "Cập nhật"
   },
   "de": {
-    "candidates": "Kandidaten",
-    "plays": "Spiele",
+    "candidates": "Optionen",
+    "plays": "Gespielt",
     "updated": "Aktualisiert"
   },
   "ru": {
-    "candidates": "Кандидаты",
-    "plays": "Игры",
+    "candidates": "Варианты",
+    "plays": "Сыграно",
     "updated": "Обновлено"
   },
   "id": {
-    "candidates": "Kandidat",
-    "plays": "Main",
+    "candidates": "Pilihan",
+    "plays": "Dimainkan",
     "updated": "Diperbarui"
   },
   "pt": {
-    "candidates": "Candidatos",
-    "plays": "Jogadas",
+    "candidates": "Opções",
+    "plays": "Partidas",
     "updated": "Atualizado"
   },
   "hi": {
-    "candidates": "उम्मीदवार",
-    "plays": "खेल",
+    "candidates": "विकल्प",
+    "plays": "कुल गेम",
     "updated": "अपडेट"
   },
   "tr": {
-    "candidates": "Aday",
-    "plays": "Oynama",
-    "updated": "Güncellendi"
+    "candidates": "Seçenek",
+    "plays": "Oynanma",
+    "updated": "Güncelleme"
   },
   "th": {
-    "candidates": "ผู้สมัคร",
-    "plays": "เล่น",
+    "candidates": "ตัวเลือก",
+    "plays": "จำนวนครั้งที่เล่น",
     "updated": "อัปเดต"
   },
   "ar": {
-    "candidates": "المرشحون",
+    "candidates": "الخيارات",
     "plays": "مرات اللعب",
-    "updated": "تحديث"
+    "updated": "آخر تحديث"
   },
   "bn": {
-    "candidates": "প্রার্থী",
-    "plays": "খেলা",
+    "candidates": "বিকল্প",
+    "plays": "মোট খেলা",
     "updated": "আপডেট"
   },
   "it": {
-    "candidates": "Candidati",
-    "plays": "Riproduzioni",
+    "candidates": "Opzioni",
+    "plays": "Partite",
     "updated": "Aggiornato"
   },
   "pl": {
-    "candidates": "Kandydaci",
-    "plays": "Odtwarzanie",
-    "updated": "Zaktualizowano"
+    "candidates": "Opcje",
+    "plays": "Rozgrywki",
+    "updated": "Aktualizacja"
   },
   "nl": {
-    "candidates": "Kandidaten",
-    "plays": "Afspeelt",
+    "candidates": "Keuzes",
+    "plays": "Keer gespeeld",
     "updated": "Bijgewerkt"
   },
   "cs": {
-    "candidates": "Kandidáti",
-    "plays": "Hraje",
+    "candidates": "Možnosti",
+    "plays": "Počet her",
     "updated": "Aktualizováno"
   }
 }

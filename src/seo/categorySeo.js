@@ -4,70 +4,81 @@ const CATEGORY_SEO_COPY = {
     description: "{category} 카테고리의 이상형 월드컵을 인기순과 최신순으로 찾아보고 플레이하세요.",
   },
   en: {
-    title: "{category} Bracket Games | OnePickGame",
-    description: "Browse and play popular and latest {category} tournament bracket games on OnePickGame.",
+    title: "{category} Brackets · This or That | OnePickGame",
+    description: "Explore the {category} collection. Pick a bracket, choose a winner in each matchup and see how your favorite ranks.",
   },
   ja: {
-    title: "{category} 人気投票トーナメント | OnePickGame",
-    description: "{category}カテゴリの人気投票トーナメントを人気順・最新順で探してプレイできます。",
+    title: "{category}の推しトーナメント | OnePickGame",
+    description: "「{category}」のトーナメントを集めました。気になるテーマを選んで、二択であなたの一番を決めよう。",
   },
   zh: {
-    title: "{category} 人气投票淘汰赛 | OnePickGame",
-    description: "在OnePickGame按热门和最新浏览并游玩{category}人气投票淘汰赛。",
-  },
-  ru: {
-    title: "{category}: турниры голосований | OnePickGame",
-    description: "Играйте в популярные и новые турниры голосований категории {category} на OnePickGame.",
-  },
-  pt: {
-    title: "Jogos de torneio {category} | OnePickGame",
-    description: "Explore e jogue torneios de votação populares e recentes de {category} no OnePickGame.",
+    title: "{category}二选一淘汰赛 | OnePickGame",
+    description: "在“{category}”分类里找一组感兴趣的对决，每轮留下更喜欢的那一个，再看看大家选出了谁。",
   },
   es: {
-    title: "Torneos de {category} | OnePickGame",
-    description: "Explora y juega torneos de votación populares y recientes de {category} en OnePickGame.",
+    title: "{category} · ¿Con cuál te quedas? | OnePickGame",
+    description: "Descubre los torneos de la categoría «{category}». Elige quién pasa de ronda en cada duelo y compara tu resultado con los demás.",
   },
   fr: {
-    title: "Tournois {category} | OnePickGame",
-    description: "Parcourez et jouez aux tournois de vote {category} populaires et récents sur OnePickGame.",
-  },
-  id: {
-    title: "Game Turnamen {category} | OnePickGame",
-    description: "Jelajahi dan mainkan turnamen voting {category} populer dan terbaru di OnePickGame.",
-  },
-  hi: {
-    title: "{category} वोटिंग टूर्नामेंट | OnePickGame",
-    description: "OnePickGame पर {category} के लोकप्रिय और नए वोटिंग टूर्नामेंट खोजें और खेलें।",
-  },
-  de: {
-    title: "{category} Abstimmungsturniere | OnePickGame",
-    description: "Entdecke und spiele beliebte und neue {category}-Abstimmungsturniere auf OnePickGame.",
+    title: "{category} · Tournois « Tu préfères ? » | OnePickGame",
+    description: "Explore la rubrique « {category} ». Choisis un tournoi, départage chaque duo et compare ton résultat à celui des autres.",
   },
   vi: {
-    title: "Trò chơi bình chọn {category} | OnePickGame",
-    description: "Khám phá và chơi các giải đấu bình chọn {category} phổ biến và mới nhất trên OnePickGame.",
+    title: "{category} · Trò chơi chọn 1 trong 2 | OnePickGame",
+    description: "Khám phá các giải đấu trong mục “{category}”. Chọn bên bạn thích hơn ở mỗi lượt rồi so sánh kết quả với mọi người.",
   },
-  ar: {
-    title: "بطولات تصويت {category} | OnePickGame",
-    description: "تصفح والعب بطولات التصويت الشائعة والأحدث في فئة {category} على OnePickGame.",
+  de: {
+    title: "{category} · Entweder-oder-Spiele | OnePickGame",
+    description: "Entdecke die Turniere in der Kategorie „{category}“. Entscheide bei jedem Duell, wer weiterkommt, und vergleiche dein Ergebnis mit dem der anderen.",
   },
-  bn: {
-    title: "{category} ভোটিং টুর্নামেন্ট | OnePickGame",
-    description: "OnePickGame-এ {category} বিভাগের জনপ্রিয় ও নতুন ভোটিং টুর্নামেন্ট খুঁজুন এবং খেলুন।",
+  ru: {
+    title: "{category} · Турниры на выбывание | OnePickGame",
+    description: "Выбирай турнир в разделе «{category}». В каждой паре решай, кто пройдёт дальше, и сравни свой выбор с общим рейтингом.",
   },
-  th: {
-    title: "เกมโหวต {category} | OnePickGame",
-    description: "ค้นหาและเล่นเกมโหวตแบบทัวร์นาเมนต์หมวด {category} ทั้งยอดนิยมและล่าสุดบน OnePickGame",
+  id: {
+    title: "{category} · Game Pilih Satu | OnePickGame",
+    description: "Cari turnamen di kategori “{category}”. Pilih satu di setiap duel sampai ketemu juaranya, lalu bandingkan hasilmu dengan pemain lain.",
+  },
+  pt: {
+    title: "{category} · Torneios mata-mata | OnePickGame",
+    description: "Explore os torneios da categoria “{category}”. Escolha quem passa de fase em cada duelo e compare sua escolha com a dos outros jogadores.",
+  },
+  hi: {
+    title: "{category} · दो में से एक चुनें | OnePickGame",
+    description: "“{category}” में अपनी पसंद का टूर्नामेंट खोजें। हर दौर में एक विकल्प चुनें और देखें कि दूसरे खिलाड़ियों ने किसे चुना।",
   },
   tr: {
-    title: "{category} Oylama Turnuvaları | OnePickGame",
-    description: "OnePickGame'de popüler ve en yeni {category} oylama turnuvalarını keşfet ve oyna.",
+    title: "{category} · Eleme turnuvaları | OnePickGame",
+    description: "“{category}” kategorisinden bir turnuva seç. Her eşleşmede kimin tur atacağına karar ver ve sonucunu diğer oyuncularla karşılaştır.",
   },
-
-"it":{"title":"Giochi del torneo {category} | OnePickGame","description":"Sfoglia e gioca popolari e più recenti giochi di torneo {category} su OnePickGame."},
-"pl":{"title":"{category} turniej gry OnePickGame","description":"Przeglądaj i odtwarzaj popularne i najnowsze gry turniejowe {category} na OnePickGame."},
-"nl":{"title":"{category} toernooi Spelletjes OnePickGame","description":"Blader en speel populaire en nieuwste {category} toernooispellen op OnePickGame."},
-"cs":{"title":"{category} turnajové hry OnePickGame","description":"Procházet a hrát populární a nejnovější {category} turnajové hry na OnePickGame."}
+  th: {
+    title: "{category} · เกมเลือก 1 ใน 2 | OnePickGame",
+    description: "เลือกเกมในหมวด “{category}” ตัดสินใจทีละคู่ว่าใครได้เข้ารอบ แล้วดูว่าคนอื่นเลือกเหมือนคุณไหม",
+  },
+  ar: {
+    title: "{category} · ألعاب «أيهما تفضّل؟» | OnePickGame",
+    description: "تصفّح البطولات في فئة «{category}». حدّد من يتأهّل في كل مواجهة ثم قارن اختيارك باختيارات اللاعبين الآخرين.",
+  },
+  bn: {
+    title: "{category} · দুটোর মধ্যে একটি বেছে নিন | OnePickGame",
+    description: "“{category}” বিভাগ থেকে একটি টুর্নামেন্ট বেছে নিন। প্রতি জোড়া থেকে একজনকে এগিয়ে দিন আর দেখুন অন্যরা কাকে বেছে নিয়েছেন।",
+  },
+  it: {
+    title: "{category} · Tornei a eliminazione diretta | OnePickGame",
+    description: "Esplora i tornei della categoria «{category}». Decidi chi passa il turno in ogni sfida e confronta la tua scelta con quella degli altri.",
+  },
+  pl: {
+    title: "{category} · Turnieje „Co wolisz?” | OnePickGame",
+    description: "Znajdź turniej w kategorii „{category}”. W każdej parze wybierz jedną opcję i porównaj swój wynik z wyborami innych graczy.",
+  },
+  nl: {
+    title: "{category} · Dit of dat | OnePickGame",
+    description: "Kies een toernooi uit de categorie ‘{category}’. Bepaal bij elk duel wie doorgaat en ontdek hoe anderen hebben gekozen.",
+  },
+  cs: {
+    title: "{category} · Turnaje „Co máš radši?“ | OnePickGame",
+    description: "Vyber si turnaj v kategorii „{category}“. V každé dvojici rozhodni, kdo postoupí, a porovnej svůj výběr s ostatními.",
+  },
 };
 
 const labels = require("./categoryLabels.json");

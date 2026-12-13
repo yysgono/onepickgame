@@ -11,192 +11,211 @@
   },
   "en": {
     "modes": [
-      "Tournament Bracket Games",
-      "Tier List",
-      "Quiz",
+      "This or That",
+      "Tier Lists",
+      "Quizzes",
       "Random Picker"
     ],
-    "create": "Create Tournament Bracket",
-    "popular": "Popular Tournament Brackets"
+    "create": "Create a bracket",
+    "popular": "Popular brackets",
+    "search": "Search brackets"
   },
   "ja": {
     "modes": [
-      "トーナメント",
-      "Tier表",
+      "推しトーナメント",
+      "ティア表",
       "クイズ",
       "ランダム抽選"
     ],
-    "create": "トーナメントを作る",
-    "popular": "人気のトーナメント"
+    "create": "推しトーナメントを作る",
+    "popular": "人気の推しトーナメント",
+    "search": "作品名やグループ名で検索"
   },
   "zh": {
     "modes": [
       "二选一",
-      "等级榜",
-      "竞猜",
+      "梯度排行",
+      "看图猜题",
       "随机抽签"
     ],
-    "create": "创建二选一淘汰赛",
-    "popular": "热门二选一淘汰赛"
+    "create": "创建二选一",
+    "popular": "热门二选一",
+    "search": "搜索角色、偶像或主题"
   },
   "es": {
     "modes": [
       "Torneos",
-      "Tier List",
-      "Quiz",
-      "Sorteo aleatorio"
+      "Tier lists",
+      "Quizzes",
+      "Sorteos"
     ],
     "create": "Crear un torneo",
-    "popular": "Torneos populares"
+    "popular": "Torneos populares",
+    "search": "Buscar torneos"
   },
   "fr": {
     "modes": [
       "Tournois",
-      "Tier List",
+      "Tier lists",
       "Quiz",
       "Tirage au sort"
     ],
     "create": "Créer un tournoi",
-    "popular": "Tournois populaires"
+    "popular": "Tournois populaires",
+    "search": "Rechercher un tournoi"
   },
   "vi": {
     "modes": [
-      "Đấu loại",
-      "Tier List",
+      "Chọn 1 trong 2",
+      "Tier list",
       "Đố vui",
-      "Bốc thăm ngẫu nhiên"
+      "Bốc thăm"
     ],
-    "create": "Tạo vòng đấu",
-    "popular": "Vòng đấu nổi bật"
+    "create": "Tạo giải đấu",
+    "popular": "Giải đấu nổi bật",
+    "search": "Tìm giải đấu"
   },
   "de": {
     "modes": [
-      "Turniere",
-      "Tier-Liste",
+      "Entweder oder",
+      "Tier-Listen",
       "Quiz",
-      "Zufallsauswahl"
+      "Zufallsgenerator"
     ],
     "create": "Turnier erstellen",
-    "popular": "Beliebte Turniere"
+    "popular": "Beliebte Turniere",
+    "search": "Turniere suchen"
   },
   "ru": {
     "modes": [
       "Турниры",
-      "Тир-лист",
-      "Викторина",
-      "Случайный выбор"
+      "Тир-листы",
+      "Викторины",
+      "Жеребьёвка"
     ],
     "create": "Создать турнир",
-    "popular": "Популярные турниры"
+    "popular": "Популярные турниры",
+    "search": "Найти турнир"
   },
   "id": {
     "modes": [
-      "Turnamen",
+      "Pilih Satu",
       "Tier List",
       "Kuis",
-      "Pilihan Acak"
+      "Undian"
     ],
     "create": "Buat turnamen",
-    "popular": "Turnamen populer"
+    "popular": "Turnamen populer",
+    "search": "Cari turnamen"
   },
   "pt": {
     "modes": [
       "Torneios",
-      "Tier List",
-      "Quiz",
-      "Sorteio aleatório"
+      "Tier lists",
+      "Quizzes",
+      "Sorteios"
     ],
     "create": "Criar torneio",
-    "popular": "Torneios populares"
+    "popular": "Torneios em alta",
+    "search": "Buscar torneios"
   },
   "hi": {
     "modes": [
-      "टूर्नामेंट",
+      "दो में से एक",
       "टियर लिस्ट",
       "क्विज़",
-      "रैंडम चयन"
+      "लकी ड्रॉ"
     ],
     "create": "टूर्नामेंट बनाएँ",
-    "popular": "लोकप्रिय टूर्नामेंट"
+    "popular": "लोकप्रिय टूर्नामेंट",
+    "search": "टूर्नामेंट खोजें"
   },
   "tr": {
     "modes": [
-      "Turnuvalar",
-      "Tier Listesi",
-      "Quiz",
-      "Rastgele Seçim"
+      "Hangisi?",
+      "Tier List",
+      "Testler",
+      "Çekiliş"
     ],
     "create": "Turnuva oluştur",
-    "popular": "Popüler turnuvalar"
+    "popular": "Popüler turnuvalar",
+    "search": "Turnuva ara"
   },
   "th": {
     "modes": [
-      "ทัวร์นาเมนต์",
-      "Tier List",
+      "เลือก 1 ใน 2",
+      "จัดเทียร์",
       "ควิซ",
       "สุ่มเลือก"
     ],
-    "create": "สร้างทัวร์นาเมนต์",
-    "popular": "ทัวร์นาเมนต์ยอดนิยม"
+    "create": "สร้างเกมเลือก 1 ใน 2",
+    "popular": "เกมเลือกคู่ยอดนิยม",
+    "search": "ค้นหาเกมหรือหัวข้อ"
   },
   "ar": {
     "modes": [
-      "البطولات",
-      "قائمة مستويات",
-      "اختبار",
-      "اختيار عشوائي"
+      "أيهما تفضّل؟",
+      "تصنيف المستويات",
+      "اختبارات",
+      "القرعة"
     ],
     "create": "إنشاء بطولة",
-    "popular": "البطولات الرائجة"
+    "popular": "البطولات الرائجة",
+    "search": "ابحث عن بطولة"
   },
   "bn": {
     "modes": [
-      "টুর্নামেন্ট",
-      "Tier List",
+      "দুটোর মধ্যে একটি",
+      "টিয়ার লিস্ট",
       "কুইজ",
-      "এলোমেলো বাছাই"
+      "লাকি ড্র"
     ],
     "create": "টুর্নামেন্ট তৈরি করুন",
-    "popular": "জনপ্রিয় টুর্নামেন্ট"
+    "popular": "জনপ্রিয় টুর্নামেন্ট",
+    "search": "টুর্নামেন্ট খুঁজুন"
   },
   "it": {
     "modes": [
-      "Torneo",
-      "Classifica a livelli",
+      "Tornei",
+      "Tier list",
       "Quiz",
-      "Estrattore casuale"
+      "Sorteggio"
     ],
-    "create": "Crea torneo di tornei",
-    "popular": "Tornei popolari"
+    "create": "Crea un torneo",
+    "popular": "Tornei popolari",
+    "search": "Cerca un torneo"
   },
   "pl": {
     "modes": [
-      "Turniej",
-      "Ranking poziomów",
-      "Quiz",
+      "Co wolisz?",
+      "Tier listy",
+      "Quizy",
       "Losowanie"
     ],
-    "create": "Utwórz turniej turniejowy",
-    "popular": "Popularne turnieje"
+    "create": "Utwórz turniej",
+    "popular": "Popularne turnieje",
+    "search": "Szukaj turniejów"
   },
   "nl": {
     "modes": [
-      "Toernooi",
-      "Tierlijst",
-      "Quiz",
-      "Willekeurige kiezer"
+      "Dit of dat",
+      "Tierlijsten",
+      "Quizzen",
+      "Loting"
     ],
-    "create": "Toernooi toernooi aanmaken",
-    "popular": "Populaire toernooien"
+    "create": "Toernooi maken",
+    "popular": "Populaire toernooien",
+    "search": "Toernooien zoeken"
   },
   "cs": {
     "modes": [
-      "Turnaj",
-      "Žebříček",
-      "Kvíz",
-      "Náhodný výběr"
+      "Co máš radši?",
+      "Tier listy",
+      "Kvízy",
+      "Losování"
     ],
-    "create": "Vytvořit turnajový turnaj",
-    "popular": "Oblíbené turnaje"
+    "create": "Vytvořit turnaj",
+    "popular": "Oblíbené turnaje",
+    "search": "Hledat turnaje"
   }
 }

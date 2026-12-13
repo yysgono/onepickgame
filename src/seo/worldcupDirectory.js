@@ -29,17 +29,17 @@ function directorySlug(page, sort = 'popular') {
 function directorySeo(lang, page, sort = 'popular') {
   const copy = homeCopy[lang];
   if (!copy || page == null) return copy;
-  const [all, popular, newest] = labels[lang];
-  const order = sort === 'latest' ? newest : popular;
-  const num = page > 1 ? ' · ' + page : '';
+  const text = labels[lang];
+  const order = sort === 'latest' ? text.latest : text.popular;
+  const pageName = text.page.replace('{n}', new Intl.NumberFormat(lang, {useGrouping:false}).format(page));
+  const num = page > 1 ? ' · ' + pageName : '';
+  const heading = text.all + num;
   const brand = lang === 'ko' ? '원픽게임' : 'OnePickGame';
-  const description = lang === 'ko'
-    ? '아이돌, 애니, 게임, 음식 등 모든 주제의 이상형 월드컵을 인기순과 최신순으로 둘러보고 원하는 대결을 시작하세요.'
-    : copy.description;
   return {
-    title: all + ' · ' + order + num + ' | ' + brand,
-    heading: all + num,
-    description: all + num + ' · ' + description
+    title: text.all + ' · ' + order + num + ' | ' + brand,
+    heading,
+    description: lang === 'ko' ? heading + ' · ' + text.description
+      : (page > 1 ? pageName + ' · ' : '') + text.description
   };
 }
 

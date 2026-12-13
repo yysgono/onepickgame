@@ -1,22 +1,182 @@
 {
-  "ko": ["전체 이상형 월드컵", "인기순", "최신순", "전체 이상형 월드컵 {count}개 보기"],
-  "en": ["All Tournament Brackets", "Most played", "Newest", "View all {count} brackets"],
-  "ja": ["すべてのトーナメント", "人気順", "新着順", "全{count}件のトーナメントを見る"],
-  "zh": ["全部二选一淘汰赛", "最受欢迎", "最新", "查看全部 {count} 场淘汰赛"],
-  "es": ["Todos los torneos", "Más jugados", "Más recientes", "Ver los {count} torneos"],
-  "fr": ["Tous les tournois", "Les plus joués", "Les plus récents", "Voir les {count} tournois"],
-  "vi": ["Tất cả giải đấu", "Chơi nhiều nhất", "Mới nhất", "Xem tất cả {count} giải đấu"],
-  "de": ["Alle Turniere", "Meistgespielt", "Neueste", "Alle {count} Turniere ansehen"],
-  "ru": ["Все турниры", "По популярности", "Сначала новые", "Смотреть все турниры ({count})"],
-  "id": ["Semua turnamen", "Terpopuler", "Terbaru", "Lihat semua turnamen ({count})"],
-  "pt": ["Todos os torneios", "Mais jogados", "Mais recentes", "Ver todos os torneios ({count})"],
-  "hi": ["सभी टूर्नामेंट", "सबसे लोकप्रिय", "सबसे नए", "सभी {count} टूर्नामेंट देखें"],
-  "tr": ["Tüm turnuvalar", "En çok oynanan", "En yeni", "{count} turnuvanın tümünü gör"],
-  "th": ["ทัวร์นาเมนต์ทั้งหมด", "ยอดนิยม", "ล่าสุด", "ดูทัวร์นาเมนต์ทั้งหมด {count} รายการ"],
-  "ar": ["كل البطولات", "الأكثر لعبًا", "الأحدث", "عرض كل البطولات ({count})"],
-  "bn": ["সব টুর্নামেন্ট", "সবচেয়ে জনপ্রিয়", "নতুন", "সব {count}টি টুর্নামেন্ট দেখুন"],
-  "it": ["Tutti i tornei", "Più giocati", "Più recenti", "Vedi tutti i tornei ({count})"],
-  "pl": ["Wszystkie turnieje", "Najpopularniejsze", "Najnowsze", "Zobacz wszystkie turnieje ({count})"],
-  "nl": ["Alle toernooien", "Meest gespeeld", "Nieuwste", "Alle {count} toernooien bekijken"],
-  "cs": ["Všechny turnaje", "Nejhranější", "Nejnovější", "Zobrazit všechny turnaje ({count})"]
+  "ko": {
+    "all": "전체 이상형 월드컵",
+    "popular": "인기순",
+    "latest": "최신순",
+    "viewAll": "전체 이상형 월드컵 {count}개 보기",
+    "page": "{n}",
+    "wins": "우승 횟수",
+    "description": "아이돌, 애니, 게임, 음식 등 모든 주제의 이상형 월드컵을 인기순과 최신순으로 둘러보고 원하는 대결을 시작하세요."
+  },
+  "en": {
+    "all": "All brackets",
+    "popular": "Most played",
+    "latest": "Newest",
+    "viewAll": "View all brackets ({count})",
+    "page": "Page {n}",
+    "wins": "Wins",
+    "description": "Browse brackets by play count or see what’s new. Pick a topic like anime, K-pop, gaming or food to start your next head-to-head game."
+  },
+  "ja": {
+    "all": "推しトーナメント一覧",
+    "popular": "人気順",
+    "latest": "新着順",
+    "viewAll": "すべて見る（全{count}件）",
+    "page": "{n}ページ目",
+    "wins": "優勝回数",
+    "description": "アニメ、ゲーム、K-POP、グルメなどの推しトーナメントを人気順・新着順で探せます。気になるテーマを選んで、さっそく遊んでみよう。"
+  },
+  "zh": {
+    "all": "二选一淘汰赛大全",
+    "popular": "最多人玩",
+    "latest": "最新发布",
+    "viewAll": "查看全部（{count} 个）",
+    "page": "第 {n} 页",
+    "wins": "夺冠次数",
+    "description": "想玩哪一组二选一？按热度或发布时间浏览动漫、游戏、偶像和美食等主题，选一组开始挑战。"
+  },
+  "es": {
+    "all": "Todos los torneos",
+    "popular": "Más jugados",
+    "latest": "Más recientes",
+    "viewAll": "Ver todos los torneos ({count})",
+    "page": "Página {n}",
+    "wins": "Victorias",
+    "description": "Explora los torneos de anime, música, videojuegos y comida. Empieza por los más jugados o descubre los que acaba de crear la comunidad."
+  },
+  "fr": {
+    "all": "Tous les tournois",
+    "popular": "Les plus joués",
+    "latest": "Les plus récents",
+    "viewAll": "Voir tous les tournois ({count})",
+    "page": "Page {n}",
+    "wins": "Victoires",
+    "description": "Retrouve les tournois les plus joués et les dernières créations de la communauté. Anime, musique, jeux vidéo ou cuisine, à toi de choisir le thème."
+  },
+  "vi": {
+    "all": "Tất cả giải đấu",
+    "popular": "Chơi nhiều nhất",
+    "latest": "Mới nhất",
+    "viewAll": "Xem tất cả ({count})",
+    "page": "Trang {n}",
+    "wins": "Số lần vô địch",
+    "description": "Tìm các giải đấu về anime, K-pop, trò chơi và món ăn. Xem chủ đề nào được chơi nhiều nhất hoặc thử những giải đấu vừa được tạo."
+  },
+  "de": {
+    "all": "Alle Turniere",
+    "popular": "Meistgespielt",
+    "latest": "Neueste",
+    "viewAll": "Alle Turniere ansehen ({count})",
+    "page": "Seite {n}",
+    "wins": "Turniersiege",
+    "description": "Entdecke die meistgespielten Turniere oder sieh dir die neuesten an. Wähle ein Thema wie Anime, K-Pop, Games oder Essen und starte das erste Duell."
+  },
+  "ru": {
+    "all": "Все турниры",
+    "popular": "Популярные",
+    "latest": "Сначала новые",
+    "viewAll": "Все турниры ({count})",
+    "page": "Страница {n}",
+    "wins": "Победы",
+    "description": "Здесь собраны турниры про аниме, игры, музыку и еду. Посмотри, во что играют чаще всего, или выбери один из недавно добавленных турниров."
+  },
+  "id": {
+    "all": "Semua turnamen",
+    "popular": "Terpopuler",
+    "latest": "Terbaru",
+    "viewAll": "Lihat semua turnamen ({count})",
+    "page": "Halaman {n}",
+    "wins": "Kemenangan",
+    "description": "Cari turnamen anime, K-pop, game, atau makanan. Lihat yang paling sering dimainkan atau coba turnamen baru buatan pemain lain."
+  },
+  "pt": {
+    "all": "Todos os torneios",
+    "popular": "Mais jogados",
+    "latest": "Mais recentes",
+    "viewAll": "Ver todos os torneios ({count})",
+    "page": "Página {n}",
+    "wins": "Vitórias",
+    "description": "Encontre torneios de anime, K-pop, games e comida. Veja quais são os mais jogados ou experimente os que a comunidade acabou de criar."
+  },
+  "hi": {
+    "all": "सभी टूर्नामेंट",
+    "popular": "सबसे ज़्यादा खेले गए",
+    "latest": "सबसे नए",
+    "viewAll": "सभी टूर्नामेंट देखें ({count})",
+    "page": "पेज {n}",
+    "wins": "जीत",
+    "description": "ऐनिमे, के-पॉप, गेम और खाने से जुड़े टूर्नामेंट खोजें। देखें कि सबसे ज़्यादा कौन से खेले गए हैं या हाल ही में जोड़े गए टूर्नामेंट आज़माएँ।"
+  },
+  "tr": {
+    "all": "Tüm turnuvalar",
+    "popular": "En çok oynananlar",
+    "latest": "En yeniler",
+    "viewAll": "Tümünü gör ({count})",
+    "page": "{n}. sayfa",
+    "wins": "Şampiyonluk",
+    "description": "Anime, K-pop, oyun ve yemek turnuvalarını keşfet. En çok oynananlara göz at ya da yeni eklenen turnuvalardan birini dene."
+  },
+  "th": {
+    "all": "เกมเลือก 1 ใน 2 ทั้งหมด",
+    "popular": "เล่นมากที่สุด",
+    "latest": "ใหม่ล่าสุด",
+    "viewAll": "ดูทั้งหมด ({count})",
+    "page": "หน้า {n}",
+    "wins": "จำนวนครั้งที่ชนะ",
+    "description": "รวมเกมเลือก 1 ใน 2 ทั้งอนิเมะ เคป๊อป เกม และอาหาร ดูว่าเกมไหนมีคนเล่นมากที่สุด หรือเลือกลองเกมที่เพิ่งเพิ่มเข้ามา"
+  },
+  "ar": {
+    "all": "كل البطولات",
+    "popular": "الأكثر لعبًا",
+    "latest": "الأحدث",
+    "viewAll": "عرض كل البطولات ({count})",
+    "page": "الصفحة {n}",
+    "wins": "مرات الفوز",
+    "description": "تصفّح بطولات الأنمي والكيبوب والألعاب والطعام. ابدأ بالبطولات الأكثر لعبًا أو جرّب ما أضافه اللاعبون مؤخرًا."
+  },
+  "bn": {
+    "all": "সব টুর্নামেন্ট",
+    "popular": "সবচেয়ে বেশি খেলা",
+    "latest": "নতুনগুলো আগে",
+    "viewAll": "সব টুর্নামেন্ট দেখুন ({count})",
+    "page": "পৃষ্ঠা {n}",
+    "wins": "জয়",
+    "description": "অ্যানিমে, কে-পপ, গেম আর খাবার নিয়ে তৈরি টুর্নামেন্ট খুঁজুন। সবচেয়ে বেশি খেলা টুর্নামেন্ট দেখুন বা নতুন কোনোটা দিয়ে শুরু করুন।"
+  },
+  "it": {
+    "all": "Tutti i tornei",
+    "popular": "Più giocati",
+    "latest": "Più recenti",
+    "viewAll": "Vedi tutti i tornei ({count})",
+    "page": "Pagina {n}",
+    "wins": "Vittorie",
+    "description": "Sfoglia i tornei dedicati ad anime, K-pop, videogiochi e cucina. Parti dai più giocati o prova gli ultimi creati dalla community."
+  },
+  "pl": {
+    "all": "Wszystkie turnieje",
+    "popular": "Najczęściej grane",
+    "latest": "Najnowsze",
+    "viewAll": "Zobacz wszystkie turnieje ({count})",
+    "page": "Strona {n}",
+    "wins": "Zwycięstwa",
+    "description": "Przeglądaj turnieje o anime, muzyce, grach i jedzeniu. Sprawdź, w co najczęściej grają inni, albo wybierz jeden z najnowszych turniejów."
+  },
+  "nl": {
+    "all": "Alle toernooien",
+    "popular": "Meest gespeeld",
+    "latest": "Nieuwste",
+    "viewAll": "Bekijk alle toernooien ({count})",
+    "page": "Pagina {n}",
+    "wins": "Overwinningen",
+    "description": "Bekijk de populairste toernooien over anime, muziek, games en eten of ontdek welke toernooien er net zijn bijgekomen."
+  },
+  "cs": {
+    "all": "Všechny turnaje",
+    "popular": "Nejhranější",
+    "latest": "Nejnovější",
+    "viewAll": "Zobrazit všechny turnaje ({count})",
+    "page": "Strana {n}",
+    "wins": "Vítězství",
+    "description": "Procházej turnaje o anime, hudbě, hrách a jídle. Podívej se, které se hrají nejčastěji, nebo vyzkoušej ty nejnovější."
+  }
 }

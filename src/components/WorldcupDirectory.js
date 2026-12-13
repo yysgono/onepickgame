@@ -6,12 +6,11 @@ const labels = require('../seo/worldcupDirectoryCopy.json');
 const home = require('../seo/worldcupHomeCopy.json');
 const shell = require('../seo/homeShellCopy.json');
 const cards = require('../seo/worldcupCardCopy.json');
-const stats = require('../locales/statsTableLabels.json');
 
 function WorldcupDirectory({directory, Link}) {
   const {lang, page, total, items, preview = false, sort = 'popular'} = directory;
   if (!items.length) return null;
-  const [all, popular, latest, viewAll] = labels[lang];
+  const {all, popular, latest, viewAll, wins} = labels[lang];
   const category = new Map(categoryLinks(lang).map(row => [row.key, row.label]));
   const format = new Intl.NumberFormat(lang);
   const title = preview ? shell[lang].popular : all;
@@ -46,13 +45,13 @@ function WorldcupDirectory({directory, Link}) {
         el('strong', null, title),
         leader && el('span', {className:'cup-directory-leader'},
           '🏆 ', el('bdi', null, leader.name), ' · ',
-          lang === 'ko' ? format.format(leader.wins) + '회 우승' : stats[lang].win_count + ' ' + format.format(leader.wins))
+          lang === 'ko' ? format.format(leader.wins) + '회 우승' : wins + ' ' + format.format(leader.wins))
       )
     );
   });
   const links = preview ? [] : pagination(lang, page, Math.ceil(total / PAGE_SIZE), n => path(n,sort));
   const pager = links.map(({href, label, current, rel}) =>
-    link(href, {key:rel || label, rel, 'aria-current':current ? 'page' : undefined}, label));
+    link(href, {key:rel || label, rel, 'aria-current':current ? 'page' : undefined}, rel ? label : format.format(Number(label))));
   return el('section', {className:'cup-directory ' + (preview ? 'cup-directory-preview' : 'cup-directory-full'), 'aria-label':title},
     !preview && el('a', {className:'cup-directory-back',href:path()}, lang === 'ar' ? '→ ' : '← ', home[lang].heading),
     heading,
