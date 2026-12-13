@@ -1,25 +1,109 @@
-const fs=require('node:fs'),assert=require('node:assert/strict');
-const source=fs.readFileSync('src/components/TierListPage.js','utf8');
-const helpers=source.slice(source.indexOf('const PAGE_SIZE ='),source.indexOf('const CATEGORY_VALUES ='));
-const start=source.indexOf('  useEffect(() => {\n    if (mineOnly) return undefined;');assert(start>=0);
-const effect=source.slice(start,source.indexOf('  const recommendedPresets =',start));
-const makeRunner=new Function('contentRevision',helpers+`return env=>{const {mineOnly,category,presetPage,presetSearchFilter,supabase,useEffect,setTierPresetLoaded,setPresetError,setManagedTierPresets,setPresetHasMore}=env;${effect}};`);
-const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function scenario(count){
- const rows=Array.from({length:count},(_,i)=>({id:String(i),category:'game'})),calls=[];let cards=[],more=false;
- const run=makeRunner(()=>0);
- const supabase={from:name=>{if(name==='tier_preset_thumbnails')return {select(){return this},async in(){return {data:[]}}};assert.equal(name,'worldcup_tier_preset_cards');const call={};calls.push(call);const query={select(fields){call.fields=fields;return this;},in(key,values){call.category={key,values};return this;},or(filter){call.filter=filter;return this;},order(){return this;},async range(from,to){Object.assign(call,{from,to});return {data:rows.slice(from,to+1)};}};return query;}};
- const env={mineOnly:false,category:'all',presetPage:0,presetSearchFilter:'',supabase,useEffect:fn=>fn(),setTierPresetLoaded(){},setPresetError(message){assert.equal(message,'');},setManagedTierPresets:update=>{cards=typeof update==='function'?update(cards):update;},setPresetHasMore:value=>more=value};
- run(env);await tick();assert.equal(cards.length,Math.min(28,count));assert.equal(more,count>28);assert.deepEqual([calls[0].from,calls[0].to],[0,28]);
- // Reopening the same page uses the existing one-minute cache.
- run(env);await tick();assert.equal(calls.length,1);
- let page=0;while(more){run({...env,presetPage:++page});await tick();assert.equal(calls.at(-1).from,page*28);assert.equal(calls.at(-1).to,(page+1)*28);}
- assert.equal(cards.length,count);assert.equal(new Set(cards.map(c=>c.id)).size,count);
- assert(calls.every(c=>!/(^|,)(data|upvotes|downvotes|play_count|view_count)(,|$)/.test(c.fields)));
- const filter='tier_preset_title_translations->>ko.ilike.%음료수%';
- run({...env,presetSearchFilter:filter});await tick();
- assert.equal(calls.at(-1).filter,filter);
- assert.deepEqual([calls.at(-1).from,calls.at(-1).to],[0,28]);
- const before=calls.length;run({...env,mineOnly:true});await tick();assert.equal(calls.length,before);
+// Covers tier templates and My Top 9. These now share 12-card canonical pages.
+const assert=require('node:assert/strict'),fs=require('node:fs'),babel=require('@babel/core');
+const {JSDOM}=require('jsdom');
+const {windowFor,sorts,slug}=require('../src/components/catalog/order');
+const {createDirectory}=require('../template-directory.cjs');
+const dom=new JSDOM('<div id="root"></div>',{url:'https://www.onepickgame.com/ko/tier-list'});
+Object.assign(global,{window:dom.window,document:dom.window.document,sessionStorage:dom.window.sessionStorage,IS_REACT_ACT_ENVIRONMENT:true});
+const React=require('react'),{act,createElement:h}=React,{createRoot}=require('react-dom/client');
+const {MemoryRouter}=require('react-router-dom');
+const filename='src/components/catalog/TemplateDirectory.js';
+const {code}=babel.transformFileSync(filename,{presets:[['@babel/preset-env',{targets:{node:'current'}}],'@babel/preset-react'],babelrc:false,configFile:false});
+const imp=require('node:module').createRequire(require('path').resolve(filename));
+const component={exports:{}};
+new Function('require','module','exports',code)(name=>name.endsWith('.css')?{}:name==='../MediaRenderer'?()=>null:imp(name),component,component.exports);
+const {useDirectory,TemplateDirectory,Highlights,recordSelection}=component.exports;
+const id=i=>'caef0b12-abab-4ddd-8012-'+String(i).padStart(12,'0');
+const input=Array.from({length:100},(_,i)=>({id:id(i),group:'g'+(i<44?0:i%5),order:i,added:i,score:100-i,mature:i===0}));
+for(const sorted of sorts)for(const count of [0,1,6,11,12,13,24,25,58,100]){
+ const links=[],s=input.slice(0,count);
+ let page=0;
+ for(;;){
+  const r=windowFor(s,'all',++page,sorted);
+  if(!links.length){
+   assert(!r.highlights.some(t=>t.mature));
+   assert(!r.highlights.some(t=>r.templates.includes(t)));
+   for(const a of r.highlights)assert(r.highlights.filter(b=>a.group===b.group).length<=4);
+  }
+  assert(r.templates.length<=12);links.push(...r.templates);
+  if(!r.hasNext)break;
+  assert(page<12);
+ }
+ assert.equal(new Set(links).size,count);
+ assert.equal(links.length,count);
+ if(sorted==='latest'&&count)assert.equal(links[0],s.at(-1));
+ if(sorted==='popular')assert.deepEqual(links,s);
 }
-(async()=>{for(const count of [0,27,28,29,56,57])await scenario(count);assert(source.includes('loading="lazy" deferUntilVisible viewportMargin="0px"'));console.log('Tier presets: 28-card pages, exact-boundary More visibility, no duplicates, cached requests and deferred media passed');})().catch(e=>{console.error(e);process.exitCode=1;});
+assert.equal(slug('tier','animation',2),'tier-list?category=animation&page=2');
+assert.equal(slug('nine','all',1),'mytop9');
+const shared=input.map((r,i)=>({id:r.id,title:'Test '+i,category:['game','sports','anime_manga','food','music'][i%5]}));
+let reads=0,rankReads=0,fail=false;
+const client={from(name){
+ const rows=name==='worldcup_tier_preset_cards'?shared:[];
+ return {select(cols){assert(!cols.split(',').includes('data'));return this;},order(){return this;},range(a,b){reads++;return {data:rows.slice(a,b+1)};}};
+},rpc(name,opt){assert.equal(name,'search_top_nine_sources');return {data:shared.slice(0,58).slice(opt.p_offset,opt.p_offset+30)};}};
+const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:r.score})))};}};
+const dir=createDirectory(client,admin);
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+let requests=0,events=0;
+global.fetch=async url=>{
+ if(url==='/api/template-selection'){events++;return {};}
+ requests++;
+ const {kind,lang,category,page,sort}=Object.fromEntries(new URL(url,'https://test.invalid').searchParams);
+ if(fail)return {ok:false};
+ const reply=await dir.list(kind,lang,category,Number(page),sort);
+ assert(!JSON.stringify(reply).includes('title_translations'));
+ return {ok:true,json:async()=>reply};
+};
+function Test({kind,lang}){
+ const d=useDirectory(kind,lang,'all',1,true,false);
+ return h('div',null,h(Highlights,{d}),h(TemplateDirectory,{d}));
+}
+const get=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+async function press(node){await act(async()=>{node.click();await tick();});}
+async function scenario(kind,lang,mobile){
+ const size=mobile?6:12, total=kind==='tier'?100:58;
+ window.matchMedia=()=>({matches:mobile});
+ const root=createRoot(get('#root'));
+ await act(async()=>{root.render(h(MemoryRouter,{future:{v7_startTransition:true,v7_relativeSplatPath:true}},h(Test,{kind,lang})));await tick();});
+ const grid=()=>all('.opg-grid .opg-card');
+ assert.equal(grid().length,size);
+ assert.equal(all('.opg-hot .opg-card').length,12);
+ const titles=()=>grid().map(a=>a.title);
+ assert(!all('.opg-hot a').some(a=>titles().includes(a.title)));
+ assert.equal(get('a[rel=next]').getAttribute('href'),'/'+lang+'/'+slug(kind,'all',2));
+ await press(all('.opg-tabs button')[2]);
+ assert.equal(titles()[0],'Test '+(total-1));
+ await press(all('.opg-tabs button')[1]);
+ assert.equal(titles()[0],'Test 0');
+ const before=requests;
+ await press(all('.opg-tabs button')[0]);
+ assert.equal(requests,before);
+ if(mobile){await press(get('.opg-controls a'));assert.equal(requests,before);}
+ assert.equal(grid().length,12);
+ fail=true;await press(get('.opg-controls a'));fail=false;
+ assert.equal(grid().length,12);
+ assert(get('.opg-controls a'));
+ for(let old=12;old<total;old+=size){
+  await press(get('.opg-controls :is(button,a)'));
+  assert.equal(grid().length,Math.min(old+size,total));
+ }
+ assert.equal(new Set(titles()).size,total);
+ assert(!get('.opg-controls a,.opg-controls button'));
+ await act(async()=>root.unmount());
+ console.log('PASS',kind,lang,size,total);
+}
+(async()=>{
+ for(const kind of ['tier','nine']){
+  await scenario(kind,'ko',false);
+  await scenario(kind,'ar',true);
+ }
+ assert.equal(rankReads,1);assert(reads<=5);
+ recordSelection('tier',id(1),true);assert.equal(events,0);
+ recordSelection('tier',id(1),false);recordSelection('tier',id(1),false);assert.equal(events,1);
+ const src=fs.readFileSync(filename,'utf8');
+ assert(src.includes('deferUntilVisible viewportMargin="0px"'));
+ assert(fs.readFileSync('src/components/TierListPage.js','utf8').includes('mineOnly || !presetSearchFilter'));
+ dom.window.close();
+})().catch(e=>{console.error(e);process.exitCode=1});
+

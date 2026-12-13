@@ -1,3 +1,4 @@
+const labels=require('./src/components/catalog/labels.json');
 const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const {localizedBoardTitle, loadBoardTitleSources} = require('./src/components/topNine/localizedTitle.cjs');
 const {DEFAULT_LANGUAGE} = require('./src/seo/sitePaths.js');
@@ -41,7 +42,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '<link data-rh="true" rel="alternate" hreflang="' + code + '" href="' + path(code) + '">').join('');
   const head = '<title data-rh="true">' + escape(title) + '</title>' +
     '<meta data-rh="true" name="description" content="' + escape(intro) + '">' +
-    '<meta data-rh="true" name="robots" content="index,follow">' +
+    '<meta data-rh="true" name="robots" content="' + (links.noindex?'noindex,follow':'index,follow') + '">' +
     '<link data-rh="true" rel="canonical" href="' + url + '">' + alternates +
     '<link data-rh="true" rel="alternate" hreflang="x-default" href="' + path(DEFAULT_LANGUAGE) + '">' +
     '<meta data-rh="true" property="og:title" content="' + escape(title) + '">' +
@@ -52,26 +53,29 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '<a href="' + escape(base + listSlug(key, 1)) + '">' + escape(label) + '</a>').join(' ');
   const list = presets.map(row => '<li><a href="' + escape(base + 'mytop9/templates/' + row.id) +
     '">' + escape(templatePageTitle(row, lang)) + '</a></li>').join('');
+  const hot=(links.highlights||[]).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
   const previous = page > 1 ? '<a rel="prev" href="' + path(lang, page - 1) + '">' + escape(copy.back) + '</a>' : '';
   const next = hasNext ? '<a rel="next" href="' + path(lang, page + 1) + '">' + escape(copy.more) + '</a>' : '';
   const works = publicBoards.map(row => '<li><a href="' + escape(base + 'mytop9/' + row.id) +
     '">' + escape(localizedBoardTitle(row, titleSources, lang)) + '</a></li>').join('');
   const body = '<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>' + escape(heading) +
     '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
-    (list ? '<section><h2>' + escape(copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
+    (hot ? '<section><h2>'+escape(labels[lang][4])+'</h2><ul>'+hot+'</ul></section>' : '') +
+    (list ? '<section><h2>' + escape(links.directory ? labels[lang][6] : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
     (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');
   // Community boards and thumbnails are optional. Keep usable template links
   // even when one of those independent requests failed.
-  const initial = presets.length ? '<script id="top-nine-list-data" type="application/json">' +
+  const initial = links.directory ? '<script type="application/json" id="opg-template-data">'+
+    JSON.stringify(links.directory).replace(/</g,'\\u003c')+'</script>' : presets.length ? '<script id="top-nine-list-data" type="application/json">' +
     JSON.stringify({templates: presets, category, page, hasNext}).replace(/</g,'\\u003c') + '</script>' : '';
   return html.replace('</head>', () => head + preloadHead() + '</head>')
     .replace('</body>', () => initial + '</body>')
     .replace(/(<div\b[^>]*\bid=["']root["'][^>]*>)/i, root => root + preloadBody(body, lang));
 }
 
-async function loadHomeLinks(supabase, category = 'all', page = 1) {
+async function loadHomeLinks(supabase, category = 'all', page = 1, directory, lang) {
   if (!supabase) return {category, page, templates: [], boards: [], partial: true};
   const signal = AbortSignal.timeout(4000);
   async function readBoards() {
@@ -89,15 +93,15 @@ async function loadHomeLinks(supabase, category = 'all', page = 1) {
     return {boards, titleSources};
   }
   const [listing, community] = await Promise.allSettled([
-    readListing(supabase, category, page, signal), boardLinks()
+    directory?directory.list('nine',lang,category,page):readListing(supabase, category, page, signal), boardLinks()
   ]);
   const {boards, titleSources} = community.value || {boards: [], titleSources: []};
   if (listing.status === 'rejected' && !boards.length) throw listing.reason;
-  return {category, page, boards, titleSources, templates: [], ...listing.value,
+  return {directory:directory?listing.value:null, category, page, boards, titleSources, templates: [], ...listing.value,
     partial: listing.status === 'rejected' || community.status === 'rejected' || Boolean(listing.value?.partial)};
 }
 
-module.exports = function(app, origin, supabase, discovery) {
+module.exports = function(app, origin, supabase, discovery, directory) {
   // Public, multilingual metadata only. Localize the page after reading the shared rows.
   const cache = discoverySeo.makeCache(Date.now, 8, 60000, rows => !rows.partial && rows.templates.length > 0, 300000);
   app.use(async (req, res, next) => {
@@ -120,14 +124,16 @@ module.exports = function(app, origin, supabase, discovery) {
     if (!page || !Object.prototype.hasOwnProperty.call(categoryLabels.en, category)) return res.status(404).send('Not found');
     try {
       const [shell, links, recent] = await Promise.all([
-        loadSeoTemplate(origin), cache(listSlug(category, page), () => loadHomeLinks(supabase, category, page)),
+        loadSeoTemplate(origin), cache((directory?lang:'')+listSlug(category, page), () => loadHomeLinks(supabase, category, page,directory,lang)),
         page === 1 && category === 'all' && discovery ? discoverySeo.optional(discovery.recentTopNine(lang)) : []
       ]);
       if (page > 1 && !links.templates.length) {
         return res.status(links.partial ? 503 : 404).send(links.partial ? 'Please try again' : 'Not found');
       }
-      res.setHeader('Cache-Control',links.partial ? 'no-store' : 'public,s-maxage=300,stale-while-revalidate=3600');
-      return res.type('html').send(renderTopNineHtml(shell, origin, lang, {...links, recent}));
+      const noindex=['search','q','edit','clone','mine'].some(k=>Object.hasOwn(req.query,k));
+      if(noindex)res.setHeader('X-Robots-Tag','noindex, follow');
+      res.setHeader('Cache-Control',links.partial||noindex ? 'no-store' : 'public,s-maxage=300,stale-while-revalidate=3600');
+      return res.type('html').send(renderTopNineHtml(shell, origin, lang, {...links, recent,noindex}));
     } catch {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(503).send('Please try again');

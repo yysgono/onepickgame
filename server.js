@@ -120,6 +120,7 @@ const supabaseAdmin =
       )
     : null;
 
+const templateDirectory = require("./template-directory.cjs").install(app, homePublicClient, supabaseAdmin, SITE_URL);
 require("./account-withdrawal-routes.cjs")(app, supabaseAdmin, SITE_URL);
 require("./guest-content-upload-routes.cjs")(app, supabaseAdmin, SITE_URL);
 
@@ -1359,7 +1360,7 @@ app.get(
  * =====================================================
  */
 
-require("./tier-list-seo.cjs")(app, homePublicClient || supabase, SITE_URL, contentDiscovery);
+require("./tier-list-seo.cjs")(app, homePublicClient || supabase, SITE_URL, contentDiscovery, templateDirectory);
 
 
 /*
@@ -2028,7 +2029,7 @@ require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
-require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery);
+require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery, templateDirectory);
 require("./top-nine-youtube-routes.cjs")(app);
 require("./random-pick-routes.cjs")(app, SITE_URL);
 require("./category-routes.cjs")(app, homePublicClient, SITE_URL, contentDiscovery);

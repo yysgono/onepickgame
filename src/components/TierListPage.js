@@ -1,3 +1,5 @@
+import {TemplateDirectory, Highlights, useDirectory, recordSelection} from './catalog/TemplateDirectory';
+import labels from './catalog/labels.json';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
@@ -38,7 +40,7 @@ import "../styles/presetCardSizes.css";
 const TierListMaker = lazy(() => import("./TierListMaker"));
 
 const PAGE_SIZE = 8;
-const PRESET_PAGE_SIZE = 28;
+const PRESET_PAGE_SIZE = 12;
 const TIER_LIST_CACHE_TTL = 60000;
 const tierListPageCache = new Map();
 const tierListPageInflight = new Map();
@@ -206,6 +208,7 @@ function TierSearchBar({value, onChange, onSubmit, label}) {
 function TierListPage({
   worldcupList = [],
   listingAd = null,
+  isAdmin = false,
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -410,12 +413,6 @@ function TierListPage({
     );
   };
 
-  const changeCategory = (nextCategory) => {
-    setPresetPage(0);
-    setCategory(nextCategory);
-    updateTierFilterUrl(nextCategory, sort);
-  };
-
   const changeSort = (nextSort) => {
     setSort(nextSort);
     updateTierFilterUrl(category, nextSort);
@@ -446,7 +443,7 @@ function TierListPage({
   }, [location.search]);
 
   useEffect(() => {
-    if (mineOnly) return undefined;
+    if (mineOnly || !presetSearchFilter) return undefined;
     let live = true;
     setTierPresetLoaded(false);
     setPresetError("");
@@ -465,7 +462,11 @@ function TierListPage({
     return () => { live = false; };
   }, [category, presetPage, mineOnly, presetSearchFilter, presetRetry]);
 
-  const recommendedPresets = managedTierPresets;
+  const listMetadata = listSeo.getListSeo('tier-list',lang,location.search);
+  const pageNumber = listMetadata.page || 1;
+  const searchingTemplates = Boolean(presetSearchFilter);
+  const directory = useDirectory('tier',lang,category,pageNumber,!mineOnly && !presetSearchFilter,isAdmin);
+  const recommendedPresets = presetSearchFilter ? managedTierPresets : directory.templates;
 
   /* =====================================================
      모바일 체크
@@ -808,11 +809,12 @@ if (cleanSearch) {
     );
 
   useEffect(() => {
+    if(pageNumber>1&&!searchingTemplates)return;
     loadTierLists({
       nextPage: 0,
       append: false,
     });
-  }, [loadTierLists]);
+  }, [loadTierLists,pageNumber,searchingTemplates]);
 
   // The main field searches both sections. Editing the lower field scopes
   // subsequent changes to the collection without reloading the preset carousel.
@@ -969,31 +971,18 @@ const displayTitle =
 
   const renderPresetCard = (cup) => {
       const title = templateTitle(cup, "tier", lang, "Tier List");
-      return <Link className="tier-recommendation-card" key={cup.id} to={`/${lang}/tier-list/create/${cup.id}${presetSearchFilter ? "?from=worldcup-search" : ""}`} style={{ minWidth: 0, border: "1px solid #bfdbfe", borderRadius: 12, overflow: "hidden", background: "#fff", color: "#202534", textDecoration: "none", boxShadow: "0 8px 22px #0f172a15" }}>
+      return <Link className="tier-recommendation-card" key={cup.id} onClick={()=>recordSelection("tier",cup.id,isAdmin)} to={`/${lang}/tier-list/create/${cup.id}${presetSearchFilter ? "?from=worldcup-search" : ""}`} style={{ minWidth: 0, border: "1px solid #bfdbfe", borderRadius: 12, overflow: "hidden", background: "#fff", color: "#202534", textDecoration: "none", boxShadow: "0 8px 22px #0f172a15" }}>
         <div className="tier-recommendation-image" style={{ width: "100%", background: "#eff6ff" }}>
           {cup.tier_preset_thumbnail_url ? <MediaRenderer url={cup.tier_preset_thumbnail_url} alt={title} playable={false} loading="lazy" deferUntilVisible viewportMargin="0px" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 25%", display: "block" }} /> : <div aria-hidden="true" style={{ height: "100%", display: "grid", placeItems: "center", fontSize: 44 }}>📊</div>}
         </div>
         <div style={{ padding: "12px 10px", minHeight: 65, boxSizing: "border-box", textAlign: "center", display: "grid", placeItems: "center", fontWeight: 900, fontSize: isMobile ? 14 : 16 }}><span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{title}</span></div>
       </Link>;
   };
-  const presetCarouselRef = useRef(null);
-
-  function scrollPresetCarousel(direction) {
-    const carousel = presetCarouselRef.current;
-    if (!carousel) return;
-    const rtl = getComputedStyle(carousel).direction === "rtl";
-    carousel.scrollBy({
-      left: direction * (rtl ? -1 : 1) * carousel.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-  }
-
-  const listMetadata = listSeo.getListSeo("tier-list", lang, location.search);
   const seoSlug = listMetadata.slug;
   const seoTitle = listMetadata.title;
   const seoDescription = listMetadata.description;
-  const seoIndexable = listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
-  const showPublicLinks = seoIndexable && !searchKeyword && !searchInput.trim() && !collectionKeyword && !collectionInput.trim();
+  const seoIndexable = !searchInput.trim() && !collectionInput.trim() && listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
+  const showPublicLinks = pageNumber===1 && seoIndexable && !searchKeyword && !searchInput.trim() && !collectionKeyword && !collectionInput.trim();
   const collectionTitle = lang === "ko" ? "만들어진 티어표 모음" : t("tierList.page.allTitle");
   const foundPreset = searchKeyword === collectionKeyword && tierPresetLoaded && !presetError && recommendedPresets.length;
   const foundList = !loading && !loadError && tierLists.length;
@@ -1033,22 +1022,11 @@ maxWidth: isMobile ? 430 : 1780,
   }}
 >
 <div className="tier-home-intro">
-  <PageIntro icon="📊" title={t("tierList.page.title")} description={t("tierList.page.description")} />
+  <PageIntro icon="📊" title={listMetadata.heading || t("tierList.page.title")} description={seoDescription} />
   <ContentLanguageSelect />
 </div>
-{!mineOnly && recommendedPresets.length > 0 && (
-  <section className="tier-preset-carousel" aria-labelledby="tier-preset-carousel-title">
-    <h2 id="tier-preset-carousel-title">{t("tierList.page.recommendedPresetTitle")}</h2>
-    <div className="tier-preset-carousel-body">
-      <button type="button" className="tier-preset-arrow" aria-label={t("previous", { defaultValue: lang === "ko" ? "이전" : localizeExtraUi("Previous") })} onClick={() => scrollPresetCarousel(-1)}>{lang === "ar" ? "›" : "‹"}</button>
-      <div className="tier-preset-carousel-track" ref={presetCarouselRef}>
-        {recommendedPresets.slice(0, 12).map(renderPresetCard)}
-      </div>
-      <button type="button" className="tier-preset-arrow" aria-label={t("next", { defaultValue: lang === "ko" ? "다음" : localizeExtraUi("Next") })} onClick={() => scrollPresetCarousel(1)}>{lang === "ar" ? "‹" : "›"}</button>
-    </div>
-  </section>
-)}
-{!mineOnly && (
+   {!mineOnly && !presetSearchFilter && !sourceWorldcupFilter && !tagFilter && !presetNameFilter && <Highlights d={directory}/>}
+{!mineOnly && pageNumber===1 && (
   <Suspense fallback={<div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")} />}>
     <TierListMaker worldcupList={worldcupList} embedded />
   </Suspense>
@@ -1062,75 +1040,18 @@ maxWidth: isMobile ? 430 : 1780,
 {!mineOnly && (
   <GameSearchTerms lang={lang} game="tier" value={searchInput} onSelect={searchBoth}/>
 )}
-{!mineOnly && searchInput.trim() === searchKeyword && (!searchKeyword || (presetSearchFilter && (recommendedPresets.length > 0 || !tierPresetLoaded || presetError))) && <section id="tier-presets" className="tier-recommendations" style={{ width: "100%", maxWidth: "none", boxSizing: "border-box" }}>
-  <h2 style={{ textAlign: "center", color: "#1d4ed8", fontSize: isMobile ? 24 : 34 }}>{t("tierList.page.recommendedPresetTitle")}</h2>
-  <div className="tier-recommendation-filters"><div
-            style={{
-              display:
-                "flex",
-
-              gap: 7,
-
-              justifyContent:
-                "center",
-
-              flexWrap:
-                "wrap",
-
-              marginTop:
-                12,
-            }}
-          >
-            {CATEGORY_VALUES.map(
-              (value) => (
-                <button
-                  key={
-                    value
-                  }
-                  type="button"
-                  aria-pressed={category === value}
-                  className="tier-filter"
-                  onClick={() =>
-                    changeCategory(
-                      value
-                    )
-                  }
-                  style={{
-                    padding:
-                      "7px 11px",
-
-                    borderRadius: 999,
-
-                    border:
-                      category ===
-                      value
-                        ? "1px solid #19bfff"
-                        : "1px solid #dde2ea",
-
-                    background: category === value ? "#2563EB" : "#ffffff",
-
-                    color: category === value ? "#ffffff" : "#202534",
-
-                    fontSize:
-                      isMobile ? 15 : 16,
-
-                    fontWeight:
-                      900,
-
-                    cursor:
-                      "pointer",
-                  }}
-                >
-                  {t(
-                    `tierList.categories.${value}`
-                  )}
-                </button>
-              )
-            )}
-          </div>
-</div>
+{!mineOnly && searchInput.trim() === searchKeyword && (!searchKeyword || presetSearchFilter) && <section id="tier-presets" className="tier-recommendations" style={{ width: "100%", maxWidth: "none", boxSizing: "border-box" }}>
+  <h2 style={{textAlign:'center',color:'#1d4ed8',fontSize:isMobile?24:32}}>{(labels[lang]||labels.en)[5]}</h2>
+  <nav className="tier-recommendation-filters" style={{display:'flex',flexWrap:'wrap',gap:7,justifyContent:'center'}}>
+   {CATEGORY_VALUES.map(value=><Link key={value} className="tier-filter" aria-current={category===value?'page':undefined}
+     state={{preserveScroll:true}} to={'/'+lang+'/tier-list'+(value==='all'?'':'?category='+value)}
+     style={{padding:'7px 11px',borderRadius:999,border:'1px solid #d1dded',background:category===value?'#2563eb':'#fff',
+     color:category===value?'white':'#202534',fontSize:isMobile?15:16,fontWeight:900}}>{t('tierList.categories.'+value)}</Link>)}
+  </nav>
+  {!presetSearchFilter?<TemplateDirectory d={directory}/>:<>
   <div className="tier-recommendation-grid">
     {recommendedPresets.map(renderPresetCard)}
+  {!recommendedPresets.length && tierPresetLoaded && !presetError && <p role="status">{t("tierList.common.noResults",{defaultValue:lang==="ko"?"검색 결과가 없습니다.":"No results"})}</p>}
   </div>
   {!tierPresetLoaded && <div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")}><span aria-hidden="true" /></div>}
   {showPublicLinks && !recommendedPresets.length && (!tierPresetLoaded || presetError) &&
@@ -1139,8 +1060,10 @@ maxWidth: isMobile ? 430 : 1780,
     {t("tierList.page.loadFailed")} <button type="button" onClick={() => setPresetRetry(value => value + 1)}>{retryLabel}</button>
   </p>}
   {presetHasMore && tierPresetLoaded && <div className="tier-load-more-wrap" style={{ textAlign: "center", margin: 20 }}><button className="tier-presets-more tier-load-more" type="button" onClick={() => setPresetPage(previous => previous + 1)} style={{ border: "2px solid #2563eb", borderRadius: 8, padding: "12px 24px", color: "#1d4ed8", background: "#fff", fontWeight: 800 }}>{t("tierList.common.loadMore", { defaultValue: lang === "ko" ? "더 보기" : localizeExtraUi("Load more") })}</button></div>}
+</>}
 </section>}
 
+{(pageNumber===1||!!presetSearchFilter)&&<>
 {listingAd}
 <section className="tier-community-filters" aria-label={t("tierList.page.title")}>
 <h2
@@ -1467,6 +1390,7 @@ maxWidth: isMobile ? 430 : 1780,
             )}
           </>
         )}
+      </>}
       </div>
     </div>
     </>

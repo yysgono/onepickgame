@@ -17,7 +17,10 @@ const LOCALES = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP', zh: 'zh_CN', ru: 'ru_RU
 "cs":"cs_CZ"
 };
 
-module.exports = (app, supabase, origin, contentDiscovery) => {
+const labels = require('./src/components/catalog/labels.json');
+const {slug:listSlug} = require('./src/components/catalog/order');
+const navCopy = require('./src/components/topNine/copy.json');
+module.exports = (app, supabase, origin, contentDiscovery, directory) => {
   const pageCache = discoverySeo.makeCache(Date.now, 16, 60000, rows => rows.length > 0, 300000);
   async function readRows(query) {
     const {data, error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(5500)) : query);
@@ -33,17 +36,19 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
       if (typeof value === 'string' && !['seo', 'lang'].includes(key)) params.set(key, value);
     }
     const meta = getListSeo('tier-list', lang, params);
+    if(params.has('page')&&!/^[1-9]\d{0,3}$/.test(params.get('page')))return res.status(404).send('Not found');
+    const page = meta.page || 1;
     const canonical = `${origin}/${lang}/${meta.slug}`;
     const heading = meta.title.split('|')[0].trim();
     const image = `${origin}/ogimg.png`;
     try {
       const sort = ['popular','mostCreated'].includes(params.get('sort')) ? params.get('sort') : 'latest';
       const {category} = meta;
-      let rows = [], presetLinks = [], partial = false;
+      let rows = [], presetLinks = [], partial = false, initial=null;
       // Independent public lists. A missing preset thumbnail or failed community
       // request should not discard the other list.
       if (meta.indexable) {
-        const community = pageCache('works:' + category + ':' + sort, () => {
+        const community = page>1?Promise.resolve([]):pageCache('works:' + category + ':' + sort, () => {
           let query = supabase.from('tier_lists')
             .select('id,title,title_translations,original_language,tier_labels,source_worldcup_id').is('deleted_at', null);
           if (category !== 'all') query = query.eq('category', category);
@@ -51,7 +56,7 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
           if (sort === 'popular') query = query.order('like_count', {ascending:false}).order('view_count', {ascending:false});
           return readRows(query.order('created_at', {ascending:false}).order('id').limit(60));
         });
-        const presets = pageCache('presets:' + category, () => {
+        const presets = directory?directory.list('tier',lang,category,page):pageCache('presets:' + category, () => {
           let query = supabase.from('worldcups')
             .select('id,title,title_translations,original_language,tier_preset_title_translations')
             .is('deleted_at', null).eq('is_tier_preset', true);
@@ -60,8 +65,10 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
         });
         const [works, templates] = await Promise.allSettled([community, presets]);
         rows = works.value || [];
-        presetLinks = discovery.homeLinks(templates.value || [], 'tier', lang);
-        partial = works.status === 'rejected' || templates.status === 'rejected';
+        initial=directory?templates.value:null;
+        if(page>1 && (!initial || !initial.templates.length))return res.status(!initial||initial.partial?503:404).send('Page unavailable');
+        presetLinks = discovery.homeLinks(initial?.templates || templates.value || [], 'tier', lang);
+        partial = !!initial?.partial || works.status === 'rejected' || templates.status === 'rejected';
         if (partial && !rows.length && !presetLinks.length) throw Error('TIER_LIST_UNAVAILABLE');
       }
       const sources = await loadTierCardTitleSources(supabase, rows, AbortSignal.timeout(2200));
@@ -71,7 +78,20 @@ module.exports = (app, supabase, origin, contentDiscovery) => {
       }).join('');
       const listAttributes = kind =>
         `data-public-list="${kind}" data-lang="${lang}" data-category="${category}" data-sort="${sort}"`;
-      const presetSection=presetLinks.length?'<section><h2>'+escape((discovery.COPY[lang]||discovery.COPY.en).presets)+'</h2><ul '+listAttributes('presets')+'>'+presetLinks.map(link=>'<li><a href="'+escape(origin+link.href)+'">'+escape(link.label)+'</a></li>').join('')+'</ul></section>':'';
+      const pathFor=(cat,n)=>escape(origin+'/'+lang+'/'+listSlug('tier',cat,n));
+      const words=labels[lang], ui=navCopy[lang];
+      const categories=Object.entries(COPY[lang].categories).filter(([key])=>key==='all'||Object.hasOwn(categoryGroups,key))
+        .map(([key,name])=>'<a href="'+pathFor(key,1)+'">'+escape(name)+'</a>').join(' ');
+      const pager=(page>1?'<a rel="prev" href="'+pathFor(category,page-1)+'">'+escape(ui.back)+'</a> ':'')+
+        (initial?.hasNext?'<a rel="next" href="'+pathFor(category,page+1)+'">'+escape(ui.more)+'</a>':'');
+      function section(title,items,attrs=''){
+        return !items.length?'':'<section><h2>'+escape(title)+'</h2><ul '+attrs+'>'+
+         items.map(item=>'<li><a href="'+escape(origin+item.href)+'">'+escape(item.label)+'</a></li>').join('')+'</ul></section>';
+      }
+      const presetSection=meta.indexable?'<nav>'+categories+'</nav>'+
+        section(words[3],discovery.homeLinks(initial?.highlights||[],'tier',lang))+
+        section(words[5],presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>':'';
+      const bootstrap=initial?'<script type="application/json" id="opg-template-data">'+safeJson(initial)+'</script>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/${DEFAULT_LANGUAGE}/${meta.slug}`)}">` : '';
       const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.title, description: meta.description, url: canonical, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: origin } };
@@ -93,10 +113,10 @@ ${alternates}
 <meta data-rh="true" name="twitter:description" content="${escape(meta.description)}">
 <meta data-rh="true" name="twitter:image" content="${image}">
 <script data-rh="true" type="application/ld+json">${safeJson(jsonLd)}</script>`;
-      const defaultList = meta.indexable && meta.category === 'all' && !params.has('sort');
+      const defaultList = page===1 && meta.indexable && meta.category === 'all' && !params.has('sort');
       const recent = defaultList && contentDiscovery
         ? await discoverySeo.optional(contentDiscovery.recentTierLists(lang)) : [];
-      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul ${listAttributes('tiers')}>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}${meta.indexable && meta.category === 'all' ? renderGameGuide(lang,'tier') : ''}`;
+      const body = `<main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escape(heading)}</h1><p>${escape(meta.description)}</p>${presetSection}${links ? `<ul ${listAttributes('tiers')}>${links}</ul>` : ''}</main>${discoverySeo.block(recent,lang,'recent-tier-views')}${page===1 && meta.indexable && meta.category === 'all' ? renderGameGuide(lang,'tier') : ''}`;
       const bootHead = `<style>
 .tier-boot-spinner{display:none}
 html.tier-booting .tier-seo-content{display:none}
@@ -113,6 +133,7 @@ html.tier-booting .tier-boot-spinner{display:flex;align-items:center;justify-con
       const root = /<div\s+id=["']root["']>\s*(?:<div\s+class=["']loading-screen["']>\s*Loading\.\.\.\s*<\/div>\s*)?<\/div>/i;
       if (!root.test(html)) throw new Error('SEO template root missing');
       html = html.replace(root, () => `<div id="root"><div class="tier-seo-content">${body}</div><div class="tier-boot-spinner" role="status" aria-label="Loading"><span aria-hidden="true"></span></div></div>`).replace('</head>', () => `${head}${bootHead}\n</head>`);
+      html=html.replace('</body>',()=>bootstrap+'</body>');
       res.setHeader('Cache-Control', meta.indexable && !partial ? 'public, s-maxage=300, stale-while-revalidate=3600' : 'no-store');
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       if (!meta.indexable) res.setHeader('X-Robots-Tag', 'noindex, follow');

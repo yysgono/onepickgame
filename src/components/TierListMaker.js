@@ -1468,12 +1468,15 @@ useEffect(() => {
   // omit custom titles or contain an older cached World Cup title.
   const [presetMetadata, setPresetMetadata] = useState([]);
   useEffect(() => {
+    // The embedded blank editor has no source selector; load the catalog only
+    // when this user actually opens the recommended image picker.
+    if (embedded && !recommendedOpen) return;
     let live = true;
     loadTierSourceCatalogue()
       .then(data => { if (live) setPresetMetadata(data); })
       .catch(error => { console.warn("티어표 프리셋 목록 조회 실패:", error); });
     return () => { live = false; };
-  }, []);
+  }, [embedded,recommendedOpen]);
   const templateWorldcups = useMemo(() => {
     const map = new Map(worldcupList.map(cup => [String(cup.id), cup]));
     presetMetadata.forEach(cup => map.set(String(cup.id), {

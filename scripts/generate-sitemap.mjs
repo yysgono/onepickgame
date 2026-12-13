@@ -298,15 +298,8 @@ export function generateLanguageSitemap(
     xml += makeUrlEntry({loc: `${BASE_URL}/${lang}/mytop9/${board.id}`,lastmod: board.created_at ? new Date(board.created_at).toISOString() : undefined,changefreq:"weekly",priority:"0.6"});
   }
 
-  for (const cup of worldcups) {
-    if (!cup.is_tier_preset) continue;
-    xml += makeUrlEntry({
-      loc: `${BASE_URL}/${lang}/tier-list/create/${cup.id}`,
-      lastmod: cup.updated_at ? new Date(cup.updated_at).toISOString() : undefined,
-      changefreq: "weekly",
-      priority: "0.7",
-    });
-  }
+  // Live templates are served by sitemap-tier-templates.xml.
+
 
   // 티어표 목록
   xml += makeUrlEntry({
@@ -496,7 +489,7 @@ export function generateSitemapIndex() {
     <loc>${BASE_URL}/sitemap-worldcups.xml</loc>
   </sitemap>`;
 
-  for (const sitemap of ['sitemap-tier-lists.xml', 'sitemap-top-nine.xml', 'sitemap-top-nine-templates.xml']) {
+  for (const sitemap of ['sitemap-tier-templates.xml', 'sitemap-tier-lists.xml', 'sitemap-top-nine.xml', 'sitemap-top-nine-templates.xml']) {
     xml += `
   <sitemap>
     <loc>${BASE_URL}/${sitemap}</loc>

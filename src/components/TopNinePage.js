@@ -27,7 +27,8 @@ import GuestEditPrompt from './topNine/GuestEditPrompt';
 import {getGuestEditSession} from './topNine/guestEditSession';
 import {createShortLink} from './topNine/shortLinks';
 import {createPrivateCompletionTracker} from './topNine/privateCompletions';
-import useTemplateListing from './topNine/useTemplateListing';
+import {TemplateDirectory, Highlights, useDirectory, recordSelection} from './catalog/TemplateDirectory';
+import labels from './catalog/labels.json';
 import {pageNumber, listSlug, listText} from './topNine/templateListing';
 import {templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
@@ -132,7 +133,7 @@ function YoutubeCandidateForm({lang,disabled,onAdd}) {
   {invalid&&<p role="alert">{ko?'유튜브 영상 링크를 입력해 주세요.':'Enter a valid YouTube video link.'}</p>}
  </form>;
 }
-export default function TopNinePage({publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false,listingAd=null}={}){
+export default function TopNinePage({isAdmin=false,publicBoard=null,publicId='',templateSource=null,onHome,canEdit=false,listingAd=null}={}){
  const {lang:routeLang}=useParams(),location=useLocation(),navigate=useNavigate();const lang=copy[routeLang]?routeLang:'en',t=copy[lang];
  const candidateNameOrder=useMemo(()=>new Intl.Collator(lang,{numeric:true,sensitivity:'base'}),[lang]);
  const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
@@ -152,7 +153,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const CardSection=cardDesign?'div':React.Fragment;
  const names=namePreference??cardDesign;
  const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
- const listing = useTemplateListing(activeCategory, page, stage === 'home');
+ const listing = useDirectory('nine',lang,activeCategory,page,stage==='home',isAdmin);
  const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
  const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
@@ -515,7 +516,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const lines = !templateSource && activeCategory==='all' && page===1 ? t.introLines : [description];
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
  <Seo image={previewImage} title={seoTitle+' | One Pick Game'} description={description} lang={lang} slug={slug}
-   indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash}/>
+   indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash&&(!!templateSource||(!query.trim()&&!['search','q','edit','clone'].some(k=>new URLSearchParams(location.search).has(k))))}/>
  {!publicId&&<header className="tn-heading">
   {templateSource&&<>
    <Link to={'/'+lang+'/mytop9'}>{lang==='ar'?'→':'←'} {t.title}</Link>
@@ -526,6 +527,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   <p>{lines.map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p>
   <ContentLanguageSelect />
  </header>}
+ {stage==='home'&&!searched&&!templateSource&&!publicId&&<Highlights d={listing}/>}
  {templateSource&&!publicId&&<SocialShareButtons lang={lang} title={templatePageTitle(templateSource,lang)} url={`${window.location.origin}/${lang}/mytop9/templates/${encodeURIComponent(templateSource.id)}`}/>}
  {templateSource&&stage==='pick'&&<div className="tn-template-modes">
   <div>
@@ -619,20 +621,17 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    <button type="submit">{searchText.search}</button>
  </form>
  <GameSearchTerms lang={lang} game="nine" value={query} onSelect={setQuery}/>
- <h2>{searched?searchText.templates:t.templates}</h2>
+ <h2>{searched?searchText.templates:(labels[lang]||labels.en)[6]}</h2>
  {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
- {!searched&&page>1&&<Link rel="prev" to={'/'+lang+'/'+listSlug(activeCategory,page-1)}>{t.back} · {page-1}</Link>}
- {!searched&&listing.loading&&<p role="status">{t.loading}</p>}
- {!searched&&listing.error&&<div className="tn-message">{t.error} {!templates.length&&<button onClick={listing.retry}>{t.retry}</button>}</div>}
- <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{(searched?sources:templates).filter(c=>{
+ {!searched?<TemplateDirectory d={listing}/>:<>
+ <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{sources.filter(c=>{
    if(!query.trim()||sourceSearch.term===query.trim())return true;
    const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
    return [templateTitle(c,'nine',lang,t.nav),c.title].some(value=>normalize(value).includes(normalize(query)));
- }).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
+ }).map(c=><Link key={c.id} className="tn-template-link" onClick={()=>recordSelection('nine',c.id,isAdmin)} to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
- {searched ? moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button> :
-   listing.hasNext&&<Link className="tn-more-button" rel="next" aria-disabled={listing.loading}
-     to={'/'+lang+'/'+listSlug(activeCategory,listing.nextPage)} onClick={listing.more}>{listing.error?t.retry:t.more}</Link>}
+ {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
+ </>}
  {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>}
  {page===1&&activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
  {page===1&&activeCategory==='all'&&!searched&&<HomeGuide lang={lang} kind="nine"/>}

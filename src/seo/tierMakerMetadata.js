@@ -1,6 +1,6 @@
 // Both the server and Helmet use the source record, never an unsaved editor title.
 const copy = require('./tierMakerSeoCopy.json');
-const {templateTitle, worldcupTitle} = require('../utils/contentTitle');
+const {templateFallback, templateTitle, worldcupTitle} = require('../utils/contentTitle');
 const {introCandidates, templatePageIntro} = require('../components/topNine/templateIntroCore');
 
 function tierMakerMetadata(cup, lang) {
@@ -24,6 +24,10 @@ function tierMakerMetadata(cup, lang) {
       title: heading + ' | 원픽게임',
       description: topic + ' 티어표에서 ' + pool + ' 원하는 등급에 배치하고 나만의 순위를 공유해 보세요.' + examples,
     };
+  }
+  // Each curated localized caption already names the game in its own language.
+  if (lang !== 'en' && cup.is_tier_preset && name === templateFallback(cup, 'tier', lang)) {
+    return {title: name + ' | One Pick Game', description: templatePageIntro(cup, lang, 'tier')};
   }
   const maker = base.title.split('|')[0].trim();
   const topic = lang === 'en' ? name.replace(/\s+(?:ideal type world cup|tier list(?: maker)?)$/i, '') : name;

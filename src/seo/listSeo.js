@@ -17,6 +17,25 @@ function getListSeo(kind, lang, search = '') {
 }[language] || 'Trivia') : category);
   const slug = (kind === 'quiz' ? 'quiz' : 'tier-list') + (category === 'all' ? '' : `?category=${category}`);
   const privateView = ['mine','source','preset','tag','search','creator','exclude'].some(key => !!params.get(key));
+  if (kind==='tier-list') {
+    const {slug:makeSlug}=require('../components/catalog/order');
+    const valid=/^[1-9]\d{0,3}$/.test(params.get('page')||'1');
+    const page=valid?Number(params.get('page')||1):1;
+    const privateMode=privateView||['edit','clone','q','search'].some(k=>params.has(k));
+    const ko={all:'티어표 만들기 · 무료 티어리스트 사이트',game:'게임 티어표 만들기 · 캐릭터 등급표',
+      animation:'애니 캐릭터 티어표 만들기',food:'음식 티어표 만들기 · 음식 취향 순위',sports:'스포츠 티어표 만들기',
+      entertainment:'연예인 티어표 만들기 · 아이돌과 가수',other:'기타 주제 티어표 만들기'};
+    const heading=language==='ko'?ko[category]:(category==='all'?'':label+' · ')+base.title.split('|')[0].trim();
+    const suffix=page>1?' · '+page:'';
+    const title=heading+suffix+' | '+(language==='ko'?'원픽게임':'OnePickGame');
+    const description=language==='ko' && category==='all'
+     ? '게임, 애니, 아이돌, 음식 등 다양한 템플릿에서 후보를 골라 나만의 티어표를 만들고 이미지로 저장하거나 공유해 보세요.'
+     :category==='all'?base.description:(base.categoryDescription||'{category} · '+base.description).replace('{category}',label);
+    return {page,category,slug:makeSlug('tier',category,page),heading:heading+suffix,
+     title:params.get('mine')==='1'&&base.mineTitle?base.mineTitle:title,
+     description:params.get("mine")==="1" && base.mineTitle?base.mineTitle.split("|")[0].trim()+" · "+base.description:page>1?heading+suffix+' — '+description:description,
+     indexable:!privateMode&&valid&&(!requested||allowed.includes(requested))};
+  }
   const heading = kind === 'quiz' && category !== 'all'
     ? (language === 'ko' ? `${label} 퀴즈 맞히기` : `${label} · ${base.name}`)
     : base.heading || base.name;

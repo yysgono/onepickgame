@@ -30,14 +30,24 @@ function translatedTitle(record, lang) {
 function worldcupTitle(record, lang) {
   return translatedTitle(record, lang) || originalTitle(record);
 }
+function templateFallback(source,kind,lang){
+  return require('./templateLocaleFallbacks.json')[kind]?.[source?.id]?.[language(lang)] || '';
+}
 function templateTitle(source, kind, lang) {
+  if (source?.localizedFor===lang && source.title) return source.title;
   const own = translationMap(kind === 'tier'
     ? source?.tier_preset_title_translations : source?.top_nine_title_translations);
   const original = originalLanguage(source);
   // Legacy template maps have no separate original-language column. Prefer the
   // source's original language, then the first stored nonempty template title.
   const ownOriginal = text(own[original]) || Object.values(own).map(text).find(Boolean) || '';
-  return text(own[language(lang)]) || translatedTitle(source, lang) ||
+  const code=language(lang);
+  const configured=text(own[code]);
+  // Do not modify custom work titles. Only correct a World Cup suffix in the template label.
+  if(configured && code==='ko' && /이상형\s*월드컵$/.test(configured)){
+    return configured.replace(/이상형\s*월드컵$/,kind==='tier'?'티어표':'구절판');
+  }
+  return configured || templateFallback(source,kind,lang) || translatedTitle(source, lang) ||
     ownOriginal || originalTitle(source);
 }
 function workTitle(record, lang) {
@@ -65,4 +75,4 @@ async function enrichWorkTitles(client, records) {
   return rows.map(row => Object.assign({}, row, {_titleSources:
     (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : []).map(id => byId.get(String(id))).filter(Boolean)}));
 }
-module.exports = {translationMap, originalTitle, translatedTitle, worldcupTitle, templateTitle, workTitle, enrichWorkTitles};
+module.exports = {templateFallback, translationMap, originalTitle, translatedTitle, worldcupTitle, templateTitle, workTitle, enrichWorkTitles};

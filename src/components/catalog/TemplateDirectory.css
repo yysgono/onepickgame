@@ -1,0 +1,37 @@
+/* Components are scoped so board/editor controls retain their own styling. */
+.opg-catalog{--brand:#2457c7;--line:#bfd4ff;--tint:#f1f6ff;box-sizing:border-box;width:100%;max-width:1592px;margin:0 auto;color:#18233c;text-align:center}
+.opg-catalog.opg-nine{--brand:#6c39b9;--line:#d9c6fa;--tint:#f8f4ff}
+.opg-catalog.opg-hot{max-width:1280px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--tint),#fff);padding:14px 12px 12px;margin:10px auto 20px}
+.opg-catalog.opg-hot h2{color:var(--brand);font-size:clamp(18px,2vw,23px);font-weight:850;margin:0 0 10px}
+.opg-catalog .opg-rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.opg-catalog .opg-track,.opg-catalog .opg-grid{display:grid;gap:12px}
+.opg-catalog .opg-track{grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:3px 0 5px}
+.opg-track::-webkit-scrollbar{display:none}
+.opg-catalog .opg-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:12px}
+.opg-catalog a.opg-card{scroll-snap-align:start;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit;background:white;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 8px #2533570b;min-width:0}
+.opg-catalog .opg-art{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;background:var(--tint);color:var(--brand);font-size:34px;width:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.opg-catalog .opg-art>div,.opg-catalog .opg-art img,.opg-catalog .opg-art video{height:100%;width:100%;object-fit:cover}
+.opg-catalog .opg-track .opg-art{aspect-ratio:16/9}
+.opg-catalog .opg-rank{position:absolute;inset-inline-start:8px;top:8px;border-radius:8px;font-size:15px;font-weight:900;background:var(--brand);color:white;padding:4px 7px;min-width:26px;box-shadow:0 2px 6px #0003}
+.opg-card>strong{display:grid;place-items:center;min-height:62px;line-height:1.35;font-weight:800;font-size:16px;padding:8px;box-sizing:border-box;flex:1}
+.opg-card>strong>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.opg-catalog .opg-tabs,.opg-catalog .opg-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:16px 0}
+.opg-catalog .opg-tabs button,.opg-catalog .opg-controls :is(a,button),.opg-catalog .opg-rail>button{color:var(--brand);background:white;padding:8px 14px;min-height:38px;border:1px solid var(--line);cursor:pointer;font:inherit;font-size:15px;line-height:1.3;font-weight:800;border-radius:9px;text-decoration:none;box-sizing:border-box}
+.opg-catalog .opg-rail>button{background:var(--brand);color:white;font-size:30px;padding:0;width:38px;height:48px}
+.opg-catalog .opg-tabs button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}
+.opg-catalog .opg-controls :is(a,button){min-width:min(300px,95%);padding:13px 20px;background:var(--tint);border-color:var(--brand);font-size:17px}
+.opg-catalog .opg-controls:empty{margin:0}
+.opg-catalog a.opg-card:hover,.opg-catalog button:hover{border-color:var(--brand)}
+.opg-catalog :is(a,button):focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.tier-recommendation-filters a.tier-filter{text-decoration:none;display:inline-block}
+@media(max-width:1100px){.opg-catalog .opg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .opg-catalog.opg-hot{padding:10px 6px}
+ .opg-catalog .opg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .opg-catalog .opg-track{grid-auto-columns:calc((100% - 12px)/2)}
+ .opg-catalog .opg-rail{gap:5px}
+ .opg-catalog .opg-rail>button{width:28px;height:42px;font-size:24px}
+ .opg-catalog .opg-rank{font-size:12px;min-width:20px;top:4px;inset-inline-start:4px;padding:3px 5px}
+ .opg-card>strong{font-size:14px;padding:6px;min-height:53px}
+ .opg-catalog .opg-tabs button{font-size:14px;padding:8px 10px}
+}

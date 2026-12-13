@@ -52,6 +52,11 @@ function listText(lang, category, page, templates) {
       ]
     };
   }
+  const names={kpop:'최애 아이돌 구절판 만들기',anime:'최애 애니 캐릭터 구절판 만들기',games:'최애 게임 캐릭터 구절판 만들기'};
+  if(lang==='ko'&&Object.hasOwn(names,category)){
+    const localized=names[category]+(page>1?' · '+page:'');
+    return {title:localized,searchTitle:localized,intro};
+  }
   return {title, intro};
 }
 

@@ -1,0 +1,22 @@
+{
+ "ko":["추천순","인기순","최신순","지금 인기 있는 티어표","지금 인기 있는 구절판","티어표 템플릿","구절판 템플릿"],
+ "en":["Recommended","Popular","Newest","Trending tier lists","Trending Top 9 collages","Tier list templates","My Top 9 templates"],
+ "ja":["おすすめ順","人気順","新着順","人気のティア表","人気の推し9選","ティア表テンプレート","推し9選テンプレート"],
+ "zh":["推荐","最热","最新","热门分级表","热门九宫格","分级表模板","九宫格模板"],
+ "es":["Recomendados","Populares","Nuevos","Tier lists populares","Top 9 populares","Plantillas de tier lists","Plantillas de mis 9 favoritos"],
+ "fr":["Sélection","Popularité","Nouveautés","Tier lists populaires","Top 9 populaires","Modèles de tier lists","Modèles de Top 9"],
+ "vi":["Đề xuất","Phổ biến","Mới nhất","Bảng xếp hạng nổi bật","Top 9 nổi bật","Mẫu bảng xếp hạng","Mẫu Top 9"],
+ "de":["Empfohlen","Beliebt","Neueste","Beliebte Tierlisten","Beliebte Top 9","Tierlisten-Vorlagen","Top-9-Vorlagen"],
+ "ru":["Рекомендации","Популярные","Новые","Популярные тир-листы","Популярные топ-9","Шаблоны тир-листов","Шаблоны топ-9"],
+ "id":["Rekomendasi","Populer","Terbaru","Tier list populer","Top 9 populer","Templat tier list","Templat Top 9"],
+ "pt":["Recomendados","Populares","Recentes","Tier lists em alta","Top 9 em alta","Modelos de tier list","Modelos de Top 9"],
+ "hi":["सुझाए गए","लोकप्रिय","नए","लोकप्रिय टियर लिस्ट","लोकप्रिय टॉप 9","टियर लिस्ट टेम्पलेट","टॉप 9 टेम्पलेट"],
+ "tr":["Önerilen","Popüler","En yeni","Popüler seviye listeleri","Popüler ilk 9","Seviye listesi şablonları","İlk 9 şablonları"],
+ "th":["แนะนำ","ยอดนิยม","ใหม่ล่าสุด","เทียร์ลิสต์ยอดนิยม","9 อันดับยอดนิยม","เทมเพลตเทียร์ลิสต์","เทมเพลต 9 อันดับ"],
+ "ar":["مقترحة","الأكثر شعبية","الأحدث","قوائم التصنيف الرائجة","التشكيلات التساعية الرائجة","قوالب التصنيف","قوالب أفضل 9"],
+ "bn":["প্রস্তাবিত","জনপ্রিয়","নতুন","জনপ্রিয় টিয়ার লিস্ট","জনপ্রিয় সেরা ৯","টিয়ার লিস্ট টেমপ্লেট","সেরা ৯ টেমপ্লেট"],
+ "it":["Consigliati","Popolari","Più recenti","Tier list popolari","Top 9 popolari","Modelli di tier list","Modelli di Top 9"],
+ "pl":["Polecane","Popularne","Najnowsze","Popularne tier listy","Popularne top 9","Szablony tier list","Szablony top 9"],
+ "nl":["Aanbevolen","Populair","Nieuwste","Populaire tierlijsten","Populaire top 9","Sjablonen voor tierlijsten","Top 9-sjablonen"],
+ "cs":["Doporučené","Oblíbené","Nejnovější","Oblíbené tier listy","Oblíbené top 9","Šablony tier listů","Šablony top 9"]
+}

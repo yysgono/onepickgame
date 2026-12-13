@@ -1,7 +1,7 @@
 const {candidateMedia, hasCandidateMedia} = require('../../utils/worldcupCandidateMedia.js');
 const {originalStorageImageUrl} = require('../../utils/originalStorageImageUrl.js');
 const {boardImage} = require('./boardImage.js');
-const {templateTitle, translationMap} = require('../../utils/contentTitle.js');
+const {templateTitle, translationMap,templateFallback} = require('../../utils/contentTitle.js');
 const {candidateName}=require('../../seo/worldcupMetadata.js');
 const detailCopy=require('../../seo/detailCopy.json');
 const tierCopy=require('./tierTemplateIntroCopy.json');
@@ -26,7 +26,7 @@ function templatePageTitle(cup, lang, kind = 'nine') {
 function templateSearchTitle(cup, lang) {
   const title = templatePageTitle(cup, lang);
   const own = translationMap(cup?.top_nine_title_translations);
-  if (String(own[lang] || '').trim()) return title;
+  if (String(own[lang] || '').trim() || templateFallback(cup,'nine',lang)) return title;
   const label = (modeCopy[lang] || modeCopy.en).nav;
   if (lang === 'ko') return title.includes('구절판') ? title : title + ' · 구절판 만들기';
   return title.toLowerCase().includes(label.toLowerCase()) ? title : title + ' · ' + label;

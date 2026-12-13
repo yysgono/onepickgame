@@ -140,6 +140,14 @@
       "continue": true
     },
     {
+      "src": "/api/template-(directory|selection)/?$",
+      "dest": "/server.js"
+    },
+    {
+      "src": "/sitemap-tier-templates[.]xml$",
+      "dest": "/server.js?seo=tier-template-sitemap"
+    },
+    {
       "src": "/api/visitor-country/?$",
       "dest": "/server.js"
     },
