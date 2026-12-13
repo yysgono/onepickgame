@@ -1506,7 +1506,7 @@ if (isWorldcupHome) {
 } else {
   seoBody = platformHome.render(platformData,lang,platformHomeCss);
 }
-html = insertRoot(html, seoBody);
+html = insertRoot(html, isWorldcupHome ? preloadBody(seoBody, lang) : seoBody);
 if(platformData)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+safeJson(platformData)+'</script></body>');
 
     /*
@@ -1515,7 +1515,7 @@ if(platformData)html=html.replace('</body>',()=>'<script type="application/json"
 
 html = html.replace(
   "</head>",
-  `${seoHead}\n</head>`
+  () => `${seoHead}${isWorldcupHome ? preloadHead() : ""}\n</head>`
 );
 
     verifyHome(html);
