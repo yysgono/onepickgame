@@ -59,6 +59,22 @@ function getYoutubeId(url) {
   return null;
 }
 
+// 구간을 지정한 영상에서만 시작·종료 초를 전달한다. end는 영상 시작 기준이다.
+function youtubeClipParams(url) {
+  try {
+    const params = new URL(url).searchParams;
+    const start = params.get("start");
+    const end = params.get("end");
+    if (!start || !end || !/^\d+$/.test(start) || !/^\d+$/.test(end)) return "";
+    const from = Number(start);
+    const to = Number(end);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || to <= from) return "";
+    return (from > 0 ? "&start=" + from : "") + "&end=" + to;
+  } catch {
+    return "";
+  }
+}
+
 /**
  * URL에서 쿼리스트링과 해시를 제거합니다.
  */
@@ -591,7 +607,8 @@ const handleImageError = () => {
             `&mute=0` +
             `&rel=0` +
             `&enablejsapi=1` +
-            `&playsinline=1`
+            `&playsinline=1` +
+            youtubeClipParams(safeUrl)
           }
           title={
             alt ||
