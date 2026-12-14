@@ -13,7 +13,7 @@ import { isDuplicateTitle } from "./topNine/publicTitle";
 import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
 import { isGifFile, prepareGifFile, GIF_MAX_INPUT_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
 import {localizeExtraUi} from "../utils/newLanguageUi";
-import { localizeTierClone } from "../utils/localizeTierClone";
+import { authoredTierTitle, localizeTierClone } from "../utils/localizeTierClone";
 import tierSourceSearchLabels from "../locales/tierSourceSearchLabels.json";
 import "./tierCandidateLabels.css";
 import tierUiCopy from "../seo/tierUiCopy.json";
@@ -2293,6 +2293,18 @@ const sourceCandidates =
   }
 };
 
+    // A direct clone URL or a fast click can miss the result page's author lookup.
+    const preparePayload = async (payload) => {
+      if (mode !== "clone" || !payload.user_id || payload.sourceAuthor || payload.tier_labels?._titleAuthor) {
+        return mergeWithLatestPresetCandidates(payload);
+      }
+      const [merged, profile] = await Promise.all([
+        mergeWithLatestPresetCandidates(payload),
+        supabase.from("public_member_names").select("nickname").eq("id", payload.user_id).maybeSingle(),
+      ]);
+      return { ...merged, sourceAuthor: profile.data?.nickname || "" };
+    };
+
     const hydratePayload = (payload, mode) => {
       if (!payload || cancelled) {
         return false;
@@ -2409,20 +2421,16 @@ const sourceCandidates =
                 "tier_labels"
               );
 
-      if (hasSourceMeta && (Object.prototype.hasOwnProperty.call(stored, "description") || Object.prototype.hasOwnProperty.call(stored.tier_labels || {}, "_description"))) {
-  const mergedStored =
-    await mergeWithLatestPresetCandidates(stored);
-
-  if (
-    !cancelled &&
-    hydratePayload(mergedStored, mode)
-  ) {
-    hydratedPayloadKeyRef.current =
-      hydrationKey;
-  }
-
-  return;
-}
+            const hasAuthorInfo = mode !== "clone" || Object.hasOwn(stored, "sourceAuthor");
+            const hasDescription = Object.hasOwn(stored, "description") ||
+              Object.hasOwn(stored.tier_labels || {}, "_description");
+            if (hasAuthorInfo && hasSourceMeta && hasDescription) {
+              const mergedStored = await preparePayload(stored);
+              if (!cancelled && hydratePayload(mergedStored, mode)) {
+                hydratedPayloadKeyRef.current = hydrationKey;
+              }
+              return;
+            }
           }
         }
       } catch (storageError) {
@@ -2450,16 +2458,10 @@ const sourceCandidates =
           throw new Error(text.loadEditFailed);
         }
 
-      const mergedData =
-  await mergeWithLatestPresetCandidates(data);
-
-if (
-  !cancelled &&
-  hydratePayload(mergedData, mode)
-) {
-  hydratedPayloadKeyRef.current =
-    hydrationKey;
-}
+        const mergedData = await preparePayload(data);
+        if (!cancelled && hydratePayload(mergedData, mode)) {
+          hydratedPayloadKeyRef.current = hydrationKey;
+        }
       } catch (loadError) {
         console.error("Tier list edit/clone DB fallback failed", loadError);
         if (!cancelled) {
@@ -3681,10 +3683,11 @@ const handleDragEndItem =
           }
 
 
-          let authorSuffix = "";
-          if (isPresetEntry) {
+          const isClone = Boolean(cloneTierListId && !editingTierListId);
+          let titleAuthor = "";
+          if (isPresetEntry || isClone) {
             let nickname = guestNickname.trim();
-            if (currentUser) {
+            if (user_id) {
               const { data: profile } = await supabase
                 .from("public_member_names")
                 .select("nickname")
@@ -3692,15 +3695,7 @@ const handleDragEndItem =
                 .maybeSingle();
               nickname = profile?.nickname || currentUser.user_metadata?.nickname || `OnePick-${currentUser.id.slice(0, 6)}`;
             }
-            authorSuffix = " - " + Array.from(nickname.trim()).slice(0, 30).join("");
-          }
-          const makePresetTitle = (ending = "") =>
-            Array.from(editablePresetTitle).slice(0, 80 - Array.from(authorSuffix + ending).length).join("").trimEnd() +
-            authorSuffix + ending;
-
-          if (isPresetEntry) {
-            cleanTitle = makePresetTitle();
-            cleanTitleTranslations[titleLanguage] = cleanTitle;
+            titleAuthor = Array.from(nickname.trim()).slice(0, 30).join("");
           }
 
           const uploadedCandidateMap =
@@ -3856,6 +3851,7 @@ const finalCandidates =
 
           const savedTierLabels = {
             ...tierLabels,
+            ...(titleAuthor ? { _titleAuthor: titleAuthor } : {}),
             ...(isPresetEntry ? { _presetTitleTranslationsSaved: true } : {}),
             _description: cleanDescription,
             _descriptionTranslations: cleanDescriptionTranslations,
@@ -3953,7 +3949,16 @@ if (editingTierListId) {
     error = result.error;
   }
 } else {
-  const createTierList = async () => {
+  const baseTitles = { ...cleanTitleTranslations };
+  const createTierList = async (disambiguator = "") => {
+    if (titleAuthor) {
+      // Start each retry from the editable bases, never from a previous attempt.
+      for (const code of isClone ? Object.keys(baseTitles) : [titleLanguage]) {
+        cleanTitleTranslations[code] = authoredTierTitle(baseTitles[code], titleAuthor, disambiguator);
+      }
+      cleanTitle = cleanTitleTranslations[titleLanguage];
+      if (customPresetTitle) savedTierLabels._customPublicTitle = cleanTitle;
+    }
     if (currentUser) {
       return supabase
         .from("tier_lists")
@@ -4029,11 +4034,12 @@ if (editingTierListId) {
   };
 
   ({ data, error } = await createTierList());
-  if (isPresetEntry && isDuplicateTitle(error)) {
-    // Keep the displayed preset/author title while disambiguating the stored value.
-    cleanTitle = makePresetTitle(` (${tierListId.slice(0, 8)})`);
-    cleanTitleTranslations[titleLanguage] = cleanTitle;
-    ({ data, error } = await createTierList());
+  if (titleAuthor && isDuplicateTitle(error)) {
+    // Only a real collision needs a discriminator. Keep the author last.
+    ({ data, error } = await createTierList(" (2)"));
+    if (isDuplicateTitle(error)) {
+      ({ data, error } = await createTierList(` (${tierListId.slice(0, 8)})`));
+    }
   }
 }
           if (error) {
@@ -4089,6 +4095,7 @@ if (editingTierListId) {
   saving,
   tierListTitle,
   isPresetEntry,
+  cloneTierListId,
   fromSourceCandidates,
   fromWorldcupSearch,
   editablePresetTitle,

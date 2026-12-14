@@ -1076,6 +1076,11 @@ const canManage =
               sourceTierListId:
                 tierList.id,
 
+              // Reuse the public author already loaded for this specific result.
+              user_id: tierList.user_id || null,
+              sourceAuthor: tierList.user_id
+                ? (seoAuthor.tierId === String(tierList.id) ? seoAuthor.nickname : "")
+                : tierList.guest_nickname || "",
               source_worldcup_id: tierList.source_worldcup_id || null,
               title_translations: tierList.title_translations || {},
               original_language: tierList.original_language || null,

@@ -81,6 +81,9 @@ function getTierPublicTitle(tier, language, nickname='', fallback='Tier List') {
  if(!text(translations[lang])&&lang!==original&&hasAutomaticPresetTitle(tier,tier?._sourcePreset)){
   base=getTierPresetName(tier,language)||base;
  }
+ // Keep the single published suffix even while the public profile is loading.
+ const savedAuthor = text(meta._titleAuthor);
+ if (savedAuthor && base.endsWith(' - ' + savedAuthor)) return base;
  if(base.endsWith(' - '+author))base=base.slice(0,-author.length-3);
  return base+' - '+author;
 }
