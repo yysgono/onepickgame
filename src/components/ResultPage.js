@@ -1,3 +1,4 @@
+import PublicRoutePreview from './PublicRoutePreview';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import WinnerStatsSummary from "./WinnerStatsSummary";
 // src/components/ResultPage.js
@@ -458,7 +459,7 @@ const bracketTitle =
   if (loading)
 
     return (
-
+      <PublicRoutePreview>
       <div
 
         style={{
@@ -564,7 +565,7 @@ const bracketTitle =
         </div>
 
       </div>
-
+      </PublicRoutePreview>
     );
 
 

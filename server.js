@@ -1983,7 +1983,7 @@ ${safeJson(jsonLd)}
      * 서버 SEO 콘텐츠로 교체
      */
 
-    html = insertRoot(html, preloadBody(seoBody, lang));
+    html = insertRoot(html, seoBody);
 
     /*
      * head 삽입
@@ -1991,7 +1991,7 @@ ${safeJson(jsonLd)}
 
     html = html.replace(
       "</head>",
-      () => `${seoHead}${preloadHead()}\n</head>`
+      () => `${seoHead}\n</head>`
     );
 
     res.setHeader(

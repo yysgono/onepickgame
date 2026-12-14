@@ -1,3 +1,4 @@
+import PublicRoutePreview from './PublicRoutePreview';
 import React, { Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -34,6 +35,6 @@ export default function DeferredPageBoundary({ children }) {
     </button>
   </div>;
   return <PageErrorBoundary pathname={pathname} fallback={failure}>
-    <Suspense fallback={loading}>{children}</Suspense>
+    <Suspense fallback={<PublicRoutePreview>{loading}</PublicRoutePreview>}>{children}</Suspense>
   </PageErrorBoundary>;
 }

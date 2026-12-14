@@ -1,4 +1,6 @@
+import PublicRoutePreview from './PublicRoutePreview';
 import {localizeExtraUi} from "../utils/newLanguageUi";
+import { discardOtherPreviews } from '../utils/initialRoutePreview';
 import AdGuard from '../ads/AdGuard';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -8,6 +10,7 @@ import { worldcupRouteData } from '../utils/worldcupRouteData';
 export default function WorldcupRouteDataLoader({ children, worldcupList, allLoaded, loadAll, loadOne }) {
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  useEffect(() => { discardOtherPreviews(location); }, [location]);
   const request = worldcupRouteData(location.pathname);
   const key = request.kind === 'one' ? `one:${request.id}` : request.kind;
   const ready = request.kind === 'none' || (request.kind === 'all' ? allLoaded : worldcupList.some(cup => String(cup.id) === request.id && cup._homeCardOnly !== true));
@@ -27,5 +30,10 @@ export default function WorldcupRouteDataLoader({ children, worldcupList, allLoa
     <p>{ko ? '게임을 불러오지 못했습니다. 주소를 확인하거나 다시 시도해 주세요.' : localizeExtraUi('Could not load this game. Check the address or try again.')}</p>
     <button type="button" onClick={() => setRetryTick(value => value + 1)}>{t('retry', { defaultValue: ko ? '다시 시도' : localizeExtraUi('Retry') })}</button>
   </div>;
-  return <><AdGuard isAdmin={true}/><div role="status" style={{width:'100%',minWidth:0,minHeight:'60vh',display:'grid',placeItems:'center',boxSizing:'border-box',padding:48}}>{t('loading', {defaultValue:'Loading...'})}</div></>;
+  return <>
+    <AdGuard isAdmin={true}/>
+    <PublicRoutePreview>
+      <div role="status" style={{width:'100%',minWidth:0,minHeight:'60vh',display:'grid',placeItems:'center',boxSizing:'border-box',padding:48}}>{t('loading', {defaultValue:'Loading...'})}</div>
+    </PublicRoutePreview>
+  </>;
 }

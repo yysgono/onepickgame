@@ -417,3 +417,9 @@
   text-decoration: none;
 }
 .platform-templates a:hover { text-decoration: underline; }
+
+.platform-locales{margin:28px auto 0;max-width:960px;text-align:center;color:#524971;font-size:15px}
+.platform-locales summary{cursor:pointer;width:fit-content;margin:auto;padding:10px 16px;font-weight:700}
+.platform-locales nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:8px}
+.platform-locales a{padding:8px}
+.platform-locales a:hover,.platform-locales a[aria-current]{color:#5535a3;text-decoration:underline}

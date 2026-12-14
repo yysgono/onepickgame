@@ -1,6 +1,5 @@
 const {renderLegalPolicy}=require('./legal-policy-render.cjs');
 const { loadSeoTemplate } = require('./seo-template.cjs');
-const { preloadHead, preloadBody } = require('./seo-preload.cjs');
 const { getCategorySeo, parseCategoryPage, pageLinks, CATEGORY_PAGE_SIZE } = require('./src/seo/categorySeo.js');
 const { getPrivatePageSeo } = require('./src/seo/privatePageSeo.js');
 const paths = require('./spa-paths.json');
@@ -112,7 +111,7 @@ module.exports = (app, client, origin, discovery = require('./content-discovery.
         + languages.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${origin}/${DEFAULT_LANGUAGE}/${meta.slug}"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" property="og:title" content="${escape(meta.title)}"><meta data-rh="true" property="og:description" content="${escape(meta.description)}"><meta data-rh="true" property="og:url" content="${canonical}"><meta data-rh="true" property="og:image" content="${image}"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" name="twitter:title" content="${escape(meta.title)}"><meta data-rh="true" name="twitter:description" content="${escape(meta.description)}"><meta data-rh="true" name="twitter:image" content="${image}">`;
       const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.worldcupHome(lang)}">${escape(require('./src/seo/worldcupHomeCopy.json')[lang].heading)}</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul>${paging ? '<nav>'+paging+'</nav>' : ''}</main>`;
-      const html = inject(await loadSeoTemplate(origin), head + preloadHead(), preloadBody(body, lang), lang);
+      const html = inject(await loadSeoTemplate(origin), head, body, lang);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.send(html);
     } catch (error) {

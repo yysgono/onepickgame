@@ -6,6 +6,8 @@ import homeCopy from '../seo/siteHomeCopy.json';
 import home from '../seo/platformModes';
 import platformCopy from '../seo/platformHomeCopy.json';
 import paths from '../seo/sitePaths';
+import languages from '../utils/siteLanguages.json';
+import {getCommunityUi} from './communityUi';
 import homeData from '../seo/platformHomeData';
 
 import worldcupContent from '../seo/worldcupCardContent';
@@ -189,5 +191,12 @@ export default function PlatformHome({language,listingAd=null}){
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
   </section>
   </React.Fragment>)}
+ <details className="platform-locales">
+   <summary>🌐 {getCommunityUi(lang).language}</summary>
+   <nav aria-label={getCommunityUi(lang).language}>
+    {languages.map(([code,label]) => <a key={code} lang={code} hrefLang={code} dir="auto"
+      href={paths.siteHome(code)} aria-current={lang===code?'page':undefined}>{label}</a>)}
+   </nav>
+  </details>
  </main>;
 }
