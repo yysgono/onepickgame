@@ -55,7 +55,7 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
  <div className="quiz-category-carousel">
  {items.length>0&&<button type="button" className="quiz-category-arrow quiz-category-arrow-prev" aria-label={copy.previous} disabled={busy||(mobile?mobileIndex===0:start===0)} onClick={()=>mobile?scrollMobile(Math.max(0,mobileIndex-1)):setStart(value=>Math.max(0,value-columns))}>‹</button>}
  <div ref={track} onScroll={onMobileScroll} className="quiz-category-cards" style={{'--quiz-columns':items.length?Math.min(columns,Math.max(1,items.length-start)):columns}}>
- {(mobile?items:items.slice(start,start+columns)).map(q=>{const title=contentTitle.workTitle(q,lang);return <QuizCard key={q.id} href={`/${lang}/quiz/${q.id}`} title={title} image={q.thumbnail_url} questionCount={q.question_count} plays={q.play_count} copy={c}/>;})}
+ {(mobile?items:items.slice(start,start+columns)).map(q=>{const title=contentTitle.workTitle(q,lang);return <QuizCard quiz={q} lang={lang} key={q.id} href={`/${lang}/quiz/${q.id}`} title={title} image={q.thumbnail_url} questionCount={q.question_count} plays={q.play_count} copy={c}/>;})}
  {!items.length&&(!active||busy)&&Array.from({length:columns},(_,i)=><div key={i} className="quiz-category-placeholder" aria-hidden="true"/>)}
  </div>
  {items.length>0&&<button type="button" className="quiz-category-arrow quiz-category-arrow-next" aria-label={copy.next} disabled={busy||!(mobile?(mobileIndex+1<items.length||state?.hasMore):hasNext)} onClick={next}>›</button>}

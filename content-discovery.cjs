@@ -14,18 +14,6 @@ const LATEST = require('./src/seo/latestGamesCopy.json');
 const LATEST_WORLDCUPS = require('./src/seo/recentWorldcupsCopy.json');
 const LATEST_TIERS = require('./src/seo/recentTierListsCopy.json');
 const RESULT_COPY = require('./src/seo/resultDiscoveryCopy.json');
-const QUIZ_TOPIC_CATEGORIES = {
-  animation: { worldcup: ['anime_manga','anime-manga'], tier: ['animation'], nine: ['anime'] },
-  game: { worldcup: ['game'], tier: ['game'], nine: ['games'] },
-  entertainment: { worldcup: ['music','person','movie_drama'], tier: ['entertainment'], nine: ['kpop','celebrities','movies'] },
-  sports: { worldcup: ['sports'], tier: ['sports'], nine: ['sports'] },
-  food: { worldcup: ['food'], tier: ['food'], nine: ['food'] },
-  animals_plants: { worldcup: ['animals_plants','animals-plants'], nine: ['animals_plants'] },
-  person: { worldcup: ['person'], nine: ['person'] },
-  brands: { worldcup: ['brands'], nine: ['brands'] },
-  movie_drama: { worldcup: ['movie_drama','movie-drama'], nine: ['movies'] },
-  travel: { worldcup: ['travel'] },
-};
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const LANGUAGE = new Set(Object.keys(COPY));
 const KINDS = {
@@ -282,30 +270,9 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     return wrapped.flatMap(item => item.status === 'fulfilled' ? item.value : []).slice(0,4);
   }
   async function quizSections(row,lang) {
-    const direct = await optional(related('quiz',row,lang));
-    const category = QUIZ_TOPIC_CATEGORIES[row.category];
-    const byKind = await Promise.all(['worldcup','tier','nine'].map(async kind => {
-      const matches = direct.filter(item => item.href.startsWith('/'+lang+'/'+KINDS[kind].path+'/'));
-      if (matches.length || !category) return matches;
-      const rows = await optional(cache('quiz-topic:'+kind+':'+row.category,async () => {
-        if (category[kind]) {
-          return read(kind,kind==='worldcup'?WORLDCUP_LATEST_FIELDS:fields(kind),q=>newest(q.in('category',category[kind]),12));
-        }
-        if (kind === 'tier' && category.worldcup) {
-          const cups = await read('worldcup','id',q=>newest(q.in('category',category.worldcup),12));
-          if (cups.length) return loadRelated('tier',cups.map(cup=>cup.id));
-        }
-        return [];
-      }));
-      return rows.map(item=>link(kind,item,lang)).filter(Boolean).slice(0,1);
-    }));
-    let links = [...byKind.map(items=>items[0]).filter(Boolean), ...byKind.flatMap(items=>items.slice(1))].slice(0,4);
-    if (!links.length && /^[a-z_]+$/.test(row.category || '')) {
-      const sameCategory = await optional(cache('quiz-topic:' + lang + ':' + row.category, () =>
-        read('quiz',fields('quiz'),q=>newest(q.eq('category',row.category)
-          .or('content_languages.cs.{'+lang+'},original_language.eq.'+lang),10))));
-      links = sameCategory.filter(item=>item.id!==row.id).map(item=>link('quiz',item,lang)).filter(Boolean).slice(0,4);
-    }
+    // A category can contain unrelated topics. Keep recents separate and
+    // only show public, localized games sharing a source with this quiz.
+    const links = await optional(related('quiz',row,lang));
     const recentQuizzes = await optional(recentlyPlayedQuizzes(lang,row.id,links.map(item=>item.href.split('/').pop())));
     return { links, recentQuizzes };
   }

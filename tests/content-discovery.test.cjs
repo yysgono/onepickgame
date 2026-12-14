@@ -144,11 +144,11 @@ test('latest worldcups excludes the current game, returns four, and reuses the p
  assert.deepEqual((await service.latestWorldcups('en',uuid(6))).map(x=>x.href),[8,7,5,4].map(n=>'/en/select-round/'+uuid(n)));
  assert.equal(f.calls.length,1);
 });
-test('quiz topic fills missing content kinds from the same category and recent tier cards stop at four',async()=>{
+test('quiz topic never fills missing games from the same category; recent tier cards stop at four',async()=>{
  const cup=worldcup(1,{category:'animals_plants'});
  const otherCup=worldcup(2,{category:'animals_plants'});
- const relatedBoard=nine(31,uuid(2),{category:'animals_plants',first_image:'https://example.com/board.webp'});
- const unrelatedBoard=nine(32,uuid(2),{category:'games'});
+ const relatedBoard=nine(31,cup.id,{category:'animals_plants',first_image:'https://example.com/board.webp'});
+ const unrelatedBoard=nine(32,otherCup.id,{category:'animals_plants'});
  const tierLists=Array.from({length:6},(_,i)=>tier(21+i,uuid(2),{
   last_viewed_at:'2026-12-0'+(i+1),thumbnail_url:'https://example.com/tier.webp',
  }));
@@ -159,9 +159,10 @@ test('quiz topic fills missing content kinds from the same category and recent t
  const f=fixture({worldcups:[cup,otherCup],tier_lists:tierLists,tier_list_home_cards:tierPreviews,top_nine_public_boards:[relatedBoard,unrelatedBoard]});
  const service=createDiscovery(f.db);
  const sections=await service.quizSections(quiz(11,cup.id,{category:'animals_plants'}),'ko');
- assert.deepEqual(sections.links.map(item=>item.href.split('/')[2]),['select-round','tier-list','mytop9']);
- assert.equal(sections.links[2].href,'/ko/mytop9/'+relatedBoard.id);
- assert.equal(sections.links[2].image,relatedBoard.first_image);
+ assert.deepEqual(sections.links.map(item=>item.href),['/ko/select-round/'+cup.id,'/ko/mytop9/'+relatedBoard.id]);
+ assert.equal(sections.links[1].image,relatedBoard.first_image);
+ const orphan=await service.quizSections(quiz(12,null,{category:'animals_plants',source_worldcup_ids:[]}),'ko');
+ assert.deepEqual(orphan.links,[]);
  const recent=await service.recentTierLists('ko');
  assert.deepEqual(recent.map(item=>item.href),[26,25,24,23].map(n=>'/ko/tier-list/'+uuid(n)));
  const markup=new JSDOM(block(recent,'ko','recent-tier-views')).window.document;

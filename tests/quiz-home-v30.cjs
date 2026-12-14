@@ -7,7 +7,7 @@ const cache={};function load(file){file=path.resolve(file);if(cache[file])return
  const wait=()=>new Promise(r=>setTimeout(r,10));await act(async()=>{root.render(React.createElement(MemoryRouter,null,React.createElement(Page,{lang:'ko',contentLanguage:'ko',sort:'popular',c})));await wait()});assert.equal(calls.length,1);assert.equal(calls[0].pageSize,4);assert.equal(calls[0].category,'animals_plants');assert(document.querySelector('.quiz-category-row > header .quiz-category-all'));assert(document.querySelector('.quiz-category-carousel > .quiz-category-arrow-next'));assert.equal(document.querySelectorAll('.quiz-category-card').length,4);assert.equal(document.querySelector('.quiz-category-all').getAttribute('href'),'/ko/quiz?category=animals_plants');
  await act(async()=>{Simulate.click(document.querySelector('.quiz-category-arrow-next'));await wait()});assert.equal(calls.length,2);assert.equal(calls[1].offset,4);
  await act(async()=>{observers[0].cb([{isIntersecting:true}]);await wait()});assert.equal(calls.length,3);assert.equal(calls[2].category,'animation');
- const people=[...document.querySelectorAll('.quiz-category-row h2 a')].find(link=>link.textContent==='인물');
+ const people=[...document.querySelectorAll('.quiz-category-row h2 a')].find(link=>link.textContent==='연예인');
  assert.equal(people.getAttribute('href'),'/ko/quiz?category=entertainment');
  await act(async()=>{observers[2].cb([{isIntersecting:true}]);await wait()});
  assert.equal(calls.at(-1).category,'entertainment');

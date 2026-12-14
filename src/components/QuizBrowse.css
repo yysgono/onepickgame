@@ -55,7 +55,8 @@
   gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
-  margin: 0 auto;
+  margin: 8px auto 22px;
+  max-width: 1480px;
 }
 .quiz-home-category-shortcuts a,
 .quiz-list-heading a {
@@ -316,4 +317,21 @@
 }
 @media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
   .quiz-featured-scroll { scroll-behavior: smooth; }
+}
+
+.quiz-home-page .quiz-card-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #6d4853;
+}
+.quiz-category-card .quiz-card-summary { margin-top: 6px; }
+.quiz-preview .quiz-card-summary { margin: 0 14px 9px; }
+@media (max-width: 650px) {
+  .quiz-preview .quiz-card-summary { margin: 0 9px 7px; font-size: 13px; }
 }

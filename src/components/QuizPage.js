@@ -8,6 +8,7 @@ import ContentLanguageSelect from "./ContentLanguageSelect";
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import "../styles/activityPanels.css";
 import useClickTargetDebug from "../hooks/useClickTargetDebug";
+import { quizCardSummary } from "./quizCardSummary";
 import QuizCategorySections from "./QuizCategorySections";
 import { FeaturedQuizzes, QuizPreview } from "./QuizPreview";
 import "./QuizBrowse.css";
@@ -172,90 +173,6 @@ function formatActivityDate(value) {
   if (Number.isNaN(date.getTime())) return "";
 
   return date.toISOString().slice(0, 10).replace(/-/g, ".");
-}
-
-
-
-
-
-
-
-
-
-
-
-function localized(
-
-
-
-  map,
-
-
-
-  fallback,
-
-
-
-  lang
-
-
-
-) {
-
-
-
-  if (
-
-
-
-    map &&
-
-
-
-    typeof map === "object"
-
-
-
-  ) {
-
-
-
-    return (
-
-
-
-      map[lang] ||
-
-
-
-      map.en ||
-
-
-
-      fallback ||
-
-
-
-      ""
-
-
-
-    );
-
-
-
-  }
-
-
-
-
-
-
-
-  return fallback || "";
-
-
-
 }
 
 
@@ -490,7 +407,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
   const quizSeoDescription = listMetadata.description;
   const quizSeoIndexable = listMetadata.indexable;
   const categoryListHeading = debounced ? (lang === "ko" ? "검색 결과" : c.search) + " · " + debounced :
-    category === "all" ? c.allQuizzes : listMetadata.heading;
+    category === "all" ? c.allQuizzes : c[category] || listMetadata.heading;
   const showCategoryOverview = !mineOnly && category === "all" && !debounced;
   const quizPages = useQuizPages({
     enabled: (!mineOnly || Boolean(user?.id)) && !showCategoryOverview,
@@ -668,30 +585,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
 
 
-          displayDescription:
-
-
-
-            localized(
-
-
-
-              q.description_translations,
-
-
-
-              q.description,
-
-
-
-              lang
-
-
-
-            ),
-
-
-
+          displayDescription: quizCardSummary(q, lang),
         })),
 
 
@@ -912,7 +806,6 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
   const searchLabel = category === 'all' ? c.search : (c[category] || c.other) + ' · ' + c.search;
   const shortcuts = ['all', ...contentCategories.QUIZ_HOME_CATEGORIES];
-  if (!shortcuts.includes(category)) shortcuts.push(category);
   const categoryNav = React.useRef(null);
 
   useEffect(() => {
@@ -1100,8 +993,8 @@ export default function QuizPage({ user = null, listingAd = null }) {
             <PageIntro
               createTo={`/${lang}/quiz/create`}
               icon="❓"
-              title={seo.heading}
-              description={seo.description}
+              title={listMetadata.heading || seo.heading}
+              description={quizSeoDescription}
               buttonLabel={c.create}
               onCreate={() => navigate(`/${lang}/quiz/create`)}
               accentColor="#E53935"
@@ -1124,15 +1017,6 @@ export default function QuizPage({ user = null, listingAd = null }) {
             {!mineOnly && (
               <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>
             )}
-            {category !== 'all' && (
-              <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav}>
-                {shortcuts.map(value => (
-                  <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
-                    {c[value]}
-                  </Link>
-                ))}
-              </nav>
-            )}
           </div>
           {showQuizActivityPanels && (
             <div className="home-activity-column" data-nosnippet="true">
@@ -1144,6 +1028,15 @@ export default function QuizPage({ user = null, listingAd = null }) {
             </div>
           )}
         </div>
+        {(!mineOnly || category !== 'all') && (
+          <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            {shortcuts.map(value => (
+              <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
+                {c[value]}
+              </Link>
+            ))}
+          </nav>
+        )}
         {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
         {listingAd}
 

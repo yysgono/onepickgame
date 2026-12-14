@@ -67,17 +67,43 @@ export const QUIZ_LANGUAGES = [
   { code: "cs", label: "Čeština" },
 ];
 
+const QUIZ_CARD_FIELDS = 'id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids';
+// Two bounded, left-embedded samples distinguish mixed quizzes without
+// downloading questions, media, answers or an entire question array.
+let formatsAvailable = true;
+async function readQuizCards(build, showFormat) {
+  const withFormat = showFormat && formatsAvailable;
+  const fields = withFormat
+    ? QUIZ_CARD_FIELDS + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
+    : QUIZ_CARD_FIELDS;
+  let query = build(supabase.from('quizzes').select(fields));
+  if (withFormat) {
+    query = query.eq('choice_sample.question_type', 'multiple_choice').limit(1, { referencedTable: 'choice_sample' })
+      .eq('text_sample.question_type', 'short_answer').limit(1, { referencedTable: 'text_sample' });
+  }
+  const { data, error } = await query;
+  if (error && withFormat && ['PGRST100','PGRST108','PGRST200','PGRST201','PGRST204','42501','42703','42P01','57014'].includes(error.code)) {
+    // Older schemas or restricted question reads can still serve the cards.
+    formatsAvailable = false;
+    return readQuizCards(build, false);
+  }
+  if (error) throw error;
+  return contentTitle.enrichWorkTitles(supabase, data || []);
+}
+
 export async function getQuizzes({
   search = "",
   category = "all",
   sort = "popular",
   contentLanguage = "",
   ownerId = "",
+  showFormat = false,
   limit = 60,
   offset = 0,
 } = {}) {
   const key = JSON.stringify({
     type: "list",
+    showFormat,
     search: String(search || "").trim(),
     category,
     sort,
@@ -87,12 +113,8 @@ export async function getQuizzes({
     offset,
   });
 
-  return getCachedQuizList(key, async () => {
-    let query = supabase
-      .from("quizzes")
-      .select(
-        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids"
-      ).is("deleted_at", null)
+  return getCachedQuizList(key, () => readQuizCards(base => {
+    let query = base.is("deleted_at", null)
       .eq("is_published", true)
       .order(sort === "latest" ? "created_at" : "play_count", {
         ascending: false,
@@ -121,11 +143,8 @@ export async function getQuizzes({
         query = query.or(fields.map(field => `${field}.ilike.%${safe}%`).join(","));
       }
     }
-
-    const { data, error } = await query;
-    if (error) throw error;
-    return contentTitle.enrichWorkTitles(supabase, data || []);
-  });
+    return query;
+  }, showFormat));
 }
 
 
@@ -133,7 +152,7 @@ export async function getQuizPage({ offset = 0, pageSize = 10, ...filters } = {}
   const start = Math.max(0, Math.floor(Number(offset) || 0));
   const size = Math.max(1, Math.min(40, Math.floor(Number(pageSize) || 10)));
   // One extra row checks whether another page exists; it is not displayed yet.
-  const rows = await getQuizzes({ ...filters, offset: start, limit: size + 1 });
+  const rows = await getQuizzes({ ...filters, showFormat: true, offset: start, limit: size + 1 });
   const items = rows.slice(0, size);
   return { items, hasMore: rows.length > size, nextOffset: start + items.length };
 }
@@ -162,12 +181,8 @@ export async function getFeaturedQuizzes({
     limit,
   });
 
-  return getCachedQuizList(key, async () => {
-    let query = supabase
-      .from("quizzes")
-      .select(
-        "id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids"
-      ).is("deleted_at", null)
+  return getCachedQuizList(key, () => readQuizCards(base => {
+    let query = base.is("deleted_at", null)
       .eq("is_published", true)
       .eq("is_featured", true)
       .order("featured_order", { ascending: true, nullsFirst: false })
@@ -177,11 +192,8 @@ export async function getFeaturedQuizzes({
     if (contentLanguage) {
       query = quizRules.filterPlayable(query, contentLanguage);
     }
-
-    const { data, error } = await query;
-    if (error) throw error;
-    return contentTitle.enrichWorkTitles(supabase, data || []);
-  });
+    return query;
+  }, true));
 }
 
 

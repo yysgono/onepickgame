@@ -185,10 +185,10 @@ function getLocalizedWorldcupTitle(cup, lang) {
   );
 }
 
-function TierSearchBar({value, onChange, onSubmit, label}) {
+function TierSearchBar({value, onChange, onSubmit, label, startRef}) {
   const {t} = useTranslation();
   return (
-    <div className="home-search-language-row tier-query">
+    <div className="home-search-language-row tier-query" ref={startRef} tabIndex={startRef ? -1 : undefined}>
       <form className="tier-search-form" role="search" aria-label={label} onSubmit={onSubmit}>
         <input
           type="search"
@@ -982,6 +982,12 @@ const displayTitle =
   const seoDescription = listMetadata.description;
   const seoIndexable = !searchInput.trim() && !collectionInput.trim() && listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
   const showPublicLinks = pageNumber===1 && seoIndexable && !searchKeyword && !searchInput.trim() && !collectionKeyword && !collectionInput.trim();
+  const templateStart = useRef(null);
+  const collectionStart = useRef(null);
+  const jumpToSection = ref => {
+    ref.current?.focus({preventScroll:true});
+    ref.current?.scrollIntoView({block:'start'});
+  };
   const collectionTitle = lang === "ko" ? "만들어진 티어표 모음" : t("tierList.page.allTitle");
   const foundPreset = searchKeyword === collectionKeyword && tierPresetLoaded && !presetError && recommendedPresets.length;
   const foundList = !loading && !loadError && tierLists.length;
@@ -1023,6 +1029,11 @@ maxWidth: isMobile ? 430 : 1780,
 <div className="tier-home-intro">
   <PageIntro icon="📊" title={listMetadata.heading || t("tierList.page.title")} description={seoDescription} />
   <ContentLanguageSelect />
+  {!mineOnly && pageNumber===1 && !searchInput.trim() && !searchKeyword &&
+    <div className="opg-start opg-start-tier">
+      <button type="button" onClick={()=>jumpToSection(templateStart)}>{(labels[lang]||labels.en).tier} <span aria-hidden="true">↓</span></button>
+      <button type="button" onClick={()=>jumpToSection(collectionStart)}>{collectionTitle} <span aria-hidden="true">↓</span></button>
+    </div>}
 </div>
    {!mineOnly && !presetSearchFilter && !sourceWorldcupFilter && !tagFilter && !presetNameFilter && <Highlights d={directory}/>}
 {!mineOnly && pageNumber===1 && (
@@ -1031,6 +1042,7 @@ maxWidth: isMobile ? 430 : 1780,
   </Suspense>
 )}
 <TierSearchBar
+  startRef={templateStart}
   label={t("tierList.page.searchPlaceholder")}
   value={searchInput}
   onChange={value => { noteSearch(value); searchBoth(value); }}
@@ -1064,7 +1076,7 @@ maxWidth: isMobile ? 430 : 1780,
 
 {(pageNumber===1||!!presetSearchFilter)&&<>
 {listingAd}
-<section className="tier-community-filters" aria-label={t("tierList.page.title")}>
+<section ref={collectionStart} tabIndex={-1} className="tier-community-filters" aria-label={t("tierList.page.title")}>
 <h2
   style={{
     margin: "24px 0 4px",

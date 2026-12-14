@@ -35,3 +35,42 @@
  .opg-card>strong{font-size:14px;padding:6px;min-height:53px}
  .opg-catalog .opg-tabs button{font-size:14px;padding:8px 10px}
 }
+
+/* Navigate past the editor without changing the route or reloading the directory. */
+.opg-start {
+  --action: #2457c7;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  width: min(100%, 510px);
+  margin: 14px auto 16px;
+}
+.opg-start-nine { --action: #6c39b9; }
+.opg-start.opg-start-nine button, .opg-start.opg-start-tier button {
+  min-width: 0;
+  padding: 10px 12px;
+  min-height: 46px;
+  font: inherit;
+  line-height: 1.35;
+  font-weight: 800;
+  color: var(--action);
+  background: white;
+  border: 1px solid var(--action);
+  border-radius: 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.opg-start.opg-start-nine button:first-child,
+.opg-start.opg-start-tier button:first-child { background: var(--action); color: white; }
+.opg-start button:focus-visible, .opg-start button:hover:not(:disabled) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.tier-page .tier-query, .tier-page .tier-community-filters { scroll-margin-top: 88px; }
+@media(max-width: 520px) {
+  .opg-start.opg-start-nine button, .opg-start.opg-start-tier button {
+    font-size: 14px;
+    padding: 9px 5px;
+  }
+}
