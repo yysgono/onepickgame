@@ -6,105 +6,105 @@
     "modeIntro": "원픽게임 이상형 월드컵에서 아이돌, 애니 캐릭터, 음식 등 좋아하는 주제를 골라보세요. 매 라운드 두 후보 중 하나를 선택해 최애를 정하거나, 나만의 월드컵을 무료로 만들 수 있어요."
   },
   "en": {
-    "title": "Ideal Type World Cup – Pick Your Favorite | OnePickGame",
-    "description": "Play an Ideal Type World Cup with K-pop idols, anime characters, songs or food. Pick a winner in each matchup, compare results or create your own bracket.",
+    "title": "Ideal Type World Cup – Pick Your Favorite in a Bracket | OnePickGame",
+    "description": "Play a head-to-head bracket with K-pop idols, anime characters, songs or food. Choose one of two favorites in each round, compare results or create your own Ideal Type World Cup.",
     "heading": "Ideal Type World Cup",
     "modeIntro": "Pick one of two in each matchup. Who makes it all the way to the final?"
   },
   "ja": {
-    "title": "理想型ワールドカップ｜二択で推しを決めよう | OnePickGame",
+    "title": "理想型ワールドカップ｜二択で決める推しトーナメント | OnePickGame",
     "description": "K-POPアイドルやアニメキャラ、好きな曲を二択で選ぶ理想型ワールドカップ。推し曲トーナメントで一番を決めたり、自分でお題を作ったりできます。",
     "heading": "理想型ワールドカップ",
     "modeIntro": "二択で好きなほうを選んで、最後に残る推しを決めよう。"
   },
   "zh": {
-    "title": "理想型世界杯｜二选一，选出你的最爱 | OnePickGame",
+    "title": "理想型世界杯｜二选一淘汰赛，选出你的最爱 | OnePickGame",
     "description": "来玩理想型世界杯！从偶像、动漫角色、歌曲或美食里挑个主题，每轮二选一，选出你的冠军。也可以自己创建对决，邀请朋友来玩。",
     "heading": "理想型世界杯",
     "modeIntro": "每轮二选一，留下更喜欢的那个，看看谁能一路赢到最后。"
   },
   "es": {
-    "title": "Torneos 1 contra 1 – Elige a tu favorito | OnePickGame",
-    "description": "¿Tu canción favorita o la que no puedes dejar de cantar? Elige entre dos opciones en cada ronda hasta que solo quede una. También puedes crear tu propio torneo.",
-    "heading": "Torneos 1 contra 1",
+    "title": "Torneo de favoritos – Elige entre dos en cada ronda | OnePickGame",
+    "description": "Elige entre dos canciones, personajes de anime o artistas de K-pop en cada ronda. Decide quién pasa a la final o crea tu propio torneo de favoritos.",
+    "heading": "Torneo de favoritos",
     "modeIntro": "Elige un tema y quédate con una opción en cada duelo hasta llegar a la final."
   },
   "fr": {
-    "title": "Tournois en duel – Choisis ton favori | OnePickGame",
+    "title": "Tournoi de favoris – Qui passe au tour suivant ? | OnePickGame",
     "description": "Entre deux personnages d’anime, deux titres de K-pop ou deux desserts, lequel choisirais-tu ? Fais ton choix à chaque duel jusqu’à la finale ou crée ton propre tournoi.",
-    "heading": "Tournois en duel",
+    "heading": "Tournoi de favoris",
     "modeIntro": "Choisis un thème, puis garde ton préféré à chaque duel jusqu’à la finale."
   },
   "vi": {
-    "title": "Chọn 1 trong 2 – Ai là người bạn thích nhất? | OnePickGame",
+    "title": "Trò chơi chọn 1 trong 2 – Tìm ra người bạn thích nhất | OnePickGame",
     "description": "Từ nhân vật anime đến thần tượng K-pop, mỗi vòng bạn chỉ được giữ lại một trong hai. Thử xem ai sẽ vào chung kết hoặc tự tạo giải đấu của riêng bạn.",
     "heading": "Chọn 1 trong 2",
     "modeIntro": "Chọn một chủ đề rồi giữ lại bên bạn thích hơn sau mỗi lượt cho đến vòng cuối."
   },
   "de": {
-    "title": "K.-o.-Turniere – Wähle deinen Favoriten | OnePickGame",
+    "title": "K.-o.-Turnier – Wer ist dein Favorit? | OnePickGame",
     "description": "Welcher Anime-Charakter kommt weiter? Entscheide dich in jeder Runde für einen von zwei Favoriten. Du kannst auch ein eigenes Turnier mit Songs, Games oder Snacks erstellen.",
     "heading": "K.-o.-Turniere",
     "modeIntro": "Wähle bei jedem Duell, wer oder was weiterkommt. Am Ende steht dein Favorit fest."
   },
   "ru": {
-    "title": "Турниры на выбывание – выбери фаворита | OnePickGame",
+    "title": "Турнир на выбывание – выбери одного из двух | OnePickGame",
     "description": "Кого выберешь из двух героев аниме? Решай, кто проходит дальше, пока не останется один победитель. Можно собрать и свой турнир с любимыми песнями, играми или блюдами.",
     "heading": "Турниры на выбывание",
     "modeIntro": "В каждой паре выбирай того, кто тебе больше нравится, и доведи своего фаворита до финала."
   },
   "id": {
-    "title": "World Cup Tipe Ideal – Pilih Favoritmu | OnePickGame",
-    "description": "Main World Cup Tipe Ideal dengan idol K-pop, karakter anime, lagu, atau makanan favoritmu. Pilih pemenang tiap duel, lihat hasil pemain lain, atau buat turnamen sendiri.",
-    "heading": "World Cup Tipe Ideal",
+    "title": "Piala Dunia Tipe Ideal – Pilih Satu dari Dua | OnePickGame",
+    "description": "Main Piala Dunia Tipe Ideal dengan idol K-pop, karakter anime, lagu, atau makanan favoritmu. Pilih satu dari dua di setiap ronde atau buat turnamen sendiri.",
+    "heading": "Piala Dunia Tipe Ideal",
     "modeIntro": "Pilih satu dari dua di setiap babak sampai tersisa satu juara."
   },
   "pt": {
-    "title": "Torneios mata-mata – Escolha seu favorito | OnePickGame",
+    "title": "Mata-mata de favoritos – Quem passa de fase? | OnePickGame",
     "description": "Dois personagens de anime, duas músicas ou dois pratos. Qual passa de fase? Escolha um a cada rodada até a final ou monte seu próprio mata-mata.",
     "heading": "Torneios mata-mata",
     "modeIntro": "Escolha um tema e decida quem passa de fase em cada duelo até sobrar só um."
   },
   "hi": {
-    "title": "अपना पसंदीदा चुनें – नॉकआउट टूर्नामेंट | OnePickGame",
+    "title": "दो में से एक चुनें – नॉकआउट टूर्नामेंट | OnePickGame",
     "description": "दो पसंदीदा ऐनिमे किरदार आमने-सामने हों तो आप किसे चुनेंगे? हर दौर में एक को आगे बढ़ाएँ। आप अपने मनपसंद गानों या खिलाड़ियों का टूर्नामेंट भी बना सकते हैं।",
     "heading": "नॉकआउट टूर्नामेंट",
     "modeIntro": "हर बार दो विकल्प मिलेंगे। जो ज़्यादा पसंद हो उसे अगले दौर में भेजें और अपना विजेता चुनें।"
   },
   "tr": {
-    "title": "Eleme Turnuvaları – Favorini Seç | OnePickGame",
+    "title": "Hangisi Favorin? Eleme Turnuvası | OnePickGame",
     "description": "İki anime karakteri karşı karşıya gelse hangisi tur atlar? Her eşleşmede birini seç, şampiyonunu belirle ya da sevdiğin şarkılarla kendi turnuvanı oluştur.",
     "heading": "Eleme Turnuvaları",
     "modeIntro": "Her turda iki seçenekten birini finale bir adım daha yaklaştır. Son sözü sen söyle."
   },
   "th": {
-    "title": "Ideal Type World Cup เกมเลือก 1 ใน 2 หาคนโปรด | OnePickGame",
+    "title": "เกมเลือก 1 ใน 2 หาคนโปรด – Ideal Type World Cup | OnePickGame",
     "description": "เล่น Ideal Type World Cup เลือกไอดอลคนโปรด ตัวละครอนิเมะ เพลง หรืออาหารที่ชอบทีละคู่จนถึงรอบชิง แล้วดูว่าคนอื่นเลือกเหมือนคุณไหม",
     "heading": "Ideal Type World Cup",
     "modeIntro": "เลือก 1 ใน 2 ในแต่ละรอบจนได้ผู้ชนะในใจคุณ"
   },
   "ar": {
-    "title": "بطولات خروج المغلوب – اختر مفضّلك | OnePickGame",
+    "title": "أيهما تفضّل؟ اختر الفائز في كل مواجهة | OnePickGame",
     "description": "إذا تقابلت شخصيتان تحبّهما من عالم الأنمي، فمن ستختار؟ حدّد من يتأهّل في كل جولة حتى النهائي أو أنشئ بطولة من أغانيك المفضّلة.",
-    "heading": "بطولات خروج المغلوب",
+    "heading": "أيهما تفضّل؟",
     "modeIntro": "اختر موضوعًا ثم قرّر في كل مواجهة أيّ الخيارين ينتقل إلى الجولة التالية حتى يتوّج الفائز."
   },
   "bn": {
-    "title": "পছন্দের টুর্নামেন্ট – বেছে নিন আপনার বিজয়ী | OnePickGame",
+    "title": "দুটির মধ্যে একটি বেছে নিন – পছন্দের টুর্নামেন্ট | OnePickGame",
     "description": "প্রিয় দুই অ্যানিমে চরিত্র মুখোমুখি হলে কাকে এগিয়ে দেবেন? প্রতি রাউন্ডে একজনকে বেছে নিয়ে বিজয়ী ঠিক করুন। চাইলে পছন্দের গান নিয়েও টুর্নামেন্ট বানাতে পারেন।",
     "heading": "পছন্দের টুর্নামেন্ট",
     "modeIntro": "প্রতি রাউন্ডে দুটো বিকল্প থেকে একটা বেছে নিন। শেষ পর্যন্ত যেটা টিকে থাকবে সেটাই আপনার সেরা পছন্দ।"
   },
   "it": {
-    "title": "Tornei a eliminazione diretta – Scegli chi vince | OnePickGame",
+    "title": "Torneo a eliminazione diretta – Chi preferisci? | OnePickGame",
     "description": "Due personaggi degli anime, due canzoni o due piatti. Quale passa il turno? Scegli il tuo preferito in ogni sfida fino alla finale oppure crea un torneo tutto tuo.",
     "heading": "Tornei a eliminazione diretta",
     "modeIntro": "Scegli chi passa il turno in ogni sfida e scopri chi vince la finale."
   },
   "pl": {
-    "title": "Turnieje – Wybierz swojego faworyta | OnePickGame",
+    "title": "Turniej ulubieńców – Kogo wybierasz z każdej pary? | OnePickGame",
     "description": "Która postać z anime przejdzie dalej? W każdej parze wybierz jedną, aż poznasz zwycięzcę. Możesz też stworzyć własny turniej z ulubionymi piosenkami lub grami.",
-    "heading": "Turnieje",
+    "heading": "Turniej ulubieńców",
     "modeIntro": "Wybierz temat i w każdym pojedynku zdecyduj, kto przechodzi do kolejnej rundy."
   },
   "nl": {
@@ -114,7 +114,7 @@
     "modeIntro": "Kies een onderwerp en bepaal bij elk duel wie er doorgaat naar de volgende ronde."
   },
   "cs": {
-    "title": "Vyřazovací turnaje – Vyber si favorita | OnePickGame",
+    "title": "Co máš radši? Vyber vítěze vyřazovacího turnaje | OnePickGame",
     "description": "Která ze dvou anime postav postoupí dál? V každém kole vyber jednu možnost, až zůstane jediný vítěz. Můžeš si také vytvořit turnaj z oblíbených písniček nebo her.",
     "heading": "Vyřazovací turnaje",
     "modeIntro": "Vyber si téma a v každé dvojici rozhodni, kdo postoupí do dalšího kola."

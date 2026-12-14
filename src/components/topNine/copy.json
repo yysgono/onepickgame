@@ -2,7 +2,7 @@
   "en": {
     "nav": "My Top 9",
     "title": "My Top 9 — 3x3 Grid Maker",
-    "subtitle": "Create a My Top 9 collage (3x3 Grid) with your favorite idols, anime characters, games, movies and more. Choose from recommended presets or narrow down candidates through a game, arrange your photos, add a title and save or share the finished image.",
+    "subtitle": "Make a 3x3 collage of your favorite anime, K-pop idols, games or movies. Pick nine images from a template or upload your own, then rearrange and share your Top 9.",
     "templates": "Recommended templates",
     "search": "Search presets",
     "more": "Show more",
@@ -39,8 +39,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · up to 20 MB each. Saved as still images in this browser.",
     "draftError": "Your draft could not be saved on this device. Download your image before leaving.",
     "introLines": [
-      "Create a My Top 9 collage (3x3 Grid) with your favorite idols, anime characters, games, movies and more.",
-      "Choose from recommended presets or narrow down candidates through a game, arrange your photos, add a title and save or share the finished image."
+      "Make a 3x3 collage of your favorite anime, K-pop idols, games or movies.",
+      "Pick nine images from a template or upload your own, then rearrange and share your Top 9."
     ],
     "privateView": "View privately",
     "publish": "Publish to gallery",
@@ -189,8 +189,8 @@
   },
   "ja": {
     "nav": "マイトップ9",
-    "title": "お気に入り9選を作ろう (3x3 Grid)",
-    "subtitle": "アイドル、アニメキャラクター、ゲーム、映画など、お気に入り9つで自分だけのコラージュ（3x3 Grid）を作りましょう。 おすすめテンプレートから直接選んだり、ゲームで候補を絞ったりできます。写真の配置やタイトルを整え、完成した画像を保存・共有しましょう。",
+    "title": "推し9選メーカー・好きな画像で作る3×3コラージュ",
+    "subtitle": "アイドルの好き顔9選や、推しキャラ9選を1枚の画像に。 テンプレートや手持ちの写真から9枚を選んで、3×3に並べたり、最推しを真ん中に大きく配置したりできます。",
     "templates": "おすすめテンプレート",
     "search": "テンプレートを検索",
     "more": "もっと見る",
@@ -227,8 +227,8 @@
     "uploadHelp": "JPG、PNG、WebP、GIF、MP4, SVG・各20 MBまで。このブラウザに静止画として保存。",
     "draftError": "下書きを保存できませんでした。移動前に画像をダウンロードしてください。",
     "introLines": [
-      "アイドル、アニメキャラクター、ゲーム、映画など、お気に入り9つで自分だけのコラージュ（3x3 Grid）を作りましょう。",
-      "おすすめテンプレートから直接選んだり、ゲームで候補を絞ったりできます。写真の配置やタイトルを整え、完成した画像を保存・共有しましょう。"
+      "アイドルの好き顔9選や、推しキャラ9選を1枚の画像に。",
+      "テンプレートや手持ちの写真から9枚を選んで、3×3に並べたり、最推しを真ん中に大きく配置したりできます。"
     ],
     "privateView": "自分だけで見る",
     "publish": "公開一覧に投稿",
@@ -283,8 +283,8 @@
   },
   "zh": {
     "nav": "我的九宫格",
-    "title": "制作我的最爱九宫格 (3x3 Grid)",
-    "subtitle": "挑选喜欢的偶像、动漫角色、游戏、电影等，制作专属九宫格（3x3 Grid）。 从推荐模板直接选择，或通过游戏筛选候选项，调整照片位置、添加标题，再保存或分享完成的图片。",
+    "title": "我的最爱九宫格生成器",
+    "subtitle": "选出最喜欢的动漫角色、偶像或游戏，做一张专属的喜好九宫格。 从模板中挑选或上传自己的图片，排成九宫格，也可以把最爱放大放在中间，保存后分享给朋友。",
     "templates": "推荐模板",
     "search": "搜索模板",
     "more": "显示更多",
@@ -321,8 +321,8 @@
     "uploadHelp": "JPG、PNG、WebP、GIF、MP4, SVG，每个文件最大20 MB。以静态图片保存在此浏览器中。",
     "draftError": "无法在此设备保存草稿，请在离开前下载图片。",
     "introLines": [
-      "挑选喜欢的偶像、动漫角色、游戏、电影等，制作专属九宫格（3x3 Grid）。",
-      "从推荐模板直接选择，或通过游戏筛选候选项，调整照片位置、添加标题，再保存或分享完成的图片。"
+      "选出最喜欢的动漫角色、偶像或游戏，做一张专属的喜好九宫格。",
+      "从模板中挑选或上传自己的图片，排成九宫格，也可以把最爱放大放在中间，保存后分享给朋友。"
     ],
     "privateView": "仅自己查看",
     "publish": "发布到公开列表",
@@ -377,8 +377,8 @@
   },
   "es": {
     "nav": "Mis 9 favoritos",
-    "title": "Crea tus 9 favoritos (3x3 Grid)",
-    "subtitle": "Crea tu collage Top 9 (3x3 Grid) con tus ídolos, personajes de anime, juegos, películas y mucho más. Elige una plantilla o selecciona candidatos jugando, organiza las fotos, añade un título y guarda o comparte la imagen final.",
+    "title": "Crea un collage de 9 fotos con tus favoritos",
+    "subtitle": "Elige tus personajes de anime, artistas o juegos favoritos y reúne sus fotos en una cuadrícula de 3×3. Usa una plantilla o sube tus imágenes, ordénalas y comparte tu top 9.",
     "templates": "Plantillas recomendadas",
     "search": "Buscar plantillas",
     "more": "Ver más",
@@ -415,8 +415,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · hasta 20 MB por archivo. Se guardan como imágenes fijas en este navegador.",
     "draftError": "No se pudo guardar el borrador. Descarga la imagen antes de salir.",
     "introLines": [
-      "Crea tu collage Top 9 (3x3 Grid) con tus ídolos, personajes de anime, juegos, películas y mucho más.",
-      "Elige una plantilla o selecciona candidatos jugando, organiza las fotos, añade un título y guarda o comparte la imagen final."
+      "Elige tus personajes de anime, artistas o juegos favoritos y reúne sus fotos en una cuadrícula de 3×3.",
+      "Usa una plantilla o sube tus imágenes, ordénalas y comparte tu top 9."
     ],
     "privateView": "Ver en privado",
     "publish": "Publicar en la galería",
@@ -471,8 +471,8 @@
   },
   "fr": {
     "nav": "Mes 9 favoris",
-    "title": "Créez vos 9 favoris (3x3 Grid)",
-    "subtitle": "Crée ton collage Top 9 (3x3 Grid) avec tes idoles, personnages d’anime, jeux et films préférés. Choisissez un modèle ou départagez les candidats en jouant, disposez les photos, ajoutez un titre et enregistrez ou partagez l’image finale.",
+    "title": "Collage de 9 photos en ligne – Ton top 9",
+    "subtitle": "Réunis tes personnages, artistes ou jeux préférés dans une grille de 3×3. Choisis un modèle ou importe tes photos, place ton favori au centre et partage ton montage.",
     "templates": "Modèles recommandés",
     "search": "Rechercher des modèles",
     "more": "Voir plus",
@@ -509,8 +509,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · 20 Mo maximum par fichier. Enregistrés en images fixes dans ce navigateur.",
     "draftError": "Le brouillon n’a pas pu être enregistré. Téléchargez l’image avant de quitter.",
     "introLines": [
-      "Crée ton collage Top 9 (3x3 Grid) avec tes idoles, personnages d’anime, jeux et films préférés.",
-      "Choisissez un modèle ou départagez les candidats en jouant, disposez les photos, ajoutez un titre et enregistrez ou partagez l’image finale."
+      "Réunis tes personnages, artistes ou jeux préférés dans une grille de 3×3.",
+      "Choisis un modèle ou importe tes photos, place ton favori au centre et partage ton montage."
     ],
     "privateView": "Voir en privé",
     "publish": "Publier dans la galerie",
@@ -565,8 +565,8 @@
   },
   "it": {
     "nav": "I miei 9 preferiti",
-    "title": "Crea i tuoi 9 preferiti (3x3 Grid)",
-    "subtitle": "Crea il tuo collage Top 9 (3x3 Grid) con idol, personaggi anime, giochi e film preferiti. Scegli un modello consigliato oppure seleziona i candidati giocando, disponi le foto, aggiungi un titolo e salva o condividi l’immagine finale.",
+    "title": "Crea un collage di 9 foto – La tua top 9",
+    "subtitle": "Riunisci in una griglia 3×3 i tuoi personaggi, artisti o videogiochi preferiti. Scegli un modello o carica le tue foto, disponile come vuoi e condividi il collage.",
     "templates": "Modelli consigliati",
     "search": "Cerca modelli",
     "more": "Mostra altro",
@@ -603,8 +603,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · massimo 20 MB ciascuno. Salvati come immagini statiche in questo browser.",
     "draftError": "Impossibile salvare la bozza. Scarica l’immagine prima di uscire.",
     "introLines": [
-      "Crea il tuo collage Top 9 (3x3 Grid) con idol, personaggi anime, giochi e film preferiti.",
-      "Scegli un modello consigliato oppure seleziona i candidati giocando, disponi le foto, aggiungi un titolo e salva o condividi l’immagine finale."
+      "Riunisci in una griglia 3×3 i tuoi personaggi, artisti o videogiochi preferiti.",
+      "Scegli un modello o carica le tue foto, disponile come vuoi e condividi il collage."
     ],
     "privateView": "Visualizza in privato",
     "publish": "Pubblica nella galleria",
@@ -659,8 +659,8 @@
   },
   "pl": {
     "nav": "Moje top 9",
-    "title": "Stwórz swoje top 9 (3x3 Grid)",
-    "subtitle": "Stwórz kolaż Top 9 (3x3 Grid) z ulubionymi idolami, postaciami anime, grami i filmami. Wybierz polecany szablon lub wyłoń kandydatów w grze, ułóż zdjęcia, dodaj tytuł i zapisz albo udostępnij gotowy obraz.",
+    "title": "Kolaż z 9 zdjęć – stwórz własne top 9",
+    "subtitle": "Zbierz w jednym kolażu ulubione postacie z anime, zespoły lub gry. Wybierz szablon albo dodaj własne zdjęcia, ułóż je w siatce 3×3 i udostępnij znajomym.",
     "templates": "Polecane szablony",
     "search": "Szukaj szablonów",
     "more": "Pokaż więcej",
@@ -697,8 +697,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · do 20 MB każdy. Zapisywane jako nieruchome obrazy w tej przeglądarce.",
     "draftError": "Nie udało się zapisać szkicu. Pobierz obraz przed wyjściem.",
     "introLines": [
-      "Stwórz kolaż Top 9 (3x3 Grid) z ulubionymi idolami, postaciami anime, grami i filmami.",
-      "Wybierz polecany szablon lub wyłoń kandydatów w grze, ułóż zdjęcia, dodaj tytuł i zapisz albo udostępnij gotowy obraz."
+      "Zbierz w jednym kolażu ulubione postacie z anime, zespoły lub gry.",
+      "Wybierz szablon albo dodaj własne zdjęcia, ułóż je w siatce 3×3 i udostępnij znajomym."
     ],
     "privateView": "Zobacz prywatnie",
     "publish": "Opublikuj w galerii",
@@ -753,8 +753,8 @@
   },
   "nl": {
     "nav": "Mijn top 9",
-    "title": "Maak je eigen top 9 (3x3 Grid)",
-    "subtitle": "Maak je Top 9-collage (3x3 Grid) met je favoriete idolen, animepersonages, games en films. Kies een aanbevolen sjabloon of selecteer kandidaten via een spel, rangschik de foto’s, voeg een titel toe en sla de afbeelding op of deel deze.",
+    "title": "Collage maken met 9 foto’s – Jouw top 9",
+    "subtitle": "Zet je favoriete animefiguren, artiesten of games bij elkaar in een raster van 3×3. Kies een sjabloon of upload je eigen foto’s, zet ze op hun plek en deel je collage.",
     "templates": "Aanbevolen sjablonen",
     "search": "Sjablonen zoeken",
     "more": "Meer tonen",
@@ -791,8 +791,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · maximaal 20 MB per bestand. Als stilstaande beelden opgeslagen in deze browser.",
     "draftError": "Het concept kon niet worden opgeslagen. Download je afbeelding voordat je weggaat.",
     "introLines": [
-      "Maak je Top 9-collage (3x3 Grid) met je favoriete idolen, animepersonages, games en films.",
-      "Kies een aanbevolen sjabloon of selecteer kandidaten via een spel, rangschik de foto’s, voeg een titel toe en sla de afbeelding op of deel deze."
+      "Zet je favoriete animefiguren, artiesten of games bij elkaar in een raster van 3×3.",
+      "Kies een sjabloon of upload je eigen foto’s, zet ze op hun plek en deel je collage."
     ],
     "privateView": "Privé bekijken",
     "publish": "Publiceer in galerij",
@@ -847,8 +847,8 @@
   },
   "cs": {
     "nav": "Mých top 9",
-    "title": "Vytvořte svých top 9 (3x3 Grid)",
-    "subtitle": "Vytvoř si koláž Top 9 (3x3 Grid) s oblíbenými idoly, anime postavami, hrami a filmy. Vyberte doporučenou šablonu nebo zúžte kandidáty pomocí hry, uspořádejte fotografie, přidejte název a hotový obrázek uložte nebo sdílejte.",
+    "title": "Koláž z 9 fotek – sestav si vlastní top 9",
+    "subtitle": "Dej své oblíbené postavy z anime, hudebníky nebo hry do jedné koláže. Vyber šablonu nebo nahraj vlastní fotky, uspořádej je do mřížky 3×3 a výsledek sdílej s přáteli.",
     "templates": "Doporučené šablony",
     "search": "Hledat šablony",
     "more": "Zobrazit více",
@@ -885,8 +885,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · maximálně 20 MB na soubor. Uloženo jako statické obrázky v tomto prohlížeči.",
     "draftError": "Koncept se nepodařilo uložit. Před odchodem stáhněte obrázek.",
     "introLines": [
-      "Vytvoř si koláž Top 9 (3x3 Grid) s oblíbenými idoly, anime postavami, hrami a filmy.",
-      "Vyberte doporučenou šablonu nebo zúžte kandidáty pomocí hry, uspořádejte fotografie, přidejte název a hotový obrázek uložte nebo sdílejte."
+      "Dej své oblíbené postavy z anime, hudebníky nebo hry do jedné koláže.",
+      "Vyber šablonu nebo nahraj vlastní fotky, uspořádej je do mřížky 3×3 a výsledek sdílej s přáteli."
     ],
     "privateView": "Zobrazit soukromě",
     "publish": "Zveřejnit v galerii",
@@ -941,8 +941,8 @@
   },
   "de": {
     "nav": "Meine Top 9",
-    "title": "Erstelle deine Top 9 (3x3 Grid)",
-    "subtitle": "Erstelle deine Top-9-Collage (3x3 Grid) mit deinen liebsten Idolen, Animefiguren, Spielen und Filmen. Wähle eine Vorlage oder grenze die Kandidaten spielerisch ein, ordne die Fotos an, ergänze einen Titel und speichere oder teile das fertige Bild.",
+    "title": "Fotocollage mit 9 Bildern erstellen – Deine Top 9",
+    "subtitle": "Welche Anime-Figuren, Bands oder Spiele gehören in deine Top 9? Wähle eine Vorlage oder lade eigene Fotos hoch. Ordne die Bilder im 3×3-Raster an und teile deine Collage.",
     "templates": "Empfohlene Vorlagen",
     "search": "Vorlagen suchen",
     "more": "Mehr anzeigen",
@@ -979,8 +979,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · jeweils bis 20 MB. Als Standbilder in diesem Browser gespeichert.",
     "draftError": "Der Entwurf konnte nicht gespeichert werden. Lade das Bild vor dem Verlassen herunter.",
     "introLines": [
-      "Erstelle deine Top-9-Collage (3x3 Grid) mit deinen liebsten Idolen, Animefiguren, Spielen und Filmen.",
-      "Wähle eine Vorlage oder grenze die Kandidaten spielerisch ein, ordne die Fotos an, ergänze einen Titel und speichere oder teile das fertige Bild."
+      "Welche Anime-Figuren, Bands oder Spiele gehören in deine Top 9?",
+      "Wähle eine Vorlage oder lade eigene Fotos hoch. Ordne die Bilder im 3×3-Raster an und teile deine Collage."
     ],
     "privateView": "Privat ansehen",
     "publish": "In Galerie veröffentlichen",
@@ -1035,8 +1035,8 @@
   },
   "pt": {
     "nav": "Meus 9 favoritos",
-    "title": "Crie seus 9 favoritos (3x3 Grid)",
-    "subtitle": "Crie sua colagem Top 9 (3x3 Grid) com seus ídolos, personagens de anime, jogos e filmes favoritos. Escolha um modelo ou selecione candidatos jogando, organize as fotos, adicione um título e salve ou compartilhe a imagem final.",
+    "title": "Faça uma colagem com 9 fotos – Seu top 9",
+    "subtitle": "Reúna seus personagens de anime, artistas ou jogos favoritos em uma grade 3×3. Escolha um modelo ou envie suas fotos, organize as imagens e compartilhe a colagem.",
     "templates": "Modelos recomendados",
     "search": "Buscar modelos",
     "more": "Ver mais",
@@ -1073,8 +1073,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · até 20 MB cada. Salvos como imagens estáticas neste navegador.",
     "draftError": "Não foi possível salvar o rascunho. Baixe a imagem antes de sair.",
     "introLines": [
-      "Crie sua colagem Top 9 (3x3 Grid) com seus ídolos, personagens de anime, jogos e filmes favoritos.",
-      "Escolha um modelo ou selecione candidatos jogando, organize as fotos, adicione um título e salve ou compartilhe a imagem final."
+      "Reúna seus personagens de anime, artistas ou jogos favoritos em uma grade 3×3.",
+      "Escolha um modelo ou envie suas fotos, organize as imagens e compartilhe a colagem."
     ],
     "privateView": "Ver em privado",
     "publish": "Publicar na galeria",
@@ -1129,8 +1129,8 @@
   },
   "ru": {
     "nav": "Мои топ-9",
-    "title": "Создайте свои топ-9 (3x3 Grid)",
-    "subtitle": "Создайте свой коллаж Top 9 (3x3 Grid) с любимыми айдолами, персонажами аниме, играми и фильмами. Выбирайте из готовых шаблонов или отбирайте кандидатов в игре, расставляйте фото, добавляйте заголовок и сохраняйте или отправляйте готовое изображение.",
+    "title": "Коллаж из 9 фото онлайн – мой топ-9",
+    "subtitle": "Собери любимых героев аниме, музыкантов или игры в одном коллаже. Выбери шаблон или загрузи свои фото, расставь их в сетке 3×3 и поделись своим топом.",
     "templates": "Рекомендуемые шаблоны",
     "search": "Поиск шаблонов",
     "more": "Показать ещё",
@@ -1167,8 +1167,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · до 20 МБ каждый. Сохраняются в этом браузере как неподвижные изображения.",
     "draftError": "Не удалось сохранить черновик. Скачайте изображение перед выходом.",
     "introLines": [
-      "Создайте свой коллаж Top 9 (3x3 Grid) с любимыми айдолами, персонажами аниме, играми и фильмами.",
-      "Выбирайте из готовых шаблонов или отбирайте кандидатов в игре, расставляйте фото, добавляйте заголовок и сохраняйте или отправляйте готовое изображение."
+      "Собери любимых героев аниме, музыкантов или игры в одном коллаже.",
+      "Выбери шаблон или загрузи свои фото, расставь их в сетке 3×3 и поделись своим топом."
     ],
     "privateView": "Смотреть приватно",
     "publish": "Опубликовать в галерее",
@@ -1223,8 +1223,8 @@
   },
   "vi": {
     "nav": "Top 9 của tôi",
-    "title": "Tạo top 9 của bạn (3x3 Grid)",
-    "subtitle": "Tạo ảnh ghép Top 9 (3x3 Grid) với thần tượng, nhân vật anime, trò chơi, phim và những điều bạn yêu thích. Chọn từ mẫu đề xuất hoặc chơi để lọc ứng viên, sắp xếp ảnh, thêm tiêu đề rồi lưu hoặc chia sẻ ảnh hoàn chỉnh.",
+    "title": "Ghép 9 ảnh thành một khung hình 3×3",
+    "subtitle": "Tạo ảnh ghép top 9 với những nhân vật anime, thần tượng hay trò chơi bạn yêu thích. Chọn ảnh từ mẫu có sẵn hoặc tải ảnh lên, sắp xếp theo ý bạn rồi lưu và chia sẻ.",
     "templates": "Mẫu đề xuất",
     "search": "Tìm mẫu",
     "more": "Xem thêm",
@@ -1261,8 +1261,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · tối đa 20 MB mỗi tệp. Lưu dưới dạng ảnh tĩnh trong trình duyệt này.",
     "draftError": "Không thể lưu bản nháp. Hãy tải ảnh xuống trước khi rời đi.",
     "introLines": [
-      "Tạo ảnh ghép Top 9 (3x3 Grid) với thần tượng, nhân vật anime, trò chơi, phim và những điều bạn yêu thích.",
-      "Chọn từ mẫu đề xuất hoặc chơi để lọc ứng viên, sắp xếp ảnh, thêm tiêu đề rồi lưu hoặc chia sẻ ảnh hoàn chỉnh."
+      "Tạo ảnh ghép top 9 với những nhân vật anime, thần tượng hay trò chơi bạn yêu thích.",
+      "Chọn ảnh từ mẫu có sẵn hoặc tải ảnh lên, sắp xếp theo ý bạn rồi lưu và chia sẻ."
     ],
     "privateView": "Xem riêng tư",
     "publish": "Đăng công khai",
@@ -1317,8 +1317,8 @@
   },
   "id": {
     "nav": "9 Favorit Saya",
-    "title": "Buat 9 Favoritmu (3x3 Grid)",
-    "subtitle": "Buat kolase Top 9 (3x3 Grid) dengan idola, karakter anime, game, film, dan favorit lainnya. Pilih dari templat rekomendasi atau saring kandidat lewat permainan, atur foto, tambahkan judul, lalu simpan atau bagikan gambar hasilnya.",
+    "title": "Buat Kolase 9 Foto Favoritmu",
+    "subtitle": "Gabungkan sembilan foto karakter anime, idola K-pop, atau gim favoritmu dalam satu kolase 3×3. Pilih templat atau unggah foto sendiri, atur posisinya, lalu bagikan hasilnya.",
     "templates": "Templat rekomendasi",
     "search": "Cari templat",
     "more": "Lihat lainnya",
@@ -1355,8 +1355,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · maksimal 20 MB per berkas. Disimpan sebagai gambar diam di peramban ini.",
     "draftError": "Draf tidak dapat disimpan. Unduh gambar sebelum keluar.",
     "introLines": [
-      "Buat kolase Top 9 (3x3 Grid) dengan idola, karakter anime, game, film, dan favorit lainnya.",
-      "Pilih dari templat rekomendasi atau saring kandidat lewat permainan, atur foto, tambahkan judul, lalu simpan atau bagikan gambar hasilnya."
+      "Gabungkan sembilan foto karakter anime, idola K-pop, atau gim favoritmu dalam satu kolase 3×3.",
+      "Pilih templat atau unggah foto sendiri, atur posisinya, lalu bagikan hasilnya."
     ],
     "privateView": "Lihat pribadi",
     "publish": "Publikasikan ke galeri",
@@ -1411,8 +1411,8 @@
   },
   "hi": {
     "nav": "मेरे टॉप 9",
-    "title": "अपने टॉप 9 बनाएँ (3x3 Grid)",
-    "subtitle": "अपने पसंदीदा आइडल, ऐनिमे पात्रों, गेम और फिल्मों से Top 9 कोलाज (3x3 Grid) बनाएँ। सुझाए गए टेम्पलेट से चुनें या खेलकर उम्मीदवार छाँटें, फ़ोटो सजाएँ, शीर्षक जोड़ें और तैयार तस्वीर सेव या साझा करें।",
+    "title": "9 तस्वीरों का कोलाज बनाएँ",
+    "subtitle": "अपने पसंदीदा ऐनिमे किरदारों, कलाकारों या गेम की 9 तस्वीरें एक साथ सजाएँ। टेम्पलेट से तस्वीरें चुनें या अपनी फ़ोटो अपलोड करें। उन्हें 3×3 ग्रिड में लगाएँ और कोलाज शेयर करें।",
     "templates": "सुझाए गए टेम्पलेट",
     "search": "टेम्पलेट खोजें",
     "more": "और देखें",
@@ -1449,8 +1449,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · हर फ़ाइल अधिकतम 20 MB। इस ब्राउज़र में स्थिर तस्वीर के रूप में सेव होती है।",
     "draftError": "ड्राफ़्ट सेव नहीं हुआ। बाहर जाने से पहले तस्वीर डाउनलोड करें।",
     "introLines": [
-      "अपने पसंदीदा आइडल, ऐनिमे पात्रों, गेम और फिल्मों से Top 9 कोलाज (3x3 Grid) बनाएँ।",
-      "सुझाए गए टेम्पलेट से चुनें या खेलकर उम्मीदवार छाँटें, फ़ोटो सजाएँ, शीर्षक जोड़ें और तैयार तस्वीर सेव या साझा करें।"
+      "अपने पसंदीदा ऐनिमे किरदारों, कलाकारों या गेम की 9 तस्वीरें एक साथ सजाएँ।",
+      "टेम्पलेट से तस्वीरें चुनें या अपनी फ़ोटो अपलोड करें। उन्हें 3×3 ग्रिड में लगाएँ और कोलाज शेयर करें।"
     ],
     "privateView": "निजी तौर पर देखें",
     "publish": "गैलरी में प्रकाशित करें",
@@ -1505,8 +1505,8 @@
   },
   "bn": {
     "nav": "আমার সেরা ৯",
-    "title": "আপনার সেরা ৯ তৈরি করুন (3x3 Grid)",
-    "subtitle": "আপনার প্রিয় আইডল, অ্যানিমে চরিত্র, গেম ও সিনেমা নিয়ে Top 9 কোলাজ (3x3 Grid) তৈরি করুন। প্রস্তাবিত টেমপ্লেট থেকে বাছুন বা খেলে প্রার্থী কমান, ছবি সাজান, শিরোনাম দিন এবং তৈরি ছবি সেভ বা শেয়ার করুন।",
+    "title": "৯টি ছবি দিয়ে কোলাজ বানান",
+    "subtitle": "পছন্দের অ্যানিমে চরিত্র, শিল্পী বা গেমের ৯টি ছবি একসঙ্গে সাজান। টেমপ্লেট থেকে ছবি বাছুন বা নিজের ছবি আপলোড করুন। ৩×৩ ছকে সাজিয়ে কোলাজটি সেভ করুন বা বন্ধুদের সঙ্গে শেয়ার করুন।",
     "templates": "প্রস্তাবিত টেমপ্লেট",
     "search": "টেমপ্লেট খুঁজুন",
     "more": "আরও দেখুন",
@@ -1543,8 +1543,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · প্রতি ফাইল সর্বোচ্চ 20 MB। এই ব্রাউজারে স্থির ছবি হিসেবে রাখা হয়।",
     "draftError": "খসড়া রাখা যায়নি। বেরোনোর আগে ছবি ডাউনলোড করুন।",
     "introLines": [
-      "আপনার প্রিয় আইডল, অ্যানিমে চরিত্র, গেম ও সিনেমা নিয়ে Top 9 কোলাজ (3x3 Grid) তৈরি করুন।",
-      "প্রস্তাবিত টেমপ্লেট থেকে বাছুন বা খেলে প্রার্থী কমান, ছবি সাজান, শিরোনাম দিন এবং তৈরি ছবি সেভ বা শেয়ার করুন।"
+      "পছন্দের অ্যানিমে চরিত্র, শিল্পী বা গেমের ৯টি ছবি একসঙ্গে সাজান।",
+      "টেমপ্লেট থেকে ছবি বাছুন বা নিজের ছবি আপলোড করুন। ৩×৩ ছকে সাজিয়ে কোলাজটি সেভ করুন বা বন্ধুদের সঙ্গে শেয়ার করুন।"
     ],
     "privateView": "নিজে দেখুন",
     "publish": "গ্যালারিতে প্রকাশ করুন",
@@ -1599,8 +1599,8 @@
   },
   "ar": {
     "nav": "أفضل 9 لديّ",
-    "title": "أنشئ قائمة أفضل 9 لديك (3x3 Grid)",
-    "subtitle": "أنشئ لوحة أفضل 9 (3x3 Grid) من الآيدولز وشخصيات الأنمي والألعاب والأفلام المفضلة لديك. اختر من القوالب المقترحة أو صفِّ المرشحين باللعب، ثم رتّب الصور وأضف عنوانًا واحفظ الصورة النهائية أو شاركها.",
+    "title": "اجمع 9 صور في صورة واحدة",
+    "subtitle": "اختر تسع صور لشخصيات الأنمي أو الفنانين أو الألعاب المفضّلة لديك. استخدم قالبًا جاهزًا أو ارفع صورك، ثم رتّبها في شبكة 3×3 واحفظها أو شاركها مع أصدقائك.",
     "templates": "قوالب مقترحة",
     "search": "البحث عن قوالب",
     "more": "عرض المزيد",
@@ -1637,8 +1637,8 @@
     "uploadHelp": "JPG، PNG، WebP، GIF، MP4, SVG · حتى 20 MB لكل ملف. تُحفظ كصور ثابتة في هذا المتصفح.",
     "draftError": "تعذّر حفظ المسودة. نزّل الصورة قبل المغادرة.",
     "introLines": [
-      "أنشئ لوحة أفضل 9 (3x3 Grid) من الآيدولز وشخصيات الأنمي والألعاب والأفلام المفضلة لديك.",
-      "اختر من القوالب المقترحة أو صفِّ المرشحين باللعب، ثم رتّب الصور وأضف عنوانًا واحفظ الصورة النهائية أو شاركها."
+      "اختر تسع صور لشخصيات الأنمي أو الفنانين أو الألعاب المفضّلة لديك.",
+      "استخدم قالبًا جاهزًا أو ارفع صورك، ثم رتّبها في شبكة 3×3 واحفظها أو شاركها مع أصدقائك."
     ],
     "privateView": "عرض خاص",
     "publish": "النشر في المعرض",
@@ -1693,8 +1693,8 @@
   },
   "tr": {
     "nav": "İlk 9 Favorim",
-    "title": "İlk 9 Favorini Oluştur (3x3 Grid)",
-    "subtitle": "Sevdiğin idoller, anime karakterleri, oyunlar ve filmlerle Top 9 kolajını (3x3 Grid) oluştur. Önerilen şablonlardan seç veya oynayarak adayları ele, fotoğrafları düzenle, başlık ekle ve bitmiş görseli kaydet ya da paylaş.",
+    "title": "9 Fotoğrafla Kolaj Yap – Favorilerini Seç",
+    "subtitle": "Sevdiğin anime karakterlerini, sanatçıları veya oyunları tek bir kolajda bir araya getir. Şablondan dokuz görsel seç ya da kendi fotoğraflarını yükle. 3×3 dizip arkadaşlarınla paylaş.",
     "templates": "Önerilen şablonlar",
     "search": "Şablon ara",
     "more": "Daha fazla",
@@ -1731,8 +1731,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · dosya başına en fazla 20 MB. Bu tarayıcıda sabit görsel olarak saklanır.",
     "draftError": "Taslak kaydedilemedi. Ayrılmadan önce görseli indir.",
     "introLines": [
-      "Sevdiğin idoller, anime karakterleri, oyunlar ve filmlerle Top 9 kolajını (3x3 Grid) oluştur.",
-      "Önerilen şablonlardan seç veya oynayarak adayları ele, fotoğrafları düzenle, başlık ekle ve bitmiş görseli kaydet ya da paylaş."
+      "Sevdiğin anime karakterlerini, sanatçıları veya oyunları tek bir kolajda bir araya getir.",
+      "Şablondan dokuz görsel seç ya da kendi fotoğraflarını yükle. 3×3 dizip arkadaşlarınla paylaş."
     ],
     "privateView": "Özel görüntüle",
     "publish": "Galeride yayınla",
@@ -1787,8 +1787,8 @@
   },
   "th": {
     "nav": "9 อันดับของฉัน",
-    "title": "สร้าง 9 อันดับของคุณ (3x3 Grid)",
-    "subtitle": "สร้างคอลลาจ Top 9 (3x3 Grid) ด้วยไอดอล ตัวละครอนิเมะ เกม และภาพยนตร์ที่คุณชื่นชอบ เลือกจากเทมเพลตแนะนำหรือเล่นเกมเพื่อคัดตัวเลือก จัดวางรูป เพิ่มชื่อเรื่อง แล้วบันทึกหรือแชร์ภาพที่เสร็จแล้ว",
+    "title": "รวม 9 รูปโปรดเป็นภาพเดียวแบบ 3×3",
+    "subtitle": "ทำภาพคอลลาจรวม 9 ตัวละครอนิเมะ ไอดอล หรือเกมที่คุณชอบ เลือกภาพจากเทมเพลตหรืออัปโหลดรูปเอง จัดเรียงในตาราง 3×3 แล้วบันทึกหรือแชร์กับเพื่อน",
     "templates": "เทมเพลตแนะนำ",
     "search": "ค้นหาเทมเพลต",
     "more": "ดูเพิ่มเติม",
@@ -1825,8 +1825,8 @@
     "uploadHelp": "JPG, PNG, WebP, GIF, MP4, SVG · สูงสุดไฟล์ละ 20 MB บันทึกเป็นภาพนิ่งในเบราว์เซอร์นี้",
     "draftError": "บันทึกฉบับร่างไม่ได้ โปรดดาวน์โหลดภาพก่อนออก",
     "introLines": [
-      "สร้างคอลลาจ Top 9 (3x3 Grid) ด้วยไอดอล ตัวละครอนิเมะ เกม และภาพยนตร์ที่คุณชื่นชอบ",
-      "เลือกจากเทมเพลตแนะนำหรือเล่นเกมเพื่อคัดตัวเลือก จัดวางรูป เพิ่มชื่อเรื่อง แล้วบันทึกหรือแชร์ภาพที่เสร็จแล้ว"
+      "ทำภาพคอลลาจรวม 9 ตัวละครอนิเมะ ไอดอล หรือเกมที่คุณชอบ",
+      "เลือกภาพจากเทมเพลตหรืออัปโหลดรูปเอง จัดเรียงในตาราง 3×3 แล้วบันทึกหรือแชร์กับเพื่อน"
     ],
     "privateView": "ดูส่วนตัว",
     "publish": "เผยแพร่ในแกลเลอรี",

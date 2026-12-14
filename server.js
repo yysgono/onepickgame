@@ -1193,7 +1193,7 @@ ${indexable ? hreflangTags + `
 
 <meta data-rh="true"
   property="og:locale"
-  content="${seo.locale}"
+  content="${OG_LOCALE_MAP[lang] || seo.locale}"
 />
 
 <meta data-rh="true"
