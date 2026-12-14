@@ -1,0 +1,98 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createSearch} = require('../home-search.cjs');
+const {LANGUAGES} = require('../src/seo/sitePaths');
+
+const cup = {
+  id: 'mc', title: 'Minecraft Mobs Ranking', original_language: 'en',
+  title_translations: {ko:'마인크래프트 몬스터 이상형 월드컵', ja:'マインクラフト 人気モブ'},
+  is_tier_preset:true,
+  tier_preset_title_translations: {en:'Minecraft Mob Tier List', ko:'마인크래프트 몹 티어표'}
+};
+const template = {id:'mc',top_nine_title_translations:{en:'My Top 9 Minecraft Mobs',ko:'최애 마인크래프트 몹 구절판'}};
+function fixture(data, plays = new Map()) {
+  const cache = new Map(), reads = [];
+  const search = createSearch(async (kind, fields) => {
+    reads.push(kind);
+    assert.doesNotMatch(fields, /(^|,)(data|slots|candidates|user_id|email|password)(,|$)/);
+    return {rows:data[kind] || []};
+  }, (key, load) => {
+    if (!cache.has(key)) cache.set(key,load());
+    return cache.get(key);
+  }, async () => () => ({}), async () => plays);
+  async function run(q, lang='en', kind='', offset='0') {
+    const headers = {};
+    const result = await search({query:{lang,q,kind,offset}}, {
+      setHeader:(k,v)=>{ headers[k]=v; }, json:d=>d
+    });
+    assert.equal(headers['X-Robots-Tag'],'noindex');
+    assert.equal(headers['Cache-Control'],'no-store');
+    assert.equal(result.partial,false);
+    return result.groups.flatMap(g=>g.rows);
+  }
+  return {run, reads, expire:kind=>cache.delete('home-search:'+kind)};
+}
+
+test('Korean query on English home returns matching public titles and retains English URLs',async()=>{
+  const quiz = {id:'q',title:'Guess the Minecraft Mob',original_language:'en',
+    title_translations:{ko:'마인크래프트 몹 이름 맞히기'},content_languages:['ko','en']};
+  const f=fixture({
+    worldcup:[cup],templates:[template],
+    quiz:[quiz,{...quiz,id:'unplayable',original_language:'ko',content_languages:['ko']}],
+    tier:[{id:'t',source_worldcup_id:cup.id,title:'Minecraft Mob Tier List - player',tier_labels:{_originalLanguage:'en'}}],
+    nine:[{id:'b',source_worldcup_ids:[cup.id],title:'My Top 9 Minecraft Mobs - player'},
+          {id:'custom',source_worldcup_ids:[cup.id],title:'My picks',title_is_custom:true}]
+  });
+  const found=await f.run('마인 크래프트');
+  assert.equal(found.length,6);
+  assert.equal(new Set(found.map(r=>r.href)).size,6);
+  assert(found.every(r=>r.href.startsWith('/en/') && r.label.includes('마인크래프트')));
+  assert(found.some(r=>r.href==='/en/select-round/mc' && r.label===cup.title_translations.ko));
+  assert.equal(found.filter(r=>r.template).length,2);
+  assert.equal((await f.run('マインクラフト','en','worldcup'))[0].label,cup.title_translations.ja);
+  assert.equal((await f.run('ＭＩＮＥＣＲＡＦＴ','ko','worldcup'))[0].label,cup.title);
+  assert.equal(f.reads.length,5);
+});
+
+test('match every language with no duplicate rows, even when a shared word starts a third translation',async()=>{
+  const titles=Object.fromEntries(LANGUAGES.map((lang,i)=>[lang,'label-'+lang+'-end '+i]));
+  const {run}=fixture({worldcup:[{id:'all',original_language:'en',title:titles.en,title_translations:JSON.stringify(titles)},
+    {id:'shared',original_language:'ko',title:'마인크래프트 퀴즈',title_translations:{en:'Guess the Minecraft Mob',hi:'Minecraft मॉब'}}]});
+  for (const code of LANGUAGES) {
+    const rows=await run('label-'+code+'-end',code==='en'?'ja':'en','worldcup');
+    assert.deepEqual(rows.map(x=>x.label),[titles[code]]);
+    assert.deepEqual((await run('label',code,'worldcup')).map(x=>x.label),[titles[code]]);
+  }
+  assert.equal((await run('Minecraft','ko','worldcup'))[0].label,'Guess the Minecraft Mob');
+});
+
+test('popularity precedes pagination and repeated translations count once',async()=>{
+  const worldcup=Array.from({length:7},(_,i)=>({...cup,id:String(i)}));
+  const f=fixture({worldcup},new Map(worldcup.map((c,i)=>[c.id,i])));
+  const first=await f.run('마인크래프트','en','worldcup');
+  const rest=await f.run('마인크래프트','en','worldcup','5');
+  assert.equal(first.length,5);
+  assert.deepEqual(first.concat(rest).map(x=>x.href.split('/').pop()),['6','5','4','3','2','1','0']);
+  assert.deepEqual(f.reads,['worldcup']);
+});
+
+test('template changes invalidate both template and inherited board titles',async()=>{
+  const data={worldcup:[cup],templates:[template],nine:[{id:'b',source_worldcup_ids:['mc'],title:'My Top 9 Minecraft Mobs - user'}]};
+  const f=fixture(data);
+  assert.equal((await f.run('최애 마인크래프트','en','nine')).length,2);
+  data.templates=[{...template,top_nine_title_translations:{...template.top_nine_title_translations,ko:'새로운 취향표'}}];
+  f.expire('templates');
+  assert.equal((await f.run('최애 마인크래프트','en','nine')).length,0);
+  assert.equal((await f.run('새로운 취향표','en','nine')).length,2);
+});
+
+test('custom titles stay independent and translated random pick pages are searchable',async()=>{
+  const {run}=fixture({worldcup:[cup],templates:[template],tier:[
+    {id:'custom',title:'Separate title',source_worldcup_id:'mc',tier_labels:{_customPublicTitle:'Separate title',_titleTranslations:{ko:'나만의 등급표'}}}
+  ]});
+  assert.equal((await run('마인크래프트','en','tier')).length,1);
+  assert.equal((await run('나만의 등급표','en','tier'))[0].href,'/en/tier-list/custom');
+  assert.equal((await run('몬스터 이상형 월드컵','en','nine')).length,0);
+  assert((await run('디저트 추천 룰렛','en','random')).some(r=>r.template && r.label==='디저트 추천 룰렛'));
+  assert((await run('사다리 타기','ja','random')).some(r=>r.href==='/ja/random-pick/ladder'));
+});

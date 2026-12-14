@@ -23,13 +23,54 @@ function normalize(text) {
   return String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\u200b]+/g, ' ').trim();
 }
 
-function score(label, term) {
-  const text = normalize(label).replace(/ /g, '');
-  const compact = term.replace(/ /g, '');
+function score(text, {compact, words}) {
   if (text === compact) return 4;
   if (text.startsWith(compact)) return 3;
   if (text.includes(compact)) return 2;
-  return term.split(' ').every(word => text.includes(word)) ? 1 : 0;
+  return words.every(word => text.includes(word)) ? 1 : 0;
+}
+
+// Resolve the same public titles as the cards. Index each distinct spelling once
+// per catalogue snapshot, without caching user queries or exposing extra fields.
+const titleIndexes = new WeakMap();
+function titleIndex(record, key, resolve, original, sources, templates) {
+  let indexes = titleIndexes.get(record);
+  if (!indexes) titleIndexes.set(record, indexes = new Map());
+  const cached = indexes.get(key);
+  if (cached && cached.sources === sources && cached.templates === templates) return cached;
+
+  const byLanguage = new Map(), distinct = new Map();
+  function include(label) {
+    if (typeof label !== 'string' || !label.trim()) return;
+    if (!distinct.has(label)) {
+      distinct.set(label, {label, text: normalize(label).replace(/ /g, '')});
+    }
+    return distinct.get(label);
+  }
+  for (const code of LANGUAGES) byLanguage.set(code, include(resolve(code)));
+  include(original);
+  const index = {sources, templates, byLanguage, variants: [...distinct.values()]};
+  indexes.set(key, index);
+  return index;
+}
+
+function matchTitle(index, lang, query) {
+  const current = index.byLanguage.get(lang);
+  const localRank = current && score(current.text, query);
+  if (localRank) return {label: current.label, rank: localRank};
+  // Shared names such as Minecraft occur in many translations. Prefer English
+  // over an arbitrary third language when the page's own title doesn't match.
+  const english = index.byLanguage.get('en');
+  const englishRank = english && english !== current && score(english.text, query);
+  if (englishRank) return {label: english.label, rank: englishRank};
+  let best;
+  for (const entry of index.variants) {
+    if (entry === current || entry === english) continue;
+    const rank = score(entry.text, query);
+    if (rank && (!best || rank > best.rank)) best = {label: entry.label, rank};
+    if (rank === 4) break;
+  }
+  return best;
 }
 
 function count(value) {
@@ -38,6 +79,7 @@ function count(value) {
 }
 
 function searchTitles(rows, lang, term, kind) {
+  const query = {compact: term.replace(/ /g, ''), words: term.split(' ')};
   const groups = new Map();
   const templateViews = {tier: new Map(), nine: new Map()};
   const links = hrefs(lang);
@@ -46,11 +88,15 @@ function searchTitles(rows, lang, term, kind) {
       groups.set(name, {kind: name, href: links[index], label: copy[lang].titles[index], rows: []});
     }
   });
-  function add(type, path, label, original, media, {template = false, popularity = 0} = {}) {
+  function add(type, path, record, resolve, media, {template = false, popularity = 0} = {}) {
     const group = groups.get(type);
-    if (!group || !label) return;
-    const rank = score(label, term) || (original && score(original, term) ? 0.5 : 0);
-    if (rank) group.rows.push({ href: '/' + lang + '/' + path, label, template, rank, media, popularity });
+    if (!group) return;
+    // A refreshed source or template catalogue invalidates dependent work titles.
+    const index = titleIndex(record, path, resolve, template ? null : record.title,
+      type !== 'random' && type !== 'worldcup' && !template ? rows.worldcup : null,
+      type === 'nine' ? rows.templates : null);
+    const match = matchTitle(index, lang, query);
+    if (match) group.rows.push({ href: '/' + lang + '/' + path, ...match, template, media, popularity });
   }
 
   const templates = new Map(rows.templates.map(item => [item.id, item.top_nine_title_translations]));
@@ -58,14 +104,14 @@ function searchTitles(rows, lang, term, kind) {
   for (const cup of rows.worldcup) {
     const source = { ...cup, top_nine_title_translations: templates.get(cup.id) };
     sources.set(cup.id, source);
-    add('worldcup', 'select-round/' + cup.id, titles.worldcupTitle(cup, lang), cup.title, {sourceId:cup.id});
+    add('worldcup', 'select-round/' + cup.id, cup, code => titles.worldcupTitle(cup, code), {sourceId:cup.id});
     // templateTitle already inherits the cup title when appropriate. A separate
     // cup-title match would surface unrelated templates with their own titles.
     if (cup.is_tier_preset) {
-      add('tier', 'tier-list/create/' + cup.id, titles.templateTitle(source, 'tier', lang), null, {sourceId:cup.id}, {template:true});
+      add('tier', 'tier-list/create/' + cup.id, cup, code => titles.templateTitle(source, 'tier', code), {sourceId:cup.id}, {template:true});
     }
     if (templates.has(cup.id)) {
-      add('nine', 'mytop9/templates/' + cup.id, titles.templateTitle(source, 'nine', lang), null, {sourceId:cup.id}, {template:true});
+      add('nine', 'mytop9/templates/' + cup.id, cup, code => titles.templateTitle(source, 'nine', code), {sourceId:cup.id}, {template:true});
     }
   }
   const linked = row => (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : [])
@@ -73,7 +119,8 @@ function searchTitles(rows, lang, term, kind) {
   for (const row of rows.quiz) {
     if (!quizLanguages(row).includes(lang)) continue;
     const cups = linked(row);
-    add('quiz', 'quiz/' + row.id, titles.workTitle({...row, _titleSources: cups}, lang), row.title,
+    const work = {...row, _titleSources: cups};
+    add('quiz', 'quiz/' + row.id, row, code => titles.workTitle(work, code),
       {id: row.id, sourceId: cups[0]?.id}, {popularity: count(row.play_count)});
   }
   // Templates have no separate counter. Sum public work views per source,
@@ -82,7 +129,7 @@ function searchTitles(rows, lang, term, kind) {
     const source = sources.get(row.source_worldcup_id || titles.translationMap(row.tier_labels)._sourceWorldcupId);
     const views = count(row.view_count);
     if (source) templateViews.tier.set(source.id, (templateViews.tier.get(source.id) || 0) + views);
-    add('tier', 'tier-list/' + row.id, localizedTierCardTitle(row, source ? [source] : [], lang), row.title,
+    add('tier', 'tier-list/' + row.id, row, code => localizedTierCardTitle(row, source ? [source] : [], code),
       {id: row.id, sourceId: source?.id}, {popularity: views});
   }
   for (const row of rows.nine) {
@@ -91,14 +138,14 @@ function searchTitles(rows, lang, term, kind) {
     for (const cup of new Set(cups)) {
       templateViews.nine.set(cup.id, (templateViews.nine.get(cup.id) || 0) + views);
     }
-    add('nine', 'mytop9/' + row.id, localizedBoardTitle(row, cups, lang), row.title,
+    add('nine', 'mytop9/' + row.id, row, code => localizedBoardTitle(row, cups, code),
       {id: row.id, sourceId: cups[0]?.id}, {popularity: views});
   }
-  for (const [mode, label] of Object.entries(random[lang].modes)) {
-    add('random', 'random-pick/' + mode, label, random.en.modes[mode], {mode});
+  for (const mode of Object.keys(random[lang].modes)) {
+    add('random', 'random-pick/' + mode, random.en.modes, code => random[code]?.modes?.[mode], {mode});
   }
   for (const [slug, topic] of Object.entries(randomTopics)) {
-    add('random', 'random-pick/' + slug, randomLabels[lang][topic.index], randomLabels.en[topic.index], {mode:topic.mode}, {template:true});
+    add('random', 'random-pick/' + slug, topic, code => randomLabels[code]?.[topic.index], {mode:topic.mode}, {template:true});
   }
   const result = [];
   for (const group of groups.values()) {
@@ -109,9 +156,10 @@ function searchTitles(rows, lang, term, kind) {
       }
     }
     const total = group.rows.length;
-    const alias = lang === 'ko' && group.kind === 'nine' &&
-      ['취향구절판', '이상형구절판', '최애구절판만들기'].includes(term.replace(/ /g, ''));
-    if (total || alias || score(group.label, term)) {
+    const alias = group.kind === 'nine' &&
+      ['취향구절판', '이상형구절판', '최애구절판만들기'].includes(query.compact);
+    const index = MODES.findIndex(mode => mode.kind === group.kind);
+    if (total || alias || LANGUAGES.some(code => score(normalize(copy[code].titles[index]).replace(/ /g, ''), query))) {
       result.push({...group, total});
     }
   }
