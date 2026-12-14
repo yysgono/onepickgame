@@ -22,8 +22,38 @@ export {BoardThumbnail};
 import {hasBadword} from '../../badwords-multilang';
 // The public RPC stores nine image records. Use one shared static tile for empty positions.
 const emptyTile={id:'tn-empty-cell',name:'',src:'https://www.onepickgame.com/top-nine-empty.png',zoom:1,x:50,y:50};
+// Member edits reuse the publication check for 30 seconds after creation.
+// Keep just the latest successful creation in this tab. An edit never restarts it.
+const MEMBER_WAIT_MS=30000;
+let lastCreation=null;
+function useSaveWait(boardId){
+ const [retry,setRetry]=useState(null);
+ const creation=boardId && lastCreation?.id===boardId ? lastCreation.until : 0;
+ const deadline=retry?.id===boardId ? retry.until : creation;
+ const [now,setNow]=useState(Date.now);
+ useEffect(()=>{
+  if(!deadline)return;
+  let timer;
+  function tick(){
+   const current=Date.now(),left=deadline-current;
+   setNow(current);
+   if(left>0)timer=setTimeout(tick,left%1000||1000);
+  }
+  tick();
+  return ()=>clearTimeout(timer);
+ },[deadline]);
+ function waitUntil(until){
+  setNow(Date.now());
+  setRetry({id:boardId,until});
+ }
+ return [Math.max(0,Math.ceil((deadline-now)/1000)),waitUntil];
+}
+
 export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLocalGuest,label,disabled=false,sourceIds=[],category='',existingId='',autoTitle=false,design='classic',showRanks=false}) {
  const t=copy[lang]||copy.en,[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(false),[guest,setGuest]=useState(false),[nickname,setNickname]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[editSalt,setEditSalt]=useState('');
+ const [seconds,waitUntil]=useSaveWait(existingId);
+ const action=existingId?t.saveChanges:(label||t.publish);
+ const waitText=seconds>0?t.saveWait.replace('{seconds}',String(seconds)).replace('{action}',action):'';
  async function saveBoard(auth){
   let uploadJob=null;
   try{
@@ -39,18 +69,31 @@ export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLoca
    makeShareHash(prepared,title,names,showRanks,design);
    const result=await publishWithTitleRetry(supabase,{p_title:authoredTitle(title,auth.nickname),p_custom_title:!autoTitle,p_slots:prepared.map(c=>c??emptyTile),p_names:names,p_show_ranks:showRanks,p_nickname:auth.guest?auth.nickname:null,p_salt:auth.salt||null,p_proof:auth.proof||null,p_source_worldcup_ids:sourceIds,p_category:category,...(design==='cards'||existingId?{p_design:design}:{}),...(existingId?{p_board_id:existingId}:{})});
    if(!result.data)throw Error('PUBLISH_FAILED');
+   if(!auth.guest&&!existingId)lastCreation={id:result.data,until:Date.now()+MEMBER_WAIT_MS};
    await completeGuestImageUpload(uploadJob);
    if(auth.guest){rememberGuestBoard(result.data);rememberGuestEditSession(result.data,auth);}
    setMessage(t.published);setOpen(false);setPassword('');setConfirm('');onPublished(result.data);
-  }catch(error){await cancelGuestImageUpload(uploadJob);throw error;}
+  }catch(error){
+   if(uploadJob)await cancelGuestImageUpload(uploadJob);
+   if(error?.message!=='BOARD_WAIT')throw error;
+   // No per-board deadline for the shared guest limit. Suggest a short retry
+   // there and when the member's creation time is unavailable or out of range.
+   const now=Date.now(),until=Date.parse(auth.createdAt)+MEMBER_WAIT_MS;
+   waitUntil(until>now && until<=now+MEMBER_WAIT_MS ? until : now+5000);
+   onNotice?.('');
+  }
  }
- async function begin(){if(disabled||busy)return;setMessage('');setBusy(true);try{
+ async function begin(){if(disabled||busy||seconds>0)return;setMessage('');setBusy(true);try{
+  let createdAt;
   const {data}=await supabase.auth.getUser();const isGuest=!data?.user||data.user.is_anonymous;
   setGuest(isGuest);setEditSalt('');
   if(existingId){
-   const original=await supabase.from('top_nine_public_boards').select('author_id,guest_nickname').eq('id',existingId).maybeSingle();
+   const original=await supabase.from('top_nine_public_boards').select('author_id,guest_nickname,created_at').eq('id',existingId).maybeSingle();
    if(original.error||!original.data)throw Error('EDIT_PERMISSION');
-   if(original.data.author_id){if(isGuest||original.data.author_id!==data.user.id)throw Error('EDIT_PERMISSION');}
+   if(original.data.author_id){
+    if(isGuest||original.data.author_id!==data.user.id)throw Error('EDIT_PERMISSION');
+    createdAt=original.data.created_at;
+   }
    else{
     if(!isGuest)throw Error('EDIT_PERMISSION');
     const cached=getGuestEditSession(existingId);
@@ -62,17 +105,21 @@ export function PublishBoard({slots,title,names,lang,onPublished,onNotice,onLoca
   if(!isGuest){
    const profile=await supabase.from('profiles').select('nickname').eq('id',data.user.id).maybeSingle();
    const memberNickname=profile.data?.nickname||data.user.user_metadata?.nickname||data.user.user_metadata?.name||('OnePick-'+data.user.id.slice(0,6));
-   await saveBoard({guest:false,nickname:memberNickname});
+   await saveBoard({guest:false,nickname:memberNickname,createdAt});
    return;
   }
   setOpen(true);onNotice?.('');
  }catch(error){if(existingId)clearGuestEditSession(existingId);const text=error.message==='EDIT_PERMISSION'?t.editDenied:['LOCAL_SHARE','MEMBER_REQUIRED','PRIVATE_IMAGE'].includes(error.message)?t.localShare:t.error;if(onNotice)onNotice(text);else setMessage(text);}finally{setBusy(false);}}
- async function publish(e){e.preventDefault();if(busy)return;setBusy(true);setMessage('');try{
+ async function publish(e){e.preventDefault();if(busy||seconds>0)return;setBusy(true);setMessage('');try{
   if(guest&&(password.length<4||!existingId&&password!==confirm))throw Error('PASSWORD');
   const salt=guest?(editSalt||guestSalt()):null,proof=guest?await guestProof(password,salt):null;
   await saveBoard({guest,nickname,salt,proof});
  }catch(error){if(existingId)clearGuestEditSession(existingId);const c=guestUploadCopy[lang]||guestUploadCopy.en;setMessage(error.message==='GUEST_UPLOAD_RATE'?c.rate:/^GUEST_IMAGE/.test(error.message)?c.type:/^GUEST_UPLOAD/.test(error.message)?c.failed:t.publishFailed);}finally{setBusy(false);}}
- return <><button className={label?"tn-publish-button tn-primary":"tn-publish-button"} disabled={busy||disabled} onClick={begin}>{existingId?t.saveChanges:(label||t.publish)}</button>{!open&&message&&!onNotice&&<div className="tn-publish-status" role="status"><p>{message}</p>{message===t.localShare&&<a href={`/${lang}/login`}>{t.memberAccess}</a>}</div>}{open&&createPortal(<div className="top-nine tn-picker-overlay tn-public-overlay" dir={lang==='ar'?'rtl':'ltr'}><section className="tn-publish-dialog" role="dialog" aria-modal="true" aria-label={existingId?t.saveChanges:(label||t.publish)}><h2>{existingId?t.saveChanges:(label||t.publish)}</h2><form onSubmit={publish}>{guest&&<>{!existingId&&<label>{t.nickname}<input required minLength={2} maxLength={30} value={nickname} onChange={e=>setNickname(e.target.value)}/></label>}<label>{t.password}<input type="password" required minLength={4} maxLength={100} autoComplete={existingId?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)}/></label>{!existingId&&<label>{t.confirmPassword}<input type="password" required minLength={4} maxLength={100} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}</>}{message&&<p role="alert">{message}</p>}<div className="tn-actions"><button className="tn-primary" disabled={busy}>{existingId?t.saveChanges:(label||t.publish)}</button><button type="button" disabled={busy} onClick={()=>{setOpen(false);setPassword('');setConfirm('');setMessage('');}}>{t.close}</button></div></form></section></div>,document.body)}</>;
+ return <><button className={label?"tn-publish-button tn-primary":"tn-publish-button"} disabled={busy||disabled||seconds>0} onClick={begin}>{action}</button>
+  {!open&&waitText&&<span className="tn-publish-status" role="timer">{waitText}</span>}
+  {!open&&message&&!onNotice&&<div className="tn-publish-status" role="status"><p>{message}</p>{message===t.localShare&&<a href={`/${lang}/login`}>{t.memberAccess}</a>}</div>}{open&&createPortal(<div className="top-nine tn-picker-overlay tn-public-overlay" dir={lang==='ar'?'rtl':'ltr'}><section className="tn-publish-dialog" role="dialog" aria-modal="true" aria-label={action}><h2>{action}</h2><form onSubmit={publish}>{guest&&<>{!existingId&&<label>{t.nickname}<input required minLength={2} maxLength={30} value={nickname} onChange={e=>setNickname(e.target.value)}/></label>}<label>{t.password}<input type="password" required minLength={4} maxLength={100} autoComplete={existingId?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)}/></label>{!existingId&&<label>{t.confirmPassword}<input type="password" required minLength={4} maxLength={100} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}</>}
+  {waitText&&<p role="timer">{waitText}</p>}
+  {message&&<p role="alert">{message}</p>}<div className="tn-actions"><button className="tn-primary" disabled={busy||seconds>0}>{action}</button><button type="button" disabled={busy} onClick={()=>{setOpen(false);setPassword('');setConfirm('');setMessage('');}}>{t.close}</button></div></form></section></div>,document.body)}</>;
 }
 export function PublicBoardPreview({slots,design}) {
  const cardDesign=design==='cards';

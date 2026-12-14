@@ -144,9 +144,9 @@ async function scenario(kind,lang,width,size){
 }
 (async()=>{
  for(const kind of ['tier','nine']){
-  await scenario(kind,'ko',1440,18);
-  await scenario(kind,'en',1100,12);
-  await scenario(kind,'ar',700,6);
+  await scenario(kind,'ko',1440,24);
+  await scenario(kind,'en',1100,16);
+  await scenario(kind,'ar',700,8);
  }
  assert.equal(rankReads,1);assert(reads<=5);
  const src=fs.readFileSync(filename,'utf8');

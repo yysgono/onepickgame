@@ -1,4 +1,4 @@
-// Shared window size for SSR, API and deep links. A phone reveals it six cards at a time.
+// Shared window size for SSR, API and deep links. The grid reveals four rows at a time.
 const SIZE=12;
 const sorts=['popular','latest'];
 function slug(kind,category='all',page=1) {

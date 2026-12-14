@@ -35,9 +35,11 @@ async function read(params,signal){
 
 // Match the 6 / 4 / 2 columns in TemplateDirectory.css without changing
 // the canonical server pages or the twelve-card highlights carousel.
-function threeRows(){
- if(window.matchMedia?.('(max-width:700px)').matches)return 6;
- return window.matchMedia?.('(max-width:1100px)').matches?12:18;
+const ROWS_PER_BATCH=4;
+function batchSize(){
+ const columns=window.matchMedia?.('(max-width:700px)').matches?2:
+  window.matchMedia?.('(max-width:1100px)').matches?4:6;
+ return columns*ROWS_PER_BATCH;
 }
 export function useDirectory(kind,lang,category,page,enabled){
  const navigate=useNavigate();
@@ -45,7 +47,7 @@ export function useDirectory(kind,lang,category,page,enabled){
  const key=keyFor({kind,lang,category,page,sort});
  const [data,setData]=useState(()=>enabled?initial(key):null);
  const [attempt,retry]=useState(0);
- const [batch,setBatch]=useState(threeRows);
+ const [batch,setBatch]=useState(batchSize);
  const [visible,setVisible]=useState(0);
  const current=data&&keyFor(data)===key?data:null;
  const featured=React.useMemo(()=>current?.templates.filter(row=>row.featured)||[],[current?.templates]);
@@ -62,7 +64,7 @@ export function useDirectory(kind,lang,category,page,enabled){
   : [];
  useEffect(()=>{
   const queries=['(max-width:700px)','(max-width:1100px)'].map(q=>window.matchMedia?.(q));
-  const change=()=>setBatch(threeRows());
+  const change=()=>setBatch(batchSize());
   queries.forEach(q=>q?.addEventListener?.('change',change));
   return ()=>queries.forEach(q=>q?.removeEventListener?.('change',change));
  },[]);
