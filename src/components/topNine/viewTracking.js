@@ -1,3 +1,4 @@
+import {currentActivityLanguage} from '../../utils/activityLanguage';
 import {shouldRecordView} from '../../utils/viewAudience';
 const completed=new Set(),pending=new Map();
 let fallbackVisitor;
@@ -16,8 +17,9 @@ export function recordBoardView(client,id){
  if(!uuid.test(id||'') || !shouldRecordView())return Promise.resolve(false);
  if(completed.has(id))return Promise.resolve(false);
  if(pending.has(id))return pending.get(id);
+ const language=currentActivityLanguage();
  const request=Promise.resolve().then(async()=>{
-  const {error}=await client.rpc('record_top_nine_view_v2',{p_id:id,p_visitor:visitorId()});
+  const {error}=await client.rpc('record_top_nine_view_v3',{p_id:id,p_visitor:visitorId(),p_language:language});
   // Supabase returns database failures as resolved {error}, not rejections.
   if(error)throw error;
   completed.add(id);return true;

@@ -51,7 +51,7 @@ test('crawler visits skip view inserts and visitor tracking, preserving the visi
     const sessionStorage={getItem:k=>seen.get(k),setItem:(k,v)=>{seen.set(k,v);writes.push(k)}};
     Object.defineProperty(global,'sessionStorage',{configurable:true,value:sessionStorage});
     const supabase={
-      rpc:async name=>{calls.push(name);return {data:41,error:null}},
+      rpc:async (name,args)=>{if(name==="record_top_nine_view_v3")assert.equal(args.p_language,"ja");calls.push(name);return {data:41,error:null}},
       from:name=>({insert:async row=>{assert.equal(row.tier_list_id,id);assert.equal(row.page_language,'ko');calls.push(name);return {error:null}}})
     };
     const bindings={id,supabase,shouldRecordView,sessionStorage,lang:'ko',currentActivityLanguage:x=>x,setTierList:()=>{}};
@@ -65,7 +65,7 @@ test('crawler visits skip view inserts and visitor tracking, preserving the visi
     const mod={exports:{}};
     const compiled=babel.transformSync(source('topNine/viewTracking'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false});
     new Function('require','module','exports','crypto',compiled.code)(
-      key=>{assert.equal(key,'../../utils/viewAudience');return {shouldRecordView}},mod,mod.exports,require('node:crypto').webcrypto
+      key=>{if(key==='../../utils/activityLanguage')return {currentActivityLanguage:()=> 'ja'};assert.equal(key,'../../utils/viewAudience');return {shouldRecordView}},mod,mod.exports,require('node:crypto').webcrypto
     );
     const logged=await mod.exports.recordBoardView(supabase,id);
     await new Promise(resolve=>setImmediate(resolve));
@@ -75,7 +75,7 @@ test('crawler visits skip view inserts and visitor tracking, preserving the visi
       assert.equal(logged,false);assert.deepEqual(writes,[]);
     } else {
       assert.equal(logged,true);
-      assert.deepEqual(calls.sort(),['get_blog_view_count','increment_tier_list_view','record_blog_view_v149','record_top_nine_view_v2','tier_list_play_logs']);
+      assert.deepEqual(calls.sort(),['get_blog_view_count','increment_tier_list_view','record_blog_view_v149','record_top_nine_view_v3','tier_list_play_logs']);
     }
   }
 });
