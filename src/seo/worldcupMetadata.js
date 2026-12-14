@@ -78,6 +78,9 @@ function candidateDescription(cup, maxLength = 400) {
 const introCopy = require('./worldcupIntroCopy.json');
 const resultCopy = require('./resultDiscoveryCopy.json');
 const viewCopy = require('./worldcupViewSeoCopy.json');
+function resultHeading(cup, lang) {
+  return entryName(cup, lang) + ' · ' + (viewCopy[lang] || viewCopy.en).result;
+}
 function cleanText(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
 const descriptionScripts = {
  ko: /\p{Script=Hangul}/u,
@@ -136,7 +139,8 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry', leaders 
    : title + ' · ' + (viewCopy[lang] || viewCopy.en).result;
  }
  const copy = introCopy[lang] || introCopy.en;
- return [copy[0].replace('{title}', () => title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', () => names.join(', ')) : ''].filter(Boolean).join(' ');
+ const intro = /[.!?…。！？]$/u.test(title) ? copy[0].replace(/\{title\}\.$/, '{title}') : copy[0];
+ return [intro.replace('{title}', () => title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', () => names.join(', ')) : ''].filter(Boolean).join(' ');
 }
 
 function previewImage(value) {
@@ -178,4 +182,4 @@ function winnerImage(cup, stats) {
   }
   return imageOf(winner) || fallbackImage(cup);
 }
-module.exports = { entryName, worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };
+module.exports = { entryName, resultHeading, worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };

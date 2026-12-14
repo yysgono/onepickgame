@@ -72,3 +72,16 @@ test('exclude private, noncanonical, filtered and unsupported pages', () => {
   assert.equal(cat.seo.slug, 'category/game?page=2');
   assert.deepEqual(cat.links, [{href:path, text:'F1'}]);
 });
+
+test('result headings stay distinct from entry titles in all supported languages', () => {
+  const metadata = require('../src/seo/worldcupMetadata');
+  const labels = require('../src/seo/worldcupViewSeoCopy.json');
+  const cup = { title:'F1!', original_language:'pt', title_translations:{ko:'F1 팀 월드컵', ja:'F1チーム'} };
+  for (const lang of LANGUAGES) {
+    const name = cup.title_translations[lang] || cup.title;
+    assert.equal(metadata.resultHeading(cup, lang), name + ' · ' + labels[lang].result);
+    assert.notEqual(metadata.resultHeading(cup, lang), metadata.entryName(cup, lang));
+  }
+  assert(!metadata.worldcupDescription(cup, 'pt').includes('!.'));
+  assert.equal(metadata.worldcupDescription({...cup,description:'Keep this!.'}, 'pt'), 'Keep this!.');
+});

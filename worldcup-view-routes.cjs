@@ -10,7 +10,7 @@ function localize(value,lang,fallback){if(typeof value==='string'){try{value=JSO
 function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=null){
  kind=kind==='stats'?'result':kind;
  const words=COPY[lang],name=require('./src/utils/contentTitle.js').worldcupTitle(cup,lang);
- const heading=name+' · '+(kind==='match'?words.start:words[kind]);
+ const heading=kind==='result'?worldcupMetadataRules.resultHeading(cup,lang):name+' · '+words.start;
  const description=worldcupMetadataRules.worldcupDescription(cup,lang,kind);
  const metaDescription=description.replace(/\s+/g,' ').trim();
  const descriptionStyle=kind==='result'?'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere':'';

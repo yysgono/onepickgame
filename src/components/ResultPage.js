@@ -19,9 +19,6 @@ import { pushRecentWorldcup } from "../utils";
 
 import Seo from "../seo/Seo";
 import worldcupMetadata from "../seo/worldcupMetadata";
-import {
-  getWorldcupTitle,
-} from "../utils/localization";
 
 
 
@@ -196,104 +193,6 @@ const lang = langMatch
 
 
 const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
-
-
-
-const bracketTitleMap = {
-
-  en: "Bracket Game",
-
-  ko: "이상형 월드컵",
-
-  ja: "人気投票トーナメント",
-
-  zh: "淘汰赛游戏",
-
-  es: "Torneo de Votación",
-
-  fr: "Tournoi de Vote",
-
-  vi: "Giải đấu bình chọn",
-
-  de: "Abstimmungsturnier",
-
-  ru: "Турнир голосований",
-
-  id: "Turnamen Voting",
-
-  pt: "Torneio de Votação",
-
-  hi: "वोटिंग टूर्नामेंट",
-
-  tr: "Turnuva Oyunu",
-
-  th: "เกมโหวตแบบทัวร์นาเมนต์",
-
-  ar: "بطولة التصويت",
-
-  bn: "ভোটিং টুর্নামেন্ট",
-
-
-"it":"Torneo a eliminazione",
-"pl":"Turniej eliminacyjny",
-"nl":"Afvaltoernooi",
-"cs":"Vyřazovací turnaj"
-};
-
-
-
-const winnerLabelMap = {
-
-  en: "Winner",
-
-  ko: "우승자",
-
-  ja: "優勝",
-
-  zh: "冠军",
-
-  es: "Ganador",
-
-  fr: "Gagnant",
-
-  vi: "Người chiến thắng",
-
-  de: "Gewinner",
-
-  ru: "Победитель",
-
-  id: "Pemenang",
-
-  pt: "Vencedor",
-
-  hi: "विजेता",
-
-  tr: "Kazanan",
-
-  th: "ผู้ชนะ",
-
-  ar: "الفائز",
-
-  bn: "বিজয়ী",
-
-
-"it":"Vincitore",
-"pl":"Zwycięzca",
-"nl":"Winnaar",
-"cs":"Vítěz"
-};
-
-
-
-const winnerLabel =
-
-  winnerLabelMap[lang] || winnerLabelMap.en;
-
-
-
-const bracketTitle =
-
-  bracketTitleMap[lang] || bracketTitleMap.en;
 
 
 
@@ -606,16 +505,15 @@ const bracketTitle =
 
 
 
-const translatedTitle =
-  getWorldcupTitle(cup, normalizedLang) ||
-  "";
-
-
-
-const translatedDescription =
-  worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
-
-
+const resultHeading = worldcupMetadata.resultHeading(cup, normalizedLang);
+const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
+const resultPreview = (
+  <div style={{ padding: 16, textAlign: "center", overflowWrap: "anywhere" }}>
+    <h1 style={{ fontSize: isMobile ? 24 : 32 }}>{resultHeading}</h1>
+    <p>{translatedDescription}</p>
+    <span role="status">{t("loading")}</span>
+  </div>
+);
 
  return (
 
@@ -627,16 +525,7 @@ const translatedDescription =
 
   slug={`result/${cup.id}`}
 
-title={
-
-  winner?.name
-
-    ? `${bracketTitle} | ${translatedTitle} | ${winner.name} | One Pick Game`
-
-    : `${bracketTitle} | ${translatedTitle} | One Pick Game`
-
-}
-
+  title={[resultHeading, winner?.name, "OnePickGame"].filter(Boolean).join(" | ")}
   description={translatedDescription.replace(/\s+/g, " ").trim()}
 
   image={
@@ -906,25 +795,13 @@ textShadow: "none",
 
           <div ref={statsRef}>
 
-            <Suspense
-
-              fallback={
-
-                <div style={{ padding: 16, textAlign: "center", color: "#aaa" }}>
-
-                  {t("loading")}
-
-                </div>
-
-              }
-
-            >
-
+            <Suspense fallback={resultPreview}>
               {statsVisible ? (
 
                 <StatsPage
 
                   selectedCup={cup}
+                  resultHeading={resultHeading}
                   resultDescription={translatedDescription}
 
                   showCommentBox={true}
@@ -938,7 +815,7 @@ textShadow: "none",
 
                 />
 
-              ) : null}
+              ) : resultPreview}
 
             </Suspense>
 

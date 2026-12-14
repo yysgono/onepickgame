@@ -509,6 +509,7 @@ const SkeletonTableRow = React.memo(function SkeletonTableRow({ colCount = 7 }) 
 export default function StatsPage({
 
   selectedCup,
+  resultHeading,
   resultDescription,
 
   showCommentBox = false,
@@ -533,7 +534,8 @@ export default function StatsPage({
 
 
 
-const displayCupTitle =
+const Heading = resultHeading ? "h1" : "div";
+const displayCupTitle = resultHeading ||
   getWorldcupTitle(selectedCup, normalizedLang) ||
   "";
 
@@ -1354,11 +1356,10 @@ const top3 = useMemo(() => {
 
   <div aria-hidden="true" style={{fontSize:isMobile?23:26,lineHeight:1,marginBottom:9}}>🏆</div>
   <div style={{marginBottom:8,color:"#8a94a6",fontSize:isMobile?11:12,fontWeight:900,letterSpacing:isMobile?"0.08em":"0.11em",textTransform:"uppercase"}}>{t("gameModeNav.worldcup")}</div>
-  <div
-
+  <Heading
     title={displayCupTitle}
-
     style={{
+      margin: 0,
 
       color: "#171b26",
 
@@ -1379,8 +1380,7 @@ const top3 = useMemo(() => {
   >
 
     {displayCupTitle}
-
-  </div>
+  </Heading>
   {resultDescription && <p className="worldcup-result-description" style={{
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
