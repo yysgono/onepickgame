@@ -16,7 +16,16 @@ export default function PublicRoutePreview({ children }) {
   const preview = previewFor(useLocation());
   const { t } = useTranslation();
   if (!preview) return children;
-  const { seo, heading, candidates } = preview;
+  const { seo, heading } = preview;
+  const kind = preview.path.split('/')[2];
+  if (kind === 'select-round' || kind === 'result') {
+    return <main className="cup-route-loading" data-kind={kind}
+      lang={seo.lang} dir={seo.lang === 'ar' ? 'rtl' : 'ltr'} aria-busy="true">
+      <Seo {...seo} />
+      <h1>{heading}</h1>
+      <span role="status" aria-label={t('loading', { defaultValue: 'Loading…' })} />
+    </main>;
+  }
   return <main lang={seo.lang} dir={seo.lang === 'ar' ? 'rtl' : 'ltr'}
     style={{ maxWidth: 900, margin: '32px auto', padding: 24, lineHeight: 1.65, overflowWrap: 'anywhere' }}>
     <Seo {...seo} />
@@ -24,10 +33,5 @@ export default function PublicRoutePreview({ children }) {
     <p>{seo.description}</p>
     <p role="status" style={{ color: '#5542b8' }}>{t('loading', { defaultValue: 'Loading…' })}</p>
     <CategoryPreviewLinks />
-    {!!candidates.length && <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: 0, listStyle: 'none' }}>
-      {candidates.map((name, index) => <li key={index} style={{ padding: '4px 10px', border: '1px solid #ddd', borderRadius: 8 }}>
-        <bdi>{name}</bdi>
-      </li>)}
-    </ul>}
   </main>;
 }

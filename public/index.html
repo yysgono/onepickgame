@@ -115,6 +115,19 @@
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans:wght@400;700&display=optional" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans:wght@400;700&display=optional" /></noscript>
 
+  <!-- Give the server heading the same first viewport as the React loader.
+       Keep the rest of the HTML in flow and restore it if the bundle fails. -->
+  <script>
+    (function () {
+      var match = /^\/[a-z]{2}\/(select-round|result)\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\/?$/i.exec(location.pathname);
+      if (!match) return;
+      document.documentElement.setAttribute('data-cup-boot', match[1]);
+      setTimeout(function () {
+        document.documentElement.removeAttribute('data-cup-boot');
+      }, 6000);
+    })();
+  </script>
+
   <!-- Critical CSS -->
   <style>
     body {
@@ -134,6 +147,45 @@
       font-size: 18px;
       color: #5542b8;
       font-weight: bold;
+    }
+
+    /* Only the direct server main is affected. The app mounts inside a div. */
+    html[data-cup-boot] #root > main:first-child,
+    .cup-route-loading {
+      margin: 0 auto !important;
+      padding: 0 20px !important;
+      max-width: 760px !important;
+      box-sizing: border-box;
+    }
+
+    html[data-cup-boot] #root > main:first-child h1,
+    .cup-route-loading h1 {
+      box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(48px, 12vh, 116px) 0 32px;
+      margin: 0;
+      text-align: center;
+      font: 700 clamp(22px, 4vw, 30px)/1.4 "Noto Sans", sans-serif;
+      color: #202534;
+      overflow-wrap: anywhere;
+    }
+
+    html[data-cup-boot] #root > main:first-child h1::after,
+    .cup-route-loading h1::after {
+      content: "";
+      display: block;
+      margin: 32px auto 0;
+      width: 100%;
+      height: clamp(144px, 32vw, 266px);
+      border-radius: 16px;
+      background: linear-gradient(to right, #eef0f7 49%, transparent 49% 51%, #eef0f7 51%);
+    }
+
+    html[data-cup-boot="result"] #root > main:first-child h1::after,
+    .cup-route-loading[data-kind="result"] h1::after {
+      height: 240px;
+      background: repeating-linear-gradient(#eef0f7 0 48px, transparent 48px 64px);
     }
   </style>
 </head>
