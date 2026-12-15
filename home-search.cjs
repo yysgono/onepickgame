@@ -9,6 +9,24 @@ const { quizLanguages } = require('./src/seo/quizLanguages');
 const { localizedTierCardTitle } = require('./src/seo/tierCardTitles');
 const { localizedBoardTitle } = require('./src/components/topNine/localizedBoardTitleCore');
 
+// Verified public creation pages that are not promoted in the preset catalogue.
+// Only used for search when the source is present in the public World Cup feed.
+const extraNinePages = new Map([
+  ['2f45d825-dbd7-4645-8c81-bc9faf44b1bf', {
+    ko:'최애 소설 구절판 만들기', en:'My Top 9 Novels', ja:'好きな小説ベスト9', zh:'最爱小说九宫格',
+    es:'Mis 9 novelas favoritas', fr:'Mes 9 romans préférés', vi:'9 tiểu thuyết yêu thích của tôi',
+    de:'Meine 9 Lieblingsromane', ru:'Мои 9 любимых романов', id:'9 Novel Favoritku',
+    pt:'Meus 9 romances favoritos', hi:'मेरे 9 पसंदीदा उपन्यास', tr:'En Sevdiğim 9 Roman',
+    th:'นิยาย 9 เรื่องโปรดของฉัน', ar:'رواياتي التسع المفضلة', bn:'আমার প্রিয় ৯টি উপন্যাস',
+    it:'I miei 9 romanzi preferiti', pl:'Moje 9 ulubionych powieści', nl:'Mijn 9 favoriete romans',
+    cs:'Mých 9 oblíbených románů'
+  }]
+]);
+// Search synonyms only. Never replace the saved book template title.
+const nineAliases = new Map([
+  ['e2b48f98-cd16-47b8-ae70-a27c93a9034c', {ko:'소설', en:'novels', ja:'小説', zh:'小说'}]
+]);
+
 const fields = {
   worldcup: 'id,title,title_translations,original_language,is_tier_preset,tier_preset_title_translations',
   quiz: 'id,title,title_translations,original_language,content_languages,source_worldcup_ids',
@@ -95,7 +113,19 @@ function searchTitles(rows, lang, term, kind) {
     const index = titleIndex(record, path, resolve, template ? null : record.title,
       type !== 'random' && type !== 'worldcup' && !template ? rows.worldcup : null,
       type === 'nine' ? rows.templates : null);
-    const match = matchTitle(index, lang, query);
+    let match = matchTitle(index, lang, query);
+    if (!match && template) {
+      // Reuse the source index, including on paginated template-only requests.
+      const sourceIndex = titleIndex(record, 'select-round/' + record.id,
+        code => titles.worldcupTitle(record, code), record.title, null, null);
+      const hit = matchTitle(sourceIndex, lang, query);
+      const aliases = type === 'nine' && nineAliases.get(record.id);
+      const code = hit
+        ? [lang, ...LANGUAGES].find(key => sourceIndex.byLanguage.get(key)?.label === hit.label) || lang
+        : aliases && Object.keys(aliases).find(key => aliases[key] === query.compact);
+      const entry = code && (index.byLanguage.get(code) || index.byLanguage.get(lang));
+      if (entry) match = {label: entry.label, rank: 0};
+    }
     if (match) group.rows.push({ href: '/' + lang + '/' + path, ...match, template, media, popularity });
   }
 
@@ -105,13 +135,12 @@ function searchTitles(rows, lang, term, kind) {
     const source = { ...cup, top_nine_title_translations: templates.get(cup.id) };
     sources.set(cup.id, source);
     add('worldcup', 'select-round/' + cup.id, cup, code => titles.worldcupTitle(cup, code), {sourceId:cup.id});
-    // templateTitle already inherits the cup title when appropriate. A separate
-    // cup-title match would surface unrelated templates with their own titles.
     if (cup.is_tier_preset) {
       add('tier', 'tier-list/create/' + cup.id, cup, code => titles.templateTitle(source, 'tier', code), {sourceId:cup.id}, {template:true});
     }
-    if (templates.has(cup.id)) {
-      add('nine', 'mytop9/templates/' + cup.id, cup, code => titles.templateTitle(source, 'nine', code), {sourceId:cup.id}, {template:true});
+    const extra = !templates.has(cup.id) && extraNinePages.get(cup.id);
+    if (templates.has(cup.id) || extra) {
+      add('nine', 'mytop9/templates/' + cup.id, cup, code => extra?.[code] || titles.templateTitle(source, 'nine', code), {sourceId:cup.id}, {template:true});
     }
   }
   const linked = row => (Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : [])

@@ -92,7 +92,32 @@ test('custom titles stay independent and translated random pick pages are search
   ]});
   assert.equal((await run('마인크래프트','en','tier')).length,1);
   assert.equal((await run('나만의 등급표','en','tier'))[0].href,'/en/tier-list/custom');
-  assert.equal((await run('몬스터 이상형 월드컵','en','nine')).length,0);
+  const [linked] = await run('몬스터 이상형 월드컵','en','nine');
+  assert.equal(linked.label, template.top_nine_title_translations.ko);
+  assert.equal(linked.href, '/en/mytop9/templates/mc');
   assert((await run('디저트 추천 룰렛','en','random')).some(r=>r.template && r.label==='디저트 추천 룰렛'));
   assert((await run('사다리 타기','ja','random')).some(r=>r.href==='/ja/random-pick/ladder'));
+});
+
+test('source-only matches retain template names and do not leak into custom works',async()=>{
+  const f=fixture({worldcup:[cup],templates:[template],nine:[{id:'x',title:'Custom',title_is_custom:true,source_worldcup_ids:['mc']}]});
+  const hits=await f.run('몬스터','en');
+  assert.deepEqual(hits.filter(r=>r.template).map(r=>r.label).sort(),
+    [cup.tier_preset_title_translations.ko,template.top_nine_title_translations.ko].sort());
+  assert.equal(hits.length,3);
+  assert.equal((await f.run('몹','ko','nine')).length,1);
+  assert.equal(f.reads.length,5);
+});
+test('novel page and book preset are distinct, scoped to public sources',async()=>{
+  const novel={id:'2f45d825-dbd7-4645-8c81-bc9faf44b1bf',title:'Best Novel Bracket',title_translations:{ko:'소설 이상형 월드컵'}};
+  const book={id:'e2b48f98-cd16-47b8-ae70-a27c93a9034c',title:'Best Books',title_translations:{ko:'인생 책 이상형 월드컵'}};
+  const settings={id:book.id,top_nine_title_translations:{ko:'최애 책 구절판 만들기',en:'My Top 9 Books Template'}};
+  const f=fixture({worldcup:[novel,book,{...novel,id:'other'}],templates:[settings]});
+  for(const lang of ['ko','en']){
+    const hits=await f.run('소설',lang,'nine');
+    assert.deepEqual(hits.map(r=>r.label),['최애 소설 구절판 만들기','최애 책 구절판 만들기']);
+    assert.deepEqual(hits.map(r=>r.href),[novel,book].map(c=>'/'+lang+'/mytop9/templates/'+c.id));
+    assert.equal((await f.run('인생 책',lang,'nine')).length,1);
+  }
+  assert.deepEqual(await fixture({templates:[settings]}).run('소설','ko','nine'),[]);
 });
