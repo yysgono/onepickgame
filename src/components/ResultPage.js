@@ -1,4 +1,4 @@
-import PublicRoutePreview from './PublicRoutePreview';
+import PublicRoutePreview, { WorldcupLoading } from './PublicRoutePreview';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import WinnerStatsSummary from "./WinnerStatsSummary";
 // src/components/ResultPage.js
@@ -508,11 +508,8 @@ const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
 const resultHeading = worldcupMetadata.resultHeading(cup, normalizedLang);
 const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
 const resultPreview = (
-  <div style={{ padding: 16, textAlign: "center", overflowWrap: "anywhere" }}>
-    <h1 style={{ fontSize: isMobile ? 24 : 32 }}>{resultHeading}</h1>
-    <p>{translatedDescription}</p>
-    <span role="status">{t("loading")}</span>
-  </div>
+  <WorldcupLoading isResult lang={normalizedLang} heading={resultHeading}
+    description={translatedDescription} loading={t("loading")} />
 );
 
  return (
