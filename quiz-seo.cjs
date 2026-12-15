@@ -11,6 +11,7 @@ const {QUIZ_HOME_CATEGORIES} = require('./src/utils/contentCategories.js');
 const { COPY, LANGS, UUID, DEFAULT_QUIZ_LANGUAGE, getQuizSeo, quizLanguages, localized, socialImage } = require('./src/seo/quizSeo.cjs');
 
 const { loadSeoTemplate } = require('./seo-template.cjs');
+const publicOrigin = new URL(require('./src/utils/publicSupabaseConfig').url).origin;
 
 const fields = 'id,title,title_translations,description,description_translations,original_language,content_languages,thumbnail_url,question_count,category,source_worldcup_ids';
 
@@ -151,6 +152,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       let data = null;
       let latestLinks = [];
+      let listShell;
 
       if (!creator && (detail || listMeta.indexable)) {
 
@@ -170,10 +172,11 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
               .order('id', {ascending:true}).limit(10);
             const result = await (request.abortSignal ? request.abortSignal(AbortSignal.timeout(5500)) : request);
             if (result.error || !Array.isArray(result.data)) throw result.error || Error('INVALID_QUIZ_LIST');
-            return contentTitle.enrichWorkTitles(client, result.data);
+            return contentTitle.enrichWorkTitles(client, result.data, lang);
           });
           const latest = options.discovery ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category)) : [];
-          const [rows, recentlyAdded] = await Promise.all([list, latest]);
+          const [rows, recentlyAdded, shell] = await Promise.all([list, latest, templateLoader()]);
+          listShell = shell;
           data = rows;
           const listed = new Set(rows.map(quiz => '/' + lang + '/quiz/' + quiz.id));
           latestLinks = recentlyAdded.filter(quiz => !listed.has(quiz.href));
@@ -244,7 +247,11 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';
 
-      const html = renderHtml(await templateLoader(), seo, body, indexable);
+      const shell = listShell ?? await templateLoader();
+      const html = renderHtml(shell, seo, body, indexable);
+      if (!detail && !creator && indexable) {
+        res.set('Link', '<' + publicOrigin + '>; rel=preconnect; crossorigin');
+      }
 
       res.set('Cache-Control', creator || !indexable ? 'no-store' : PUBLIC_CACHE);
       if (!indexable) res.set('X-Robots-Tag', 'noindex, follow');

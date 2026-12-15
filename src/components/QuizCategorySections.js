@@ -3,17 +3,29 @@ import contentCategories from "../utils/contentCategories";
 import QuizCard from './QuizCard';
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {getQuizPage} from '../utils/supabaseQuizApi';
+import {getQuizPage, getFeaturedQuizzes, getRecentCreatedQuizCards} from '../utils/supabaseQuizApi';
 import {createQuizListPager} from '../utils/quizListPager';
 import COPY from './quizCategoryHomeCopy.json';
 import './QuizCategorySections.css';
 const CATEGORIES=contentCategories.QUIZ_HOME_CATEGORIES;
+const cardWidth = 440;
+function columnCount(viewport, width = viewport - 44) {
+  return viewport <= 650 ? 2 : Math.max(1, Math.min(40, Math.ceil((width - 24) / (cardWidth + 10) - 0.0001)));
+}
+// The mounted components consume these same in-flight requests via getCachedQuizList.
+export function warmQuizHome(contentLanguage, viewport) {
+  const requests = [
+    getFeaturedQuizzes({ contentLanguage, limit: 5 }),
+    getQuizPage({ pageSize: columnCount(viewport), category: CATEGORIES[0], contentLanguage, sort: 'popular', homeOnly: true }),
+  ];
+  if (viewport >= 800) requests.push(getRecentCreatedQuizCards({ contentLanguage, category: 'all' }));
+  return Promise.allSettled(requests);
+}
 function useColumns(container){
- const cardWidth=440;
- const read=()=>{const width=container.current?.getBoundingClientRect().width || (typeof window==='undefined'?1600:window.innerWidth)-44;return typeof window!=='undefined'&&window.innerWidth<=650?2:Math.max(1,Math.min(40,Math.ceil((width-24)/(cardWidth+10)-0.0001)));};
+ const read=()=>columnCount(typeof window==='undefined'?1600:window.innerWidth, container.current?.getBoundingClientRect().width || undefined);
  const [columns,setColumns]=useState(read);
  const [mobile,setMobile]=useState(()=>typeof window!=='undefined'&&window.innerWidth<=650);
- useEffect(()=>{const resize=()=>{setColumns(read());setMobile(window.innerWidth<=650);};resize();window.addEventListener('resize',resize);const observer=typeof window.ResizeObserver==='function'?new window.ResizeObserver(resize):null;if(container.current)observer?.observe(container.current);return()=>{window.removeEventListener('resize',resize);observer?.disconnect();};},[container,cardWidth]);
+ useEffect(()=>{const resize=()=>{setColumns(read());setMobile(window.innerWidth<=650);};resize();window.addEventListener('resize',resize);const observer=typeof window.ResizeObserver==='function'?new window.ResizeObserver(resize):null;if(container.current)observer?.observe(container.current);return()=>{window.removeEventListener('resize',resize);observer?.disconnect();};},[container]);
  return {columns,cardWidth,mobile};
 }
 function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mobile}){
@@ -21,7 +33,7 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
  const track=useRef(null),[mobileIndex,setMobileIndex]=useState(0);
  const sizeRef=useRef(columns);sizeRef.current=columns;
  useEffect(()=>{if(active)return;const Observer=window.IntersectionObserver;if(!Observer){setActive(true);return;}const observer=new Observer(entries=>{if(entries.some(entry=>entry.isIntersecting)){setActive(true);observer.disconnect();}},{rootMargin:'0px'});if(node.current)observer.observe(node.current);return()=>observer.disconnect();},[active]);
- useEffect(()=>{if(!active)return;let live=true;setState(null);setStart(0);const pager=createQuizListPager({pageSize:sizeRef.current,fetchPage:page=>getQuizPage({...page,category,contentLanguage,sort}),onChange:next=>{if(live)setState(next);}});pagerRef.current=pager;pager.loadMore(sizeRef.current);return()=>{live=false;pager.dispose();if(pagerRef.current===pager)pagerRef.current=null;};},[active,category,contentLanguage,sort]);
+ useEffect(()=>{if(!active)return;let live=true;setState(null);setStart(0);const pager=createQuizListPager({pageSize:sizeRef.current,fetchPage:page=>getQuizPage({...page,category,contentLanguage,sort,homeOnly:true}),onChange:next=>{if(live)setState(next);}});pagerRef.current=pager;pager.loadMore(sizeRef.current);return()=>{live=false;pager.dispose();if(pagerRef.current===pager)pagerRef.current=null;};},[active,category,contentLanguage,sort]);
  useEffect(()=>{if(!active||!pagerRef.current)return;const pager=pagerRef.current,desired=start+columns;pager.setPageSize(Math.max(1,Math.min(columns,desired-pager.snapshot().items.length)));pager.loadMore(desired);},[columns,active]);
  const items=state?.items||[],busy=active&&(!state||state.loading),hasNext=start+columns<items.length||Boolean(state?.hasMore);
  useEffect(()=>{if(mobile){setStart(0);setMobileIndex(0);if(track.current)track.current.scrollLeft=0;}},[mobile]);

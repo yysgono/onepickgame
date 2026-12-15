@@ -12,6 +12,22 @@ import "./styles/light-theme.css";
 // ⬇️ 추가
 import { HelmetProvider } from "react-helmet-async";
 
+import { warmWorldcupHome } from "./utils/worldcupHomeApi";
+import sitePaths from "./seo/sitePaths";
+
+// Only warm public, unfiltered landing pages. Recovery links and private
+// content continue through the normal route loader.
+const landing = window.location.pathname.match(/^\/([a-z]{2})\/(ideal-type-world-cup|quiz)\/?$/);
+if (!recoveryLanguage && !window.location.search && landing && sitePaths.LANGUAGES.includes(landing[1])) {
+  if (landing[2] === "quiz") {
+    import("./components/QuizPage")
+      .then(page => page.warmQuizHome(landing[1], window.innerWidth))
+      .catch(() => {}); // React.lazy will handle a failed route load.
+  } else {
+    warmWorldcupHome(window.innerWidth);
+  }
+}
+
 function renderApp() {
   const container = document.getElementById("root");
   capturePublicLinks(container);

@@ -68,27 +68,40 @@ export const QUIZ_LANGUAGES = [
 ];
 
 const QUIZ_CARD_FIELDS = 'id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids';
+// Only the home rails have this narrower contract. The language is
+// checked against the supported set before using it in a PostgREST path.
+const QUIZ_HOME_FIELDS = 'id,title,title_translations,original_language,category,thumbnail_url,question_count,play_count,source_worldcup_ids,description';
 // Two bounded, left-embedded samples distinguish mixed quizzes without
 // downloading questions, media, answers or an entire question array.
 let formatsAvailable = true;
-async function readQuizCards(build, showFormat) {
+async function readQuizCards(build, showFormat, contentLanguage, homeOnly) {
   const withFormat = showFormat && formatsAvailable;
-  const fields = withFormat
-    ? QUIZ_CARD_FIELDS + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
+  const compact = homeOnly && QUIZ_LANGUAGES.some(item => item.code === contentLanguage);
+  const cardFields = compact
+    ? QUIZ_HOME_FIELDS + ',home_description:description_translations->>' + contentLanguage
     : QUIZ_CARD_FIELDS;
+  const fields = withFormat
+    ? cardFields + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
+    : cardFields;
   let query = build(supabase.from('quizzes').select(fields));
   if (withFormat) {
     query = query.eq('choice_sample.question_type', 'multiple_choice').limit(1, { referencedTable: 'choice_sample' })
       .eq('text_sample.question_type', 'short_answer').limit(1, { referencedTable: 'text_sample' });
   }
   const { data, error } = await query;
+  if (error && compact && ['PGRST100','PGRST204','42703','42883'].includes(error.code)) {
+    return readQuizCards(build, showFormat, contentLanguage, false);
+  }
   if (error && withFormat && ['PGRST100','PGRST108','PGRST200','PGRST201','PGRST204','42501','42703','42P01','57014'].includes(error.code)) {
     // Older schemas or restricted question reads can still serve the cards.
     formatsAvailable = false;
-    return readQuizCards(build, false);
+    return readQuizCards(build, false, contentLanguage, homeOnly);
   }
   if (error) throw error;
-  return contentTitle.enrichWorkTitles(supabase, data || []);
+  const cards = compact ? (data || []).map(({ home_description, ...card }) => ({
+    ...card, description_translations: { [contentLanguage]: home_description },
+  })) : data || [];
+  return contentTitle.enrichWorkTitles(supabase, cards, contentLanguage);
 }
 
 export async function getQuizzes({
@@ -98,11 +111,13 @@ export async function getQuizzes({
   contentLanguage = "",
   ownerId = "",
   showFormat = false,
+  homeOnly = false,
   limit = 60,
   offset = 0,
 } = {}) {
   const key = JSON.stringify({
     type: "list",
+    homeOnly,
     showFormat,
     search: String(search || "").trim(),
     category,
@@ -144,7 +159,7 @@ export async function getQuizzes({
       }
     }
     return query;
-  }, showFormat));
+  }, showFormat, contentLanguage, homeOnly));
 }
 
 
@@ -167,7 +182,7 @@ export async function getRecentCreatedQuizCards({ contentLanguage = "", category
     if (category && category !== "all") query = query.eq("category", category);
     const { data, error } = await query;
     if (error) throw error;
-    return contentTitle.enrichWorkTitles(supabase, data || []);
+    return contentTitle.enrichWorkTitles(supabase, data || [], contentLanguage);
   });
 }
 
@@ -193,7 +208,7 @@ export async function getFeaturedQuizzes({
       query = quizRules.filterPlayable(query, contentLanguage);
     }
     return query;
-  }, true));
+  }, true, contentLanguage, true));
 }
 
 

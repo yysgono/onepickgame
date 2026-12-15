@@ -1,6 +1,7 @@
 import recentWorldcups from "../seo/recentWorldcupsCopy.json";
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import worldcupCardContent from '../seo/worldcupCardContent';
+import { homeCardLayout } from '../utils/worldcupHomeApi';
 import sharedCards from '../utils/sharedWorldcupCards';
 import cardPreview from '../utils/worldcupCardPreview';
 import {loadRecentContentActivity,formatRecentActivity} from '../utils/recentContentActivity';
@@ -795,6 +796,7 @@ useEffect(() => {
       const rows=await loadRecentContentActivity(supabase, 'worldcup');
       if(mounted)setRecentPlayLogs(rows);
     } catch (error) {
+      if (mounted) setRecentPlayLogs([]);
       console.error("최근 플레이 조회 오류:", error);
     }
   }
@@ -829,15 +831,9 @@ useEffect(() => {
 
   }, []);
 
-const CARD_WIDTH = isMobile
-
-  ? Math.max(1, Math.min(360, vw - 32))
-
-  : 504;
+const { width: CARD_WIDTH, gap: CARD_GAP, size: initialPageCount } = homeCardLayout(vw);
 
 const CARD_HEIGHT = isMobile ? 418 : 452;
-
-const CARD_GAP = isMobile ? 7 : 13;
 
 const THUMB_HEIGHT = isMobile ? 196 : 214;
 
@@ -853,7 +849,6 @@ const creatorFilter =
 
 
 
-const initialPageCount = Math.max(1, Math.ceil(Math.max(CARD_WIDTH, vw - (isMobile ? 84 : 152)) / (CARD_WIDTH + CARD_GAP)));
 const homePages = useWorldcupHomePages({
   enabled: remoteHome,
   search: normalizeSearchQuery(search),
@@ -1375,6 +1370,7 @@ const goto = (url) => {
 };
 
 const renderHomeActivityPanel = ({
+  pending,
   title,
   items,
 }) => {
@@ -1452,7 +1448,7 @@ const renderHomeActivityPanel = ({
             fontWeight: 700,
           }}
         >
-          {sidePanelCopy.empty}
+          {pending ? t("loading", { defaultValue: "Loading..." }) : sidePanelCopy.empty}
         </p>
       )}
     </aside>
@@ -1493,7 +1489,7 @@ const totalPlays =
 
 
 
-  const storedImages=storedCardImages[String(cup.id)];
+  const storedImages = cup._homeImages || storedCardImages[String(cup.id)];
   const [first,second]=storedImages?.length?storedImages.map(image=>({image})):getTop2Winners(winStats,cup.data);
 
 
@@ -3169,7 +3165,9 @@ useEffect(() => {
 
 
   let live = true;
-  sharedCards.loadCards(supabase, uniqueCups.map(cup => cup.id)).catch(() => []).then(rows => {
+  const withoutImages = uniqueCups.filter(cup => !cup._homeImages?.length);
+  if (!withoutImages.length) return;
+  sharedCards.loadCards(supabase, withoutImages.map(cup => cup.id)).catch(() => []).then(rows => {
     if (!live) return;
     const previews = new Map(rows.filter(row => row.images.length).map(row => [String(row.cup_id), row.images]));
     if (previews.size) setStoredCardImages(previous => {
@@ -3182,7 +3180,7 @@ useEffect(() => {
       });
       return next;
     });
-    uniqueCups.forEach(cup => {
+    withoutImages.forEach(cup => {
       const id = String(cup.id);
       const hasPlayCount = (playCountMap[id] ?? cup.play_count) != null;
       if ((hasPlayCount && previews.has(id)) || requestedStatsRef.current.has(id)) return;
@@ -3257,6 +3255,7 @@ return (
         {renderHomeActivityPanel({
           title: recentWorldcups[lang] || recentWorldcups.en,
           items: recentCreatedCups,
+          pending: remoteHome && homePages.loading,
           accentColor: "#EA580C",
         })}
       </div>
@@ -3410,6 +3409,7 @@ return (
         {renderHomeActivityPanel({
           title: sidePanelCopy.recentPlayed,
           items: recentPlayedCups,
+          pending: recentPlayLogs === null,
           accentColor: "#7C3AED",
         })}
       </div>

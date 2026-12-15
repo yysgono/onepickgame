@@ -185,6 +185,8 @@ function formatActivityDate(value) {
 
 
 
+export { warmQuizHome } from "./QuizCategorySections";
+
 export default function QuizPage({ user = null, listingAd = null }) {
   useClickTargetDebug();
 

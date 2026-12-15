@@ -101,6 +101,8 @@ const contentDiscovery = discoverySeo.createDiscovery(homePublicClient, Date.now
   },
 });
 discoverySeo.install(app, contentDiscovery, SITE_URL);
+const worldcupFirst = require('./worldcup-first.cjs');
+worldcupFirst.install(app, homePublicClient);
 
 require("./community-seo-routes.cjs")(app, supabase, SITE_URL);
 
@@ -1026,6 +1028,9 @@ app.use(async (req, res, next) => {
     // Let crawlers retry rather than caching an empty listing as a successful page.
     const unavailable = isWorldcupHome && !directory?.items.length;
     let html = shell;
+    if (preview && !req.query.search && !req.query.creator && homePublicClient) {
+      html = html.replace('</head>', () => worldcupFirst.preloadLinks() + '</head>');
+    }
 
 /*
  * 기존 기본 SEO 제거

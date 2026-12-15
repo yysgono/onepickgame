@@ -56,9 +56,12 @@ function workTitle(record, lang) {
   const source = (record?._titleSources || []).map(value => translatedTitle(value, lang)).find(Boolean);
   return source || originalTitle(record) || (record?._titleSources || []).map(value => originalTitle(value)).find(Boolean) || '';
 }
-async function enrichWorkTitles(client, records) {
+async function enrichWorkTitles(client, records, lang) {
   const rows = Array.isArray(records) ? records : [];
-  const ids = [...new Set(rows.flatMap(row => Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : []))]
+  // A source can affect workTitle only if the work lacks its own title in
+  // this language. Callers rendering several languages still load all sources.
+  const missing = lang ? rows.filter(row => !translatedTitle(row, lang)) : rows;
+  const ids = [...new Set(missing.flatMap(row => Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : []))]
     .filter(id => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(String(id)));
   if (!ids.length) return rows;
   const sources = [];
