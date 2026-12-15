@@ -1944,36 +1944,37 @@ ${safeJson(jsonLd)}
         : "";
 
     const latestWorldcups = await discoverySeo.optional(contentDiscovery.latestWorldcups(lang, id));
-    const { roundCss, roundLabel } = require('./src/utils/roundPreview');
     const seoBody = `
-<style>${roundCss}</style>
-<main id="seo-content" class="op-round" lang="${escapeHtml(lang)}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-static>
-  <script>
-    // Without JS (or if boot stalls), leave the full public content readable.
-    (function () {
-      var page = document.currentScript.parentElement;
-      page.removeAttribute('data-static');
-      page.setAttribute('data-wait', '');
-      setTimeout(function () {
-        var current = document.querySelector('#seo-content.op-round[data-wait]');
-        if (current) {
-          current.removeAttribute('data-wait');
-          current.setAttribute('data-static', '');
-        }
-      }, 10000);
-    })();
-  </script>
-  <article class="op-card">
-    <h1>${escapeHtml(worldcupTitle)}</h1>
-    <div class="op-status" role="status">${escapeHtml(roundLabel(lang))}<span class="op-track" aria-hidden="true"></span></div>
-    <p class="op-desc">${escapeHtml(worldcupDescription)}</p>
-  </article>
-  <div class="op-more">
+<main
+  id="seo-content"
+  style="
+    max-width:900px;
+    margin:40px auto;
+    padding:24px;
+    color:#202534;
+    font-family:Arial,sans-serif;
+  "
+>
+  <article>
+
+    <h1>
+      ${escapeHtml(
+        worldcupTitle
+      )}
+    </h1>
+
+    <p>
+      ${escapeHtml(
+        worldcupDescription
+      )}
+    </p>
+
     ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL, leaders)}
     ${candidateList}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
     ${renderWorldcupCreationLinks(worldcup, lang, SITE_URL)}
-  </div>
+
+  </article>
 </main>
 `;
 
