@@ -56,6 +56,35 @@ import {draftStore} from './topNine/draft';
 import './topNine/topNine.css';
 import "../styles/presetCardSizes.css";
 const blank=()=>Array(9).fill(null);
+
+// Keep the editable board and its instructions together as one form control group.
+// The preview and desktop layout retain the original markup.
+function BoardTools({editing,label,children}) {
+ const [phone,setPhone]=useState(()=>typeof window!=='undefined' && window.innerWidth<=700);
+ useEffect(()=>{
+  if(!window.matchMedia)return;
+  const mq=window.matchMedia('(max-width: 700px)');
+  const sync=()=>setPhone(mq.matches);
+  sync();
+  if(mq.addEventListener){
+   mq.addEventListener('change',sync);
+   return ()=>mq.removeEventListener('change',sync);
+  }
+  mq.addListener(sync);
+  return ()=>mq.removeListener(sync);
+ },[]);
+ if(!editing||!phone)return <>{children}</>;
+ return <form className="tn-board-tools" aria-label={label} onSubmit={e=>e.preventDefault()}>
+  <fieldset aria-label={label}>{children}</fieldset>
+ </form>;
+}
+
+const poolLabels={
+ ko:'후보',en:'Candidates',ja:'候補',zh:'候选',es:'Opciones',fr:'Choix',vi:'Lựa chọn',
+ de:'Auswahl',ru:'Варианты',id:'Pilihan',pt:'Opções',hi:'विकल्प',tr:'Seçenekler',th:'ตัวเลือก',
+ ar:'الخيارات',bn:'বিকল্প',it:'Opzioni',pl:'Opcje',nl:'Keuzes',cs:'Možnosti'
+};
+
 const CANDIDATE_PAGE_SIZE=12;
 function restoreCandidateMedia(candidate){
  const src=safeMedia(candidate?.src);
@@ -571,6 +600,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {stage==='preview'&&!publicId&&title&&<h2 className="tn-result-title">{displayTitle}</h2>}
  {showEditor&&<DesignOptions lang={lang} design={design} disabled={busy} onChange={changeDesign}/> }
  {showEditor&&cardDesign&&title.trim()&&<h2 className="tn-card-title">{displayTitle}</h2>}
+ <BoardTools editing={showEditor} label={t.nav}>
  <div className={`tn-grid ${cardDesign?'tn-card-grid':'tn-collage'}`} dir="ltr">{slots.map((c,i)=>{
  const videoId=stage==='preview'?youtubeThumbnailVideoId(c?.src):'';
  const photo=stage==='preview'&&c&&!videoId&&!isVideo(c.src);
@@ -590,7 +620,9 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  onMove={position=>updateCaption(i,{labelPosition:normalizeCaptionPosition(position)})}/>}
  </CardSection>}
  </div>})}{!cardDesign&&<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg>}</div>
- {showEditor?<><div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 오른쪽 후보칸에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>
+ {showEditor&&(<div className="tn-drag-help"><p>{t.boardPhotoHelp}</p>{(lang==='ko'?['빈칸을 누르면 사진을 등록할 수 있어요.','등록된 후보는 후보 목록에서 드래그하여 넣을 수 있어요.']:['Tap an empty cell to add a photo.','Drag candidates from the list into any cell.']).map(line=><p key={line}>{line}</p>)}</div>)}
+ </BoardTools>
+ {showEditor?<>
  {focus!==null&&slots[focus]&&<fieldset disabled={busy} className="tn-crop"><legend title={slots[focus].name||'One Pick'}>{slots[focus].name||'One Pick'}</legend>{[['zoom',t.zoom,0,3,.05],['x',t.horizontal,0,100,1],['y',t.vertical,0,100,1]].map(([key,label,min,max,step])=><label key={key}>{label}<input type="range" min={min} max={max} step={step} value={slots[focus][key]??(key==='zoom'?1:50)} onChange={e=>adjust(key,e.target.value)}/></label>)}<button onClick={()=>{setSlots(old=>old.map((c,i)=>i===focus?null:c));setFocus(null);}}>{t.remove}</button></fieldset>}
  <label className="tn-title-field">{lang==='ko'?'구절판 취향표 이름 (선택)':t.titleLabel}<input value={title} maxLength={100} disabled={busy} onChange={e=>{setTitle(e.target.value);setTitleIsCustom(!!e.target.value.trim());}}/></label><div className="tn-display-options"><label className="tn-toggle"><input type="checkbox" checked={names} disabled={busy} onChange={e=>setNames(e.target.checked)}/>{t.names}</label>{cardDesign&&<label className="tn-toggle"><input type="checkbox" checked={showRanks} disabled={busy} onChange={e=>setShowRanks(e.target.checked)}/>{t.showRanks}</label>}</div>
  <p className="tn-caption-help">
@@ -606,6 +638,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {showEditor&&<section className={candidates.length ? "tn-pool" : "tn-pool tn-pool-empty"} ref={poolRef} onDragOver={e=>e.preventDefault()} onDrop={poolDrop}><div className="tn-pool-heading"><h2>{t.choose}</h2><button type="button" className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button></div><div className="tn-pool-reset"><p className="tn-photo-help">{t.doublePhoto}</p><button type="button" disabled={busy||!candidates.length} onClick={resetPool}>{t.resetCandidates}</button></div>
  <YoutubeCandidateForm lang={lang} disabled={busy} onAdd={addYoutubeCandidate} />
  <input type="search" aria-label={t.candidateSearch} placeholder={t.candidateSearch} value={candidateQuery} onChange={e=>{setCandidateQuery(e.target.value);setLimit(CANDIDATE_PAGE_SIZE);}}/>
+ {!!candidates.length&&<div className="tn-pool-summary">
+  <span role="status">{poolLabels[lang]||poolLabels.en} <b dir="ltr">{candidateQuery.trim()?visibleCandidates.length+' / '+candidates.length:candidates.length}</b></span>
+  {visibleCandidates.length>6&&<span className="tn-pool-hint">{lang==='ko'?'아래로 스크롤':t.more} <span aria-hidden="true">↓</span></span>}
+ </div>}
  <div className="tn-pool-scroll" style={{overflowAnchor:'none'}} ref={poolListRef} role="region" aria-label={t.choose} tabIndex={0}>
  <div className="tn-candidates">{visibleCandidates.slice(0,limit).map(c=>{const checked=slots.some(s=>s?.id===c.id);return <div className={`tn-candidate-card${checked?' is-selected':''}`} key={c.id}><button type="button" aria-label={`${t.choose}: ${c.name||t.nav}`} data-candidate-id={c.id} className={checked?'selected':''} aria-pressed={checked} disabled={busy} draggable={!busy} onDragStart={e=>dragStart(e,{kind:'candidate',candidate:c})} onDragEnd={()=>{dragItem.current=null;document.body.classList.remove('tn-internal-drag');}} onPointerDown={e=>{if(e.pointerType==='mouse')clearDragSelection();previousTap.pointerType=e.pointerType;rememberPoolPosition(c.id);}} onClick={e=>{if(activatedPhoto(e,previousTap,true)){if(!poolPosition.current)rememberPoolPosition(c.id);setSlots(old=>toggleCandidate(old,c));setFocus(null);}}}><Photo candidate={c}/></button>
  <PoolCandidateName candidate={c} copy={t} disabled={busy} onSave={name=>renamePoolCandidate(c.id,name)}/>
@@ -622,7 +658,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
      </button>
     </div>
   : <p className="tn-pool-placeholder">{templateSource&&!templatePoolLoaded?t.templateCandidatePrompt:t.empty}</p>)}
- {visibleCandidates.length>limit&&<button className="tn-more-button" onClick={()=>setLimit(n=>n+CANDIDATE_PAGE_SIZE)}>{t.more}</button>}
+ {visibleCandidates.length>limit&&<button className="tn-more-button" onClick={()=>setLimit(n=>n+CANDIDATE_PAGE_SIZE)}>{t.more}<span className="tn-pool-remainder" dir="ltr"> (+{Math.min(CANDIDATE_PAGE_SIZE,visibleCandidates.length-limit)})</span></button>}
  </div>
  {!templateSource&&<div className="tn-pool-game"><div className="tn-game-start"><GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={candidates.length} disabled={busy}/><button className="tn-primary" disabled={busy||candidates.length<9} onClick={startGame}>{t.game}</button></div></div>}
  </section>}

@@ -1018,3 +1018,48 @@ body.tn-internal-drag{user-select:none;-webkit-user-select:none}
 .top-nine .tn-blank-frames a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;text-decoration:none;font-size:14px;font-weight:700;color:#522697;background:#f6f1ff;border:1px solid #ab8cda;border-radius:10px}
 .top-nine .tn-blank-frames a:hover,.top-nine .tn-blank-frames a:focus-visible{background:#6031a5;color:#fff}
 @media(max-width:540px){.top-nine .tn-blank-frames h2{flex-basis:100%}}
+
+/* Mobile editing only. Keep the picture and its instructions in one group. */
+.tn-board-tools, .tn-board-tools > fieldset {
+  margin:0; padding:0; border:0; min-inline-size:0; width:100%;
+}
+.tn-board-tools > fieldset { display:flow-root; }
+.tn-board-tools .tn-drag-help { margin:10px 0 0; line-height:1.55; }
+.tn-pool-summary,.tn-pool-remainder { display:none; }
+@media (max-width:700px) {
+  .top-nine .tn-editor > .tn-pool:not(.tn-pool-empty) {
+    height:auto; max-height:none; padding:12px; min-width:0;
+  }
+  .top-nine .tn-pool-summary {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:4px 10px; margin:12px 0 8px; font-size:14px; font-weight:700;
+  }
+  .tn-pool-summary b {
+    display:inline-block; margin-inline-start:3px; padding:2px 8px;
+    border-radius:14px; background:#f1e8ff; color:#6024b0;
+  }
+  .tn-pool-hint { color:#6436ae; font-size:13px; }
+  .tn-pool-remainder {display:inline}
+  .top-nine .tn-pool:not(.tn-pool-empty) > .tn-pool-scroll {
+    flex:none; height:auto; margin:0; padding:0 0 8px; scrollbar-gutter:auto;
+    max-height:clamp(300px, 88vw, 448px); overflow-y:auto;
+  }
+  .top-nine .tn-pool .tn-candidates {
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 8px;
+  }
+  .top-nine .tn-pool .tn-candidates :is(img,video,.tn-missing) {
+    aspect-ratio:1; object-fit:cover; object-position:50% 25%;
+  }
+  .top-nine .tn-pool .tn-candidate-card > input.tn-pool-name {
+    font-size:16px; padding:5px 4px; min-height:38px;
+  }
+  .top-nine .tn-pool .tn-candidate-card > .tn-remove-candidate {
+    top:3px; right:3px; width:32px; height:32px; min-height:32px; font-size:18px;
+  }
+  .top-nine .tn-pool .tn-candidate-card.is-selected > [data-candidate-id]::before {
+    left:3px; top:3px; font-size:12px; padding:2px 4px;
+  }
+}
+@media (min-width:501px) and (max-width:700px) {
+  .top-nine .tn-pool .tn-candidates {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
