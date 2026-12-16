@@ -44,3 +44,17 @@ translationsReady.then(renderApp, error => {
   console.warn("Initial language setup failed", error);
   renderApp();
 });
+
+// Cache public candidate images only. Leave existing workers and local builds alone.
+if (process.env.NODE_ENV === "production" &&
+    ["www.onepickgame.com", "onepickgame.com"].includes(window.location.hostname) &&
+    "serviceWorker" in navigator) {
+  const workerUrl = new URL("/candidate-cache.js", window.location.origin).href;
+  navigator.serviceWorker.getRegistration("/").then(existing => {
+    const worker = existing?.active || existing?.waiting || existing?.installing;
+    if (!worker || worker.scriptURL === workerUrl) {
+      return navigator.serviceWorker.register(workerUrl, {updateViaCache: "none"});
+    }
+    return undefined;
+  }).catch(() => {}); // Images still load normally when workers are disabled.
+}
