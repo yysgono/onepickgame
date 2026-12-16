@@ -26,6 +26,10 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const title = siteBrand.localizeTitle((searchTitle || heading) + ' | One Pick Game', lang);
   const preview = image ? '<meta data-rh="true" property="og:type" content="website">' +
     '<meta data-rh="true" property="og:image" content="' + escape(origin + image) + '">' +
+    '<meta data-rh="true" property="og:image:type" content="image/jpeg">' +
+    '<meta data-rh="true" property="og:image:width" content="900">' +
+    '<meta data-rh="true" property="og:image:height" content="900">' +
+    '<meta data-rh="true" property="og:image:alt" content="동물 사진 아홉 장으로 만든 최애 구절판 예시">' +
     '<meta data-rh="true" name="twitter:card" content="summary_large_image">' +
     '<meta data-rh="true" name="twitter:image" content="' + escape(origin + image) + '">' : '';
   const downloads = frames ? '<section class="tn-blank-frames"><h2>' + escape(frameLabel) + '</h2>' +

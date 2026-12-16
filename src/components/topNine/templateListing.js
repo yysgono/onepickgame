@@ -44,7 +44,7 @@ function listText(lang, category, page, templates) {
     return {
       title, intro,
       searchTitle: '최애 이상형 취향 구절판 만들기',
-      image: '/ui/mytop9-ko.png',
+      image: '/ui/top9-example-v2.jpg',
       frameLabel: '구절판 빈 틀 다운로드',
       frames: [
         {label: '기본형', src: '/ui/mytop9-classic.png'},
