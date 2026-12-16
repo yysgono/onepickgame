@@ -62,7 +62,8 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const next = hasNext ? '<a rel="next" href="' + path(lang, page + 1) + '">' + escape(copy.more) + '</a>' : '';
   const works = publicBoards.map(row => '<li><a href="' + escape(base + 'mytop9/' + row.id) +
     '">' + escape(localizedBoardTitle(row, titleSources, lang)) + '</a></li>').join('');
-  const body = '<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>' + escape(heading) +
+  const example = image ? '<img src="' + escape(image) + '" alt="동물 사진 아홉 장으로 만든 최애 구절판 예시" width="144" height="144" style="display:block;width:clamp(104px,30vw,144px);height:auto;border-radius:14px;margin:0 auto 12px">' : '';
+  const body = '<main style="max-width:1100px;margin:32px auto;padding:24px">' + example + '<h1>' + escape(heading) +
     '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
     (hot ? '<section><h2>'+escape(labels[lang].hotNine)+'</h2><ul>'+hot+'</ul></section>' : '') +
     (list ? '<section><h2>' + escape(links.directory ? labels[lang].nine : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +

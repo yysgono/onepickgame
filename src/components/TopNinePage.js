@@ -554,7 +554,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    <Link to={'/'+lang+'/mytop9'}>{lang==='ar'?'→':'←'} {t.title}</Link>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:breadcrumbJson('https://www.onepickgame.com',templateSource,lang)}}/>
   </>}
-  {stage==='home'&&showEditor&&!templateSource
+  {stage==='home'&&!templateSource&&list.image
+   ? <img src={list.image} alt="동물 사진 아홉 장으로 만든 최애 구절판 예시" width={144} height={144}
+      style={{display:'block',width:'clamp(104px, 30vw, 144px)',height:'auto',borderRadius:14,margin:'0 auto 12px'}}/>
+   : stage==='home'&&showEditor&&!templateSource
    ? <div className="tn-layout-preview" aria-hidden="true">
       <span className="tn-design-classic"><DesignSample id="classic"/></span>
       <span className="tn-design-cards"><DesignSample id="cards"/></span>
