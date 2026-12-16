@@ -53,7 +53,8 @@ export async function uploadCandidateImage(
     .storage
     .from("candidates")
     .upload(filePath, file, {
-      cacheControl: "3600",
+      // 교체할 때 새 URL을 발급하므로 공개 후보 이미지는 30일간 재사용합니다.
+      cacheControl: String(30 * 24 * 60 * 60),
       upsert: false,
       contentType:
         file.type || undefined,
