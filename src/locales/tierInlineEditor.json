@@ -3,120 +3,160 @@
     "removeTier": "등급 없애기",
     "restoreTier": "등급 다시 표시",
     "signInToPublish": "비회원도 PC 사진을 최대 50장까지 올려 티어표를 등록할 수 있어요. 비밀번호로 수정·삭제할 수 있어요.",
-    "guestGuide": "비회원도 PC 사진을 최대 50장까지 올려 티어표를 등록할 수 있어요. 비밀번호로 수정·삭제할 수 있어요."
+    "guestGuide": "비회원도 PC 사진을 최대 50장까지 올려 티어표를 등록할 수 있어요. 비밀번호로 수정·삭제할 수 있어요.",
+    "editCandidateName": "후보 이름 수정",
+    "candidateNameHelp": "이름을 누르면 수정할 수 있어요. 변경한 이름은 이 티어표에만 적용돼요."
   },
   "en": {
     "removeTier": "Remove tier",
     "restoreTier": "Restore tier",
     "signInToPublish": "Guests can publish a tier list with up to 50 local photos. Keep your password to edit or delete.",
-    "guestGuide": "Guests can publish a tier list with up to 50 local photos. Keep your password to edit or delete."
+    "guestGuide": "Guests can publish a tier list with up to 50 local photos. Keep your password to edit or delete.",
+    "editCandidateName": "Edit candidate name",
+    "candidateNameHelp": "Tap a name to edit it. Changes apply only to this tier list."
   },
   "ja": {
     "removeTier": "ランクを削除",
     "restoreTier": "ランクを復元",
     "signInToPublish": "ゲストもローカル写真50枚までのティア表を公開できます。編集・削除用のパスワードを保管してください。",
-    "guestGuide": "ゲストもローカル写真50枚までのティア表を公開できます。編集・削除用のパスワードを保管してください。"
+    "guestGuide": "ゲストもローカル写真50枚までのティア表を公開できます。編集・削除用のパスワードを保管してください。",
+    "editCandidateName": "候補名を編集",
+    "candidateNameHelp": "名前をタップすると編集できます。変更はこのティア表にのみ反映されます。"
   },
   "zh": {
     "removeTier": "移除等级",
     "restoreTier": "恢复等级",
     "signInToPublish": "访客也可发布等级表，最多50张本地照片。请保管编辑或删除所需的密码。",
-    "guestGuide": "访客也可发布等级表，最多50张本地照片。请保管编辑或删除所需的密码。"
+    "guestGuide": "访客也可发布等级表，最多50张本地照片。请保管编辑或删除所需的密码。",
+    "editCandidateName": "编辑候选项名称",
+    "candidateNameHelp": "点击名称即可修改，改动仅在此分级表中生效。"
   },
   "es": {
     "removeTier": "Eliminar nivel",
     "restoreTier": "Restaurar nivel",
     "signInToPublish": "Los invitados pueden publicar una tier list con hasta 50 fotos locales. Guarda la contraseña para editar o borrar.",
-    "guestGuide": "Los invitados pueden publicar una tier list con hasta 50 fotos locales. Guarda la contraseña para editar o borrar."
+    "guestGuide": "Los invitados pueden publicar una tier list con hasta 50 fotos locales. Guarda la contraseña para editar o borrar.",
+    "editCandidateName": "Editar nombre",
+    "candidateNameHelp": "Pulsa un nombre para editarlo. El cambio solo se aplica a esta lista."
   },
   "fr": {
     "removeTier": "Supprimer le rang",
     "restoreTier": "Rétablir le rang",
     "signInToPublish": "Les invités peuvent publier une tier list avec 50 photos locales maximum. Gardez le mot de passe pour modifier ou supprimer.",
-    "guestGuide": "Les invités peuvent publier une tier list avec 50 photos locales maximum. Gardez le mot de passe pour modifier ou supprimer."
+    "guestGuide": "Les invités peuvent publier une tier list avec 50 photos locales maximum. Gardez le mot de passe pour modifier ou supprimer.",
+    "editCandidateName": "Modifier le nom",
+    "candidateNameHelp": "Appuyez sur un nom pour le modifier. Seule cette liste sera modifiée."
   },
   "de": {
     "removeTier": "Rang entfernen",
     "restoreTier": "Rang wiederherstellen",
     "signInToPublish": "Gäste können eine Tierliste mit bis zu 50 lokalen Fotos veröffentlichen. Bewahre das Passwort zum Bearbeiten oder Löschen auf.",
-    "guestGuide": "Gäste können eine Tierliste mit bis zu 50 lokalen Fotos veröffentlichen. Bewahre das Passwort zum Bearbeiten oder Löschen auf."
+    "guestGuide": "Gäste können eine Tierliste mit bis zu 50 lokalen Fotos veröffentlichen. Bewahre das Passwort zum Bearbeiten oder Löschen auf.",
+    "editCandidateName": "Namen bearbeiten",
+    "candidateNameHelp": "Tippe auf einen Namen, um ihn zu ändern. Die Änderung gilt nur für diese Tierliste."
   },
   "pt": {
     "removeTier": "Remover nível",
     "restoreTier": "Restaurar nível",
     "signInToPublish": "Visitantes podem publicar uma tier list com até 50 fotos locais. Guarde a senha para editar ou excluir.",
-    "guestGuide": "Visitantes podem publicar uma tier list com até 50 fotos locais. Guarde a senha para editar ou excluir."
+    "guestGuide": "Visitantes podem publicar uma tier list com até 50 fotos locais. Guarde a senha para editar ou excluir.",
+    "editCandidateName": "Editar nome",
+    "candidateNameHelp": "Toque em um nome para editá-lo. A alteração só vale para esta lista."
   },
   "ru": {
     "removeTier": "Удалить уровень",
     "restoreTier": "Восстановить уровень",
     "signInToPublish": "Гости могут опубликовать тир-лист с 50 локальными фотографиями. Сохраните пароль для редактирования или удаления.",
-    "guestGuide": "Гости могут опубликовать тир-лист с 50 локальными фотографиями. Сохраните пароль для редактирования или удаления."
+    "guestGuide": "Гости могут опубликовать тир-лист с 50 локальными фотографиями. Сохраните пароль для редактирования или удаления.",
+    "editCandidateName": "Изменить название",
+    "candidateNameHelp": "Нажмите на название, чтобы изменить его. Изменения действуют только в этом тир-листе."
   },
   "id": {
     "removeTier": "Hapus tingkat",
     "restoreTier": "Pulihkan tingkat",
     "signInToPublish": "Tamu dapat menerbitkan tier list dengan hingga 50 foto lokal. Simpan kata sandi untuk mengedit atau menghapus.",
-    "guestGuide": "Tamu dapat menerbitkan tier list dengan hingga 50 foto lokal. Simpan kata sandi untuk mengedit atau menghapus."
+    "guestGuide": "Tamu dapat menerbitkan tier list dengan hingga 50 foto lokal. Simpan kata sandi untuk mengedit atau menghapus.",
+    "editCandidateName": "Edit nama kandidat",
+    "candidateNameHelp": "Ketuk nama untuk mengeditnya. Perubahan hanya berlaku di daftar ini."
   },
   "vi": {
     "removeTier": "Xóa hạng",
     "restoreTier": "Khôi phục hạng",
     "signInToPublish": "Khách có thể đăng bảng xếp hạng với tối đa 50 ảnh từ máy. Hãy giữ mật khẩu để chỉnh sửa hoặc xóa.",
-    "guestGuide": "Khách có thể đăng bảng xếp hạng với tối đa 50 ảnh từ máy. Hãy giữ mật khẩu để chỉnh sửa hoặc xóa."
+    "guestGuide": "Khách có thể đăng bảng xếp hạng với tối đa 50 ảnh từ máy. Hãy giữ mật khẩu để chỉnh sửa hoặc xóa.",
+    "editCandidateName": "Sửa tên",
+    "candidateNameHelp": "Nhấn vào tên để sửa. Thay đổi chỉ áp dụng cho bảng xếp hạng này."
   },
   "it": {
     "removeTier": "Rimuovi livello",
     "restoreTier": "Ripristina livello",
     "signInToPublish": "Gli ospiti possono pubblicare una tier list con un massimo di 50 foto locali. Conserva la password per modificare o eliminare.",
-    "guestGuide": "Gli ospiti possono pubblicare una tier list con un massimo di 50 foto locali. Conserva la password per modificare o eliminare."
+    "guestGuide": "Gli ospiti possono pubblicare una tier list con un massimo di 50 foto locali. Conserva la password per modificare o eliminare.",
+    "editCandidateName": "Modifica nome",
+    "candidateNameHelp": "Tocca un nome per modificarlo. La modifica vale solo per questa lista."
   },
   "pl": {
     "removeTier": "Usuń poziom",
     "restoreTier": "Przywróć poziom",
     "signInToPublish": "Goście mogą opublikować ranking z maksymalnie 50 lokalnymi zdjęciami. Zachowaj hasło do edycji lub usunięcia.",
-    "guestGuide": "Goście mogą opublikować ranking z maksymalnie 50 lokalnymi zdjęciami. Zachowaj hasło do edycji lub usunięcia."
+    "guestGuide": "Goście mogą opublikować ranking z maksymalnie 50 lokalnymi zdjęciami. Zachowaj hasło do edycji lub usunięcia.",
+    "editCandidateName": "Edytuj nazwę",
+    "candidateNameHelp": "Dotknij nazwy, aby ją zmienić. Zmiana dotyczy tylko tej listy."
   },
   "nl": {
     "removeTier": "Niveau verwijderen",
     "restoreTier": "Niveau herstellen",
     "signInToPublish": "Gasten kunnen een tierlijst met maximaal 50 lokale foto’s publiceren. Bewaar je wachtwoord om te bewerken of verwijderen.",
-    "guestGuide": "Gasten kunnen een tierlijst met maximaal 50 lokale foto’s publiceren. Bewaar je wachtwoord om te bewerken of verwijderen."
+    "guestGuide": "Gasten kunnen een tierlijst met maximaal 50 lokale foto’s publiceren. Bewaar je wachtwoord om te bewerken of verwijderen.",
+    "editCandidateName": "Naam wijzigen",
+    "candidateNameHelp": "Tik op een naam om die te wijzigen. De wijziging geldt alleen voor deze tierlijst."
   },
   "cs": {
     "removeTier": "Odstranit úroveň",
     "restoreTier": "Obnovit úroveň",
     "signInToPublish": "Hosté mohou zveřejnit žebříček s až 50 místními fotografiemi. Heslo si uschovejte pro úpravy nebo smazání.",
-    "guestGuide": "Hosté mohou zveřejnit žebříček s až 50 místními fotografiemi. Heslo si uschovejte pro úpravy nebo smazání."
+    "guestGuide": "Hosté mohou zveřejnit žebříček s až 50 místními fotografiemi. Heslo si uschovejte pro úpravy nebo smazání.",
+    "editCandidateName": "Upravit název",
+    "candidateNameHelp": "Klepnutím na název ho upravíte. Změna platí jen pro tento žebříček."
   },
   "hi": {
     "removeTier": "श्रेणी हटाएँ",
     "restoreTier": "श्रेणी बहाल करें",
     "signInToPublish": "अतिथि 50 स्थानीय फ़ोटो तक की टियर सूची प्रकाशित कर सकते हैं। संपादन या हटाने के लिए पासवर्ड संभालकर रखें।",
-    "guestGuide": "अतिथि 50 स्थानीय फ़ोटो तक की टियर सूची प्रकाशित कर सकते हैं। संपादन या हटाने के लिए पासवर्ड संभालकर रखें।"
+    "guestGuide": "अतिथि 50 स्थानीय फ़ोटो तक की टियर सूची प्रकाशित कर सकते हैं। संपादन या हटाने के लिए पासवर्ड संभालकर रखें।",
+    "editCandidateName": "नाम बदलें",
+    "candidateNameHelp": "नाम बदलने के लिए उस पर टैप करें। बदलाव सिर्फ़ इस टियर लिस्ट में दिखेगा।"
   },
   "bn": {
     "removeTier": "স্তর সরান",
     "restoreTier": "স্তর পুনরুদ্ধার করুন",
     "signInToPublish": "অতিথিরাও সর্বোচ্চ ৫০টি স্থানীয় ছবি দিয়ে টিয়ার তালিকা প্রকাশ করতে পারেন। সম্পাদনা বা মুছে ফেলার পাসওয়ার্ড সংরক্ষণ করুন।",
-    "guestGuide": "অতিথিরাও সর্বোচ্চ ৫০টি স্থানীয় ছবি দিয়ে টিয়ার তালিকা প্রকাশ করতে পারেন। সম্পাদনা বা মুছে ফেলার পাসওয়ার্ড সংরক্ষণ করুন।"
+    "guestGuide": "অতিথিরাও সর্বোচ্চ ৫০টি স্থানীয় ছবি দিয়ে টিয়ার তালিকা প্রকাশ করতে পারেন। সম্পাদনা বা মুছে ফেলার পাসওয়ার্ড সংরক্ষণ করুন।",
+    "editCandidateName": "নাম সম্পাদনা করুন",
+    "candidateNameHelp": "নাম বদলাতে তাতে ট্যাপ করুন। পরিবর্তনটি শুধু এই টিয়ার লিস্টে প্রযোজ্য হবে।"
   },
   "ar": {
     "removeTier": "إزالة المستوى",
     "restoreTier": "استعادة المستوى",
     "signInToPublish": "يمكن للضيوف نشر قائمة مستويات بما يصل إلى 50 صورة محلية. احتفظ بكلمة المرور للتعديل أو الحذف.",
-    "guestGuide": "يمكن للضيوف نشر قائمة مستويات بما يصل إلى 50 صورة محلية. احتفظ بكلمة المرور للتعديل أو الحذف."
+    "guestGuide": "يمكن للضيوف نشر قائمة مستويات بما يصل إلى 50 صورة محلية. احتفظ بكلمة المرور للتعديل أو الحذف.",
+    "editCandidateName": "تعديل الاسم",
+    "candidateNameHelp": "اضغط على الاسم لتعديله. يسري التغيير على قائمة التصنيف هذه فقط."
   },
   "tr": {
     "removeTier": "Seviyeyi kaldır",
     "restoreTier": "Seviyeyi geri yükle",
     "signInToPublish": "Misafirler en fazla 50 yerel fotoğrafla seviye listesi yayımlayabilir. Düzenlemek veya silmek için şifrenizi saklayın.",
-    "guestGuide": "Misafirler en fazla 50 yerel fotoğrafla seviye listesi yayımlayabilir. Düzenlemek veya silmek için şifrenizi saklayın."
+    "guestGuide": "Misafirler en fazla 50 yerel fotoğrafla seviye listesi yayımlayabilir. Düzenlemek veya silmek için şifrenizi saklayın.",
+    "editCandidateName": "Adı düzenle",
+    "candidateNameHelp": "Düzenlemek için ada dokun. Değişiklik yalnızca bu liste için geçerlidir."
   },
   "th": {
     "removeTier": "ลบระดับ",
     "restoreTier": "คืนค่าระดับ",
     "signInToPublish": "ผู้เยี่ยมชมเผยแพร่รายการจัดอันดับด้วยภาพจากเครื่องได้สูงสุด 50 ภาพ เก็บรหัสผ่านไว้เพื่อแก้ไขหรือลบ",
-    "guestGuide": "ผู้เยี่ยมชมเผยแพร่รายการจัดอันดับด้วยภาพจากเครื่องได้สูงสุด 50 ภาพ เก็บรหัสผ่านไว้เพื่อแก้ไขหรือลบ"
+    "guestGuide": "ผู้เยี่ยมชมเผยแพร่รายการจัดอันดับด้วยภาพจากเครื่องได้สูงสุด 50 ภาพ เก็บรหัสผ่านไว้เพื่อแก้ไขหรือลบ",
+    "editCandidateName": "แก้ไขชื่อ",
+    "candidateNameHelp": "แตะชื่อเพื่อแก้ไข การเปลี่ยนแปลงจะมีผลเฉพาะในรายการจัดอันดับนี้เท่านั้น"
   }
 }

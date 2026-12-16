@@ -474,6 +474,12 @@ function writeWinnerCache(cache) {
 }
 
 
+// Let unedited names follow the template, even after editing or cloning.
+function sourceName(key, overrides, fallback) {
+  const value = overrides?.[key];
+  return typeof value === "string" && value.trim() ? value : fallback;
+}
+
 const CandidateCard = memo(
   function CandidateCard({
     item,
@@ -484,7 +490,20 @@ const CandidateCard = memo(
     onDragEndItem,
     onRemoveLocal,
     onSelectItem,
+    onRename,
+    editNameLabel,
+    saving,
   }) {
+    const [editingName, setEditingName] = useState(false);
+    const name = item.name || "";
+    const label = name || text.untitledCandidate;
+
+    function finishRename(event) {
+      const next = event.currentTarget.value.replace(/[\r\n]+/g, " ").trim();
+      setEditingName(false);
+      if (next && next !== name) onRename(item, next);
+    }
+
     const width =
       compact
         ? isMobile
@@ -495,7 +514,7 @@ const CandidateCard = memo(
 
     return (
       <div
-        draggable={!isMobile}
+        draggable={!isMobile && !editingName}
   onDragStart={(e) => {
   e.dataTransfer.effectAllowed =
     "copyMove";
@@ -666,35 +685,42 @@ style={{
         </div>
 
 
-        <div className="tier-candidate-name"
-          style={{
-            padding:
-              compact
-                ? "5px 4px"
-                : "7px 6px",
-
-            textAlign:
-              "center",
-
-            fontSize:
-              compact
-                ? (isMobile ? 14 : 16)
-                : 14,
-
-            fontWeight:
-              800,
-
-            overflow:
-              "hidden",
-
-            pointerEvents:
-              "none",
-          }}
+        <div
+          className="tier-candidate-name tier-editable-name"
+          style={{ padding: compact ? "5px 4px" : "7px 6px", fontSize: compact && !isMobile ? 16 : 14 }}
+          onClick={event => event.stopPropagation()}
+          onDoubleClick={event => event.stopPropagation()}
         >
-          <span className="tier-candidate-name-text">{item?.name ||
-            text.untitledCandidate}</span>
+          {editingName ? (
+            <textarea
+              autoFocus
+              rows={2}
+              maxLength={150}
+              aria-label={editNameLabel}
+              defaultValue={name}
+              onFocus={event => event.currentTarget.select()}
+              onBlur={finishRename}
+              onKeyDown={event => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                if (event.key === "Enter" || event.key === "Escape") {
+                  event.preventDefault();
+                  if (event.key === "Escape") event.currentTarget.value = name;
+                  event.currentTarget.blur();
+                }
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              disabled={saving}
+              title={label}
+              aria-label={`${editNameLabel} – ${label}`}
+              onClick={() => setEditingName(true)}
+            >
+              <span className="tier-candidate-name-text">{label}</span>
+            </button>
+          )}
         </div>
-
 
         {["local", "imported"].includes(
           item?._source
@@ -1881,50 +1907,43 @@ const list = keyword
       : customPresetName.trim() || text.directTierList;
 
 
-const sourceCandidates =
-  useMemo(() => {
-    const activeSourceCup =
-      sourcePresetCup || selectedCup;
+  const nameOverrides = tierLabels._candidateNames;
 
-    if (
-      !activeSourceCup ||
-      !Array.isArray(
-        activeSourceCup.data
-      )
-    ) {
-      return [];
+  const renameCandidate = useCallback((item, name) => {
+    const key = item._tierKey;
+    const rename = current => current?._tierKey === key ? { ...current, name } : current;
+    if (item._source === "worldcup") {
+      setTierLabels(prev => ({
+        ...prev,
+        _candidateNames: { ...prev._candidateNames, [key]: name },
+      }));
+    } else {
+      setLocalCandidates(prev => prev.map(rename));
     }
+    setTierItems(prev => {
+      const tier = TIERS.find(row => prev[row].some(candidate => candidate._tierKey === key));
+      return tier ? { ...prev, [tier]: prev[tier].map(rename) } : prev;
+    });
+    setOnePick(rename);
+    setSelectedMobileItem(rename);
+  }, []);
 
-    return activeSourceCup.data.map(
-        (
-          candidate,
-          index
-        ) => ({
-          ...candidate,
+  const sourceCandidates = useMemo(() => {
+    const activeSourceCup = sourcePresetCup || selectedCup;
+    if (!Array.isArray(activeSourceCup?.data)) return [];
 
-          name:
-            getCandidateName(
-              candidate
-            ),
-
-          _source:
-            "worldcup",
-
-          _tierKey:
-            candidate?.id !=
-            null
-              ? `worldcup-${String(
-                  candidate.id
-                )}`
-              : `worldcup-index-${index}`,
-        })
-      );
-}, [
-  sourcePresetCup,
-  selectedCup,
-  getCandidateName,
-]);
-
+    return activeSourceCup.data.map((candidate, index) => {
+      const key = candidate?.id != null
+        ? `worldcup-${candidate.id}`
+        : `worldcup-index-${index}`;
+      return {
+        ...candidate,
+        name: sourceName(key, nameOverrides, getCandidateName(candidate)),
+        _source: "worldcup",
+        _tierKey: key,
+      };
+    });
+  }, [sourcePresetCup, selectedCup, getCandidateName, nameOverrides]);
 
   const allCandidates =
     useMemo(() => {
@@ -2262,6 +2281,7 @@ const sourceCandidates =
         candidateMap.set(key, {
           ...oldCandidate,
           ...candidate,
+          name: sourceName(`worldcup-${key}`, tierLabelMeta._candidateNames, candidate.name),
           id: oldCandidate.id,
           source: "worldcup",
           _fromSourceWorldcup: true,
@@ -3438,6 +3458,7 @@ const handleDragEndItem =
 
         setSourceWorldcupId(null);
         setCustomPresetName("");
+        setTierLabels(prev => ({ ...prev, _candidateNames: {} }));
         setSelectedCategory("other");
 
         // 제목/번역 제목/태그/티어명은 프리셋을 다시 고르는 동안 유지합니다.
@@ -3494,6 +3515,7 @@ const handleDragEndItem =
           )
         );
 
+        setTierLabels(prev => ({ ...prev, _candidateNames: {} }));
         setSourceWorldcupId(cup.id);
         setCustomPresetName("");
         setLocalOnlyMode(false);
@@ -5497,6 +5519,7 @@ if (editingTierListId) {
                 ))}
               </div>
             )}
+            <p className="tier-name-help">{editorText.candidateNameHelp}</p>
             <div className="tier-editor-board">
             {activeTierRows.map(
               (
@@ -5701,6 +5724,9 @@ if (editingTierListId) {
                           }
                         >
                           <CandidateCard
+                            onRename={renameCandidate}
+                            editNameLabel={editorText.editCandidateName}
+                            saving={saving}
                             item={
                               item
                             }
@@ -6177,6 +6203,7 @@ if (editingTierListId) {
               </div>
 
 
+              <p className="tier-name-help">{editorText.candidateNameHelp}</p>
               {/* 검색 */}
 
               <div
@@ -6357,6 +6384,9 @@ if (editingTierListId) {
                     item
                   ) => (
                     <CandidateCard
+                      onRename={renameCandidate}
+                      editNameLabel={editorText.editCandidateName}
+                      saving={saving}
                       key={
                         item._tierKey
                       }

@@ -307,3 +307,52 @@ a.tier-result-action {
 .tier-result-action.tier-result-download{background:#2563eb;border-color:#2563eb;color:#fff}
 .tier-result-action.tier-result-download:hover:not(:disabled){background:#1d4ed8;border-color:#1d4ed8}
 .tier-result-action.tier-result-download:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+
+.tier-name-help {
+  margin: 0 0 12px;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.tier-editable-name > button,
+.tier-editable-name > textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+.tier-editable-name > button {
+  cursor: text;
+  text-decoration: underline dotted #94a3b8;
+  text-underline-offset: 3px;
+}
+.tier-editable-name > button:hover,
+.tier-editable-name > button:focus-visible,
+.tier-editable-name > textarea {
+  background: #eff6ff;
+  color: #1e40af;
+}
+.tier-editable-name > button:focus-visible,
+.tier-editable-name > textarea:focus {
+  outline: 2px solid #2563eb;
+}
+.tier-editable-name > textarea {
+  font-size: 16px;
+  line-height: 1.2;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
