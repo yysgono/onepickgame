@@ -1,3 +1,22 @@
+// Render complete rows on both phones and wide desktop monitors. The same
+// size is used to warm the list and to request the first page on mount.
+function quizColumns(width) {
+  if (width < 660) return 2;
+  if (width < 980) return 3;
+  if (width < 1280) return 4;
+  if (width < 1640) return 5;
+  if (width < 2010) return 6;
+  if (width < 2360) return 7;
+  if (width < 2750) return 8;
+  if (width < 3130) return 9;
+  return 10;
+}
+
+function openingCount(columns) {
+  if (columns === 2) return 10;
+  return columns * (columns === 3 ? 4 : 3);
+}
+
 // Only re-order the opening page. Newly paged popular rows must not move
 // cards the reader has already scrolled past, even if the pools overlap.
 function mixQuizCards(popular, featured = [], latest = [], size = 10) {
@@ -30,4 +49,4 @@ function mixQuizCards(popular, featured = [], latest = [], size = 10) {
   return chosen;
 }
 
-module.exports = {mixQuizCards};
+module.exports = {quizColumns, openingCount, mixQuizCards};

@@ -1,0 +1,82 @@
+{
+  "en": {
+    "fresh": "New quizzes",
+    "played": "Recently played"
+  },
+  "ko": {
+    "fresh": "새로 나온 퀴즈",
+    "played": "최근 플레이된 퀴즈"
+  },
+  "ja": {
+    "fresh": "新着クイズ",
+    "played": "最近遊ばれたクイズ"
+  },
+  "zh": {
+    "fresh": "最新测验",
+    "played": "大家最近在玩"
+  },
+  "es": {
+    "fresh": "Nuevos quizzes",
+    "played": "Jugados recientemente"
+  },
+  "fr": {
+    "fresh": "Nouveaux quiz",
+    "played": "Quiz joués récemment"
+  },
+  "vi": {
+    "fresh": "Đố vui mới",
+    "played": "Vừa được chơi"
+  },
+  "de": {
+    "fresh": "Neue Quizze",
+    "played": "Zuletzt gespielt"
+  },
+  "ru": {
+    "fresh": "Новые викторины",
+    "played": "Недавно сыгранные"
+  },
+  "id": {
+    "fresh": "Kuis baru",
+    "played": "Baru dimainkan"
+  },
+  "pt": {
+    "fresh": "Novos quizzes",
+    "played": "Jogados recentemente"
+  },
+  "hi": {
+    "fresh": "नई क्विज़",
+    "played": "हाल में खेली गई क्विज़"
+  },
+  "tr": {
+    "fresh": "Yeni testler",
+    "played": "Son oynananlar"
+  },
+  "th": {
+    "fresh": "ควิซมาใหม่",
+    "played": "ควิซที่เพิ่งมีคนเล่น"
+  },
+  "ar": {
+    "fresh": "اختبارات جديدة",
+    "played": "اختبارات لُعبت مؤخرًا"
+  },
+  "bn": {
+    "fresh": "নতুন কুইজ",
+    "played": "সম্প্রতি খেলা কুইজ"
+  },
+  "it": {
+    "fresh": "Nuovi quiz",
+    "played": "Giocati di recente"
+  },
+  "pl": {
+    "fresh": "Nowe quizy",
+    "played": "Ostatnio rozgrywane"
+  },
+  "nl": {
+    "fresh": "Nieuwe quizzen",
+    "played": "Recent gespeeld"
+  },
+  "cs": {
+    "fresh": "Nové kvízy",
+    "played": "Nedávno hrané"
+  }
+}

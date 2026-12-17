@@ -70,7 +70,7 @@ export const QUIZ_LANGUAGES = [
 const QUIZ_CARD_FIELDS = 'id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids';
 // Only the home rails have this narrower contract. The language is
 // checked against the supported set before using it in a PostgREST path.
-const QUIZ_HOME_FIELDS = 'id,title,title_translations,original_language,category,thumbnail_url,question_count,play_count,source_worldcup_ids,description';
+const QUIZ_HOME_FIELDS = 'id,created_at,title,title_translations,original_language,category,thumbnail_url,question_count,play_count,source_worldcup_ids,description';
 // Two bounded, left-embedded samples distinguish mixed quizzes without
 // downloading questions, media, answers or an entire question array.
 let formatsAvailable = true;

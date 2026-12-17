@@ -16,7 +16,8 @@ export async function loadRecentContentActivity(client, kind, limit=4, language=
  });
  const ids=[...new Set(recent.map(log=>log[quiz?'quiz_id':'cup_id']).filter(Boolean))];
  if(!ids.length)return [];
- let query=client.from(quiz?'quizzes':'worldcups').select('id,title,title_translations,created_at,category').is('deleted_at',null).in('id',ids);
+ const fields='id,title,title_translations,created_at,category';
+ let query=client.from(quiz?'quizzes':'worldcups').select(quiz?fields+',thumbnail_url':fields).is('deleted_at',null).in('id',ids);
  if(quiz)query=query.eq('is_published',true);
  if(quiz&&language)query=quizRules.filterPlayable(query,language);
  const {data:rows,error:rowError}=await query;if(rowError)throw rowError;

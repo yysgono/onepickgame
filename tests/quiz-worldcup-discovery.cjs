@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {mixQuizCards} = require('../src/utils/quizDiscovery');
+const {mixQuizCards, quizColumns, openingCount} = require('../src/utils/quizDiscovery');
 const {rankRecentWorldcups} = require('../src/utils/rankRecentWorldcups');
 const translations = require('../src/components/sharing/copy.json');
 const recommended = require('../src/components/quizRecommendedLabels.json');
@@ -51,4 +51,24 @@ test('each locale has distinct start/result actions, confirmations, and a quiz s
     assert.notEqual(t.copyStart, t.copyResult);
     assert.notEqual(t.startCopied, t.resultCopied);
   }
+});
+
+test('phone, laptop, desktop and ultrawide openings use complete rows', () => {
+  for (const [width, columns, count] of [
+    [375,2,10], [768,3,12], [1024,4,12], [1348,5,15], [1920,6,18],
+    [2048,7,21], [2560,8,24], [3000,9,27], [3840,10,30], [4480,10,30],
+  ]) {
+    assert.equal(quizColumns(width), columns);
+    assert.equal(openingCount(columns), count);
+    assert.equal(count % columns, 0);
+    const first = mixQuizCards(rows(count), rows(7, 12), rows(6, 29)).slice(0, count);
+    const next = mixQuizCards(rows(count + 10), rows(7, 12), rows(6, 29)).slice(0, count + 10);
+    assert.deepEqual(first, next.slice(0, count));
+    assert.equal(new Set(ids(next)).size, count + 10);
+  }
+});
+
+test('both quiz activity headings are present in each site language', () => {
+  const labels = require('../src/components/quizActivityLabels.json');
+  for (const lang of LANGUAGES) assert.ok(labels[lang].fresh && labels[lang].played, lang);
 });
