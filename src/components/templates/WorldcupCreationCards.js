@@ -33,12 +33,16 @@ export default function WorldcupCreationCards({cup,lang='en'}){
  },[id,showNine]);
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))return null;
  const saved=state?.id===id?state:{};
+ // Link to the public template whenever it exists. Only a plain candidate
+ // import needs the editor flag to generate the initial translated title.
+ const preset=cup?.is_tier_preset===true||saved.tier?.id===id;
+ const tierHref=`/${lang}/tier-list/create/${id}`+(preset?'':'?from=source-candidates');
  const tierImage=publicCandidateMedia(saved.tierImage)||publicCandidateMedia(saved.tier?.tier_preset_thumbnail_url)||candidates[0]?.src;
  const nineImage=publicCandidateMedia(saved.nineImage);
- const tierTitle=templateTitle({...cup,tier_preset_title_translations:saved.tier?.tier_preset_title_translations},'tier',lang);
+ const tierTitle=templateTitle({...cup,tier_preset_title_translations:saved.tier?.tier_preset_title_translations||cup.tier_preset_title_translations},'tier',lang);
  const nineTitle=templateTitle({...cup,top_nine_title_translations:saved.nine?.title_translations},'nine',lang);
  return <section className="template-discovery result-source-worldcups result-source-actions worldcup-creation-actions" dir={lang==='ar'?'rtl':undefined}>
-  <div className="td-group td-source-group"><h2>{tierCopy[lang]||tierCopy.en}</h2><div className="result-source-worldcup-grid"><Card kind="tier" row={{href:`/${lang}/tier-list/create/${id}?from=source-candidates`,label:tierTitle,image:tierImage}}/></div></div>
+  <div className="td-group td-source-group"><h2>{tierCopy[lang]||tierCopy.en}</h2><div className="result-source-worldcup-grid"><Card kind="tier" row={{href:tierHref,editorOnly:!preset,label:tierTitle,image:tierImage}}/></div></div>
   {showNine && <div className="td-group td-source-group">
    <h2>{nineCopy[lang]||nineCopy.en}</h2>
    <div className="result-source-worldcup-grid">

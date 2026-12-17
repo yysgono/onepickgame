@@ -75,3 +75,17 @@ test('same-source discovery only links playable quizzes, and optional failures k
   }
   assert.deepEqual(await createDiscovery(null).worldcupSections('ko',sourceId),{latestWorldcups:[],links:[]});
 });
+
+test('published tier templates have clean links while imports keep their editor entry', () => {
+  const { renderWorldcupCreationLinks } = require('../src/seo/worldcupEntryInfo.cjs');
+  const site = 'https://www.onepickgame.com';
+  for (const lang of LANGUAGES) {
+    const base = site+'/'+lang+'/tier-list/create/'+sourceId;
+    const cup = {id:sourceId,title:'Game',data:[]};
+    const template = renderWorldcupCreationLinks({...cup,is_tier_preset:true},lang,site);
+    assert.ok(template.includes('href="'+base+'"'));
+    assert.ok(!template.includes('nofollow'));
+    const editor = renderWorldcupCreationLinks(cup,lang,site);
+    assert.ok(editor.includes('href="'+base+'?from=source-candidates" rel="nofollow"'));
+  }
+});

@@ -11,14 +11,16 @@ function renderWorldcupCreationLinks(cup,language,origin){
  const lang=VIEW[language]?language:'en';
  const base=String(origin).replace(/\/$/,'')+'/'+lang;
  const id=encodeURIComponent(cup.id);
+ const preset=cup.is_tier_preset===true;
+ const tierLabel=preset ? require('../utils/contentTitle.js').templateTitle(cup,'tier',lang) : '';
  const links=[
-  [base+'/tier-list/create/'+id+'?from=source-candidates',TIER[lang]||TIER.en],
+  [base+'/tier-list/create/'+id+(preset?'':'?from=source-candidates'),tierLabel||TIER[lang]||TIER.en,!preset],
  ];
  if(hasTemplateMedia(cup.data)){
   const topic=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
   links.push([base+'/mytop9/templates/'+id,[topic, NINE[lang]||NINE.en].filter(Boolean).join(' · ')]);
  }
- return '<section class="worldcup-creation-links">'+links.map(([href,label])=>'<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join('')+'</section>';
+ return '<section class="worldcup-creation-links">'+links.map(([href,label,editor])=>'<p><a href="'+escape(href)+'"'+(editor?' rel="nofollow"':'')+'>'+escape(label)+'</a></p>').join('')+'</section>';
 }
 function renderLeaders(leaders,lang){
  if(!leaders.length)return '';
