@@ -1982,7 +1982,7 @@ ${safeJson(jsonLd)}
 `
         : "";
 
-    const latestWorldcups = await discoverySeo.optional(contentDiscovery.latestWorldcups(lang, id));
+    const { latestWorldcups, links: sourceQuiz } = await contentDiscovery.worldcupSections(lang, id);
     const { roundCss, roundLabel } = require('./src/utils/roundPreview');
     const seoBody = `
 <style>${roundCss}</style>
@@ -2011,6 +2011,7 @@ ${safeJson(jsonLd)}
     ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL, leaders)}
     ${candidateList}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
+    ${discoverySeo.block(sourceQuiz, lang, 'source-quiz')}
     ${renderWorldcupCreationLinks(worldcup, lang, SITE_URL)}
   </div>
 </main>

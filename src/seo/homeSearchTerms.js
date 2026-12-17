@@ -1,4 +1,5 @@
 const copy = require('./homeSearchCopy.json');
+const INITIAL_TERMS = 7;
 const RANKING_LIMIT = 14;
 
 // Native Unicode classes keep the full character tables out of the initial bundle.
@@ -66,4 +67,4 @@ function searchSuggestions(lang, popular = [], siteWide = []) {
   return {label: ranked ? words.popular : words.recommended, terms, ranked};
 }
 
-module.exports = {searchTerm, popularTerms, searchSuggestions};
+module.exports = {INITIAL_TERMS, searchTerm, popularTerms, searchSuggestions};

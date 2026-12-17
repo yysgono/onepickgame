@@ -269,6 +269,20 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
         rows.map(r => link(target,r,lang)).filter(Boolean).slice(0,target === 'worldcup' ? 2 : 1))));
     return wrapped.flatMap(item => item.status === 'fulfilled' ? item.value : []).slice(0,4);
   }
+  async function worldcupSections(lang, id) {
+    // A shared source is a stronger link than a keyword match. One bounded
+    // public lookup per source serves both crawlers and in-app navigation.
+    const [latest, quizzes] = await Promise.all([
+      optional(latestWorldcups(lang,id)),
+      optional(cache('source-quiz:'+id, () => read('quiz',
+        'id,title,title_translations,content_languages,original_language',
+        query => query.contains('source_worldcup_ids',[id]).gt('question_count',0)
+          .order('play_count',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false})
+          .order('id').limit(4), AbortSignal.timeout(750)))),
+    ]);
+    const links = quizzes.map(row => link('quiz',row,lang)).filter(Boolean).slice(0,1);
+    return { latestWorldcups:latest, links };
+  }
   async function quizSections(row,lang) {
     // A category can contain unrelated topics. Keep recents separate and
     // only show public, localized games sharing a source with this quiz.
@@ -484,7 +498,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   const directory = require('./worldcup-directory.cjs').createDirectory({
     client, read, loadPlayCounts, makeCache, now
   });
-  return {latest,latestWorldcups,worldcupCategory,directory,latestTierLists,recentTierLists,recentTopNine,quizSections,related,current,sitemap,search};
+  return {latest,latestWorldcups,worldcupCategory,directory,latestTierLists,recentTierLists,recentTopNine,quizSections,worldcupSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];
@@ -554,6 +568,7 @@ function block(links, language, section) {
     section === 'latest-tier-lists' ? LATEST_TIERS[language] || LATEST_TIERS.en :
     section === 'recent-tier-views' ? result.recentTier :
     section === 'recent-nine-views' ? result.recentNine :
+    section === 'source-quiz' ? result.sameQuiz :
     section === 'recent-quizzes' ? result.recentQuiz :
     section === 'latest' ? LATEST[language] || LATEST.en : (COPY[language] || COPY.en)[0];
   const cards = ['latest-tier-lists','recent-tier-views','recent-nine-views','recent-quizzes','quiz-topic'].includes(section);
@@ -617,7 +632,7 @@ function install(app, discovery, origin) {
         const row = await discovery.current(kind,id);
         if (!row || !link(kind,row,lang)) payload = { links: [] };
         else if (kind === 'worldcup') {
-          payload = { links: [], latestWorldcups: await optional(discovery.latestWorldcups(lang,id)) };
+          payload = await discovery.worldcupSections(lang,id);
         } else if (kind === 'tier') payload = { links: await discovery.latestTierLists(lang,id) };
         else if (kind === 'quiz') payload = await discovery.quizSections(row,lang);
         else payload = { links: await discovery.related(kind,row,lang) };

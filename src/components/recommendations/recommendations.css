@@ -197,3 +197,33 @@
   height: 100%;
   object-fit: cover;
 }
+
+.round-source-quiz {
+  margin: 12px auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff4f5;
+  color: #701127;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.round-source-quiz a { color: #a21a30; text-underline-offset: 3px; }
+.result-recommendation-card { position: relative; }
+.result-recommendation-card .result-quiz-label {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #b42139;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 700;
+}

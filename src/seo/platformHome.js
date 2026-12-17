@@ -1,4 +1,4 @@
-const {searchSuggestions} = require('./homeSearchTerms');
+const {searchSuggestions, INITIAL_TERMS} = require('./homeSearchTerms');
 // Public home cards and bounded pages, shared by the server and the anonymous browser reader.
 const COPY = require('./platformHomeCopy.json');
 const SEARCH_COPY = require('./homeSearchCopy.json');
@@ -74,17 +74,16 @@ async function loadRaw(client, page, quizLang) {
     ])).filter(id => uuid.test(String(id)));
     const worldcupIds = counts.rows.map(row => String(row.cup_id)).filter(id => uuid.test(id));
     const [cups, sources, settings, originals, previews] = await Promise.all([
-      worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
+      worldcupIds.length ? read(client.from('platform_worldcup_cards').select('id,title,title_translations,original_language,description,description_translations,category,created_at,candidate_count,data').in('id', worldcupIds)) : skip(),
       sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,is_tier_preset,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
       boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations,enabled').in('source_worldcup_id', boardIds)) : skip(),
       originalIds.length ? read(client.from('tier_lists').select('id,original_language').is('deleted_at', null).in('id', originalIds)) : skip(),
       sharedCards.loadCards(client, worldcupIds),
     ]);
-    // Only a couple of lines fit on a home card. Keep the true pool size but
-    // avoid retaining hundreds of candidates in every translated home response.
+    // The view returns at most 12 names and two fallback images, in pool order.
     cups.rows = cups.rows.map(cup => {
       const pool = Array.isArray(cup.data) ? cup.data : [];
-      return Object.assign({}, cup, {candidateCount: pool.length, data: pool.slice(0, 12)});
+      return Object.assign({}, cup, {candidateCount: cup.candidate_count ?? pool.length, data: pool.slice(0, 12)});
     });
     const originalById = new Map(originals.rows.map(row => [String(row.id), row.original_language]));
     const byId = new Map(cups.rows.map(row => [String(row.id), row]));
@@ -213,15 +212,14 @@ function render(data, lang, css = '') {
   const search = '<form class="home-search" role="search" method="get"><input type="search" name="q" maxlength="100" enterkeyhint="search" placeholder="'+hint+'" aria-label="'+hint+'"><button type="submit">'+escape(searchCopy.submit)+'</button></form>';
   const suggestions = searchSuggestions(lang, data?.popularSearches);
   const terms = '<form class="home-search-terms" data-ranked="' + suggestions.ranked + '" method="get"><strong>' + escape(suggestions.label) + '</strong>' +
-    '<div>' + suggestions.terms.map(({word, marker, title}) =>
+    '<div>' + suggestions.terms.slice(0, INITIAL_TERMS).map(({word, marker, title}) =>
       '<button type="submit" name="q" title="' + escape(title) + '" aria-label="' + escape(title) +
       '" data-marker="' + escape(marker) + '" value="' + escape(word) + '"><bdi>' + escape(word) + '</bdi></button>'
     ).join('') + '</div></form>';
-  const language = '<div class="platform-language"><div class="content-language-select"><label><span class="content-language-label">🌐 '+escape((languageCopy[lang]||languageCopy.en).language)+'</span><select aria-label="'+escape((languageCopy[lang]||languageCopy.en).language)+'">'+LANGUAGES.map(([code,label])=>'<option value="'+code+'"'+(code===lang?' selected':'')+'>'+escape(label)+'</option>').join('')+'</select></label></div></div>';
   const languageLabel = escape((languageCopy[lang] || languageCopy.en).language);
   const locales = '<details class="platform-locales"><summary>🌐 '+languageLabel+'</summary><nav aria-label="'+languageLabel+'">'+
     LANGUAGES.map(([code,label]) => '<a lang="'+code+'" hreflang="'+code+'" dir="auto" href="'+PATHS.siteHome(code)+'"'+
       (code===lang?' aria-current="page"':'')+'>'+escape(label)+'</a>').join('')+'</nav></details>';
-  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p>'+search+terms+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></header>'+language+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+templateLinks(group)+'<div class="platform-cards">'+(group.rows.length?group.rows.map(row=>card(row,index)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+'</div>'+'</section>').join('')+locales+'</main></div>';
+  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p>'+search+terms+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></header>'+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+(group.kind==='worldcup'?'':templateLinks(group))+'<div class="platform-cards">'+(group.rows.length?group.rows.map(row=>card(row,index)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+ '</div>'+(group.kind==='worldcup'?templateLinks(group):'')+'</section>').join('')+locales+'</main></div>';
 }
 module.exports = { featuredTemplates, load, makeLoader, render, COPY, hrefs, empty, homeTierTitle, optionsFor, VERSION, MODES: modeConfig.MODES, LIMIT, LANGUAGES };

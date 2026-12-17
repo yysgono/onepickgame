@@ -26,7 +26,8 @@
       "강아지",
       "동물",
       "노래"
-    ]
+    ],
+    "less": "접기"
   },
   "en": {
     "placeholder": "Search games and templates",
@@ -55,7 +56,8 @@
       "Dog",
       "Animal",
       "Song"
-    ]
+    ],
+    "less": "Show less"
   },
   "ja": {
     "placeholder": "ゲーム・テンプレートを検索",
@@ -84,7 +86,8 @@
       "犬",
       "動物",
       "曲"
-    ]
+    ],
+    "less": "閉じる"
   },
   "zh": {
     "placeholder": "搜索游戏和模板",
@@ -113,7 +116,8 @@
       "狗",
       "动物",
       "歌曲"
-    ]
+    ],
+    "less": "收起"
   },
   "es": {
     "placeholder": "Buscar juegos y plantillas",
@@ -142,7 +146,8 @@
       "Perros",
       "Animales",
       "Canciones"
-    ]
+    ],
+    "less": "Mostrar menos"
   },
   "fr": {
     "placeholder": "Rechercher des jeux et modèles",
@@ -171,7 +176,8 @@
       "Chiens",
       "Animaux",
       "Chansons"
-    ]
+    ],
+    "less": "Réduire"
   },
   "vi": {
     "placeholder": "Tìm trò chơi và mẫu",
@@ -200,7 +206,8 @@
       "Chó",
       "Động vật",
       "Bài hát"
-    ]
+    ],
+    "less": "Thu gọn"
   },
   "de": {
     "placeholder": "Spiele und Vorlagen suchen",
@@ -229,7 +236,8 @@
       "Hunde",
       "Tiere",
       "Lieder"
-    ]
+    ],
+    "less": "Weniger"
   },
   "ru": {
     "placeholder": "Поиск игр и шаблонов",
@@ -258,7 +266,8 @@
       "Собаки",
       "Животные",
       "Песни"
-    ]
+    ],
+    "less": "Свернуть"
   },
   "id": {
     "placeholder": "Cari game dan templat",
@@ -287,7 +296,8 @@
       "Anjing",
       "Hewan",
       "Lagu"
-    ]
+    ],
+    "less": "Lebih sedikit"
   },
   "pt": {
     "placeholder": "Buscar jogos e modelos",
@@ -316,7 +326,8 @@
       "Cães",
       "Animais",
       "Músicas"
-    ]
+    ],
+    "less": "Mostrar menos"
   },
   "hi": {
     "placeholder": "गेम और टेम्पलेट खोजें",
@@ -345,7 +356,8 @@
       "कुत्ते",
       "जानवर",
       "गाने"
-    ]
+    ],
+    "less": "कम दिखाएँ"
   },
   "tr": {
     "placeholder": "Oyun ve şablon ara",
@@ -374,7 +386,8 @@
       "Köpekler",
       "Hayvanlar",
       "Şarkılar"
-    ]
+    ],
+    "less": "Daha az"
   },
   "th": {
     "placeholder": "ค้นหาเกมและเทมเพลต",
@@ -403,7 +416,8 @@
       "สุนัข",
       "สัตว์",
       "เพลง"
-    ]
+    ],
+    "less": "ย่อ"
   },
   "ar": {
     "placeholder": "ابحث عن الألعاب والقوالب",
@@ -432,7 +446,8 @@
       "كلاب",
       "حيوانات",
       "أغاني"
-    ]
+    ],
+    "less": "عرض أقل"
   },
   "bn": {
     "placeholder": "গেম ও টেমপ্লেট খুঁজুন",
@@ -461,7 +476,8 @@
       "কুকুর",
       "প্রাণী",
       "গান"
-    ]
+    ],
+    "less": "কম দেখুন"
   },
   "it": {
     "placeholder": "Cerca giochi e modelli",
@@ -490,7 +506,8 @@
       "Cani",
       "Animali",
       "Canzoni"
-    ]
+    ],
+    "less": "Mostra meno"
   },
   "pl": {
     "placeholder": "Szukaj gier i szablonów",
@@ -519,7 +536,8 @@
       "Psy",
       "Zwierzęta",
       "Piosenki"
-    ]
+    ],
+    "less": "Zwiń"
   },
   "nl": {
     "placeholder": "Zoek games en sjablonen",
@@ -548,7 +566,8 @@
       "Honden",
       "Dieren",
       "Liedjes"
-    ]
+    ],
+    "less": "Minder"
   },
   "cs": {
     "placeholder": "Hledat hry a šablony",
@@ -577,6 +596,7 @@
       "Psi",
       "Zvířata",
       "Písně"
-    ]
+    ],
+    "less": "Sbalit"
   }
 }

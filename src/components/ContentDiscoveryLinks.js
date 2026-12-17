@@ -46,7 +46,7 @@ function readInitialDiscovery() {
   const { pathname, search } = document.location;
   const request = requestFor(pathname, search);
   if (!request) return null;
-  const links = validLinks(readLinks('[data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href], [data-discovery="recent-nine-views"] a[href]'));
+  const links = validLinks(readLinks('[data-discovery="source-quiz"] a[href], [data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href], [data-discovery="recent-nine-views"] a[href]'));
   const latestWorldcups = recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]'));
   const recentQuizzes = validLinks(readLinks('[data-discovery="recent-quizzes"] a[href]'));
   if (!links.length && !latestWorldcups.length && !recentQuizzes.length) return null;
@@ -84,8 +84,10 @@ export function ContentDiscoveryProvider({ children }) {
 export function RecentWorldcupLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
   const links = data?.latestWorldcups;
-  if (request?.kind !== 'worldcup' || !request.id || !links?.length) return null;
-  return <section className="round-recent-worldcups round-detail-section" dir={request.lang === 'ar' ? 'rtl' : undefined}>
+  if (request?.kind !== 'worldcup' || !request.id) return null;
+  const quiz = data?.links?.find(item => item.href.startsWith('/'+request.lang+'/quiz/'));
+  return <>
+  {Boolean(links?.length) && <section className="round-recent-worldcups round-detail-section" dir={request.lang === 'ar' ? 'rtl' : undefined}>
     <h2>{recentCopy[request.lang]}</h2>
     <ul className="round-recent-grid">
       {links.map(item => (
@@ -106,7 +108,12 @@ export function RecentWorldcupLinks() {
         </li>
       ))}
     </ul>
-  </section>;
+  </section>}
+  {quiz && <nav className="round-source-quiz" dir={request.lang==='ar'?'rtl':undefined}>
+    <strong>{resultCopy[request.lang].sameQuiz}</strong>
+    <Link to={quiz.href}>{quiz.label} <span aria-hidden="true">{request.lang==='ar'?'←':'→'}</span></Link>
+  </nav>}
+  </>;
 }
 
 function DiscoveryCards({ heading, links, section, lang, BoardPreview }) {

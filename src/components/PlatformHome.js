@@ -20,7 +20,6 @@ import ToolArt from './randomPick/ToolArt';
 import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
 import HomeSearch from './HomeSearch';
-import ContentLanguageSelect from './ContentLanguageSelect';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
 const icons=home.MODES.map(mode=>mode.icon);
@@ -180,14 +179,14 @@ export default function PlatformHome({language,listingAd=null}){
   <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p>
    <HomeSearch key={lang} lang={lang} popular={current?.data?.popularSearches}/>
    <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
-  <div className="platform-language"><ContentLanguageSelect/></div>
   {groups.map((group,index)=><React.Fragment key={group.kind}>
   {group.kind==='quiz' && listingAd}
   <section className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
    <p className="platform-section-intro">{copy.descriptionLines[index].map((line,i)=><span key={i}>{line}{i<copy.descriptionLines[index].length-1?' ':''}</span>)}</p>
-   <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>
+   {group.kind!=='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
+   {group.kind==='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
   </section>
   </React.Fragment>)}

@@ -1,6 +1,6 @@
 import { countAction } from '../utils/gameMetrics';
 import { recordSearch } from '../utils/recordSearch';
-import { searchSuggestions } from '../seo/homeSearchTerms';
+import { searchSuggestions, INITIAL_TERMS } from '../seo/homeSearchTerms';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
@@ -142,6 +142,8 @@ export default function HomeSearch({lang, popular}) {
   const input = useRef(null);
   const submitted = useRef('');
   const suggestions = searchSuggestions(lang, popular);
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? suggestions.terms : suggestions.terms.slice(0, INITIAL_TERMS);
   const params = new URLSearchParams(location.search);
   const term = (params.get('q') || '').slice(0, 100).trim();
   const copy = searchCopy[lang];
@@ -182,16 +184,22 @@ export default function HomeSearch({lang, popular}) {
         }}/>
       <button type="submit">{copy.submit}</button>
     </form>
-    <div className="home-search-terms" data-ranked={suggestions.ranked}>
+    <div className="home-search-terms" data-ranked={suggestions.ranked} data-expanded={expanded}>
       <strong>{suggestions.label}</strong>
-      <div>
-        {suggestions.terms.map(({word, marker, title}) =>
+      <div id="home-search-topics">
+        {visible.map(({word, marker, title}) =>
           <button type="button" key={word} title={title} aria-label={title} data-marker={marker} aria-pressed={word === term}
             onClick={() => { setDraft(word); if (word !== term) change(word); }}>
             <bdi>{word}</bdi>
           </button>
         )}
       </div>
+      {suggestions.terms.length > INITIAL_TERMS && (
+        <button type="button" className="home-terms-toggle" aria-controls="home-search-topics"
+          aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+          {expanded ? copy.less : copy.more}
+        </button>
+      )}
     </div>
     {term && <Results key={term} lang={lang} term={term} close={close} submitted={submitted}/>}
   </>;

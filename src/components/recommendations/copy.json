@@ -1,142 +1,162 @@
 {
   "ko": {
-    "worldcup": "최근 플레이된 이상형 월드컵",
+    "worldcup": "이어서 즐길 게임",
     "tier": "추천 티어표",
     "nine": "추천 구절판 취향표",
     "views": "조회",
-    "tierTopic": "같은 주제의 다른 티어표"
+    "tierTopic": "같은 주제의 다른 티어표",
+    "quizBadge": "퀴즈 맞히기"
   },
   "en": {
-    "worldcup": "Recently played brackets",
+    "worldcup": "Play next",
     "tier": "Recommended tier lists",
     "nine": "Recommended Top 9 collages",
     "views": "Views",
-    "tierTopic": "More tier lists on this topic"
+    "tierTopic": "More tier lists on this topic",
+    "quizBadge": "Quizzes"
   },
   "ja": {
-    "worldcup": "最近プレイされたトーナメント",
+    "worldcup": "次に遊ぶなら",
     "tier": "おすすめティア表",
     "nine": "おすすめTop 9",
     "views": "閲覧",
-    "tierTopic": "同じテーマの他のティア表"
+    "tierTopic": "同じテーマの他のティア表",
+    "quizBadge": "クイズ"
   },
   "zh": {
-    "worldcup": "最近游玩的淘汰赛",
+    "worldcup": "接着玩什么",
     "tier": "推荐等级表",
     "nine": "推荐Top 9",
     "views": "浏览",
-    "tierTopic": "同一主题的其他等级表"
+    "tierTopic": "同一主题的其他等级表",
+    "quizBadge": "看图猜题"
   },
   "es": {
-    "worldcup": "Torneos jugados recientemente",
+    "worldcup": "Sigue jugando",
     "tier": "Tier lists recomendadas",
     "nine": "Top 9 recomendados",
     "views": "Visitas",
-    "tierTopic": "Más listas de niveles sobre este tema"
+    "tierTopic": "Más listas de niveles sobre este tema",
+    "quizBadge": "Quizzes"
   },
   "fr": {
-    "worldcup": "Tournois joués récemment",
+    "worldcup": "À essayer ensuite",
     "tier": "Tier lists recommandées",
     "nine": "Top 9 recommandés",
     "views": "Vues",
-    "tierTopic": "Autres tier lists sur ce thème"
+    "tierTopic": "Autres tier lists sur ce thème",
+    "quizBadge": "Quiz"
   },
   "de": {
-    "worldcup": "Zuletzt gespielte Turniere",
+    "worldcup": "Als Nächstes spielen",
     "tier": "Empfohlene Tierlisten",
     "nine": "Empfohlene Top 9",
     "views": "Aufrufe",
-    "tierTopic": "Weitere Tier-Listen zu diesem Thema"
+    "tierTopic": "Weitere Tier-Listen zu diesem Thema",
+    "quizBadge": "Quiz"
   },
   "pt": {
-    "worldcup": "Torneios jogados recentemente",
+    "worldcup": "Continue jogando",
     "tier": "Tier lists recomendadas",
     "nine": "Top 9 recomendados",
     "views": "Visualizações",
-    "tierTopic": "Mais tier lists sobre este tema"
+    "tierTopic": "Mais tier lists sobre este tema",
+    "quizBadge": "Quizzes"
   },
   "ru": {
-    "worldcup": "Недавно сыгранные турниры",
+    "worldcup": "Во что сыграть дальше",
     "tier": "Рекомендуемые тир-листы",
     "nine": "Рекомендуемые Top 9",
     "views": "Просмотры",
-    "tierTopic": "Другие тир-листы на эту тему"
+    "tierTopic": "Другие тир-листы на эту тему",
+    "quizBadge": "Викторины"
   },
   "id": {
-    "worldcup": "Turnamen yang baru dimainkan",
+    "worldcup": "Main berikutnya",
     "tier": "Tier list rekomendasi",
     "nine": "Top 9 rekomendasi",
     "views": "Tayangan",
-    "tierTopic": "Tier list lain dengan topik ini"
+    "tierTopic": "Tier list lain dengan topik ini",
+    "quizBadge": "Kuis"
   },
   "vi": {
-    "worldcup": "Giải đấu được chơi gần đây",
+    "worldcup": "Chơi tiếp",
     "tier": "Bảng xếp hạng đề xuất",
     "nine": "Top 9 đề xuất",
     "views": "Lượt xem",
-    "tierTopic": "Các bảng xếp hạng khác cùng chủ đề"
+    "tierTopic": "Các bảng xếp hạng khác cùng chủ đề",
+    "quizBadge": "Đố vui"
   },
   "it": {
-    "worldcup": "Tornei giocati di recente",
+    "worldcup": "Continua a giocare",
     "tier": "Tier list consigliate",
     "nine": "Top 9 consigliati",
     "views": "Visualizzazioni",
-    "tierTopic": "Altre tier list su questo tema"
+    "tierTopic": "Altre tier list su questo tema",
+    "quizBadge": "Quiz"
   },
   "pl": {
-    "worldcup": "Ostatnio rozegrane turnieje",
+    "worldcup": "Zagraj dalej",
     "tier": "Polecane rankingi",
     "nine": "Polecane Top 9",
     "views": "Wyświetlenia",
-    "tierTopic": "Inne tier listy na ten temat"
+    "tierTopic": "Inne tier listy na ten temat",
+    "quizBadge": "Quizy"
   },
   "nl": {
-    "worldcup": "Onlangs gespeelde toernooien",
+    "worldcup": "Speel verder",
     "tier": "Aanbevolen tierlijsten",
     "nine": "Aanbevolen Top 9",
     "views": "Weergaven",
-    "tierTopic": "Meer tierlijsten over dit onderwerp"
+    "tierTopic": "Meer tierlijsten over dit onderwerp",
+    "quizBadge": "Quizzen"
   },
   "cs": {
-    "worldcup": "Nedávno hrané turnaje",
+    "worldcup": "Zahraj si dál",
     "tier": "Doporučené žebříčky",
     "nine": "Doporučené Top 9",
     "views": "Zobrazení",
-    "tierTopic": "Další žebříčky na toto téma"
+    "tierTopic": "Další žebříčky na toto téma",
+    "quizBadge": "Kvízy"
   },
   "hi": {
-    "worldcup": "हाल में खेले गए टूर्नामेंट",
+    "worldcup": "अगला गेम चुनें",
     "tier": "सुझाई गई टियर सूचियाँ",
     "nine": "सुझाए गए Top 9",
     "views": "दृश्य",
-    "tierTopic": "इस विषय पर अन्य टियर सूचियाँ"
+    "tierTopic": "इस विषय पर अन्य टियर सूचियाँ",
+    "quizBadge": "क्विज़"
   },
   "bn": {
-    "worldcup": "সম্প্রতি খেলা টুর্নামেন্ট",
+    "worldcup": "পরের গেম বেছে নিন",
     "tier": "প্রস্তাবিত টিয়ার তালিকা",
     "nine": "প্রস্তাবিত Top 9",
     "views": "দেখা হয়েছে",
-    "tierTopic": "এই বিষয়ে আরও টিয়ার তালিকা"
+    "tierTopic": "এই বিষয়ে আরও টিয়ার তালিকা",
+    "quizBadge": "কুইজ"
   },
   "ar": {
-    "worldcup": "البطولات التي لُعبت مؤخرًا",
+    "worldcup": "اختر لعبتك التالية",
     "tier": "قوائم المستويات المقترحة",
     "nine": "Top 9 مقترحة",
     "views": "المشاهدات",
-    "tierTopic": "قوائم تصنيف أخرى حول هذا الموضوع"
+    "tierTopic": "قوائم تصنيف أخرى حول هذا الموضوع",
+    "quizBadge": "اختبارات"
   },
   "tr": {
-    "worldcup": "Son oynanan turnuvalar",
+    "worldcup": "Sıradaki oyunu seç",
     "tier": "Önerilen seviye listeleri",
     "nine": "Önerilen Top 9",
     "views": "Görüntülenme",
-    "tierTopic": "Bu konudaki diğer seviye listeleri"
+    "tierTopic": "Bu konudaki diğer seviye listeleri",
+    "quizBadge": "Testler"
   },
   "th": {
-    "worldcup": "ทัวร์นาเมนต์ที่เล่นล่าสุด",
+    "worldcup": "เล่นอะไรต่อดี",
     "tier": "รายการจัดอันดับแนะนำ",
     "nine": "Top 9 แนะนำ",
     "views": "ยอดดู",
-    "tierTopic": "รายการจัดอันดับอื่นในหัวข้อนี้"
+    "tierTopic": "รายการจัดอันดับอื่นในหัวข้อนี้",
+    "quizBadge": "ควิซ"
   }
 }

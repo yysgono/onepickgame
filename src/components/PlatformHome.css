@@ -176,12 +176,6 @@
   scrollbar-width: thin;
   padding: 3px;
 }
-.home-search-terms > div:has(button:nth-child(8)) {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.home-search-terms > div:has(button:nth-child(8)) button { padding-inline: 5px; }
 .home-search-terms button {
   display: inline-flex;
   align-items: center;
@@ -219,11 +213,6 @@
   color: #fff;
   border-color: #6141bf;
   background: #6141bf;
-}
-@media (max-width: 930px) {
-  .home-search-terms > div:has(button:nth-child(8)) {
-    grid-template-columns: repeat(7, minmax(108px, 1fr));
-  }
 }
 .home-search-results {
   width: 100%;
@@ -423,3 +412,60 @@
 .platform-locales nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:8px}
 .platform-locales a{padding:8px}
 .platform-locales a:hover,.platform-locales a[aria-current]{color:#5535a3;text-decoration:underline}
+
+/* Keep the search and all five destinations ahead of the first card rail. */
+.platform-home { padding-top: 12px; }
+.platform-home .platform-hero { padding: 14px 18px; }
+.platform-home .platform-home-heading { font-size: clamp(18px, 2vw, 24px); margin-bottom: 9px; }
+.platform-home .home-search { margin-bottom: 5px; }
+.platform-home .home-search button { min-height: 44px; }
+.platform-home .home-search-terms { margin-bottom: 10px; font-size: 16px; }
+.platform-home .home-search-terms[data-expanded="true"] > div {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.platform-home .home-search-terms .home-terms-toggle {
+  color: #5635a1;
+  background: #f3edff;
+  white-space: normal;
+  max-width: 25%;
+  padding-inline: 10px;
+  overflow-wrap: anywhere;
+}
+.home-search-terms .home-terms-toggle::before { display: none; }
+.platform-home .platform-mode { padding: 11px 8px; gap: 4px; justify-content: center; }
+.platform-home .platform-mode > span { font-size: 34px; line-height: 1.1; }
+.platform-home .platform-mode > span > svg { width: 1em; height: 1em; }
+.platform-home .platform-modes .platform-mode > strong { font-size: clamp(16px, 1.6vw, 23px); }
+.platform-home .platform-section-worldcup { margin-top: 14px; padding-top: 12px; }
+.platform-section-worldcup .platform-section-intro {
+  margin: 4px auto 12px;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.platform-section-worldcup .platform-templates { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .platform-home { padding-top: 8px; }
+  .platform-home .platform-hero { padding: 10px 9px; }
+  .platform-home .platform-mode { flex-direction: row; min-height: 50px; padding: 6px; gap: 6px; border-radius: 12px; }
+  .platform-home .platform-mode > span { font-size: 22px; }
+  .platform-home .platform-modes { gap: 7px; }
+  .platform-home .platform-modes .platform-mode > strong {
+    width: auto;
+    font-size: 16px;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .platform-home .home-search-terms { font-size: 14px; margin-bottom: 6px; }
+  .platform-home .home-search-terms .home-terms-toggle { padding: 6px 8px; }
+  .platform-home .home-search-terms[data-expanded="true"] { flex-wrap: wrap; }
+  .platform-home .home-search-terms[data-expanded="true"] > div { flex-basis: 100%; order: 1; }
+  .platform-section-worldcup .platform-section-intro { font-size: 15px; margin-top: 8px; }
+  .platform-home[lang="ko"] .platform-section-worldcup .platform-section-heading > a {
+    flex-basis: auto;
+    inline-size: auto;
+    padding-inline: 10px;
+  }
+}

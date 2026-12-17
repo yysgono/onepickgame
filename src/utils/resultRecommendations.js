@@ -4,6 +4,15 @@ import ranking from './rankRecentWorldcups';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 export async function loadResultRecommendations(client,{kind,id,category,lang,currentTitle,sourceId,sourceIds=[],presetName,authorId,guestId,topicOnly=false}){
  if(kind==='worldcup'){
+  if(!uuid.test(id))return [];
+  // One localized request. If the RPC is unavailable, retain the recent-play fallback.
+  try{
+   const {data,error}=await client.rpc('get_worldcup_next_games',{p_id:id,p_lang:lang});
+   if(!error&&Array.isArray(data)){
+    return data.filter(row=>uuid.test(row?.id)&&row.title&&
+      (row.kind==='quiz'||(row.kind==='worldcup'&&String(row.id)!==String(id)))).slice(0,4);
+   }
+  }catch{/* Continue with recent plays. */}
   const events=await loadRecentContentActivity(client,'worldcup',60);
   const chosen=ranking.rankRecentWorldcups(events.map(item=>item.cup),{id,category,currentTitle,lang});
   if(chosen.length){
