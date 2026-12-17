@@ -297,7 +297,7 @@
   .quiz-preview-meta { font-size: 13px; margin: auto 9px 10px; }
   .quiz-home-page .quiz-category-sections { margin-top: 0; }
   .quiz-home-page .quiz-category-row { margin-bottom: 16px; padding-bottom: 18px; }
-  .quiz-home-page .quiz-category-row > header { justify-content: space-between; margin-bottom: 10px; }
+  .quiz-home-page .quiz-category-row > header { margin-bottom: 10px; }
   .quiz-home-page .quiz-category-row h2 { font-size: 20px; overflow-wrap: anywhere; }
   .quiz-home-page .quiz-category-all {
     background: none;

@@ -254,6 +254,27 @@
   text-overflow: ellipsis;
 }
 .home-search-terms button:hover { border-color: #9370de; color: #5632ac; }
+
+/* Share column widths between ranks 1–7 and 8–14 without stretching short terms. */
+@media (min-width: 701px) {
+  .home-search-terms[data-expanded="true"] > div {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, auto));
+  }
+  .home-search-terms[data-expanded="true"] > div button {
+    max-width: 100%;
+    padding-inline: clamp(5px, .9vw, 12px);
+  }
+  .home-search-terms[data-expanded="true"] button bdi {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .home-search-terms[data-expanded="true"] { flex-wrap: wrap; gap: 6px; }
+  .home-search-terms[data-expanded="true"] > div { flex-basis: 100%; order: 1; }
+}
 .home-search-terms[data-ranked="true"] button::before {
   flex: none;
   content: attr(data-marker);
@@ -395,6 +416,7 @@
   .home-search-terms strong { max-width: 60%; }
   .home-search-terms > div { flex-basis: 100%; order: 1; }
   .home-search-terms button { padding: 6px 9px; min-height: 38px; }
+  .home-search-terms[data-expanded="true"] > div button { flex-grow: 1; }
   .platform-home .home-search input { padding: 0 9px; font-size: 17px; }
   .platform-home .home-search button { padding: 0 16px; min-height: 46px; font-size: 17px; }
   .home-search-results { margin-bottom: 14px; }

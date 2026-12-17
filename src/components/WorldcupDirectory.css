@@ -431,3 +431,75 @@
   .cup-directory .cup-chart-heading h2 { font-size:18px; }
   .cup-change-note { font-size:12px; }
 }
+
+/* The hub shows 12 categories followed by six featured topics. */
+.worldcup-categories {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 12px auto 30px;
+  padding-inline: 20px;
+}
+.worldcup-categories > h2 {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 8px;
+  color: #202b3d;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+.worldcup-categories > h2::before, .worldcup-categories > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e1e6ed;
+}
+.worldcup-categories > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 9px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 8px;
+  border: 1px solid #dbe1ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #25334a;
+  box-shadow: 0 2px 4px #18274308;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.worldcup-categories > a svg { flex: none; }
+.worldcup-categories > a span { overflow-wrap: anywhere; text-wrap: balance; }
+.worldcup-categories > a:lang(ko) { word-break: keep-all; }
+.worldcup-categories > a:is(:hover, :focus-visible) {
+  background: #fff7ef;
+  color: #9a3a0b;
+  border-color: #f59b59;
+}
+.worldcup-categories > a:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
+.worldcup-categories > a:active { background: #ffebd6; }
+@media (max-width: 1023px) {
+  .worldcup-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 12px; }
+}
+@media (max-width: 600px) {
+  .worldcup-categories { padding-inline: 6px; gap: 8px; }
+  .worldcup-categories > h2 { font-size: 19px; gap: 12px; margin-bottom: 5px; }
+  .worldcup-categories > a { flex-direction: column; gap: 5px; padding: 9px 4px; font-size: 14px; }
+}
+@media (max-width: 359px) {
+  .worldcup-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .worldcup-categories > a { flex-direction: row; min-height: 46px; }
+}

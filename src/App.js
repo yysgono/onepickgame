@@ -3,7 +3,8 @@ import PlatformHome from "./components/PlatformHome";
 import RouteGuide from "./components/HomeGuide";
 import {directoryView, directorySeo, directorySlug, hasDirectoryFilters} from "./seo/worldcupDirectory";
 import WorldcupDirectoryPanel from "./components/WorldcupDirectoryPanel";
-import {categoryLinks, navigation, getCategorySeo, isCollection, parseCategoryPage} from "./seo/categorySeo";
+import WorldcupCategoryNav from "./components/WorldcupCategoryNav";
+import {getCategorySeo, isCollection, parseCategoryPage} from "./seo/categorySeo";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
 import DeferredPageBoundary from "./components/DeferredPageBoundary";
 import { getPrivatePageSeo } from "./seo/privatePageSeo";
@@ -147,9 +148,7 @@ function LanguageWrapper(props) {
     {preview ? <Home {...props}/> : (
       <main className="cup-directory-page">
         <WorldcupDirectoryPanel lang={lang} page={page} sort={sort}/>
-        <nav className="worldcup-categories" aria-label={navigation[lang].category}>
-          {categoryLinks(lang).map(({href,label}) => <a key={href} href={href}>{label}</a>)}
-        </nav>
+        <WorldcupCategoryNav lang={lang}/>
       </main>
     )}
   </>;

@@ -15,7 +15,8 @@ import trashCopy from "../utils/contentTrashCopy.json";
 import NavigationLink from "./NavigationLink";
 import shellCopy from "../seo/homeShellCopy.json";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
-import { categoryLinks, hubFooterLinks, navigation } from "../seo/categorySeo";
+import { categoryLinks } from "../seo/categorySeo";
+import WorldcupCategoryNav from "./WorldcupCategoryNav";
 import sitePaths from "../seo/sitePaths";
 import WorldcupDirectoryPanel from "./WorldcupDirectoryPanel";
 import useWorldcupHomePages from "../hooks/useWorldcupHomePages";
@@ -2364,7 +2365,7 @@ const renderCategorySection = ({
     if (!pending) return null;
     return <section key={rowKey} className="home-category-section home-row-placeholder" aria-busy="true"
       style={{ width: "100%", margin: isMobile ? "10px 0 14px" : "14px 0 18px" }}>
-      <h2 style={{ margin: "0 0 16px", fontSize: isMobile ? 29 : 38, lineHeight: 1.2 }}>{title}</h2>
+      <h2 style={{ margin: "0 0 16px", fontSize: isMobile ? 29 : 38, lineHeight: 1.2, textAlign: "center" }}>{title}</h2>
       <div className="home-placeholder-track" aria-hidden="true" style={{ height: CARD_HEIGHT }}>
         {[0, 1, 2].map(key => <div key={key} className="home-placeholder-card" />)}
       </div>
@@ -2411,8 +2412,10 @@ style={{
 
           alignItems: "center",
 
-          justifyContent: "flex-start",
-
+          justifyContent: "center",
+          flexWrap: "wrap",
+          textAlign: "center",
+          overflowWrap: "anywhere",
           gap: isMobile ? 8 : 11,
 
         }}
@@ -2501,13 +2504,7 @@ fontWeight: 900,
 
           >
 
-            {t("view_all", {
-
-              defaultValue: "View all",
-
-            })}{" "}
-
-            ›
+            {t("view_all", { defaultValue: "View all ›" })}
 
           </NavigationLink>
 
@@ -2518,7 +2515,7 @@ fontWeight: 900,
               display: "flex",
               alignItems: "center",
               gap: 6,
-              marginLeft: isMobile ? 0 : 4,
+              marginInlineStart: isMobile ? 0 : 4,
             }}
           >
             <button
@@ -3587,11 +3584,7 @@ return (
   </div>
 
 )}
-{showDirectory && (
-  <nav className="worldcup-categories" aria-label={navigation[lang].category}>
-    {hubFooterLinks(lang).map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
-  </nav>
-)}
+{showDirectory && <WorldcupCategoryNav lang={lang} preview Link={Link}/>}
 
 
 

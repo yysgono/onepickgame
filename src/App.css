@@ -901,26 +901,6 @@ body {
     padding: 16px 15px;
   }
 }
-.worldcup-categories {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 18px;
-  max-width: 1280px;
-  margin: 16px auto 24px;
-  padding: 0 12px;
-}
-.worldcup-categories > a {
-  display: inline-block;
-  padding: 6px 0;
-  color: #596579;
-  font-size: 15px;
-  line-height: 1.5;
-  text-decoration: none;
-}
-.worldcup-categories > a:hover,
-.worldcup-categories > a:focus-visible { color: #943c0d; text-decoration: underline; }
-
 .round-leaders {
   max-width: 810px;
   margin: 24px auto 0;
