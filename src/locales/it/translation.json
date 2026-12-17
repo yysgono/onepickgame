@@ -267,6 +267,7 @@
     "nextRoundTitle": "{{a}} vs {{b}}"
   },
   "resurrection": {
+    "note": "(Questa funzione serve solo a calcolare rapidamente i risultati e non influisce sulle statistiche.)",
     "title": "Rotondo di risurrezione",
     "instruction": "Selezionare 1 ~ 4 candidati eliminati per rianimare da sinistra. Selezionare 1 ~ 4 candidati avanzati per rimuovere da destra. Il numero di candidati rianimati e rimossi deve essere uguale. Se non si desidera procedere, basta fare clic su Skip.",
     "eliminated": "Candidati eliminati",

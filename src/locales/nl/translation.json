@@ -267,6 +267,7 @@
     "nextRoundTitle": "{{a}} vs {{b}}"
   },
   "resurrection": {
+    "note": "(Deze functie berekent alleen snel de uitslag en heeft geen invloed op de statistieken.)",
     "title": "Opstandingsronde",
     "instruction": "Selecteer 1~4 uitgeschakelde kandidaten om te herleven van de linkerkant. Selecteer 1~4 geavanceerde kandidaten om te verwijderen van de rechterkant. Het aantal herlevende en verwijderde kandidaten moet gelijk zijn. Als u niet wilt doorgaan, klikt u gewoon op Skip.",
     "eliminated": "Geëlimineerde kandidaten",

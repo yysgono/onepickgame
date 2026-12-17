@@ -267,6 +267,7 @@
     "nextRoundTitle": "{{a}} vs {{b}}"
   },
   "resurrection": {
+    "note": "(Ta funkcja służy tylko do szybkiego obliczania wyników i nie wpływa na statystyki.)",
     "title": "Runda zmartwychwstania",
     "instruction": "Proszę wybrać 1~4 wyeliminowanych kandydatów do reanimacji z lewej. Wybierz 1~4 zaawansowanych kandydatów do usunięcia z prawej. Liczba reanimowanych i usuniętych kandydatów musi być równa. Jeśli nie chcesz kontynuować, po prostu kliknij Pomiń.",
     "eliminated": "Wyeliminowani kandydaci",

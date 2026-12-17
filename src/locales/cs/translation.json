@@ -267,6 +267,7 @@
     "nextRoundTitle": "{{a}} vs {{b}}"
   },
   "resurrection": {
+    "note": "(Tato funkce slouží jen k rychlému výpočtu výsledků a neovlivňuje statistiky.)",
     "title": "Kolo vzkříšení",
     "instruction": "Vyberte prosím 1~4 vyloučených kandidátů pro oživení zleva. Vyberte 1~4 pokročilých kandidátů pro odstranění zprava. Počet oživených a odstraněných kandidátů musí být stejný. Pokud nechcete pokračovat, stačí kliknout na Skip.",
     "eliminated": "Eliminovaní kandidáti",
