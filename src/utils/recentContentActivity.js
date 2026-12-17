@@ -1,5 +1,7 @@
+import quizRules from '../seo/quizLanguages';
+
 // Worldcup replays by the same known player keep only their latest entry.
-export async function loadRecentContentActivity(client, kind, limit=4) {
+export async function loadRecentContentActivity(client, kind, limit=4, language='') {
  const quiz=kind==='quiz';
  const {data:logs,error}=await client.from(quiz?'quiz_attempts':'winner_logs').select(quiz?'quiz_id,created_at':'cup_id,created_at,user_id,guest_id').order('created_at',{ascending:false}).limit(60);
  if(error)throw error;
@@ -16,6 +18,7 @@ export async function loadRecentContentActivity(client, kind, limit=4) {
  if(!ids.length)return [];
  let query=client.from(quiz?'quizzes':'worldcups').select('id,title,title_translations,created_at,category').is('deleted_at',null).in('id',ids);
  if(quiz)query=query.eq('is_published',true);
+ if(quiz&&language)query=quizRules.filterPlayable(query,language);
  const {data:rows,error:rowError}=await query;if(rowError)throw rowError;
  const byId=new Map((rows||[]).map(row=>[String(row.id),row]));
  return recent.map((log,index)=>({cup:byId.get(String(log[quiz?'quiz_id':'cup_id'])),time:log.created_at,eventKey:index})).filter(item=>item.cup).slice(0,limit);

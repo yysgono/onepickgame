@@ -1,12 +1,11 @@
 import {needsJsonArrayFilter} from './sourceArrayFilter';
 import {loadRecentContentActivity} from './recentContentActivity';
-const compact=rows=>[...new Map(rows.filter(row=>row?.id).map(row=>[String(row.id),row])).values()];
+import ranking from './rankRecentWorldcups';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-export async function loadResultRecommendations(client,{kind,id,category,sourceId,sourceIds=[],presetName,authorId,guestId,topicOnly=false}){
+export async function loadResultRecommendations(client,{kind,id,category,lang,currentTitle,sourceId,sourceIds=[],presetName,authorId,guestId,topicOnly=false}){
  if(kind==='worldcup'){
   const events=await loadRecentContentActivity(client,'worldcup',60);
-  const recent=compact(events.map(item=>item.cup).filter(row=>String(row.id)!==String(id)));
-  const chosen=[...recent.filter(row=>category&&row.category===category),...recent.filter(row=>!category||row.category!==category)].slice(0,4);
+  const chosen=ranking.rankRecentWorldcups(events.map(item=>item.cup),{id,category,currentTitle,lang});
   if(chosen.length){
    // Project one candidate for each thumbnail, not the full image pool.
    const {data:previews}=await client.from('worldcups').select('id,preview:data->0').is('deleted_at',null).in('id',chosen.map(row=>row.id));

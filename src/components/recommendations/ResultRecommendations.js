@@ -11,12 +11,12 @@ import tierCardPreview from '../../seo/tierCardPreview';
 import labels from './copy.json';
 import discoveryCopy from '../../seo/resultDiscoveryCopy.json';
 import './recommendations.css';
-export default function ResultRecommendations({kind,id,lang='en',category='',sourceId='',sourceIds=[],presetName='',authorId='',guestId='',topicOnly=false}){
+export default function ResultRecommendations({kind,id,lang='en',category='',currentTitle='',sourceId='',sourceIds=[],presetName='',authorId='',guestId='',topicOnly=false}){
  const [state,setState]=useState({key:'',rows:[],sources:[]});
- const sourceKey=JSON.stringify(sourceIds),key=JSON.stringify([kind,id,lang,category,sourceId,sourceKey,presetName,authorId,guestId,topicOnly]);
+ const sourceKey=JSON.stringify(sourceIds),key=JSON.stringify([kind,id,lang,category,currentTitle,sourceId,sourceKey,presetName,authorId,guestId,topicOnly]);
  useEffect(()=>{
   let alive=true;
-  loadResultRecommendations(supabase,{kind,id,category,sourceId,sourceIds:JSON.parse(sourceKey),presetName,authorId,guestId,topicOnly}).then(async rows=>{
+  loadResultRecommendations(supabase,{kind,id,category,lang,currentTitle,sourceId,sourceIds:JSON.parse(sourceKey),presetName,authorId,guestId,topicOnly}).then(async rows=>{
    const [sources,previews]=await Promise.all([
     kind==='nine'?loadBoardTitleSources(supabase,rows):kind==='tier'?tierCardTitles.loadTierCardTitleSources(supabase,rows):[],
     kind==='tier'&&rows.length
@@ -27,7 +27,7 @@ export default function ResultRecommendations({kind,id,lang='en',category='',sou
    if(alive)setState({key,rows:rows.map(row=>byId.has(row.id)?{...row,preview:tierCardPreview.snapshot(byId.get(row.id))}:row),sources});
   }).catch(()=>{if(alive)setState({key,rows:[],sources:[]});});
   return()=>{alive=false;};
- },[key,kind,id,lang,category,sourceId,sourceKey,presetName,authorId,guestId,topicOnly]);
+ },[key,kind,id,lang,category,currentTitle,sourceId,sourceKey,presetName,authorId,guestId,topicOnly]);
  if(state.key!==key||!state.rows.length)return null;
  const c=labels[lang]||labels.en, sections=discoveryCopy[lang]||discoveryCopy.en;
  const title=topicOnly?(kind==='nine'?sections.sameNine:sections.sameTier):c[kind];

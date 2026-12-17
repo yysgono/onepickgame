@@ -23,6 +23,7 @@ import {
   incrementQuizPlay,
 
   getQuizzes,
+  getRandomQuizId,
 
   saveQuizAttempt,
 
@@ -393,6 +394,7 @@ export default function QuizDetailPage() {
     setMissingQuizId(null);
 
     setQuiz(null);
+    setRecommended([]);
 
     setAllQuestions([]);
 
@@ -480,15 +482,24 @@ export default function QuizDetailPage() {
 
   useEffect(() => {
 
-    if (!quiz) return;
-
-    getQuizzes({ category: quiz.category || "all", sort: "popular", contentLanguage: lang, limit: 6 })
-
-      .then((rows) => setRecommended((rows || []).filter((item) => String(item.id) !== String(id)).slice(0, 4)))
-
-      .catch(() => setRecommended([]));
-
-  }, [quiz, lang, id]);
+    if (phase !== "result" || !quiz || quiz.id !== id) return undefined;
+    let active = true;
+    const filters = {contentLanguage: lang, limit: 6, homeOnly: true};
+    Promise.allSettled([
+      getQuizzes({...filters, category: quiz.category || "all", sort: "popular"}),
+      getQuizzes({...filters, sort: "latest"}),
+    ]).then(([related, latest]) => {
+      if (!active) return;
+      const same = related.value || [];
+      const fresh = latest.value || [];
+      const choices = new Map();
+      for (const row of [...same.slice(0, 3), ...fresh.slice(0, 2), ...same, ...fresh]) {
+        if (row.id !== id && row.question_count > 0) choices.set(row.id, row);
+      }
+      setRecommended([...choices.values()].slice(0, 4));
+    });
+    return () => { active = false; };
+  }, [quiz, lang, id, phase]);
 
   const title = useMemo(
 
@@ -860,24 +871,12 @@ export default function QuizDetailPage() {
 
     try {
 
-      const rows = await getQuizzes({ sort: "popular", limit: 50 });
-
-      const candidates = (rows || []).filter((item) => String(item.id) !== String(id));
-
-      if (!candidates.length) {
-
+      const picked = await getRandomQuizId({contentLanguage: lang, excludeId: id});
+      if (!picked) {
         alert(c.noOtherQuiz);
-
         return;
-
       }
-
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-
-      sessionStorage.removeItem(`quiz-result:${picked.id}`);
-
-      navigate(`/${lang}/quiz/${picked.id}`);
-
+      navigate(`/${lang}/quiz/${picked}`);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
     } catch (e) {
@@ -1043,7 +1042,7 @@ export default function QuizDetailPage() {
 
           <>
 
-            <div style={{ textAlign: "center", padding: "30px 10px 20px" }}>
+            <div style={{ textAlign: "center", padding: "12px 6px 6px" }}>
 
               <div style={{marginBottom: 14}}><GameBrandLabel /></div>
               {quiz.thumbnail_url && (
@@ -1054,7 +1053,7 @@ export default function QuizDetailPage() {
 
   width: "100%",
 
-  maxWidth: 820,
+  maxWidth: 400,
 
   margin: "0 auto",
 
@@ -1072,7 +1071,7 @@ export default function QuizDetailPage() {
 
               )}
 
-              <h1 className="onepick-brand-game-title" style={{ fontSize: 34, margin: "18px 0 8px" }}>{title}</h1>
+              <h1 className="onepick-brand-game-title" style={{ fontSize: "clamp(23px, 3vw, 31px)", margin: "12px 0 6px" }}>{title}</h1>
 
               <p style={{ color: "#637086", lineHeight: 1.6 }}>{seo.description}</p>
 
@@ -1082,7 +1081,7 @@ export default function QuizDetailPage() {
 
             </div>
 
-            <div style={{ ...cardStyle, maxWidth: 820, margin: "0 auto 20px", padding: 26 }}>
+            <div style={{ ...cardStyle, maxWidth: 820, margin: "0 auto 20px", padding: "clamp(14px, 2vw, 22px)" }}>
 
               <div style={sectionTitle}>{c.questionCount}</div>
 
@@ -1100,7 +1099,11 @@ export default function QuizDetailPage() {
 
               </div>
 
-              <div style={{ ...sectionTitle, marginTop: 18 }}>{c.timeLimit}</div>
+              <details style={{ marginTop: 18 }}>
+                <summary style={{ cursor: "pointer", color: "#465166", fontWeight: 750, lineHeight: 1.6, padding: "8px 0" }}>
+                  {c.timeLimit} · {c.shuffleQuestions} · {c.revealMethod}
+                </summary>
+              <div style={{ ...sectionTitle, marginTop: 12 }}>{c.timeLimit}</div>
 
               <div style={buttonRow}>
 
@@ -1182,7 +1185,8 @@ export default function QuizDetailPage() {
 
               </div>
 
-              <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 20, minHeight: 62, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
+              </details>
+              <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 12, minHeight: 54, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
 
               <SocialShareButtons lang={lang} title={title} url={`${window.location.origin}/${lang}/quiz/${encodeURIComponent(id)}`}/>
 

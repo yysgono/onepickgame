@@ -6,7 +6,11 @@
     "failed": "Unable to share. Please copy the link.",
     "open": "Open",
     "instagramHelp": "Choose Instagram if it appears in your device’s share menu. Otherwise, download the image and copy the link to share manually.",
-    "instagramCopied": "Link copied. Upload the downloaded image to Instagram and paste the link into a Story link sticker."
+    "instagramCopied": "Link copied. Upload the downloaded image to Instagram and paste the link into a Story link sticker.",
+    "copyStart": "Copy start link",
+    "copyResult": "Copy results link",
+    "startCopied": "Start link copied.",
+    "resultCopied": "Results link copied."
   },
   "ko": {
     "share": "공유하기",
@@ -15,7 +19,11 @@
     "failed": "공유하지 못했어요. 링크를 복사해 주세요.",
     "open": "열기",
     "instagramHelp": "기기 공유 목록에 Instagram이 있으면 선택하세요. 없으면 이미지 다운로드와 링크 복사로 직접 공유해 주세요.",
-    "instagramCopied": "링크를 복사했어요. 다운로드한 이미지를 인스타그램에 올리고, 스토리 링크 스티커에 링크를 붙여넣으세요."
+    "instagramCopied": "링크를 복사했어요. 다운로드한 이미지를 인스타그램에 올리고, 스토리 링크 스티커에 링크를 붙여넣으세요.",
+    "copyStart": "시작 링크 복사",
+    "copyResult": "결과 링크 복사",
+    "startCopied": "월드컵 시작 링크를 복사했어요.",
+    "resultCopied": "결과 링크를 복사했어요."
   },
   "ja": {
     "share": "共有",
@@ -24,7 +32,11 @@
     "failed": "共有できません。リンクをコピーしてください。",
     "open": "開く",
     "instagramHelp": "端末の共有メニューにInstagramがあれば選択してください。なければ画像を保存し、リンクをコピーして共有してください。",
-    "instagramCopied": "リンクをコピーしました。保存した画像をInstagramに投稿し、ストーリーズのリンクスタンプに貼り付けてください。"
+    "instagramCopied": "リンクをコピーしました。保存した画像をInstagramに投稿し、ストーリーズのリンクスタンプに貼り付けてください。",
+    "copyStart": "開始リンクをコピー",
+    "copyResult": "結果リンクをコピー",
+    "startCopied": "開始リンクをコピーしました。",
+    "resultCopied": "結果リンクをコピーしました。"
   },
   "zh": {
     "share": "分享",
@@ -33,7 +45,11 @@
     "failed": "无法分享，请复制链接。",
     "open": "打开",
     "instagramHelp": "如果设备分享菜单中有Instagram，请选择它。否则请下载图片并复制链接后手动分享。",
-    "instagramCopied": "链接已复制。将下载的图片上传至Instagram，并将链接粘贴到快拍的链接贴纸中。"
+    "instagramCopied": "链接已复制。将下载的图片上传至Instagram，并将链接粘贴到快拍的链接贴纸中。",
+    "copyStart": "复制开玩链接",
+    "copyResult": "复制结果链接",
+    "startCopied": "已复制开玩链接。",
+    "resultCopied": "已复制结果链接。"
   },
   "es": {
     "share": "Compartir",
@@ -42,7 +58,11 @@
     "failed": "No se pudo compartir. Copia el enlace.",
     "open": "Abrir",
     "instagramHelp": "Elige Instagram si aparece en el menú de compartir. Si no, descarga la imagen y copia el enlace para compartir manualmente.",
-    "instagramCopied": "Enlace copiado. Sube la imagen descargada a Instagram y pega el enlace en un sticker de enlace de una historia."
+    "instagramCopied": "Enlace copiado. Sube la imagen descargada a Instagram y pega el enlace en un sticker de enlace de una historia.",
+    "copyStart": "Copiar enlace para jugar",
+    "copyResult": "Copiar enlace de resultados",
+    "startCopied": "Enlace para jugar copiado.",
+    "resultCopied": "Enlace de resultados copiado."
   },
   "fr": {
     "share": "Partager",
@@ -51,7 +71,11 @@
     "failed": "Partage impossible. Copiez le lien.",
     "open": "Ouvrir",
     "instagramHelp": "Choisissez Instagram dans le menu de partage si disponible. Sinon, téléchargez l’image et copiez le lien pour partager manuellement.",
-    "instagramCopied": "Lien copié. Publiez l’image téléchargée sur Instagram et collez le lien dans un sticker de lien en story."
+    "instagramCopied": "Lien copié. Publiez l’image téléchargée sur Instagram et collez le lien dans un sticker de lien en story.",
+    "copyStart": "Copier le lien du jeu",
+    "copyResult": "Copier le lien des résultats",
+    "startCopied": "Lien du jeu copié.",
+    "resultCopied": "Lien des résultats copié."
   },
   "it": {
     "share": "Condividi",
@@ -60,7 +84,11 @@
     "failed": "Impossibile condividere. Copia il link.",
     "open": "Apri",
     "instagramHelp": "Seleziona Instagram se compare nel menu di condivisione. Altrimenti scarica l’immagine e copia il link per condividerli manualmente.",
-    "instagramCopied": "Link copiato. Carica l’immagine scaricata su Instagram e incolla il link in un adesivo link della storia."
+    "instagramCopied": "Link copiato. Carica l’immagine scaricata su Instagram e incolla il link in un adesivo link della storia.",
+    "copyStart": "Copia link per giocare",
+    "copyResult": "Copia link dei risultati",
+    "startCopied": "Link per giocare copiato.",
+    "resultCopied": "Link dei risultati copiato."
   },
   "pl": {
     "share": "Udostępnij",
@@ -69,7 +97,11 @@
     "failed": "Nie udało się udostępnić. Skopiuj link.",
     "open": "Otwórz",
     "instagramHelp": "Wybierz Instagram, jeśli jest w menu udostępniania. W przeciwnym razie pobierz obraz i skopiuj link, aby udostępnić ręcznie.",
-    "instagramCopied": "Link skopiowany. Prześlij pobrany obraz na Instagram i wklej link do naklejki z linkiem w relacji."
+    "instagramCopied": "Link skopiowany. Prześlij pobrany obraz na Instagram i wklej link do naklejki z linkiem w relacji.",
+    "copyStart": "Kopiuj link do gry",
+    "copyResult": "Kopiuj link do wyników",
+    "startCopied": "Skopiowano link do gry.",
+    "resultCopied": "Skopiowano link do wyników."
   },
   "nl": {
     "share": "Delen",
@@ -78,7 +110,11 @@
     "failed": "Delen mislukt. Kopieer de link.",
     "open": "Openen",
     "instagramHelp": "Kies Instagram als het in het deelmenu staat. Download anders de afbeelding en kopieer de link om handmatig te delen.",
-    "instagramCopied": "Link gekopieerd. Upload de gedownloade afbeelding naar Instagram en plak de link in een linksticker in je verhaal."
+    "instagramCopied": "Link gekopieerd. Upload de gedownloade afbeelding naar Instagram en plak de link in een linksticker in je verhaal.",
+    "copyStart": "Spellink kopiëren",
+    "copyResult": "Resultaatlink kopiëren",
+    "startCopied": "Spellink gekopieerd.",
+    "resultCopied": "Resultaatlink gekopieerd."
   },
   "cs": {
     "share": "Sdílet",
@@ -87,7 +123,11 @@
     "failed": "Sdílení se nezdařilo. Zkopírujte odkaz.",
     "open": "Otevřít",
     "instagramHelp": "Vyberte Instagram, pokud je v nabídce sdílení. Jinak stáhněte obrázek a zkopírujte odkaz pro ruční sdílení.",
-    "instagramCopied": "Odkaz zkopírován. Nahrajte stažený obrázek na Instagram a vložte odkaz do nálepky s odkazem v příběhu."
+    "instagramCopied": "Odkaz zkopírován. Nahrajte stažený obrázek na Instagram a vložte odkaz do nálepky s odkazem v příběhu.",
+    "copyStart": "Kopírovat odkaz na hru",
+    "copyResult": "Kopírovat odkaz na výsledky",
+    "startCopied": "Odkaz na hru zkopírován.",
+    "resultCopied": "Odkaz na výsledky zkopírován."
   },
   "de": {
     "share": "Teilen",
@@ -96,7 +136,11 @@
     "failed": "Teilen fehlgeschlagen. Bitte Link kopieren.",
     "open": "Öffnen",
     "instagramHelp": "Wähle Instagram, falls es im Teilen-Menü erscheint. Lade sonst das Bild herunter und kopiere den Link zum manuellen Teilen.",
-    "instagramCopied": "Link kopiert. Lade das gespeicherte Bild auf Instagram hoch und füge den Link in einen Link-Sticker deiner Story ein."
+    "instagramCopied": "Link kopiert. Lade das gespeicherte Bild auf Instagram hoch und füge den Link in einen Link-Sticker deiner Story ein.",
+    "copyStart": "Spiellink kopieren",
+    "copyResult": "Ergebnislink kopieren",
+    "startCopied": "Spiellink kopiert.",
+    "resultCopied": "Ergebnislink kopiert."
   },
   "pt": {
     "share": "Compartilhar",
@@ -105,7 +149,11 @@
     "failed": "Não foi possível compartilhar. Copie o link.",
     "open": "Abrir",
     "instagramHelp": "Escolha Instagram se aparecer no menu de compartilhamento. Caso contrário, baixe a imagem e copie o link para compartilhar manualmente.",
-    "instagramCopied": "Link copiado. Publique a imagem baixada no Instagram e cole o link em um adesivo de link no Story."
+    "instagramCopied": "Link copiado. Publique a imagem baixada no Instagram e cole o link em um adesivo de link no Story.",
+    "copyStart": "Copiar link para jogar",
+    "copyResult": "Copiar link do resultado",
+    "startCopied": "Link para jogar copiado.",
+    "resultCopied": "Link do resultado copiado."
   },
   "ru": {
     "share": "Поделиться",
@@ -114,7 +162,11 @@
     "failed": "Не удалось поделиться. Скопируйте ссылку.",
     "open": "Открыть",
     "instagramHelp": "Выберите Instagram в меню отправки, если он доступен. Иначе скачайте изображение и скопируйте ссылку для ручной публикации.",
-    "instagramCopied": "Ссылка скопирована. Загрузите скачанное изображение в Instagram и вставьте ссылку в стикер со ссылкой в истории."
+    "instagramCopied": "Ссылка скопирована. Загрузите скачанное изображение в Instagram и вставьте ссылку в стикер со ссылкой в истории.",
+    "copyStart": "Ссылка на игру",
+    "copyResult": "Ссылка на результаты",
+    "startCopied": "Ссылка на игру скопирована.",
+    "resultCopied": "Ссылка на результаты скопирована."
   },
   "vi": {
     "share": "Chia sẻ",
@@ -123,7 +175,11 @@
     "failed": "Không thể chia sẻ. Hãy sao chép liên kết.",
     "open": "Mở",
     "instagramHelp": "Chọn Instagram nếu có trong menu chia sẻ. Nếu không, tải ảnh và sao chép liên kết để chia sẻ thủ công.",
-    "instagramCopied": "Đã sao chép liên kết. Đăng ảnh đã tải lên Instagram và dán liên kết vào nhãn liên kết trong tin."
+    "instagramCopied": "Đã sao chép liên kết. Đăng ảnh đã tải lên Instagram và dán liên kết vào nhãn liên kết trong tin.",
+    "copyStart": "Sao chép liên kết chơi",
+    "copyResult": "Sao chép liên kết kết quả",
+    "startCopied": "Đã sao chép liên kết chơi.",
+    "resultCopied": "Đã sao chép liên kết kết quả."
   },
   "id": {
     "share": "Bagikan",
@@ -132,7 +188,11 @@
     "failed": "Tidak dapat berbagi. Salin tautannya.",
     "open": "Buka",
     "instagramHelp": "Pilih Instagram jika tersedia di menu berbagi. Jika tidak, unduh gambar dan salin tautan untuk berbagi secara manual.",
-    "instagramCopied": "Tautan disalin. Unggah gambar yang diunduh ke Instagram dan tempel tautan pada stiker tautan Story."
+    "instagramCopied": "Tautan disalin. Unggah gambar yang diunduh ke Instagram dan tempel tautan pada stiker tautan Story.",
+    "copyStart": "Salin tautan bermain",
+    "copyResult": "Salin tautan hasil",
+    "startCopied": "Tautan bermain disalin.",
+    "resultCopied": "Tautan hasil disalin."
   },
   "hi": {
     "share": "साझा करें",
@@ -141,7 +201,11 @@
     "failed": "साझा नहीं कर सके। लिंक कॉपी करें।",
     "open": "खोलें",
     "instagramHelp": "अगर डिवाइस के शेयर मेनू में Instagram दिखे तो उसे चुनें। नहीं तो चित्र डाउनलोड करें और लिंक कॉपी करके साझा करें।",
-    "instagramCopied": "लिंक कॉपी हो गया। डाउनलोड किया चित्र Instagram पर अपलोड करें और Story के लिंक स्टिकर में लिंक चिपकाएँ।"
+    "instagramCopied": "लिंक कॉपी हो गया। डाउनलोड किया चित्र Instagram पर अपलोड करें और Story के लिंक स्टिकर में लिंक चिपकाएँ।",
+    "copyStart": "खेल का लिंक कॉपी करें",
+    "copyResult": "नतीजे का लिंक कॉपी करें",
+    "startCopied": "खेल का लिंक कॉपी हो गया।",
+    "resultCopied": "नतीजे का लिंक कॉपी हो गया।"
   },
   "bn": {
     "share": "শেয়ার করুন",
@@ -150,7 +214,11 @@
     "failed": "শেয়ার করা যায়নি। লিংক কপি করুন।",
     "open": "খুলুন",
     "instagramHelp": "ডিভাইসের শেয়ার মেনুতে Instagram থাকলে বেছে নিন। না থাকলে ছবি ডাউনলোড ও লিংক কপি করে শেয়ার করুন।",
-    "instagramCopied": "লিংক কপি হয়েছে। ডাউনলোড করা ছবি Instagram-এ আপলোড করে স্টোরির লিংক স্টিকারে লিংক পেস্ট করুন।"
+    "instagramCopied": "লিংক কপি হয়েছে। ডাউনলোড করা ছবি Instagram-এ আপলোড করে স্টোরির লিংক স্টিকারে লিংক পেস্ট করুন।",
+    "copyStart": "খেলার লিংক কপি করুন",
+    "copyResult": "ফলাফলের লিংক কপি করুন",
+    "startCopied": "খেলার লিংক কপি হয়েছে।",
+    "resultCopied": "ফলাফলের লিংক কপি হয়েছে।"
   },
   "ar": {
     "share": "مشاركة",
@@ -159,7 +227,11 @@
     "failed": "تعذرت المشاركة. انسخ الرابط.",
     "open": "فتح",
     "instagramHelp": "اختر Instagram إن ظهر في قائمة المشاركة. وإلا نزّل الصورة وانسخ الرابط للمشاركة يدوياً.",
-    "instagramCopied": "تم نسخ الرابط. ارفع الصورة التي نزّلتها إلى Instagram والصق الرابط في ملصق الرابط في القصة."
+    "instagramCopied": "تم نسخ الرابط. ارفع الصورة التي نزّلتها إلى Instagram والصق الرابط في ملصق الرابط في القصة.",
+    "copyStart": "نسخ رابط اللعب",
+    "copyResult": "نسخ رابط النتائج",
+    "startCopied": "تم نسخ رابط اللعب.",
+    "resultCopied": "تم نسخ رابط النتائج."
   },
   "tr": {
     "share": "Paylaş",
@@ -168,7 +240,11 @@
     "failed": "Paylaşılamadı. Bağlantıyı kopyalayın.",
     "open": "Aç",
     "instagramHelp": "Paylaşım menüsünde Instagram varsa seçin. Yoksa görseli indirip bağlantıyı kopyalayarak elle paylaşın.",
-    "instagramCopied": "Bağlantı kopyalandı. İndirdiğiniz görseli Instagram’a yükleyip bağlantıyı hikâyedeki bağlantı çıkartmasına yapıştırın."
+    "instagramCopied": "Bağlantı kopyalandı. İndirdiğiniz görseli Instagram’a yükleyip bağlantıyı hikâyedeki bağlantı çıkartmasına yapıştırın.",
+    "copyStart": "Oyun bağlantısını kopyala",
+    "copyResult": "Sonuç bağlantısını kopyala",
+    "startCopied": "Oyun bağlantısı kopyalandı.",
+    "resultCopied": "Sonuç bağlantısı kopyalandı."
   },
   "th": {
     "share": "แชร์",
@@ -177,6 +253,10 @@
     "failed": "แชร์ไม่ได้ โปรดคัดลอกลิงก์",
     "open": "เปิด",
     "instagramHelp": "เลือก Instagram หากมีในเมนูแชร์ของอุปกรณ์ หากไม่มี ให้ดาวน์โหลดภาพและคัดลอกลิงก์เพื่อแชร์ด้วยตนเอง",
-    "instagramCopied": "คัดลอกลิงก์แล้ว อัปโหลดภาพที่ดาวน์โหลดไปยัง Instagram และวางลิงก์ในสติกเกอร์ลิงก์ของสตอรี่"
+    "instagramCopied": "คัดลอกลิงก์แล้ว อัปโหลดภาพที่ดาวน์โหลดไปยัง Instagram และวางลิงก์ในสติกเกอร์ลิงก์ของสตอรี่",
+    "copyStart": "คัดลอกลิงก์เล่นเกม",
+    "copyResult": "คัดลอกลิงก์ผลลัพธ์",
+    "startCopied": "คัดลอกลิงก์เล่นเกมแล้ว",
+    "resultCopied": "คัดลอกลิงก์ผลลัพธ์แล้ว"
   }
 }

@@ -3,9 +3,13 @@ import React,{useEffect,useState} from 'react';
 import {shareLinks,copyShareUrl} from './shareLinks';
 import copy from './copy.json';
 import './socialShare.css';
-export default function SocialShareButtons({title,url,lang='en',children}){
+export default function SocialShareButtons({title,url,startUrl,lang='en',children}){
  const t=copy[lang]||copy.en,[status,setStatus]=useState(''),[sharingInstagram,setSharingInstagram]=useState(false);
- useEffect(()=>{setStatus('');},[url,title]);
+ useEffect(()=>{setStatus('');},[url,title,startUrl]);
+ async function copyLink(target, confirmation){
+  countAction('share_copy');
+  setStatus(await copyShareUrl(target) ? confirmation : t.failed);
+ }
  let links;try{links=shareLinks(title,url);}catch{return null;}
  async function shareInstagram(){
   if(sharingInstagram)return;
@@ -23,10 +27,10 @@ export default function SocialShareButtons({title,url,lang='en',children}){
   <a className="opg-share-x" href={links.x} onClick={() => countAction('share_x')} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · X'}>𝕏 X</a>
   <a href={links.threads} onClick={() => countAction('share_threads')} target="_blank" rel="noopener noreferrer" aria-label={t.share+' · Threads'}>＠ Threads</a>
   <button type="button" className="opg-share-instagram" disabled={sharingInstagram} onClick={shareInstagram} title={t.instagramHelp}>◎ Instagram</button>
-  <button type="button" onClick={async () => {
-    countAction('share_copy');
-    setStatus(await copyShareUrl(url) ? t.copied : t.failed);
-  }}>{t.copy}</button>
+  {startUrl ? <div className="opg-worldcup-copies">
+    <button type="button" onClick={() => copyLink(startUrl,t.startCopied)}>{t.copyStart}</button>
+    <button type="button" onClick={() => copyLink(url,t.resultCopied)}>{t.copyResult}</button>
+  </div> : <button type="button" onClick={() => copyLink(url,t.copied)}>{t.copy}</button>}
   {children}
   {status&&<span className="opg-share-status" role="status">{status}</span>}
  </div>;

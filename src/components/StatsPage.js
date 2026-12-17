@@ -1271,8 +1271,9 @@ const top3 = useMemo(() => {
     if (!selectedCup?.id) return null;
 
     const shareUrl = `${window.location.origin}/${normalizedLang}/result/${selectedCup.id}`;
+    const startUrl = `${window.location.origin}/${normalizedLang}/select-round/${selectedCup.id}`;
     return (
-      <SocialShareButtons key={selectedCup.id} lang={normalizedLang} title={getWorldcupTitle(selectedCup,normalizedLang)} url={shareUrl}>
+      <SocialShareButtons key={selectedCup.id} lang={normalizedLang} title={getWorldcupTitle(selectedCup,normalizedLang)} url={shareUrl} startUrl={startUrl}>
         <WorldcupReportButton cupId={selectedCup.id} cupTitle={getWorldcupTitle(selectedCup,normalizedLang)} lang={normalizedLang}/>
       </SocialShareButtons>
 
@@ -1401,7 +1402,7 @@ const top3 = useMemo(() => {
 
       window.location.href =
 
-        `/${lang}/select-round/${selectedCup.id}`;
+        `/${normalizedLang}/select-round/${selectedCup.id}`;
 
     }}
 

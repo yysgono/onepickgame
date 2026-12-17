@@ -831,7 +831,8 @@ textShadow: "none",
           {hub.label} <span aria-hidden="true">›</span>
         </Link>
       </div>
-      <ResultRecommendations kind="worldcup" id={cup.id} lang={lang} category={cup.category}/>
+      <ResultRecommendations kind="worldcup" id={cup.id} lang={lang} category={cup.category}
+        currentTitle={cup.title_translations?.[lang] || cup.title}/>
       </div> {/* ⭐ 메인 끝 */}
 
 

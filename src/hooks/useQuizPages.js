@@ -11,7 +11,7 @@ export default function useQuizPages({ enabled = true, search, category, sort, c
     if (!enabled) return undefined;
     const filters = JSON.parse(queryKey);
     const pager = createQuizListPager({
-      fetchPage: page => getQuizPage({ ...filters, ...page }),
+      fetchPage: page => getQuizPage({ ...filters, ...page, homeOnly: !filters.ownerId }),
       onChange: next => setState({ ...next, queryKey }),
     });
     const entry = { pager, queryKey };
