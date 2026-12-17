@@ -51,11 +51,7 @@
  .platform-home .quiz-category-card{width:min(360px,calc(100vw - 40px));flex-basis:min(360px,calc(100vw - 40px));max-width:100%}
 }
 
-.platform-language{display:flex;justify-content:center;margin:4px 0 8px}.platform-language .content-language-select{display:flex;justify-content:center;margin:0;padding:0;min-width:0}.platform-language label{display:flex;align-items:center;gap:18px;border:2px solid #b7a0eb;border-radius:12px;background:#faf7ff;color:#443292;padding:10px 16px;font-size:18px;font-weight:750;min-height:52px;max-width:100%}.platform-language select{font:inherit;min-width:0;max-width:220px;min-height:32px;border:0;background:transparent;color:#30235e;cursor:pointer}.platform-language .content-language-label{white-space:nowrap}
-@media(max-width:700px){.platform-language label{gap:12px;font-size:16px;min-height:48px;padding:8px 12px}}
-
 .platform-card-candidates>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis;max-height:2.7em}
-.platform-language+.platform-section{margin-top:0}
 .platform-mode-quiz>span,.platform-section-quiz h2 a>span{display:inline-block;transform:scaleX(1.25);transform-origin:center;font-weight:900}
 
 .platform-card--tier{border-color:#2563eb}.platform-card--tier:hover{border-color:#2563eb}
@@ -78,9 +74,7 @@
 /* Keep keyboard focus on the heading link itself. */
 .platform-section-main-link:focus-visible{outline:3px solid var(--mode-color);outline-offset:3px;border-radius:4px}
 
-/* Close the gap between the game choices and the language control. */
 .platform-home .platform-hero{padding-bottom:10px}
-.platform-home .platform-language{margin:0 0 8px}
 
 /* Light game colors on the main home, with neutral section borders. */
 .platform-home .platform-mode-worldcup,.platform-home .platform-section-worldcup{--mode-bg:#ffe9cf;--section-bg:#ffefdd}
@@ -115,12 +109,72 @@
   }
 }
 
+.platform-home .home-search-language-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(268px, 22vw, 300px);
+  align-items: stretch;
+  position: relative;
+  gap: 12px;
+  max-width: 1080px;
+  margin: 0 auto 5px;
+}
+.platform-home .home-search-language-row .content-language-select {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.platform-home .home-search-language-row .content-language-select label,
+.platform-home .home-search-language-row summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  background: #fff;
+  border: 2px solid #b7a0eb;
+  border-radius: 14px;
+  font-size: 16px;
+  color: #443292;
+}
+.platform-home .home-search-language-row .content-language-select label:focus-within {
+  box-shadow: 0 0 0 3px #dacffb;
+}
+.platform-home .home-search-language-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 0;
+  max-width: 100%;
+  min-height: 36px;
+}
+.platform-home .home-search-language-row .platform-locales { margin: 0; }
+.platform-home .home-search-language-row summary::after { content: "▾"; }
+.platform-home .home-search-language-row .platform-locales nav {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  top: 100%;
+  width: min(100%, 480px);
+  border: 1px solid #b7a0eb;
+  border-radius: 12px;
+  background: white;
+}
+@media (max-width: 600px) {
+  .platform-home .home-search-language-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .platform-home .home-search-language-row > :is(.content-language-select, .platform-locales) {
+    width: min(100%, 300px);
+    justify-self: center;
+    min-height: 46px;
+  }
+}
 .platform-home .home-search {
   display: flex;
   align-items: stretch;
   width: 100%;
-  max-width: 800px;
-  margin: 0 auto 12px;
+  min-width: 0;
+  margin: 0;
   padding: 5px;
   border: 2px solid #896adf;
   border-radius: 16px;
@@ -336,7 +390,7 @@
   .home-search-item + .home-search-item .home-search-caption { font-size: clamp(16px, 1vw, 17px); }
 }
 @media (max-width: 700px) {
-  .platform-home .home-search { padding: 4px; margin-bottom: 9px; }
+  .platform-home .home-search { padding: 4px; }
   .home-search-terms { flex-wrap: wrap; gap: 6px; }
   .home-search-terms strong { max-width: 60%; }
   .home-search-terms > div { flex-basis: 100%; order: 1; }
@@ -417,7 +471,6 @@
 .platform-home { padding-top: 12px; }
 .platform-home .platform-hero { padding: 14px 18px; }
 .platform-home .platform-home-heading { font-size: clamp(18px, 2vw, 24px); margin-bottom: 9px; }
-.platform-home .home-search { margin-bottom: 5px; }
 .platform-home .home-search button { min-height: 44px; }
 .platform-home .home-search-terms { margin-bottom: 10px; font-size: 16px; }
 .platform-home .home-search-terms .home-terms-toggle {

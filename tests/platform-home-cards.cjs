@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const home = require('../src/seo/platformHome');
-const { LANGUAGES } = require('../src/seo/sitePaths');
+const { LANGUAGES, siteHome } = require('../src/seo/sitePaths');
 const { INITIAL_TERMS } = require('../src/seo/homeSearchTerms');
 const { createDiscovery, block } = require('../content-discovery.cjs');
 const sourceId = 'a1111111-1111-4111-8111-111111111111';
@@ -44,7 +44,7 @@ test('home uses the bounded view, preserves the true count, and shares one page 
   }
 });
 
-test('server home retains language links, one row of terms and popular cards before recent links',()=>{
+test('server home puts all languages beside search, then initial terms and popular cards before recent links',()=>{
   for(const lang of LANGUAGES){
     const page=home.empty(lang), href='/'+lang+'/select-round/';
     page.recentGames=[{label:'Latest',href:href+quizId}];
@@ -52,7 +52,14 @@ test('server home retains language links, one row of terms and popular cards bef
     const html=home.render(page,lang);
     assert.equal((html.match(/name="q" title=/g)||[]).length,INITIAL_TERMS);
     assert.equal((html.match(/hreflang=/g)||[]).length,20);
-    assert.ok(!html.includes('platform-language'));
+    const row = html.indexOf('<div class="home-search-language-row">');
+    const terms = html.indexOf('<form class="home-search-terms"');
+    assert.ok(row >= 0 && terms > row);
+    const controls = html.slice(row, terms);
+    assert.match(controls, /<form class="home-search".*<\/form><details class="platform-locales">/);
+    assert.equal((controls.match(/hreflang=/g)||[]).length, LANGUAGES.length);
+    assert.ok(controls.includes('hreflang="'+lang+'" dir="auto" href="'+siteHome(lang)+'" aria-current="page"'));
+    assert.ok(controls.includes('<bdi>'+home.LANGUAGES.find(([code])=>code===lang)[1]+'</bdi>'));
     assert.ok(html.indexOf('Popular</span>')>=0);
     assert.ok(html.indexOf('Latest</a>')>html.indexOf('Popular</span>'));
   }

@@ -7,6 +7,7 @@ import searchCopy from '../seo/homeSearchCopy.json';
 import homeCopy from '../seo/platformHomeCopy.json';
 import modes from '../seo/platformModes';
 import ToolArt from './randomPick/ToolArt';
+import ContentLanguageSelect from './ContentLanguageSelect';
 
 const MOBILE_QUERY = '(max-width: 700px)';
 const MOBILE_PREVIEW_COUNT = 2;
@@ -171,19 +172,22 @@ export default function HomeSearch({lang, popular}) {
   }
 
   return <>
-    <form className="home-search" role="search" onSubmit={submit}>
-      <input type="search" ref={input} name="q" value={draft} maxLength={100}
-        placeholder={copy.placeholder} aria-label={copy.placeholder} enterKeyHint="search"
-        onKeyDown={event => {
-          if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault();
-          if (event.key === 'Escape' && term && !event.nativeEvent.isComposing) close();
-        }}
-        onChange={event => {
-          setDraft(event.target.value);
-          if (!event.target.value && term) change('');
-        }}/>
-      <button type="submit">{copy.submit}</button>
-    </form>
+    <div className="home-search-language-row">
+      <form className="home-search" role="search" onSubmit={submit}>
+        <input type="search" ref={input} name="q" value={draft} maxLength={100}
+          placeholder={copy.placeholder} aria-label={copy.placeholder} enterKeyHint="search"
+          onKeyDown={event => {
+            if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault();
+            if (event.key === 'Escape' && term && !event.nativeEvent.isComposing) close();
+          }}
+          onChange={event => {
+            setDraft(event.target.value);
+            if (!event.target.value && term) change('');
+          }}/>
+        <button type="submit">{copy.submit}</button>
+      </form>
+      <ContentLanguageSelect/>
+    </div>
     <div className="home-search-terms" data-ranked={suggestions.ranked} data-expanded={expanded}>
       <strong>{suggestions.label}</strong>
       <div id="home-search-topics">
