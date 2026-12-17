@@ -28,6 +28,11 @@ if (!recoveryLanguage && !window.location.search && landing && sitePaths.LANGUAG
   }
 }
 
+// Fetch only the current board's code in parallel with language setup.
+if (!recoveryLanguage && document.getElementById('top-nine-board-data')) {
+  import('./components/topNine/PublicBoardPage').catch(() => {});
+}
+
 function renderApp() {
   const container = document.getElementById("root");
   capturePublicLinks(container);

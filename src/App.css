@@ -966,3 +966,9 @@ body {
     display: none;
   }
 }
+
+/* Keep the footer below the fold while the board route and photos load. */
+.main-content-box[data-board-result="true"] {
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+}

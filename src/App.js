@@ -40,6 +40,7 @@ import SEOManager from "./seo/SEOManager";
 import AdGuard from "./ads/AdGuard";
 import AdSense from "./ads/AdSense";
 import { AdExclusionProvider, useMobileViewport } from "./ads/AdExclusionProvider";
+import { isBoardResult } from "./ads/mobilePolicy";
 import CoupangHeaderBanner from "./ads/CoupangHeaderBanner";
 
 
@@ -644,7 +645,7 @@ function handleMakeWorldcup() {
   }
 />
 
-<div className="main-content-box">
+<div className="main-content-box" data-board-result={isBoardResult(location.pathname) || undefined}>
   <DeferredPageBoundary>
   <Routes>
     <Route path="/auth/callback" element={<GoogleAuthCallback setNickname={updateNickname} />} />
