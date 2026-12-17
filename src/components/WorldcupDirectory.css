@@ -346,7 +346,22 @@
 }
 .cup-activity .cup-chart-heading { flex-direction:column; gap:3px; justify-content:center; }
 .cup-activity .cup-chart-heading h2 { text-align:center; }
-.cup-directory-preview .cup-chart-heading { min-height:66px; }
+.cup-directory-preview .cup-chart-heading { min-height:clamp(66px, 4.25vw, 74px); }
+
+/* Share the heading and all five rank rows when the charts sit side by side. */
+@media (min-width:1200px) {
+  @supports (grid-template-rows:subgrid) {
+    .cup-charts { grid-template-rows:auto repeat(5,1fr); row-gap:0; }
+    .cup-popular-chart, .cup-activity-rising {
+      grid-row:1 / -1;
+      grid-template-rows:subgrid;
+    }
+    .cup-chart-list, .cup-activity-rising ul {
+      grid-row:2 / -1;
+      grid-template-rows:subgrid;
+    }
+  }
+}
 @media (max-width:1199px) {
   .cup-activity-rising::before {
     inset-inline:0; inset-block-start:calc(var(--chart-gap) / -2);
