@@ -27,14 +27,14 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;if(!root.test(html))throw Error('ROOT_MISSING');
  return html.replace('</head>',()=>head+alternates+'</head>').replace(root,value=>value+body);
 }
-module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
+module.exports=function(app,supabase,origin,readStats=loadPublicStats){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');
  const match=path.match(/^([a-z]{2})\/(stats|result|match)\/([^/]+)(?:\/([0-9]+))?\/?$/);
  if(req.query?.seo!=='worldcup-view'&&!match)return next();
  const lang=String(req.query?.lang||match?.[1]||DEFAULT_LANGUAGE),kind=String(req.query?.view||match?.[2]||''),id=String(req.query?.id||match?.[3]||''),round=String(req.query?.round||match?.[4]||'');
  if(!COPY[lang]||!['stats','result','match'].includes(kind)||!UUID.test(id)||kind==='match'&&!/^[0-9]+$/.test(round)||kind==='stats'&&round)return res.status(404).send('Not found');
  try{
-  const {data,error}=await supabase.from('worldcups').select('id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
+  const {data,error}=await supabase.from('worldcups').select(kind==='stats'?'id':'id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
   if(error)throw error;if(!data)return res.status(404).send('Not found');
   if(kind==='stats'){
    const extras=new URLSearchParams();
@@ -46,7 +46,7 @@ module.exports=function(app,supabase,origin){app.use(async(req,res,next)=>{
    res.setHeader('Cache-Control','public,max-age=300');
    return res.redirect(301,origin+'/'+lang+'/result/'+id+(query?'?'+query:''));
   }
-  const [shell,publicStats]=await Promise.all([loadSeoTemplate(origin),kind==='match'?Promise.resolve(null):loadPublicStats(supabase,data)]);
+  const [shell,publicStats]=await Promise.all([loadSeoTemplate(origin),kind==='match'?Promise.resolve(null):readStats(supabase,data)]);
   const html=renderWorldcupViewHtml(shell,origin,lang,kind,data,round,publicStats);
   res.setHeader('Cache-Control',kind==='match'||publicStats?.status==='unavailable'?'no-store':'public,s-maxage=300,stale-while-revalidate=3600');
   if(kind==='match')res.setHeader('X-Robots-Tag','noindex,follow');

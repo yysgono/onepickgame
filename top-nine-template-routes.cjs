@@ -65,7 +65,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
    .replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i, root => root + body)
    .replace('</body>', () => bootstrap + linksBootstrap + '</body>');
 }
-module.exports=function(app,supabase,origin,publicClient=supabase){app.use(async(req,res,next)=>{
+module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'');
  const match=path.match(/^\/?([a-z]{2})\/(mytop9\/templates|tier-list\/create)\/([^/]+)\/?$/);
  const isTier=req.query?.seo==='tier-preset'||match?.[2]==='tier-list/create';
@@ -78,11 +78,13 @@ module.exports=function(app,supabase,origin,publicClient=supabase){app.use(async
   const importing=req.query.from==='source-candidates';
   // The editor renders its own noindex title. It needs no template intro.
   const editorOnly=isTier && (privateMode || importing);
-  const [cup,settings,intro]=await Promise.all([
+  const fetchTemplate=()=>Promise.all([
    supabase.from('worldcups').select(isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
    isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
    editorOnly?Promise.resolve({data:null}):supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
   ]);
+  const share=readTemplate&&!privateMode&&!importing&&['GET','HEAD'].includes(req.method)&&!req.headers?.authorization;
+  const [cup,settings,intro]=await (share?readTemplate(isTier,id,fetchTemplate):fetchTemplate());
   if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
   if(editorOnly || (isTier && !cup.data.is_tier_preset)){

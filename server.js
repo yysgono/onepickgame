@@ -22,6 +22,13 @@ const { preloadHead, preloadBody } = require("./seo-preload.cjs");
 require("dotenv").config();
 
 const app = express();
+app.disable('x-powered-by');
+const pageProtection = require('./public-page-guard.cjs');
+app.use((req,res,next) => {
+  res.setHeader('X-Content-Type-Options','nosniff');
+  next();
+});
+if (process.env.VERCEL === '1') app.use(pageProtection.guard());
 app.get('/api/visitor-country',require('./affiliate-country.cjs').visitorCountry);
 
 app.use(initialTranslationsMiddleware);
@@ -91,6 +98,7 @@ const supabase = createClient(
 );
 
 const discoverySeo = require('./content-discovery.cjs');
+const pageReads = pageProtection.publicReads(discoverySeo.makeCache, require('./worldcup-public-stats.cjs').loadPublicStats);
 // Public discovery must use the anon key so it cannot bypass row visibility.
 const homePublicClient = SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false}}) : null;
 const contentDiscovery = discoverySeo.createDiscovery(homePublicClient, Date.now, {
@@ -1745,16 +1753,8 @@ app.use(async (req, res, next) => {
 
     const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
     const candidates = worldcupMetadataRules.candidatesOf(worldcup);
-    let rows = [];
-    try {
-      const {data, error: statsError} = await supabase.rpc('get_winner_stats', {
-        p_cup_id: id, p_from: null, p_to: null
-      });
-      if (statsError) throw statsError;
-      rows = data;
-    } catch (statsError) {
-      console.warn('Failed to load world cup ranking for entry page', statsError);
-    }
+    const snapshot = await pageReads.stats(supabase, worldcup);
+    const rows = snapshot.rows || [];
 
     const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
     const {leaders} = ranking;
@@ -2038,7 +2038,7 @@ ${safeJson(jsonLd)}
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=3600"
+      snapshot.status === 'unavailable' ? 'no-store' : "public, s-maxage=300, stale-while-revalidate=3600"
     );
 
     res.setHeader(
@@ -2066,9 +2066,9 @@ ${safeJson(jsonLd)}
 
 
 // Restore category HTML and known React pages before the final 404 handler.
-require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL);
+require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL, pageReads.stats);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
-require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
+require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, pageReads.templates);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery, templateDirectory);
