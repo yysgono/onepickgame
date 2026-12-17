@@ -22,7 +22,7 @@ const {categoryLinks, navigation} = require('./src/seo/categorySeo.js');
 const HOME_SHELL_COPY = require('./src/seo/homeShellCopy.json');
 const PLATFORM_COPY = require('./src/seo/platformHomeCopy.json');
 const TOP_NINE_COPY = require('./src/components/topNine/copy.json');
-function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular'} = {}) {
+function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular', recent, rising} = {}) {
   const categories = categoryLinks(lang).map(({href,label}) =>
     `<a href="${escape(href)}">${escape(label)}</a>`).join(' ');
   const ui = HOME_SHELL_COPY[lang] || HOME_SHELL_COPY.en;
@@ -34,7 +34,7 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
   const items = rows.filter(row => /^[0-9a-f-]{36}$/i.test(row.id))
     .map(row => ({...row, title: worldcupTitle(row, lang)})).filter(row => row.title);
   const links = renderToStaticMarkup(createElement(WorldcupDirectory, {
-    directory: {items, lang, page, total, preview, sort}
+    directory: {items, lang, page, total, preview, sort, recent, rising}
   }));
   return `<div id="seo-content" class="home-shell" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
 <style>
@@ -49,7 +49,6 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
 @media(min-width:701px){.home-shell-main{padding-block-start:40px}.home-shell-site-intro{display:grid;place-items:center;min-height:40px;margin-block-start:-40px;margin-block-end:0}}
 @media(max-width:1100px){.home-shell-header{flex-direction:column;padding:0 24px}.home-shell-brand{padding:16px 0}.home-shell-brand img{width:56px;height:56px}.home-shell-nav{width:100%}.home-shell-nav a{font-size:19px;min-height:100px}}
 @media(max-width:600px){.home-shell-header{padding:0 12px}.home-shell-brand{justify-content:center;font-size:24px}.home-shell-brand img{width:40px;height:40px}.home-shell-nav a{font-size:15px;padding:12px 5px;min-height:90px}.home-shell-nav span{font-size:27px}.home-shell-summary{padding:0 4px;font-size:16px;min-height:72px;margin:10px auto 18px}.home-shell-main{padding:26px 12px 36px}.home-shell-intro h1{font-size:30px}.home-shell-create{font-size:18px;min-height:52px}}
-@media(max-width:599px){.home-shell-main [data-discovery="latest-worldcups"]{display:none}}
 ${css}
 </style>
 <header class="home-shell-header"><a class="home-shell-brand" href="${siteHome(lang)}"><img src="/ui/onepick-logo-v78.webp" alt="OnePickGame" width="72" height="72">One Pick Game</a><nav class="home-shell-nav">${navLabels.map((name,i)=>`<a href="${paths[i]}"${i===0?' aria-current="page"':''}><span aria-hidden="true">${icons[i]}</span>${escape(name)}</a>`).join('')}</nav></header>

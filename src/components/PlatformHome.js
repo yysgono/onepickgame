@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {Link,Navigate,useLocation,useParams} from 'react-router-dom';
+import Link from '../ads/EntryLink';
+import {Navigate,useLocation,useParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import Seo from '../seo/Seo';
 import homeCopy from '../seo/siteHomeCopy.json';

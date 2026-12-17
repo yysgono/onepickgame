@@ -903,11 +903,24 @@ ko: {
  */
 
 // Direct visits include the same snapshot in HTML. SPA navigation uses JSON.
+app.get('/api/worldcup-random', async (req, res) => {
+  const lang = req.query.lang;
+  res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex');
+  if (!SUPPORTED_LANGS.includes(lang)) return res.sendStatus(400);
+  const id = await contentDiscovery.directory.random().catch(() => null);
+  return res.redirect(302, id ? '/' + lang + '/select-round/' + id : sitePaths.worldcupHome(lang));
+});
+
 app.get('/api/worldcup-directory', async (req, res) => {
   const lang = req.query.lang;
   const view = directoryView(req.query.page, req.query.sort);
   res.set('Cache-Control', 'no-store');
   if (!view || !SUPPORTED_LANGS.includes(lang)) return res.sendStatus(400);
+  if (req.query.topic !== undefined) {
+    if (!require('./src/seo/categorySeo').isCollection(req.query.topic) ||
+        view.page !== 1 || view.preview || view.sort !== 'popular') return res.sendStatus(400);
+    view.topic = req.query.topic;
+  }
   try {
     const directory = await contentDiscovery.directory(lang, view.page, view);
     if (!directory.items.length) return res.sendStatus(view.page === 1 ? 503 : 404);
@@ -1027,11 +1040,10 @@ app.use(async (req, res, next) => {
   const filtered = isWorldcupHome ? hasDirectoryFilters(req.query) : Object.hasOwn(req.query, 'q');
   const indexable = !filtered && sort !== 'latest';
   try {
-    const [shell, platformData, directory, latest] = await Promise.all([
+    const [shell, platformData, directory] = await Promise.all([
       loadSeoTemplate(SITE_URL),
       isWorldcupHome ? null : loadPlatformHome(lang),
-      isWorldcupHome ? contentDiscovery.directory(lang, page, view).catch(() => null) : null,
-      preview ? discoverySeo.optional(contentDiscovery.latestWorldcups(lang)) : []
+      isWorldcupHome ? contentDiscovery.directory(lang, page, view).catch(() => null) : null
     ]);
     if (directory && page > 1 && !directory.items.length) {
       return res.set('Cache-Control', 'no-store').sendStatus(404);
@@ -1263,8 +1275,8 @@ ${safeJson(jsonLd)}
 
 let seoBody;
 if (isWorldcupHome) {
-  seoBody = renderHomeBody(directory?.items || [], lang, seo, discoverySeo.block(latest, lang, 'latest-worldcups'),
-    {page, preview, sort, total: directory?.total || 0, css: directoryCss});
+  seoBody = renderHomeBody(directory?.items || [], lang, seo, '',
+    {page, preview, sort, recent:directory?.recent, rising:directory?.rising, total: directory?.total || 0, css: directoryCss});
   if (!unavailable) {
     html = html.replace('</body>', () => '<script type="application/json" id="worldcup-directory-data">' +
       safeJson(directory) + '</script></body>');
@@ -2049,7 +2061,7 @@ require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery, templateDirectory);
 require("./top-nine-youtube-routes.cjs")(app);
 require("./random-pick-routes.cjs")(app, SITE_URL);
-require("./category-routes.cjs")(app, homePublicClient, SITE_URL, contentDiscovery);
+require("./category-routes.cjs")(app, homePublicClient, SITE_URL, contentDiscovery, directoryCss);
 
 
 /*

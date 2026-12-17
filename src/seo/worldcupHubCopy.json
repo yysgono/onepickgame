@@ -1,0 +1,222 @@
+{
+  "en": {
+    "random": "Pick a random game",
+    "rising": "Trending this week",
+    "browse": "Browse by topic",
+    "female-idols": "K-pop girl groups",
+    "male-idols": "K-pop boy groups",
+    "anime-characters": "Anime characters",
+    "game-characters": "Video game characters",
+    "vtubers": "VTubers",
+    "cheerleaders": "Cheerleaders"
+  },
+  "ko": {
+    "random": "랜덤 월드컵 시작하기",
+    "rising": "이번 주 급상승",
+    "browse": "주제별 월드컵",
+    "female-idols": "여자 아이돌",
+    "male-idols": "남자 아이돌",
+    "anime-characters": "애니 캐릭터",
+    "game-characters": "게임 캐릭터",
+    "vtubers": "버튜버",
+    "cheerleaders": "치어리더"
+  },
+  "ja": {
+    "random": "ランダムで遊ぶ",
+    "rising": "今週の急上昇",
+    "browse": "テーマから選ぶ",
+    "female-idols": "K-POP女性アイドル",
+    "male-idols": "K-POP男性アイドル",
+    "anime-characters": "アニメキャラ",
+    "game-characters": "ゲームキャラ",
+    "vtubers": "VTuber",
+    "cheerleaders": "チアリーダー"
+  },
+  "zh": {
+    "random": "随机玩一局",
+    "rising": "本周热度飙升",
+    "browse": "按主题挑选",
+    "female-idols": "韩国女团",
+    "male-idols": "韩国男团",
+    "anime-characters": "动漫角色",
+    "game-characters": "游戏角色",
+    "vtubers": "虚拟主播",
+    "cheerleaders": "啦啦队员"
+  },
+  "es": {
+    "random": "Jugar al azar",
+    "rising": "En auge esta semana",
+    "browse": "Explora por tema",
+    "female-idols": "Grupos femeninos de K-pop",
+    "male-idols": "Grupos masculinos de K-pop",
+    "anime-characters": "Personajes de anime",
+    "game-characters": "Personajes de videojuegos",
+    "vtubers": "VTubers",
+    "cheerleaders": "Animadoras"
+  },
+  "fr": {
+    "random": "Jouer au hasard",
+    "rising": "En hausse cette semaine",
+    "browse": "Par thème",
+    "female-idols": "Groupes féminins de K-pop",
+    "male-idols": "Groupes masculins de K-pop",
+    "anime-characters": "Personnages d’anime",
+    "game-characters": "Personnages de jeux vidéo",
+    "vtubers": "VTubers",
+    "cheerleaders": "Cheerleaders"
+  },
+  "vi": {
+    "random": "Chơi ngẫu nhiên",
+    "rising": "Tăng mạnh tuần này",
+    "browse": "Chọn theo chủ đề",
+    "female-idols": "Nhóm nữ K-pop",
+    "male-idols": "Nhóm nam K-pop",
+    "anime-characters": "Nhân vật anime",
+    "game-characters": "Nhân vật game",
+    "vtubers": "VTuber",
+    "cheerleaders": "Hoạt náo viên"
+  },
+  "de": {
+    "random": "Zufälliges Spiel",
+    "rising": "Aufsteiger der Woche",
+    "browse": "Nach Thema stöbern",
+    "female-idols": "K-Pop-Girlgroups",
+    "male-idols": "K-Pop-Boygroups",
+    "anime-characters": "Anime-Figuren",
+    "game-characters": "Videospielcharaktere",
+    "vtubers": "VTuber",
+    "cheerleaders": "Cheerleader"
+  },
+  "ru": {
+    "random": "Случайная игра",
+    "rising": "В тренде на этой неделе",
+    "browse": "Выбор по теме",
+    "female-idols": "Женские K-pop группы",
+    "male-idols": "Мужские K-pop группы",
+    "anime-characters": "Герои аниме",
+    "game-characters": "Персонажи видеоигр",
+    "vtubers": "Витуберы",
+    "cheerleaders": "Чирлидеры"
+  },
+  "id": {
+    "random": "Main acak",
+    "rising": "Sedang naik minggu ini",
+    "browse": "Pilih topik",
+    "female-idols": "Girl group K-pop",
+    "male-idols": "Boy group K-pop",
+    "anime-characters": "Karakter anime",
+    "game-characters": "Karakter gim",
+    "vtubers": "VTuber",
+    "cheerleaders": "Pemandu sorak"
+  },
+  "pt": {
+    "random": "Jogar aleatoriamente",
+    "rising": "Em alta nesta semana",
+    "browse": "Escolha por tema",
+    "female-idols": "Grupos femininos de K-pop",
+    "male-idols": "Grupos masculinos de K-pop",
+    "anime-characters": "Personagens de anime",
+    "game-characters": "Personagens de jogos",
+    "vtubers": "VTubers",
+    "cheerleaders": "Líderes de torcida"
+  },
+  "hi": {
+    "random": "कोई भी गेम खेलें",
+    "rising": "इस हफ़्ते तेज़ी से लोकप्रिय",
+    "browse": "विषय चुनें",
+    "female-idols": "के-पॉप गर्ल ग्रुप",
+    "male-idols": "के-पॉप बॉय ग्रुप",
+    "anime-characters": "ऐनिमे किरदार",
+    "game-characters": "वीडियो गेम के किरदार",
+    "vtubers": "वीट्यूबर",
+    "cheerleaders": "चीयरलीडर"
+  },
+  "tr": {
+    "random": "Rastgele oyna",
+    "rising": "Bu haftanın yükselenleri",
+    "browse": "Konuya göre seç",
+    "female-idols": "K-pop kız grupları",
+    "male-idols": "K-pop erkek grupları",
+    "anime-characters": "Anime karakterleri",
+    "game-characters": "Oyun karakterleri",
+    "vtubers": "VTuber’lar",
+    "cheerleaders": "Amigolar"
+  },
+  "th": {
+    "random": "สุ่มเกม",
+    "rising": "มาแรงสัปดาห์นี้",
+    "browse": "เลือกตามหัวข้อ",
+    "female-idols": "เกิร์ลกรุ๊ป K-pop",
+    "male-idols": "บอยกรุ๊ป K-pop",
+    "anime-characters": "ตัวละครอนิเมะ",
+    "game-characters": "ตัวละครเกม",
+    "vtubers": "วีทูบเบอร์",
+    "cheerleaders": "เชียร์ลีดเดอร์"
+  },
+  "ar": {
+    "random": "لعبة عشوائية",
+    "rising": "الأسرع صعودًا هذا الأسبوع",
+    "browse": "اختر حسب الموضوع",
+    "female-idols": "فرق الكيبوب النسائية",
+    "male-idols": "فرق الكيبوب الرجالية",
+    "anime-characters": "شخصيات الأنمي",
+    "game-characters": "شخصيات الألعاب",
+    "vtubers": "اليوتيوبرز الافتراضيون",
+    "cheerleaders": "المشجعات"
+  },
+  "bn": {
+    "random": "এলোমেলোভাবে খেলুন",
+    "rising": "এই সপ্তাহে জনপ্রিয়তা বাড়ছে",
+    "browse": "বিষয় বাছুন",
+    "female-idols": "কে-পপ গার্ল গ্রুপ",
+    "male-idols": "কে-পপ বয় গ্রুপ",
+    "anime-characters": "অ্যানিমে চরিত্র",
+    "game-characters": "ভিডিও গেমের চরিত্র",
+    "vtubers": "ভিটিউবার",
+    "cheerleaders": "চিয়ারলিডার"
+  },
+  "it": {
+    "random": "Gioca a caso",
+    "rising": "In crescita questa settimana",
+    "browse": "Scegli per tema",
+    "female-idols": "Gruppi K-pop femminili",
+    "male-idols": "Gruppi K-pop maschili",
+    "anime-characters": "Personaggi degli anime",
+    "game-characters": "Personaggi dei videogiochi",
+    "vtubers": "VTuber",
+    "cheerleaders": "Cheerleader"
+  },
+  "pl": {
+    "random": "Losuj grę",
+    "rising": "Na fali w tym tygodniu",
+    "browse": "Wybierz temat",
+    "female-idols": "Żeńskie grupy K-pop",
+    "male-idols": "Męskie grupy K-pop",
+    "anime-characters": "Postacie z anime",
+    "game-characters": "Postacie z gier",
+    "vtubers": "VTuberzy",
+    "cheerleaders": "Cheerleaderki"
+  },
+  "nl": {
+    "random": "Willekeurig spelen",
+    "rising": "Stijgers van de week",
+    "browse": "Kies een thema",
+    "female-idols": "K-popmeidengroepen",
+    "male-idols": "K-popboybands",
+    "anime-characters": "Animepersonages",
+    "game-characters": "Gamepersonages",
+    "vtubers": "VTubers",
+    "cheerleaders": "Cheerleaders"
+  },
+  "cs": {
+    "random": "Náhodná hra",
+    "rising": "Skokani týdne",
+    "browse": "Vyber téma",
+    "female-idols": "Dívčí K-pop skupiny",
+    "male-idols": "Chlapecké K-pop skupiny",
+    "anime-characters": "Postavy z anime",
+    "game-characters": "Postavy z videoher",
+    "vtubers": "VTubery",
+    "cheerleaders": "Roztleskávačky"
+  }
+}

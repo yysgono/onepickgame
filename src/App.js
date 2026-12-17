@@ -3,7 +3,7 @@ import PlatformHome from "./components/PlatformHome";
 import RouteGuide from "./components/HomeGuide";
 import {directoryView, directorySeo, directorySlug, hasDirectoryFilters} from "./seo/worldcupDirectory";
 import WorldcupDirectoryPanel from "./components/WorldcupDirectoryPanel";
-import {categoryLinks, navigation} from "./seo/categorySeo";
+import {categoryLinks, navigation, getCategorySeo, isCollection, parseCategoryPage} from "./seo/categorySeo";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
 import DeferredPageBoundary from "./components/DeferredPageBoundary";
 import { getPrivatePageSeo } from "./seo/privatePageSeo";
@@ -110,6 +110,21 @@ function LegacyLanguageRedirect() {
 /* =====================================================
    언어별 홈 페이지
 ===================================================== */
+
+function CategoryRoute(props) {
+  const {lang, categorySlug} = useParams();
+  const {search} = useLocation();
+  if (!isCollection(categorySlug)) return <CategoryPage {...props}/>;
+  const params = new URLSearchParams(search);
+  const meta = getCategorySeo(lang, categorySlug, parseCategoryPage(params.get('page')));
+  if (!meta || params.getAll('page').length > 1) return <NotFoundPage/>;
+  return <>
+    <Seo lang={lang} slug={meta.slug} title={meta.title} description={meta.description} indexable/>
+    <main className="cup-directory-page">
+      <WorldcupDirectoryPanel lang={lang} page={1} topic={categorySlug}/>
+    </main>
+  </>;
+}
 
 function LanguageWrapper(props) {
   const { lang } = useParams();
@@ -662,7 +677,7 @@ function handleMakeWorldcup() {
 <Route
   path="/:lang/category/:categorySlug"
   element={
-<CategoryPage
+<CategoryRoute
   worldcupList={worldcupList}
   onDelete={handleWorldcupDelete}
   user={user}
@@ -717,6 +732,7 @@ function handleMakeWorldcup() {
   path="/:lang/quiz/:id"
   element={<QuizDetailPage />}
 />
+<Route path="/ko" element={<Navigate to={'/' + location.search + location.hash} replace/>}/>
 <Route path="/:lang" element={Object.prototype.hasOwnProperty.call(categoryLabels,location.pathname.split("/")[1])?<PlatformHome listingAd={listingAd}/>:<NotFoundPage/>}/>
 <Route
   path="/:lang/ideal-type-world-cup"
@@ -1644,7 +1660,7 @@ function App() {
   =================================================== */
 
   return (
-    <AppShellContext.Provider value={{ fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><AdExclusionProvider><Router>
+    <AppShellContext.Provider value={{ fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><Router><AdExclusionProvider>
     <div
       className="app-main-wrapper"
       style={{
@@ -1698,7 +1714,7 @@ overflowX: "hidden",
         </div>
       </div>
     </div>
-    </Router></AdExclusionProvider></AppShellContext.Provider>
+    </AdExclusionProvider></Router></AppShellContext.Provider>
   );
 }
 

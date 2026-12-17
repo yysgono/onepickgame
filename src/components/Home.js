@@ -30,9 +30,8 @@ import React, { useState, useRef, useEffect } from "react";
 
 import { useTranslation } from "react-i18next";
 
+import Link from "../ads/EntryLink";
 import {
-
-  Link,
   useNavigate,
 
   useLocation,
@@ -3419,6 +3418,7 @@ return (
 
 
 
+{remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} preview visible={showDirectory}/>}
 {remoteHome && homePages.loading && homePages.cups.length === 0 && <p className="home-loading-status" role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
 {remoteHome && homePages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
   <p>{lang === "ko" ? (showDirectory ? "카테고리별 카드를 불러오지 못했어요." : "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요.") : localizeExtraUi("Could not load games. Please try again.")}</p>
@@ -3504,7 +3504,7 @@ return (
 
 
 
-{(index === 1 ||
+{((index === 1 && vw >= 768) ||
 
   index === 3 ||
 
@@ -3587,7 +3587,6 @@ return (
   </div>
 
 )}
-{remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} preview visible={showDirectory}/>}
 {showDirectory && (
   <nav className="worldcup-categories" aria-label={navigation[lang].category}>
     {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}

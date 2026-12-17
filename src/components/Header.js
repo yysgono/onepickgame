@@ -9,7 +9,9 @@ import NaverAccountLink from "./NaverAccountLink";
 import {getCommunityUi} from './communityUi';
 import headerCommunityCopy from "./headerCommunityCopy.json";
 import useHeaderLanguage, {rememberHeaderLanguage} from "../utils/useHeaderLanguage";
-import { Link } from "react-router-dom";
+import Link from '../ads/EntryLink';
+import { useMobileViewport } from '../ads/AdExclusionProvider';
+import { hideHeaderBanner } from '../ads/mobilePolicy';
 import "../registerHeaderTranslations";
 import "./OnePickHeader.css";
 import "../registerPresetTranslations";
@@ -69,6 +71,7 @@ export default function Header({
 
   const navigate = useNavigate();
   const location = useLocation();
+  const mobileViewport = useMobileViewport();
   const currentLang = useHeaderLanguage(i18n);
   const ui=getCommunityUi(currentLang);
   const communityCopy = headerCommunityCopy[currentLang] || headerCommunityCopy.en;
@@ -745,7 +748,7 @@ export default function Header({
         <Link rel="nosublink" to={`/${currentLang}/my-worldcups`} aria-current={personalPage ? 'page' : undefined}>{ui.myContent}</Link>
         <Link rel="nosublink" to={`/${currentLang}/blog`}>{ui.blog}</Link>
       </nav>
-      {activeMode&&!personalPage&&!isAdmin&&<CoupangHeaderBanner lang={currentLang}/>}
+      {activeMode&&!personalPage&&!isAdmin&&!(mobileViewport && hideHeaderBanner(location.pathname))&&<CoupangHeaderBanner lang={currentLang}/>}
       {isAdmin && <input ref={inputRef} type="file" accept="application/json" hidden onChange={onRestore} />}
 
       {/* 프로필 모달 */}

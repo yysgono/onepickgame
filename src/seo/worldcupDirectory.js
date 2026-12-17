@@ -4,7 +4,7 @@ const homeCopy = require('./worldcupHomeCopy.json');
 const labels = require('./worldcupDirectoryCopy.json');
 
 const PAGE_SIZE = 36;
-const POPULAR_SIZE = 6;
+const POPULAR_SIZE = 10;
 
 function directoryPage(value) {
   const page = parseCategoryPage(value);

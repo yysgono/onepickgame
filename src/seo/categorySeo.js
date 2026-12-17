@@ -106,6 +106,25 @@ const CATEGORY_KEYS = {
 };
 const navigation = require('./categoryNavigation.json');
 const CATEGORY_PAGE_SIZE = 12;
+const hub = require('./worldcupHubCopy.json');
+const collectionDescriptions = {
+ 'female-idols': '여돌 직캠과 엔딩 요정, 레전드 움짤을 한곳에 모았어요. 무대마다 달라지는 매력을 비교하고 최애를 뽑아 보세요.',
+ 'male-idols': '3세대부터 5세대까지 세대별 보이그룹을 비교하거나 멤버 한 명씩 대결해 내 최애 남돌을 골라 보세요.',
+ 'anime-characters': '여러 작품을 아우르는 남캐·여캐 대결부터 한 작품 속 주인공과 조연의 대결까지, 가장 좋아하는 애니 캐릭터를 골라 보세요.',
+ 'game-characters': '철권의 파이터, 오버워치의 영웅, 브롤스타즈의 브롤러 중 누가 최애인가요? 즐겨 하는 게임부터 골라 보세요.',
+ vtubers: '치지직 버튜버부터 국내 버추얼 그룹과 홀로라이브까지, 평소 즐겨 보는 방송과 멤버를 떠올리며 한 명씩 골라 보세요.',
+ cheerleaders: '응원석에서 직접 보고 싶은 치어리더를 골라 보세요. 한국 치어리더 대결과 128강을 각각 즐기고 우승자를 비교해 보세요.'
+};
+const COLLECTION_SLUGS = Object.keys(collectionDescriptions);
+function isCollection(slug) {
+ return typeof slug === 'string' && Object.hasOwn(collectionDescriptions,slug);
+}
+function topicLinks(lang) {
+ return [...COLLECTION_SLUGS, 'food'].map(slug => ({
+  slug, href:'/' + lang + '/' + categorySlug(slug,1),
+  label:slug === 'food' ? labels[lang].food : hub[lang][slug]
+ }));
+}
 
 function parseCategoryPage(value) {
  if (value == null) return 1;
@@ -138,8 +157,26 @@ function pagination(lang, page, last, hrefFor) {
  return links;
 }
 function getCategorySeo(lang, slug, page = 1) {
+ if (!Object.hasOwn(labels,lang)) return null;
+ if (isCollection(slug)) {
+  if (page !== 1) return null;
+  const label = hub[lang][slug];
+  const copy = CATEGORY_SEO_COPY[lang];
+  const heading = lang === 'ko' ? label + ' 이상형 월드컵 모음' : label;
+  return {key:slug, collection:true, label:heading, slug:categorySlug(slug,1),
+   title:lang === 'ko' ? heading + ' | 원픽게임' :
+     lang === 'en' ? label + ' Brackets | OnePickGame' :
+     lang === 'ja' ? label + 'の推しトーナメント | OnePickGame' :
+     lang === 'zh' ? label + '二选一 | OnePickGame' : copy.title.replace('{category}',label),
+   description:lang === 'ko' ? collectionDescriptions[slug] : copy.description.replace('{category}',label)};
+ }
+ if (lang === 'ko' && slug === 'food' && page === 1) {
+  return {key:slug, label:'음식 이상형 월드컵', title:'음식 이상형 월드컵 · 인기 메뉴 대결 | 원픽게임',
+   description:'오늘 먹고 싶은 메뉴를 골라 볼까요? 한식과 간식, 디저트 등 좋아하는 음식끼리 대결해 나만의 1위 메뉴를 정해 보세요.',
+   slug:categorySlug(slug,1)};
+ }
  const key = CATEGORY_KEYS[slug];
- if (!Object.hasOwn(CATEGORY_KEYS,slug) || !Object.hasOwn(labels,lang)) return null;
+ if (!Object.hasOwn(CATEGORY_KEYS,slug)) return null;
  const label = labels[lang][key];
  const copy = CATEGORY_SEO_COPY[lang] || CATEGORY_SEO_COPY.en;
  const heading = page > 1 ? label+' · '+page : label;
@@ -149,6 +186,6 @@ function getCategorySeo(lang, slug, page = 1) {
   description:(page > 1 ? page+' · ' : '') + copy.description.replace(/\{category\}/g,label),
   slug:categorySlug(slug,page)};
 }
-module.exports = {CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,
+module.exports = {COLLECTION_SLUGS, isCollection, topicLinks, CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,
  parseCategoryPage, categoryLinks, pageLinks, pagination, navigation};
 

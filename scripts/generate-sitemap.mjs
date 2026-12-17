@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import contentCategories from "../src/utils/contentCategories.js";
 import sitePaths from "../src/seo/sitePaths.js";
+import categorySeo from "../src/seo/categorySeo.js";
 import directory from "../src/seo/worldcupDirectory.js";
 import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
 dotenv.config();
@@ -277,7 +278,7 @@ export function generateLanguageSitemap(lang, worldcups) {
     });
   }
 
-  for (const categorySlug of CATEGORY_SLUGS) {
+  for (const categorySlug of [...CATEGORY_SLUGS, ...categorySeo.COLLECTION_SLUGS]) {
     xml += makeUrlEntry({
       loc: `${BASE_URL}/${lang}/category/${categorySlug}`,
       lastmod: today,

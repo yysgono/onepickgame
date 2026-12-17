@@ -1,6 +1,6 @@
 import { quizCardSummary } from './quizCardSummary';
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from '../ads/EntryLink';
 import MediaRenderer from './MediaRenderer';
 import './QuizCategorySections.css';
 

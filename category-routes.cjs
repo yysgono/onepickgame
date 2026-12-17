@@ -33,7 +33,7 @@ async function notFound(res, origin, lang) {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(404).send(inject(html, `<title>${title} | OnePickGame</title><meta data-rh="true" name="robots" content="noindex, follow">`, `<main style="max-width:800px;margin:60px auto;padding:24px"><h1>404 · ${title}</h1><a href="${home}">${lang === 'ko' ? '홈으로 돌아가기' : 'Back to home'}</a></main>`, lang));
 }
-module.exports = (app, client, origin, discovery = require('./content-discovery.cjs').createDiscovery(client)) => {
+module.exports = (app, client, origin, discovery = require('./content-discovery.cjs').createDiscovery(client), directoryCss = '') => {
   app.use(async (req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method)) return next();
     const directCategory = !req.query.seo && /^\/([a-z]{2})\/category\/([^/]+)\/?$/.exec(req.path);
@@ -95,23 +95,35 @@ module.exports = (app, client, origin, discovery = require('./content-discovery.
       const page = parseCategoryPage(req.query.page);
       const meta = getCategorySeo(requestedLang, slug, page);
       if (!page || !meta) return await notFound(res, origin, lang);
-      const {items: data, total} = await discovery.worldcupCategory(meta.key, page, CATEGORY_PAGE_SIZE);
+      const directory = meta.collection ? await discovery.directory(lang,1,{topic:slug}) : null;
+      const {items: data, total} = directory || await discovery.worldcupCategory(meta.key, page, CATEGORY_PAGE_SIZE);
+      if (directory && !data.length) return await notFound(res, origin, lang);
       if (page > 1 && !data.length) return await notFound(res, origin, lang);
-      const paging = pageLinks(lang,slug,page,total).map(({href,label,current,rel}) => {
+      const paging = directory ? '' : pageLinks(lang,slug,page,total).map(({href,label,current,rel}) => {
         if (current) return `<strong aria-current="page">${escape(label)}</strong>`;
         return `<a href="${escape(href)}"${rel ? ' rel="'+rel+'"' : ''}>${escape(label)}</a>`;
       }).join(' ');
       const canonical = `${origin}/${lang}/${meta.slug}`;
       const image = `${origin}/ogimg.png`;
-      const links = (data || []).map(cup => {
+      const links = directory ? '' : (data || []).map(cup => {
         const title = require('./src/utils/contentTitle.js').worldcupTitle(cup,lang) || 'World Cup';
         return `<li><a href="${origin}/${lang}/select-round/${encodeURIComponent(cup.id)}">${escape(title)}</a></li>`;
       }).join('');
       const head = `<title>${escape(meta.title)}</title><meta data-rh="true" name="description" content="${escape(meta.description)}"><meta data-rh="true" name="robots" content="index, follow, max-image-preview:large"><link data-rh="true" rel="canonical" href="${canonical}">`
         + languages.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${origin}/${language}/${meta.slug}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${origin}/${DEFAULT_LANGUAGE}/${meta.slug}"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" property="og:title" content="${escape(meta.title)}"><meta data-rh="true" property="og:description" content="${escape(meta.description)}"><meta data-rh="true" property="og:url" content="${canonical}"><meta data-rh="true" property="og:image" content="${image}"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" name="twitter:title" content="${escape(meta.title)}"><meta data-rh="true" name="twitter:description" content="${escape(meta.description)}"><meta data-rh="true" name="twitter:image" content="${image}">`;
-      const body = `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.worldcupHome(lang)}">${escape(require('./src/seo/worldcupHomeCopy.json')[lang].heading)}</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul>${paging ? '<nav>'+paging+'</nav>' : ''}</main>`;
-      const html = inject(await loadSeoTemplate(origin), head, body, lang);
+      const body = directory
+        ? '<style>' + directoryCss + '</style><main class="cup-directory-page">' +
+          require('react-dom/server').renderToStaticMarkup(
+            require('react').createElement(require('./src/components/WorldcupDirectory'), {directory})
+          ) + '</main>'
+        : `<main style="max-width:1000px;margin:32px auto;padding:24px;line-height:1.7"><a href="${sitePaths.worldcupHome(lang)}">${escape(require('./src/seo/worldcupHomeCopy.json')[lang].heading)}</a><h1>${escape(meta.label)}</h1><p>${escape(meta.description)}</p><ul>${links}</ul>${paging ? '<nav>'+paging+'</nav>' : ''}</main>`;
+      let html = inject(await loadSeoTemplate(origin), head, body, lang);
+      if (directory) {
+        const snapshot = JSON.stringify(directory).replace(/</g, '\\u003c');
+        html = html.replace('</body>', () => '<script type="application/json" id="worldcup-directory-data">' +
+          snapshot + '</script></body>');
+      }
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.send(html);
     } catch (error) {

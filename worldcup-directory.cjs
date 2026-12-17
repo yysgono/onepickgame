@@ -1,7 +1,9 @@
+const collections = require('./worldcup-collections.json');
 const { CATEGORY_KEYS } = require('./src/seo/categorySeo.js');
 const { worldcupTitle } = require('./src/utils/contentTitle.js');
 const { PAGE_SIZE, POPULAR_SIZE } = require('./src/seo/worldcupDirectory.js');
 
+const mediaRoot = require('./src/utils/publicSupabaseConfig.js').url + '/storage/v1/object/public/';
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const categories = new Set(Object.values(CATEGORY_KEYS));
 
@@ -22,27 +24,32 @@ function orderedCups(rows, plays) {
 async function loadLeaders(client, ids) {
   const signal = AbortSignal.timeout(1200);
   const {data, error} = await client.from('worldcup_card_previews')
-    .select('cup_id,top_stats').in('cup_id', ids).abortSignal(signal);
+    .select('cup_id,top_stats,image_urls').in('cup_id', ids).abortSignal(signal);
   if (error) throw error;
   const winners = new Map();
+  const result = new Map();
   for (const row of data) {
+    // Reuse the existing public cover URL. Avoid video, animation and third-party hosts.
+    const image = row.image_urls?.[0];
+    if (typeof image === 'string' && image.startsWith(mediaRoot) && /\.(webp|avif|jpe?g|png)$/i.test(image)) {
+      result.set(row.cup_id, {image});
+    }
     const winner = row.top_stats?.[0];
     if (UUID.test(winner?.candidate_id) && Number(winner.win_count) > 0) {
       winners.set(row.cup_id, winner);
     }
   }
-  const result = new Map();
   if (!winners.size) return result;
   const names = await client.from('winner_stats').select('cup_id,candidate_id,name')
     .in('cup_id', [...winners.keys()])
     .in('candidate_id', [...winners.values()].map(row => row.candidate_id))
     .gt('win_count', 0).order('created_at', {ascending:false}).limit(1000).abortSignal(signal);
-  if (names.error) throw names.error;
+  if (names.error) return result;
   for (const row of names.data) {
     const winner = winners.get(row.cup_id);
-    if (winner?.candidate_id !== row.candidate_id || result.has(row.cup_id)) continue;
+    if (winner?.candidate_id !== row.candidate_id || result.get(row.cup_id)?.leader) continue;
     const name = typeof row.name === 'string' && row.name.trim();
-    if (name) result.set(row.cup_id, {name, wins: Number(winner.win_count)});
+    if (name) result.set(row.cup_id, {...result.get(row.cup_id), leader:{name, wins: Number(winner.win_count)}});
   }
   return result;
 }
@@ -51,7 +58,7 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
   // The preview, sort orders and languages share the ranking cache. Keep the
   // existing bound on cached detail pages, including both sort orders.
   const index = makeCache(now, 1, 300000);
-  const leaders = makeCache(now, 1, 300000);
+  const leaders = makeCache(now, 8, 300000);
   const pages = makeCache(now, 24, 300000, page => page.items.length > 0, 600000);
 
   async function loadIndex() {
@@ -75,43 +82,75 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
       b.id.localeCompare(a.id));
   }
 
-  async function loadPage(page, sort, preview) {
-    const deadline = AbortSignal.timeout(8500);
-    const orders = await index('all', async () => {
+  function snapshot() {
+    return index('all', async () => {
       const [rows, plays] = await Promise.all([loadIndex(), loadPlayCounts('worldcup', 5500).catch(() => null)]);
       return orderedCups(rows, plays);
     });
-    const ranked = orders[sort];
+  }
+
+  async function weekly() {
+    const {data, error} = await client.rpc('get_worldcup_weekly_risers')
+      .abortSignal(AbortSignal.timeout(1200));
+    return error ? [] : data || [];
+  }
+
+  async function loadPage(page, sort, preview, topic) {
+    const deadline = AbortSignal.timeout(8500);
+    const [orders, counts] = await Promise.all([
+      snapshot(), preview ? weekly().catch(() => []) : []
+    ]);
+    const ranked = topic ? orders.popular.filter(row => collections[topic].includes(row.id)) : orders[sort];
     const start = (page - 1) * PAGE_SIZE;
     const slice = ranked.slice(start, start + (preview ? POPULAR_SIZE : PAGE_SIZE));
     const total = ranked.length;
     if (!slice.length) return {total, items: []};
-    const topIds = slice.slice(0, POPULAR_SIZE).map(row => row.id);
+    const recent = preview ? orders.latest.slice(0,5) : [];
+    const rising = counts.map(({cup_id, recent, previous}) => ({
+      id:cup_id, delta:Number(recent) - Number(previous)
+    })).filter(row => row.delta > 0 && UUID.test(row.id)).slice(0,5);
+    const ids = [...new Set([...slice, ...recent, ...rising].map(row => row.id))];
+    const topIds = slice.slice(0, topic ? PAGE_SIZE : POPULAR_SIZE).map(row => row.id);
     const [titles, winners] = await Promise.all([
       read('worldcup', 'id,title,title_translations,original_language',
-        query => query.in('id', slice.map(row => row.id)).limit(slice.length), deadline),
+        query => query.in('id', ids).limit(ids.length), deadline),
       page === 1 && sort === 'popular'
         ? leaders(topIds.join(','), () => loadLeaders(client, topIds)).catch(() => new Map())
         : new Map()
     ]);
     const byId = new Map(titles.map(row => [row.id, row]));
-    const items = slice.filter(row => byId.has(row.id)).map(row => ({
-      ...row, source: byId.get(row.id), leader: winners.get(row.id)
+    const attach = rows => rows.filter(row => byId.has(row.id)).map(row => ({
+      ...row, source: byId.get(row.id)
     }));
-    return {total, items};
+    return {total, items:attach(slice).map(row => ({...row, ...winners.get(row.id)})),
+      recent:attach(recent), rising:attach(rising)};
   }
 
-  return async function directory(lang, page, {sort = 'popular', preview = false} = {}) {
+  async function directory(lang, page, {sort = 'popular', preview = false, topic} = {}) {
     if (!Number.isInteger(page) || page < 1 || page > 9999 ||
-        !['popular', 'latest'].includes(sort) || (preview && (page !== 1 || sort !== 'popular'))) {
+        (topic !== undefined && (typeof topic !== 'string' || !Object.hasOwn(collections,topic) || preview)) ||
+        !['popular', 'latest'].includes(sort) || ((preview || topic) && (page !== 1 || sort !== 'popular'))) {
       throw Error('INVALID_DIRECTORY_VIEW');
     }
-    const key = preview ? 'preview' : sort + ':' + page;
-    const {total, items} = await pages(key, () => loadPage(page, sort, preview));
-    return {lang, page, preview, sort, total, items: items.map(({source, ...row}) => ({
+    const key = topic ? 'collection:' + topic : preview ? 'preview' : sort + ':' + page;
+    const {total, items, recent, rising} = await pages(key, () => loadPage(page, sort, preview, topic));
+    const translate = (rows = []) => rows.map(({source, ...row}) => ({
       ...row, title: worldcupTitle(source, lang)
-    })).filter(row => row.title)};
+    })).filter(row => row.title);
+    return {lang, page, preview, sort, total, items:translate(items),
+      ...(topic ? {topic} : {}),
+      ...(preview ? {recent:translate(recent), rising:translate(rising)} : {})};
+  }
+
+  directory.random = async () => {
+    const {latest} = await snapshot();
+    const id = latest[Math.floor(Math.random() * latest.length)]?.id;
+    if (!UUID.test(id)) return null;
+    // Check visibility again before redirecting from the cached index.
+    const rows = await read('worldcup', 'id', query => query.eq('id',id).limit(1), AbortSignal.timeout(1500));
+    return rows[0]?.id === id ? id : null;
   };
+  return directory;
 }
 
 module.exports = {createDirectory, rankCups: (rows, plays) => orderedCups(rows, plays).popular};

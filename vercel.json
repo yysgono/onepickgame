@@ -39,6 +39,11 @@
       "permanent": true
     },
     {
+      "source": "/ko",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/ko/privacy-policy",
       "permanent": true

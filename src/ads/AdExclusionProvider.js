@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 
+import { useLocation } from 'react-router-dom';
+import { MOBILE_QUERY, isInteractive } from './mobilePolicy';
+
+const MobileContext = createContext(false);
+export function useMobileViewport() {
+  return useContext(MobileContext);
+}
+
 const AdAccessContext = createContext(true);
 let adsScriptWasLoaded = false;
 
@@ -43,6 +51,23 @@ function installAdFreeStyles() {
 
 export function AdExclusionProvider({ children }) {
   const [adsAllowed, setAdsAllowed] = useState(false);
+  const { pathname } = useLocation();
+  const [mobile, setMobile] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.(MOBILE_QUERY).matches));
+  const enabled = adsAllowed && !(mobile && isInteractive(pathname));
+
+  useEffect(() => {
+    const viewport = window.matchMedia?.(MOBILE_QUERY);
+    if (!viewport) return;
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener('change', update);
+    return () => viewport.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (enabled) loadAdSenseScript();
+  }, [enabled]);
 
   useEffect(() => {
     let active = true;
@@ -82,8 +107,6 @@ export function AdExclusionProvider({ children }) {
         if (!adsScriptWasLoaded) {
           document.querySelector('script[data-onepick-adsense="true"]')?.remove();
         }
-      } else {
-        loadAdSenseScript();
       }
     };
 
@@ -91,7 +114,6 @@ export function AdExclusionProvider({ children }) {
       if (active) {
         document.documentElement.dataset.onepickAdFree = "false";
         setAdsAllowed(true);
-        loadAdSenseScript();
       }
     });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -105,7 +127,9 @@ export function AdExclusionProvider({ children }) {
     };
   }, []);
 
-  return <AdAccessContext.Provider value={adsAllowed}>{children}</AdAccessContext.Provider>;
+  return <MobileContext.Provider value={mobile}>
+    <AdAccessContext.Provider value={enabled}>{children}</AdAccessContext.Provider>
+  </MobileContext.Provider>;
 }
 
 export function useAdsAllowed() {
