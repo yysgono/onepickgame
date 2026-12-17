@@ -143,7 +143,20 @@
   flex-wrap: nowrap;
 }
 .qh-head .game-search-terms strong { max-width: 18%; }
-.qh-head .game-search-chips { padding: 2px; }
+.qh-head .game-search-terms .game-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 4px;
+  padding: 2px;
+}
+@media (min-width: 761px) {
+  .qh-head .game-search-terms .game-search-chips button {
+    flex: 1 0 auto;
+    padding-inline: .3em;
+    max-width: min(100%, 14em);
+  }
+}
 .qh-head .game-search-terms .game-search-chips button {
   min-height: 2.4em;
   background: #f7f8fa;
@@ -198,6 +211,7 @@
   -webkit-line-clamp: 2;
   line-height: 1.35;
   overflow: hidden;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .qh-activity time { font-size: .86em; color: var(--quiz-sub); white-space: nowrap; font-weight: 500; }
@@ -252,7 +266,8 @@
   gap: calc(var(--quiz-gap) * 1.15) var(--quiz-gap);
 }
 .qh .qh-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border-radius: .9em;
   background: white;
@@ -267,7 +282,7 @@
   background: #f1f3f6;
   border-radius: .85em .85em 0 0;
 }
-.qh-cover { display: grid; place-items: center; position: relative; isolation: isolate; }
+.qh-cover { flex: none; display: grid; place-items: center; position: relative; isolation: isolate; }
 .qh-cover > :first-child:not(.qh-placeholder), .qh-mini > :first-child:not(span) {
   position: absolute;
   inset: 0;
@@ -289,8 +304,13 @@
 }
 .qh-format { top: .72em; inset-inline-start: .72em; }
 .qh-count { bottom: .72em; inset-inline-end: .72em; }
-.qh-info { padding: .75em .9em; }
-.qh-info h2, .qh-info h3, .qh-info p {
+.qh-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: .72em .86em;
+}
+.qh-info h2, .qh-info h3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -298,9 +318,8 @@
   overflow-wrap: anywhere;
   word-break: keep-all;
   text-align: start;
-  margin: 0;
-}
-.qh-info h2, .qh-info h3 {
+  text-wrap: balance;
+  margin: auto 0;
   color: var(--quiz-ink);
   font-size: 1.12em;
   font-weight: 800;
@@ -308,7 +327,6 @@
   letter-spacing: -.025em;
 }
 .qh-rank { margin-inline-end: .4em; color: var(--quiz-accent); font-variant-numeric: tabular-nums; }
-.qh-info p { margin-top: .32em; font-size: var(--quiz-mini); color: var(--quiz-sub); -webkit-line-clamp: 1; }
 .qh-meta {
   display: flex;
   flex-wrap: wrap;
@@ -372,6 +390,7 @@
   .qh-head .game-search-terms .game-search-chips:has(button:nth-child(8)) {
     display: flex;
     flex: 1;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -386,7 +405,6 @@
   .qh-count { bottom: 6px; inset-inline-end: 6px; }
   .qh-info { padding: 9px; }
   .qh-info h2, .qh-info h3 { font-size: 15px; }
-  .qh-info p { display: none; }
   .qh-meta { padding-top: 5px; font-size: 13px; gap: 3px; }
 }
 @media (max-width: 659px) {

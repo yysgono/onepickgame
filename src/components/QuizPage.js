@@ -59,7 +59,8 @@ function QuizTile({quiz, lang, copy, priority, rank, subheading}) {
   const description = quizDescription(quiz, lang);
   const plays = Number(quiz.play_count || 0).toLocaleString(lang);
   return (
-    <EntryLink className="qh-card" to={'/' + lang + '/quiz/' + quiz.id}>
+    <EntryLink className="qh-card" to={'/' + lang + '/quiz/' + quiz.id}
+      title={description && description !== title ? title + '\n' + description : title}>
       <div className="qh-cover">
         {quiz.thumbnail_url ?
           <MediaRenderer url={quiz.thumbnail_url} alt="" playable={false}
@@ -70,8 +71,7 @@ function QuizTile({quiz, lang, copy, priority, rank, subheading}) {
         <span className="qh-count">{Number(quiz.question_count || 0).toLocaleString(lang)}{lang === 'ko' ? '' : ' '}{copy.questions}</span>
       </div>
       <div className="qh-info">
-        <Heading title={title}>{rank && <b className="qh-rank">{rank}</b>}{title}</Heading>
-        {description && description !== title && <p>{description}</p>}
+        <Heading>{rank && <b className="qh-rank">{rank}</b>}{title}</Heading>
         <div className="qh-meta">
           {copy[quiz.category] && <span>{copy[quiz.category]}</span>}
           <span aria-label={copy.plays + ' ' + plays} title={copy.plays}>
@@ -107,7 +107,7 @@ function TopicShelf({topic, lang, copy, columns, shown}) {
     if (!active) return undefined;
     let live = true;
     getQuizPage({contentLanguage:lang, category:topic, sort:'popular', homeOnly:true,
-      pageSize:Math.min(40, size + initialExcluded.current + 2)})
+      pageSize:Math.min(40, size + initialExcluded.current + 5)})
       .then(({items}) => { if (live) setPool(items); })
       .catch(() => { if (live) setPool([]); });
     return () => { live = false; };
