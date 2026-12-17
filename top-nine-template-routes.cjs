@@ -82,7 +82,9 @@ module.exports=function(app,supabase,origin,publicClient=supabase){app.use(async
   if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
   const privateMode=Object.hasOwn(req.query,'edit')||Object.hasOwn(req.query,'clone');
-  if(isTier&&(!cup.data.is_tier_preset||privateMode)){
+  // The candidate import is an editor view even for a public preset.
+  const importing=req.query.from==='source-candidates';
+  if(isTier&&(!cup.data.is_tier_preset||privateMode||importing)){
    const metadata=privateMode?null:{id,...tierMakerMetadata(cup.data,lang)};
    res.setHeader('X-Robots-Tag','noindex,follow');
    return res.type('html').send(renderTierMakerHtml(await loadSeoTemplate(origin),origin,lang,false,metadata));

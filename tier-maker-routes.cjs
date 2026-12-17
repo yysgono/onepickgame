@@ -5,6 +5,7 @@ const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 function renderTierMakerHtml(shell,origin,lang,indexable=true,metadata=null){
  if(!COPY[lang])return null;
  const copy={...COPY[lang],...metadata};
+ if(!String(copy.title||'').trim())copy.title=COPY[lang].title;
  const canonical=origin+'/'+lang+'/tier-list/create'+(metadata?.id?'/'+encodeURIComponent(metadata.id):'');
  const html=shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
  .replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'')
@@ -16,7 +17,10 @@ function renderTierMakerHtml(shell,origin,lang,indexable=true,metadata=null){
  const body='<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>'+escape(copy.title.split('|')[0].trim())+'</h1><p>'+escape(copy.description)+'</p><a href="'+escape(origin+'/'+lang+'/tier-list')+'">'+escape(copy.listLabel)+'</a></main>';
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;
  if(!root.test(html))throw Error('TIER_MAKER_ROOT_MISSING');
- return html.replace('</head>',()=>head+'</head>').replace(root,value=>value+body);
+ // Keep metadata before scripts and styles, with the charset declaration first.
+ const start=/<head\b[^>]*>(?:\s*(?:<!--[\s\S]*?-->\s*)*<meta\b[^>]*\bcharset\s*=[^>]*>)?/i;
+ if(!start.test(html))throw Error('TIER_MAKER_HEAD_MISSING');
+ return html.replace(start,value=>value+head).replace(root,value=>value+body);
 }
 module.exports=function(app,origin){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');

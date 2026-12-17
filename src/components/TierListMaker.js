@@ -4173,6 +4173,11 @@ if (editingTierListId) {
      ========================= */
 
 
+  const importSeo = !embedded && id && fromSourceCandidates ? (
+    <Seo lang={seoLanguage} slug={privateMode ? "tier-list/create" : `tier-list/create/${id}`}
+      title={seoTitle} description={seoDescription} indexable={false} />
+  ) : null;
+
   function requestPublish() {
     if (!authReady || saving) return;
     if (embedded && !currentUser) {
@@ -4191,6 +4196,7 @@ if (editingTierListId) {
 ) {
   return (
     <>
+      {importSeo}
 
       <div
       style={{
@@ -4306,13 +4312,13 @@ if (editingTierListId) {
   ) {
     return (
       <>
-        {missingPresetId===id&&<Seo
+        {importSeo || (missingPresetId===id&&<Seo
           lang={lang}
           slug="tier-list/create"
           title={seoTitle}
           description={seoDescription}
           indexable={false}
-        />}
+        />)}
         <div
           style={{
             minHeight: "65vh",
@@ -4400,7 +4406,7 @@ if (editingTierListId) {
         slug={sourceEntry ? `tier-list/create/${id}` : "tier-list/create"}
         title={seoTitle}
         description={seoDescription}
-        indexable={!privateMode && (isPresetEntry || !id)}
+        indexable={!privateMode && (!id || (isPresetEntry && !fromSourceCandidates))}
       />}
     <div
       style={{
