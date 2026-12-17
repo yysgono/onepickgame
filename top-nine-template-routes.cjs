@@ -74,17 +74,18 @@ module.exports=function(app,supabase,origin,publicClient=supabase){app.use(async
  res.setHeader('Cache-Control','no-store');
  if(!COPY[lang]||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return res.status(404).send('Not found');
  try{
+  const privateMode=Object.hasOwn(req.query,'edit')||Object.hasOwn(req.query,'clone');
+  const importing=req.query.from==='source-candidates';
+  // The editor renders its own noindex title. It needs no template intro.
+  const editorOnly=isTier && (privateMode || importing);
   const [cup,settings,intro]=await Promise.all([
    supabase.from('worldcups').select(isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
    isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
-   supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
+   editorOnly?Promise.resolve({data:null}):supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
   ]);
   if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
-  const privateMode=Object.hasOwn(req.query,'edit')||Object.hasOwn(req.query,'clone');
-  // The candidate import is an editor view even for a public preset.
-  const importing=req.query.from==='source-candidates';
-  if(isTier&&(!cup.data.is_tier_preset||privateMode||importing)){
+  if(editorOnly || (isTier && !cup.data.is_tier_preset)){
    const metadata=privateMode?null:{id,...tierMakerMetadata(cup.data,lang)};
    res.setHeader('X-Robots-Tag','noindex,follow');
    return res.type('html').send(renderTierMakerHtml(await loadSeoTemplate(origin),origin,lang,false,metadata));

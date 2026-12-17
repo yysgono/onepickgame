@@ -39,7 +39,8 @@ import Footer from "./components/Footer";
 import SEOManager from "./seo/SEOManager";
 import AdGuard from "./ads/AdGuard";
 import AdSense from "./ads/AdSense";
-import { AdExclusionProvider } from "./ads/AdExclusionProvider";
+import { AdExclusionProvider, useMobileViewport } from "./ads/AdExclusionProvider";
+import CoupangHeaderBanner from "./ads/CoupangHeaderBanner";
 
 
 import {
@@ -523,9 +524,10 @@ function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup }) {
     useEffect(() => {
       if (landingPath && location.pathname !== landingPath) setLandingPath(null);
     }, [landingPath, location.pathname]);
-    const listingAd = landingPath || isAdmin || nicknameLoading ? null : (
+    const mobileViewport = useMobileViewport();
+  const listingAd = landingPath || isAdmin || nicknameLoading ? null : (
       <AdSense slot="3294216783" format="horizontal" responsive={false} lazy
-        className="listing-ad" style={{ width: "100%", minHeight: 1, margin: "32px auto" }} />
+        className="listing-ad" style={{ width: "100%", minHeight: /^\/[a-z]{2}\/quiz\/?$/.test(location.pathname) ? 1 : (mobileViewport ? 100 : 90), margin: "32px auto" }} />
     );
 
     /* ===============================================
@@ -685,7 +687,7 @@ function handleMakeWorldcup() {
   }
 />
 <Route path="/:lang/mytop9/templates/:templateId" element={<TopNineTemplatePage />}/>
-<Route path="/:lang/mytop9/:id" element={<PublicBoardPage />} />
+<Route path="/:lang/mytop9/:id" element={<><PublicBoardPage />{mobileViewport && !isAdmin && <CoupangHeaderBanner lang={currentLang} />}</>} />
 <Route path="/:lang/mytop9" element={<TopNinePage listingAd={listingAd} />} />
 <Route path="/:lang/top-nine" element={<LegacyTopNineRedirect />} />
 <Route path="/:lang/random-pick" element={<RandomPickPage user={user} listingAd={listingAd} />} />

@@ -954,3 +954,15 @@ body {
   .round-leaders { padding: 14px 12px 6px; }
   .round-leaders li { gap: 8px; font-size: 15px; }
 }
+
+/* Keep the server locale links until the header picker is available. */
+@media (max-width: 767px) {
+  .header-wrapper:has(.header-language-control select) ~ .main-content-box
+    :is(.platform-home, .home-intro-column) .home-search-language-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header-wrapper:has(.header-language-control select) ~ .main-content-box
+    :is(.platform-home, .home-intro-column) .home-search-language-row > .content-language-select {
+    display: none;
+  }
+}

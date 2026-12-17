@@ -1293,7 +1293,10 @@ if (isWorldcupHome) {
 } else {
   seoBody = platformHome.render(platformData,lang,platformHomeCss);
 }
-html = insertRoot(html, isWorldcupHome ? preloadBody(seoBody, lang) : seoBody);
+// The unfiltered directory already has working links and server-rendered rankings.
+    // Keep the loading overlay for filters whose results are resolved in React.
+    const maskDirectory = isWorldcupHome && (filtered || unavailable);
+    html = insertRoot(html, maskDirectory ? preloadBody(seoBody, lang) : seoBody);
 if(platformData)html=html.replace('</body>',()=>'<script type="application/json" id="platform-home-data">'+safeJson(platformData)+'</script></body>');
 
     /*
@@ -1302,7 +1305,7 @@ if(platformData)html=html.replace('</body>',()=>'<script type="application/json"
 
 html = html.replace(
   "</head>",
-  () => `${seoHead}${isWorldcupHome ? preloadHead() : ""}\n</head>`
+  () => `${seoHead}${maskDirectory ? preloadHead() : ""}\n</head>`
 );
 
     verifyHome(html);
