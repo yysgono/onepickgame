@@ -1008,6 +1008,15 @@ app.get('/api/platform-home',async(req,res)=>{
 
 
 app.use(async (req, res, next) => {
+  // / and /ko used to have the same rewrite. Keep the alias distinct so
+  // crawlers receive a permanent redirect even before the React app starts.
+  if (['GET', 'HEAD'].includes(req.method) &&
+      (req.query?.seo === 'ko-root' || /^\/ko\/?$/.test(req.path))) {
+    const params = new URL(req.originalUrl || req.path, SITE_URL).searchParams;
+    params.delete('seo');
+    if (req.query?.seo === 'home') params.delete('lang');
+    return res.redirect(308, '/' + (params.size ? '?' + params.toString() : ''));
+  }
   const directHome = !req.query?.seo && ['GET', 'HEAD'].includes(req.method) && sitePaths.isSiteHome(req.path);
   const isWorldcupHome=req.query?.seo==='worldcup-home';
   if (req.query?.seo !== "home" && !isWorldcupHome && !directHome) {

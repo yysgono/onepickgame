@@ -138,7 +138,7 @@
 }
 .cup-directory-plays { max-width:100%; }
 .cup-directory-plays > span { font-size:.8em; }
-.cup-directory-leader { margin-top:auto; padding-top:10px; font-size:13px; font-weight:700; color:#923609; }
+.cup-directory-leader { word-break:keep-all; overflow-wrap:anywhere; margin-top:auto; padding-top:10px; font-size:13px; font-weight:700; color:#923609; }
 .cup-directory .cup-directory-pager { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:24px; }
 .cup-directory .cup-directory-pager a {
   display:block;
@@ -211,6 +211,7 @@
 .cup-activity li { padding:0; margin:0; min-width:0; }
 .cup-activity a { display:flex; gap:12px; justify-content:space-between; align-items:center;
   min-height:42px; padding:8px 0; border-bottom:1px solid #e1e6ef; font-size:15px; font-weight:650; }
+.cup-activity a span:lang(ko) { word-break:keep-all; }
 .cup-activity a:hover { color:#9a3412; }
 .cup-activity a span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .cup-activity bdi { color:#087555; font-size:14px; font-weight:800; white-space:nowrap; }
@@ -236,7 +237,7 @@
   .cup-updates { gap:14px; margin-top:12px; }
   .cup-activity ul { margin-top:4px; }
   .cup-activity a { padding:10px; border:1px solid #e2e8f0; background:#fff; border-radius:10px; }
-  .cup-activity a span { white-space:normal; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  .cup-activity a span { white-space:normal; min-width:0; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
   .cup-directory .cup-activity h2 { font-size:18px; }
 }
 @media (max-width:700px) {

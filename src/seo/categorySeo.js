@@ -165,7 +165,7 @@ function getCategorySeo(lang, slug, page = 1) {
   const heading = lang === 'ko' ? label + ' 이상형 월드컵 모음' : label;
   return {key:slug, collection:true, label:heading, slug:categorySlug(slug,1),
    title:lang === 'ko' ? heading + ' | 원픽게임' :
-     lang === 'en' ? label + ' Brackets | OnePickGame' :
+     lang === 'en' ? label + ' – Pick Your Favorite | OnePickGame' :
      lang === 'ja' ? label + 'の推しトーナメント | OnePickGame' :
      lang === 'zh' ? label + '二选一 | OnePickGame' : copy.title.replace('{category}',label),
    description:lang === 'ko' ? collectionDescriptions[slug] : copy.description.replace('{category}',label)};

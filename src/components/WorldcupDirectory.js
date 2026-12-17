@@ -73,7 +73,7 @@ function WorldcupDirectory({directory, Link}) {
           el('strong', null, title)),
         leader && el('span', {className:'cup-directory-leader'},
           '🏆 ', el('bdi', null, leader.name), ' · ',
-          lang === 'ko' ? format.format(leader.wins) + '회 우승' : wins + ' ' + format.format(leader.wins))
+          lang === 'ko' ? format.format(leader.wins) + '회\u00a0우승' : wins + ' ' + format.format(leader.wins))
       )
     );
   });

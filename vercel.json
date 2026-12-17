@@ -39,11 +39,6 @@
       "permanent": true
     },
     {
-      "source": "/ko",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/privacy-policy",
       "destination": "/ko/privacy-policy",
       "permanent": true
@@ -253,7 +248,11 @@
       "dest": "/server.js?seo=home&lang=ko"
     },
     {
-      "src": "/(ko|en|ja|zh|ru|pt|es|fr|id|hi|de|vi|ar|bn|th|tr|it|pl|nl|cs)/?$",
+      "src": "/ko/?$",
+      "dest": "/server.js?seo=ko-root"
+    },
+    {
+      "src": "/(en|ja|zh|ru|pt|es|fr|id|hi|de|vi|ar|bn|th|tr|it|pl|nl|cs)/?$",
       "dest": "/server.js?seo=home&lang=$1"
     },
     {
