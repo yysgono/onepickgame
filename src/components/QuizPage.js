@@ -1,331 +1,3471 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {Link, useLocation, useParams} from 'react-router-dom';
-import {useTranslation} from 'react-i18next';
-import EntryLink from '../ads/EntryLink';
-import useClickTargetDebug from '../hooks/useClickTargetDebug';
-import useQuizPages from '../hooks/useQuizPages';
-import Seo from '../seo/Seo';
-import listSeo from '../seo/listSeo';
-import {getQuizSeo} from '../seo/quizSeo';
-import contentCategories from '../utils/contentCategories';
-import contentTitle from '../utils/contentTitle';
-import discovery from '../utils/quizDiscovery';
-import QuizActivity, {latestPool} from './QuizActivity';
-import browseLabels from './quizCategoryHomeCopy.json';
-import {getFeaturedQuizzes, getQuizPage, getRandomQuizId, QUIZ_LANGUAGES} from '../utils/supabaseQuizApi';
-import ContentLanguageSelect from './ContentLanguageSelect';
-import ContentNav from './ContentNav';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
-import MediaRenderer from './MediaRenderer';
+import "../styles/homeResponsive.css";
 import PublicListLinks from './PublicListLinks';
-import {getQuizCopy} from './components/quizCopy';
-import {quizDescription, quizFormat} from './quizCardSummary';
-import recommendedLabels from './quizRecommendedLabels.json';
-import './QuizHome.css';
+import contentTitle from '../utils/contentTitle';
+import contentCategories from "../utils/contentCategories";
+import {loadRecentContentActivity,formatRecentActivity} from '../utils/recentContentActivity';
+import ContentLanguageSelect from "./ContentLanguageSelect";
+import {localizeExtraUi} from "../utils/newLanguageUi";
+import "../styles/activityPanels.css";
+import useClickTargetDebug from "../hooks/useClickTargetDebug";
+import { quizCardSummary } from "./quizCardSummary";
+import QuizCategorySections from "./QuizCategorySections";
+import { FeaturedQuizzes, QuizPreview } from "./QuizPreview";
+import "./QuizBrowse.css";
+import useQuizPages from "../hooks/useQuizPages";
+import listSeo from "../seo/listSeo";
+import React, {
 
-const topics = ['all', ...contentCategories.QUIZ_HOME_CATEGORIES];
-const pageSize = 10;
-function extras(language) {
-  return Promise.allSettled([
-    getFeaturedQuizzes({contentLanguage: language}),
-    latestPool(language),
-  ]).then(([featured, latest]) => ({
-    featured: featured.value || [], latest: latest.value?.items || [],
-  }));
+
+
+  useEffect,
+
+
+
+  useMemo,
+
+
+
+  useState,
+
+
+
+} from "react";
+
+
+
+
+
+
+
+import {
+
+  Link,
+
+  useLocation,
+
+  useNavigate,
+
+  useParams,
+
+} from "react-router-dom";
+
+
+
+
+
+
+
+import {
+
+
+
+  useTranslation,
+
+
+
+} from "react-i18next";
+
+
+
+
+
+
+
+import PageIntro from "./PageIntro";
+import ContentNav from "./ContentNav";
+
+
+
+import Seo from "../seo/Seo";
+
+
+
+import { getQuizSeo } from "../seo/quizSeo";
+
+
+
+
+
+
+
+import {
+
+
+
+  getQuizCopy,
+
+
+
+} from "./components/quizCopy";
+
+
+
+
+
+
+
+import MediaRenderer from "./MediaRenderer";
+
+
+
+
+
+
+
+import {
+
+
+
+  getRecentCreatedQuizCards,
+
+
+
+
+
+
+
+  QUIZ_LANGUAGES,
+
+
+
+} from "../utils/supabaseQuizApi";
+
+import { supabase } from "../utils/supabaseClient";
+
+
+
+
+
+
+
+
+
+
+
+const CATEGORIES = ['all', ...contentCategories.QUIZ_CATEGORIES];
+
+const SORTS = [
+  "popular",
+  "latest",
+];
+
+function getAllowedParam(search, key, allowed, fallback) {
+  const value = new URLSearchParams(search || "").get(key);
+  return allowed.includes(value) ? value : fallback;
 }
 
-export function warmQuizHome(lang, width = 1440) {
-  return Promise.allSettled([
-    getQuizPage({contentLanguage:lang, category:'all', sort:'popular', homeOnly:true,
-      pageSize:discovery.openingCount(discovery.quizColumns(width))}),
-    extras(lang),
-  ]);
-}
+function buildFilterSlug(base, filters) {
+  const params = new URLSearchParams();
 
-function useColumns() {
-  const [columns, setColumns] = useState(() => discovery.quizColumns(typeof window === 'undefined' ? 1440 : window.innerWidth));
-  useEffect(() => {
-    const resize = () => setColumns(discovery.quizColumns(window.innerWidth));
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, []);
-  return columns;
-}
-
-function QuizTile({quiz, lang, copy, priority, rank, subheading}) {
-  const Heading = subheading ? 'h3' : 'h2';
-  const title = contentTitle.workTitle(quiz, lang);
-  const format = quizFormat(quiz, lang);
-  const description = quizDescription(quiz, lang);
-  const plays = Number(quiz.play_count || 0).toLocaleString(lang);
-  return (
-    <EntryLink className="qh-card" to={'/' + lang + '/quiz/' + quiz.id}
-      title={description && description !== title ? title + '\n' + description : title}>
-      <div className="qh-cover">
-        {quiz.thumbnail_url ?
-          <MediaRenderer url={quiz.thumbnail_url} alt="" playable={false}
-            loading={priority ? 'eager' : 'lazy'} deferUntilVisible={!priority}
-            style={{width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 35%'}}/>
-          : <span className="qh-placeholder" aria-hidden="true">?</span>}
-        {format && <span className="qh-format">{format}</span>}
-        <span className="qh-count">{Number(quiz.question_count || 0).toLocaleString(lang)}{lang === 'ko' ? '' : ' '}{copy.questions}</span>
-      </div>
-      <div className="qh-info">
-        <Heading>{rank && <b className="qh-rank">{rank}</b>}{title}</Heading>
-        <div className="qh-meta">
-          {copy[quiz.category] && <span>{copy[quiz.category]}</span>}
-          <span aria-label={copy.plays + ' ' + plays} title={copy.plays}>
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2Q3 1 4 1.5L14 7.4Q15 8 14 8.6L4 14.5Q3 15 3 14Z"/></svg>
-            {plays}
-          </span>
-        </div>
-      </div>
-    </EntryLink>
-  );
-}
-
-// Fetch only topics the visitor reaches. Picking more cards in the main
-// list may hide a duplicate below, but never triggers a second topic query.
-const shelfTopics = ['animation', 'game', 'entertainment', 'sports', 'animals_plants', 'food', 'knowledge'];
-function TopicShelf({topic, lang, copy, columns, shown}) {
-  const node = useRef(null);
-  const [active, setActive] = useState(false);
-  const [pool, setPool] = useState(null);
-  const size = Math.max(4, columns);
-  const initialExcluded = useRef(shown.filter(q => q.category === topic).length);
-  useEffect(() => {
-    if (!window.IntersectionObserver) { setActive(true); return undefined; }
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      setActive(true);
-      observer.disconnect();
-    }, {rootMargin: '320px 0px'});
-    if (node.current) observer.observe(node.current);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!active) return undefined;
-    let live = true;
-    getQuizPage({contentLanguage:lang, category:topic, sort:'popular', homeOnly:true,
-      pageSize:Math.min(40, size + initialExcluded.current + 5)})
-      .then(({items}) => { if (live) setPool(items); })
-      .catch(() => { if (live) setPool([]); });
-    return () => { live = false; };
-  }, [active, lang, topic, size]);
-  const seen = new Set(shown.map(q => q.id));
-  const cards = pool?.filter(q => !seen.has(q.id)).slice(0, size);
-  if (cards && cards.length < Math.ceil(size / 2)) return null;
-  const href = '/' + lang + '/quiz?category=' + topic;
-  return (
-    <section ref={node} className="qh-shelf" aria-busy={!cards}>
-      <div className="qh-shelf-head">
-        <h2><Link to={href}>{copy[topic]}</Link></h2>
-        <Link to={href}>{(browseLabels[lang] || browseLabels.en).viewAll} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link>
-      </div>
-      <div className="qh-grid">
-        {cards ? cards.map(quiz =>
-          <QuizTile key={quiz.id} quiz={quiz} lang={lang} copy={copy} subheading/>)
-          : Array.from({length:size}, (_, i) => <div key={i} className="qh-placeholder-card"/>)}
-      </div>
-    </section>
-  );
-}
-
-function QuizCards({pages, lang, copy, recommended, category, sort, fallback, listingAd, columns}) {
-  const {rows, loading, error, hasMore, loadMore, loadAll} = pages;
-  const {t} = useTranslation();
-  const [additional, setAdditional] = useState(null);
-  const opening = discovery.openingCount(columns);
-  const [expanded, setExpanded] = useState(0);
-  const visible = Math.max(opening, expanded);
-  useEffect(() => {
-    if (rows.length < opening && !error && !loading && hasMore) loadMore(opening);
-  }, [opening, rows.length, error, loading, hasMore, loadMore]);
-  useEffect(() => {
-    if (!recommended) return undefined;
-    let active = true;
-    // Don't move a card under the user's pointer when a slow extra pool arrives.
-    const finish = data => {
-      if (active) setAdditional(data);
-      active = false;
-    };
-    const timer = setTimeout(() => finish({}), 2000);
-    extras(lang).then(finish);
-    return () => { active = false; clearTimeout(timer); };
-  }, [recommended, lang]);
-  const all = useMemo(() => recommended && additional ?
-    discovery.mixQuizCards(rows, additional.featured, additional.latest?.slice(4)) : rows,
-    [recommended, additional, rows]);
-  const waiting = (loading && !rows.length) || (recommended && !additional && !error);
-  const cards = waiting ? [] : all.slice(0, visible);
-  async function more(everything) {
-    const target = visible + pageSize;
-    const count = await (everything ? loadAll() : loadMore(target));
-    if (count !== false) setExpanded(everything ? Math.max(target, count, all.length) : target);
-  }
-  return (
-    <>
-      {waiting && <div className="qh-grid" role="status" aria-label={copy.loading}>
-        {Array.from({length: opening}, (_, i) => <div key={i} className="qh-placeholder-card"/>)}
-      </div>}
-      {!!cards.length && <div className="qh-grid" aria-busy={loading}>
-        {cards.map((quiz, index) => <QuizTile key={quiz.id} quiz={quiz} lang={lang} copy={copy} priority={index < 2}
-          rank={!recommended && sort === 'popular' && index < 10 ? index + 1 : undefined}/>)}
-      </div>}
-      {!waiting && !cards.length && !error && <p className="qh-message" role="status">{copy.empty}</p>}
-      {error && <div className="qh-actions" role="alert">
-        <button type="button" disabled={loading} onClick={() => more(false)}>{t('retry', {defaultValue:'Retry'})}</button>
-      </div>}
-      {!waiting && !error && (hasMore || cards.length < all.length) &&
-        <div className="qh-actions">
-          <button type="button" disabled={loading} onClick={() => more(false)}>{loading ? copy.loading : copy.loadMoreQuizzes}</button>
-          <button type="button" disabled={loading} onClick={() => more(true)}>{copy.showAll}</button>
-        </div>}
-      {fallback && !cards.length && (waiting || error) &&
-        <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}/>}
-      {!waiting && !!cards.length && listingAd}
-      {recommended && !!cards.length && (hasMore || cards.length < all.length) &&
-        shelfTopics.map(topic => <TopicShelf key={topic} topic={topic} columns={columns}
-          lang={lang} copy={copy} shown={cards}/>)}
-    </>
-  );
-}
-
-export default function QuizPage({user = null, listingAd = null}) {
-  useClickTargetDebug();
-  const {lang: routeLang} = useParams();
-  const {i18n} = useTranslation();
-  const location = useLocation();
-  const lang = routeLang || (i18n.language || 'en').split('-')[0];
-  const contentLanguage = QUIZ_LANGUAGES.some(item => item.code === lang) ? lang : 'en';
-  const c = getQuizCopy(lang);
-  const seo = getQuizSeo(lang);
-  const meta = listSeo.getListSeo('quiz', lang, location.search);
-  const params = new URLSearchParams(location.search);
-  const mine = params.get('mine') === '1';
-  const category = topics.includes(params.get('category')) ? params.get('category') : 'all';
-  const [search, setSearch] = useState('');
-  const [term, setTerm] = useState('');
-  const [picking, setPicking] = useState(false);
-  const activeRequest = useRef(null);
-  const nav = useRef(null);
-  const overview = !mine && category === 'all' && !term;
-  const requested = params.get('sort');
-  const sort = requested === 'latest' ? 'latest' : 'popular';
-  const recommended = overview && !['latest', 'popular'].includes(requested);
-  const selected = recommended ? 'recommended' : sort;
-  const columns = useColumns();
-  // Keep the pager stable while resizing. Only fetch more when a wider layout needs it.
-  const [initialSize] = useState(() => discovery.openingCount(columns));
-  const pages = useQuizPages({
-    initialSize,
-    enabled: !mine || Boolean(user?.id), category, sort, contentLanguage,
-    search: term, ownerId: mine ? user?.id || '' : '',
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) params.set(key, value);
   });
-  const noteSearch = useTypedSearch(lang, 'quiz',
-    !mine && !pages.loading && !pages.error && pages.rows.length && search.trim() === term ? term : '');
-  useEffect(() => {
-    const timer = setTimeout(() => setTerm(search.trim()), 250);
-    return () => clearTimeout(timer);
-  }, [search]);
-  useEffect(() => {
-    const rail = nav.current;
-    const active = rail?.querySelector('[aria-current="page"]');
-    if (!active || rail.scrollWidth <= rail.clientWidth) return;
-    const bounds = rail.getBoundingClientRect();
-    const chip = active.getBoundingClientRect();
-    if (chip.left < bounds.left || chip.right > bounds.right)
-      rail.scrollLeft += chip.left + chip.width / 2 - bounds.left - bounds.width / 2;
-  }, [category, lang]);
-  useEffect(() => {
-    setPicking(false);
-    return () => { activeRequest.current = null; };
-  }, [category, lang, search, selected]);
 
-  function href(topic, order) {
-    const query = new URLSearchParams(location.search);
-    if (topic === 'all') query.delete('category');
-    else query.set('category', topic);
-    if (order === 'latest' || (topic === 'all' && order === 'popular')) query.set('sort', order);
-    else query.delete('sort');
-    const suffix = query.toString();
-    return location.pathname + (suffix ? '?' + suffix : '');
-  }
-  async function chooseRandom() {
-    if (activeRequest.current) return;
-    const token = {};
-    activeRequest.current = token;
-    setPicking(true);
-    try {
-      const id = await getRandomQuizId({contentLanguage, category, search: search.trim()});
-      if (activeRequest.current !== token) return;
-      if (id) window.location.assign('/' + lang + '/quiz/' + id);
-      else window.alert(c.noOtherQuiz);
-    } catch {
-      if (activeRequest.current === token) window.alert(c.randomLoadFailed);
-    } finally {
-      if (activeRequest.current === token) {
-        activeRequest.current = null;
-        setPicking(false);
-      }
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+function formatActivityDate(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toISOString().slice(0, 10).replace(/-/g, ".");
+}
+
+
+
+
+
+
+
+
+
+
+
+export { warmQuizHome } from "./QuizCategorySections";
+
+export default function QuizPage({ user = null, listingAd = null }) {
+  useClickTargetDebug();
+
+
+
+  const {
+
+
+
+    lang: routeLang,
+
+
+
+  } = useParams();
+
+
+
+
+
+
+
+  const {
+
+
+
+    i18n,
+    t,
+
+
+
+  } = useTranslation();
+
+
+
+
+
+
+
+  const navigate =
+
+
+
+    useNavigate();
+
+
+
+  const location = useLocation();
+
+
+
+
+
+
+
+  const lang =
+
+
+
+    routeLang ||
+
+
+
+    (
+
+
+
+      i18n.language ||
+
+
+
+      "en"
+
+
+
+    ).split("-")[0];
+
+
+
+  const c =
+
+
+
+    getQuizCopy(lang);
+
+
+
+  const seo = getQuizSeo(lang);
+  const mineOnly = new URLSearchParams(location.search || "").get("mine") === "1";
+
+  const category = getAllowedParam(
+    location.search,
+    "category",
+    CATEGORIES,
+    "all"
+  );
+
+  const sort = getAllowedParam(
+    location.search,
+    "sort",
+    SORTS,
+    "popular"
+  );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const [
+
+
+
+    search,
+
+
+
+    setSearch,
+
+
+
+  ] = useState("");
+
+
+
+
+
+
+
+  const [
+
+
+
+    debounced,
+
+
+
+    setDebounced,
+
+
+
+  ] = useState("");
+
+
+
+
+
+
+
+  const contentLanguage = QUIZ_LANGUAGES.some(item => item.code === lang) ? lang : "en";
+
+  const [
+
+
+
+    visibleCount,
+
+
+
+    setVisibleCount,
+
+
+
+  ] = useState(10);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const [viewportWidth, setViewportWidth] = useState(() => typeof window === 'undefined' ? 1440 : window.innerWidth);
+  const mobile = viewportWidth <= 650;
+  const twoColumn = viewportWidth >= 1100;
+
+  const quizFilterHref = (nextCategory, nextSort) => {
+    const params = new URLSearchParams(location.search || "");
+
+    if (nextCategory && nextCategory !== "all") {
+      params.set("category", nextCategory);
+    } else {
+      params.delete("category");
     }
-  }
-  const orders = overview ? ['recommended','popular','latest'] : ['popular','latest'];
-  const placeholder = lang === 'ko' ? '제목이나 키워드로 퀴즈 검색' : c.search;
+
+    if (nextSort && nextSort !== "popular") {
+      params.set("sort", nextSort);
+    } else {
+      params.delete("sort");
+    }
+
+    const query = params.toString();
+
+    return `${location.pathname}${query ? `?${query}` : ""}${location.hash || ""}`;
+  };
+
+
+  const listMetadata = listSeo.getListSeo("quiz", lang, location.search);
+  const quizSeoSlug = listMetadata.slug;
+  const quizSeoTitle = listMetadata.title;
+  const quizSeoDescription = listMetadata.description;
+  const quizSeoIndexable = listMetadata.indexable;
+  const categoryListHeading = debounced ? (lang === "ko" ? "검색 결과" : c.search) + " · " + debounced :
+    category === "all" ? c.allQuizzes : c[category] || listMetadata.heading;
+  const showCategoryOverview = !mineOnly && category === "all" && !debounced;
+  const quizPages = useQuizPages({
+    enabled: (!mineOnly || Boolean(user?.id)) && !showCategoryOverview,
+    search: debounced, category, sort, contentLanguage,
+    ownerId: mineOnly ? user?.id || "" : "",
+  });
+  const { rows, loading, error } = quizPages;
+  const noteSearch = useTypedSearch(lang, 'quiz',
+    !mineOnly && !loading && !error && rows.length && search.trim() === debounced ? debounced : ''
+  );
+  const showPublicLinks = quizSeoIndexable && !mineOnly && !search.trim() && !debounced;
+
+
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    const resize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+
+
+
+    const timer =
+
+
+
+      setTimeout(
+
+
+
+        () =>
+
+
+
+          setDebounced(
+
+
+
+            search.trim()
+
+
+
+          ),
+
+
+
+        250
+
+
+
+      );
+
+
+
+
+
+
+
+    return () =>
+
+
+
+      clearTimeout(timer);
+
+
+
+  }, [search]);
+
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+
+
+
+    setVisibleCount(10);
+
+
+
+  }, [
+
+
+
+    debounced,
+
+
+
+    category,
+
+
+
+    sort,
+
+
+
+    contentLanguage,
+
+
+
+  ]);
+
+
+
+
+
+
+
+
+
+
+
+  const cards =
+
+
+
+    useMemo(
+
+
+
+      () =>
+
+
+
+        rows.map((q) => ({
+
+
+
+          ...q,
+
+
+
+
+
+
+
+          displayTitle:
+
+
+
+            contentTitle.workTitle(q, lang),
+
+
+
+
+
+
+
+          displayDescription: quizCardSummary(q, lang),
+        })),
+
+
+
+      [
+
+
+
+        rows,
+
+
+
+        lang,
+
+
+
+      ]
+
+
+
+    );
+
+
+
+
+
+
+
+
+
+
+
+  /*
+
+
+
+   * 한국어에서는 기존
+
+
+
+   * "추천 퀴즈 맞히기"
+
+
+
+   * 대신 "추천 퀴즈"로 표시
+
+
+
+   *
+
+
+
+   * 다른 언어는 기존 번역 유지
+
+
+
+   */
+
+
+
+  const quizActivityCopy =
+    lang === "ko"
+      ? {
+          recentCreated: "최근 등록된 퀴즈",
+          recentPlayed: "최근 플레이된 퀴즈",
+          empty: "표시할 퀴즈가 없습니다.",
+        }
+      : localizeExtraUi({
+          recentCreated: "Recently Added Quizzes",
+          recentPlayed: "Recently Played Quizzes",
+          empty: "No quizzes to show.",
+        }, lang);
+
+  const showQuizActivityPanels = viewportWidth >= 800 && showCategoryOverview;
+  const [recentCreatedQuizRows, setRecentCreatedQuizRows] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    if (!showQuizActivityPanels) { setRecentCreatedQuizRows([]); return undefined; }
+    setRecentCreatedQuizRows([]);
+    getRecentCreatedQuizCards({ contentLanguage, category })
+      .then(data => { if (alive) setRecentCreatedQuizRows(data || []); })
+      .catch(error => { console.warn("Recent quiz cards unavailable:", error); });
+    return () => { alive = false; };
+  }, [showQuizActivityPanels, contentLanguage, category]);
+  const recentCreatedQuizItems = useMemo(() => recentCreatedQuizRows.map(quiz => ({
+    ...quiz, displayTitle: contentTitle.workTitle(quiz, lang),
+  })), [recentCreatedQuizRows, lang]);
+
+  const [recentPlayedQuizItems, setRecentPlayedQuizItems] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+
+    async function loadRecentPlayedQuizzes() {
+      if (!showQuizActivityPanels) {
+        setRecentPlayedQuizItems([]);
+        return;
+      }
+
+      try {
+        const rows=await loadRecentContentActivity(supabase, 'quiz');
+        if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
+      }catch(error){console.warn('Failed to load recent quiz plays',error);if(alive)setRecentPlayedQuizItems([]);}
+
+    }
+
+    loadRecentPlayedQuizzes();
+
+    return () => {
+      alive = false;
+    };
+  }, [lang, showQuizActivityPanels]);
+
+
+
+
+  const renderQuizActivityPanel = ({
+    title,
+    items,
+    metric = "date",
+  }) => (
+    <aside className="home-activity-panel"
+      style={{
+        "--activity-hover-border": "#E53935",
+        "--activity-hover-bg": "#f5f5f5",
+        minWidth: 0,
+        background: "#ffffff",
+        border: "1px solid #E53935",
+        borderRadius: 10,
+        padding: "17px 17px 15px",
+        boxSizing: "border-box",
+        boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
+      }}
+    >
+      <h2
+        style={{
+          margin: "0 0 11px",
+          color: "#E53935",
+          lineHeight: 1.25,
+          fontWeight: 950,
+          textAlign: "left",
+          borderLeft: "4px solid #E53935",
+          paddingLeft: 8,
+        }}
+      >
+        {title}
+      </h2>
+      {items.length ? (
+        <ul
+          style={{
+            listStyle: "none",
+            margin: 0,
+            padding: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 9,
+          }}
+        >
+          {items.slice(0, 4).map((item,eventIndex) => (
+            <li key={`${title}-${item.id}-${eventIndex}`}>
+              <Link
+                className="home-activity-link"
+                to={`/${lang}/quiz/${item.id}`}
+                title={item.displayTitle || ""}
+              >
+                <span
+                  className="home-activity-title"
+                  style={metric === "playedAt" ? {
+                    display: "block",
+                    minWidth: 0,
+                    overflow: "hidden",
+                    whiteSpace: "nowrap",
+                    textOverflow: "ellipsis",
+                  } : undefined}
+                >
+                  {item.displayTitle}
+                </span>
+                <span className="home-activity-time">
+                  {metric === "playedAt"
+                    ? formatRecentActivity(item.lastPlayedAt || item.created_at,lang)
+                    : formatActivityDate(item.created_at)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p style={{ margin: 0, color: "#111111", fontSize: 13, fontWeight: 750 }}>
+          {quizActivityCopy.empty}
+        </p>
+      )}
+    </aside>
+  );
+
+  const featuredTitle =
+
+
+
+    lang === "ko"
+
+
+
+      ? "추천 퀴즈"
+
+
+
+      : c.featured;
+
+
+
+
+
+
+
+
+
+
+
+  const searchLabel = category === 'all' ? c.search : (c[category] || c.other) + ' · ' + c.search;
+  const shortcuts = ['all', ...contentCategories.QUIZ_HOME_CATEGORIES];
+  const categoryNav = React.useRef(null);
+
+  useEffect(() => {
+    const nav = categoryNav.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!active || nav.scrollWidth <= nav.clientWidth) return;
+    const rail = nav.getBoundingClientRect();
+    const chip = active.getBoundingClientRect();
+    if (chip.left < rail.left || chip.right > rail.right) {
+      nav.scrollLeft += chip.left + chip.width / 2 - rail.left - rail.width / 2;
+    }
+  }, [category, lang, mobile]);
+
   return (
-    <>
-      <Seo lang={lang} slug={meta.slug} title={meta.title} description={meta.description}
-        image={seo.image} hreflangLangs={seo.languages} indexable={meta.indexable}/>
-      {mine && <ContentNav active="quiz" user={user}/>}
-      <div className="qh" dir={lang === 'ar' ? 'rtl' : 'ltr'} style={{'--qh-columns': columns}}>
-        <div className="qh-head">
-          <h1>
-            <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-              <path fill="currentColor" d="M19.5 2C9.8 2 2 9 2 18c0 5.3 2.6 9.6 7.2 12.9l-1.5 6.8 9.1-4.1c.9.1 1.8.2 2.7.2 10.4 0 18.5-6.6 18.5-15.8S29.9 2 19.5 2Z"/>
-              <path d="M14.6 13.6c.3-6 10.7-6 10.7-.2 0 4.1-5.3 4-5.3 8.1" stroke="white" strokeWidth="3.6" strokeLinecap="round" fill="none"/>
-              <circle fill="white" cx="20" cy="26.5" r="2.1"/>
-            </svg>
-            {meta.heading || seo.heading}
-          </h1>
-          <p>{category === 'all' ? lang === 'ko' ? '사진 한 장으로 어디까지 맞힐 수 있을까요?' : c.intro : meta.description}</p>
-          <div className="qh-buttons">
-            <Link className="qh-create" to={'/' + lang + '/quiz/create'}>＋ {c.create}</Link>
-            {!mine && <button className="qh-random" type="button" disabled={picking} onClick={chooseRandom}>
-              <span aria-hidden="true">🎲</span> {picking ? c.loading : c.randomQuiz}
-            </button>}
-          </div>
-          <div className="qh-search-row">
-            <div className="qh-search" role="search">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-              </svg>
-              <input type="search" placeholder={placeholder} aria-label={placeholder} value={search}
-                onChange={event => { noteSearch(event.target.value); setSearch(event.target.value); }}
-                onKeyDown={e => { if (e.key === 'Escape' || (e.key === 'Enter' && !e.nativeEvent.isComposing)) e.currentTarget.blur(); }}/>
+
+
+
+    <div
+
+
+
+      style={{
+
+
+
+        minHeight:
+
+
+
+          "100vh",
+
+
+
+
+
+
+
+        background:
+
+
+
+          "transparent",
+
+
+
+
+
+
+
+        color:
+
+
+
+          "#202534",
+
+
+
+      }}
+
+
+
+    >
+
+
+
+      <Seo
+
+
+
+        lang={lang}
+
+
+
+        slug={quizSeoSlug}
+
+
+
+        title={quizSeoTitle}
+
+
+
+        description={quizSeoDescription}
+
+
+
+        image={seo.image}
+
+
+
+        hreflangLangs={seo.languages}
+
+        indexable={quizSeoIndexable}
+
+
+
+      />
+
+      {mineOnly && (
+        <ContentNav active="quiz" user={user} />
+      )}
+
+
+
+      <div
+
+
+
+        className="tier-page-container quiz-home-page"
+
+
+
+        style={{
+
+
+
+          width:
+
+
+
+            "100%",
+
+
+
+
+
+
+
+          maxWidth: "none",
+
+
+
+
+
+
+
+          margin:
+
+
+
+            "0 auto",
+
+
+
+
+
+
+
+          padding: mobile ? "16px 14px" : "22px",
+
+
+
+
+
+
+
+          boxSizing:
+
+
+
+            "border-box",
+
+          position:
+
+
+
+            "relative",
+
+
+
+        }}
+
+
+
+      >
+        <div className={`home-top-layout${showQuizActivityPanels ? " has-activity-panels" : ""}`}>
+          {showQuizActivityPanels && (
+            <div className="home-activity-column" data-nosnippet="true">
+              {renderQuizActivityPanel({
+                title: quizActivityCopy.recentCreated,
+                items: recentCreatedQuizItems,
+              })}
             </div>
-            <ContentLanguageSelect/>
+          )}
+          <div className="home-intro-column">
+            <PageIntro
+              createTo={`/${lang}/quiz/create`}
+              icon="❓"
+              title={listMetadata.heading || seo.heading}
+              description={quizSeoDescription}
+              buttonLabel={c.create}
+              onCreate={() => navigate(`/${lang}/quiz/create`)}
+              accentColor="#E53935"
+            />
+            <div className="home-search-language-row">
+              <div className="quiz-search" role="search">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={event => {
+                    noteSearch(event.target.value);
+                    setSearch(event.target.value);
+                  }}
+                  aria-label={searchLabel}
+                  placeholder={searchLabel}
+                />
+              </div>
+              <ContentLanguageSelect />
+            </div>
+            {!mineOnly && (
+              <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>
+            )}
           </div>
-          {!mine && <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>}
+          {showQuizActivityPanels && (
+            <div className="home-activity-column" data-nosnippet="true">
+              {renderQuizActivityPanel({
+                title: quizActivityCopy.recentPlayed,
+                items: recentPlayedQuizItems,
+                metric: "playedAt",
+              })}
+            </div>
+          )}
         </div>
-        {!mine && <QuizActivity key={lang} lang={lang}/>}
-        <div className="qh-catalog">
-          <nav className="qh-topics" ref={nav} aria-label={c.quizList}>
-            {topics.map(value => (
-              <Link key={value} to={href(value, requested)} aria-current={category === value ? 'page' : undefined}>{c[value]}</Link>
-            ))}
-          </nav>
-          <div className="qh-sorts">
-            {orders.map(order => (
-              <Link key={order} to={href(category, order)} aria-current={selected === order ? 'page' : undefined}>
-                {order === 'recommended' ? recommendedLabels[lang] || recommendedLabels.en : c[order]}
+        {(!mineOnly || category !== 'all') && (
+          <nav className="quiz-home-category-shortcuts" aria-label={c.quizList} ref={categoryNav} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            {shortcuts.map(value => (
+              <Link key={value} to={quizFilterHref(value, sort)} aria-current={category === value ? 'page' : undefined}>
+                {c[value]}
               </Link>
             ))}
+          </nav>
+        )}
+        {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
+        {listingAd}
+
+        {showCategoryOverview ? (
+          <>
+            <QuizCategorySections lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
+            {showPublicLinks && <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}
+              heading={sort === "latest" ? c.latest : c.popular}/>}
+          </>
+        ) : <>
+          <header className="quiz-list-heading">
+            <h2>{categoryListHeading}</h2>
+            <div role="group" aria-label={c.popular + ' / ' + c.latest}>
+              {SORTS.map(value => (
+                <Link key={value} to={quizFilterHref(category, value)} aria-current={sort === value ? 'true' : undefined}>
+                  {c[value]}
+                </Link>
+              ))}
+            </div>
+          </header>
+
+        {/* 오류 */}
+
+
+
+
+
+
+
+        {error && (
+
+
+
+          <div role="alert"
+
+
+
+            style={{
+
+
+
+              textAlign:
+
+
+
+                "center",
+
+
+
+
+
+
+
+              color:
+
+
+
+                "#b42346",
+
+
+
+
+
+
+
+              padding:
+
+
+
+                20,
+
+
+
+            }}
+
+
+
+          >
+
+
+
+            {
+
+
+
+              error
+
+
+
+            }
+
+
+
+            <button type="button" disabled={loading} onClick={async () => {
+              const count = await quizPages.loadMore();
+              if (count !== false) setVisibleCount(count);
+            }} style={{ ...primaryButton, marginLeft: 12 }}>{t("retry", { defaultValue: "Retry" })}</button>
           </div>
-          <QuizCards key={JSON.stringify([lang, category, selected, term, mine, mine && user?.id])}
-            pages={pages} lang={lang} copy={c} recommended={recommended} category={category} columns={columns}
-            sort={sort} listingAd={listingAd} fallback={meta.indexable && !mine && !term && !search.trim()}/>
-        </div>
+
+
+
+        )}
+
+
+
+
+
+
+
+
+
+
+
+        {/* =========================
+
+
+
+            전체 퀴즈 목록
+
+
+
+        ========================== */}
+
+
+
+
+
+
+
+        {showPublicLinks && !cards.length && (loading || error) &&
+          <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}/>}
+        {loading && !cards.length ? (
+
+
+
+          <div
+
+
+
+            style={{
+
+
+
+              textAlign:
+
+
+
+                "center",
+
+
+
+
+
+
+
+              padding:
+
+
+
+                50,
+
+
+
+
+
+
+
+              color:
+
+
+
+                "#596579",
+
+
+
+
+
+
+
+              fontWeight:
+
+
+
+                800,
+
+
+
+            }}
+
+
+
+          >
+
+
+
+            {
+
+
+
+              c.loading
+
+
+
+            }
+
+
+
+          </div>
+
+
+
+        ) : error && !cards.length ? null : cards.length === 0 ? (
+
+
+
+          <div
+
+
+
+            style={{
+
+
+
+              textAlign:
+
+
+
+                "center",
+
+
+
+
+
+
+
+              padding:
+
+
+
+                50,
+
+
+
+
+
+
+
+              color:
+
+
+
+                "#596579",
+
+
+
+
+
+
+
+              fontWeight:
+
+
+
+                800,
+
+
+
+            }}
+
+
+
+          >
+
+
+
+            {
+
+
+
+              c.empty
+
+
+
+            }
+
+
+
+          </div>
+
+
+
+          ) : viewportWidth < 950 ? (
+            <div className="quiz-mobile-results">
+              {cards.slice(0, visibleCount).map(quiz => (
+                <QuizPreview key={quiz.id} quiz={quiz} lang={lang} copy={c}/>
+              ))}
+            </div>
+          ) : (
+
+
+
+          <div
+
+
+
+            style={{
+
+
+
+              width:
+
+
+
+                "100%",
+
+
+
+
+
+
+
+              maxWidth:
+
+
+
+                1740,
+
+
+
+
+
+
+
+              margin:
+
+
+
+                "0 auto",
+
+
+
+
+
+
+
+              display:
+
+
+
+                "grid",
+
+
+
+
+
+
+
+              gridTemplateColumns:
+
+
+
+                twoColumn
+
+
+
+                  ? "repeat(2, minmax(0, 1fr))"
+
+
+
+                  : "minmax(0, 1fr)",
+
+
+
+
+
+
+
+              gap:
+
+
+
+                16,
+
+
+
+            }}
+
+
+
+          >
+
+
+
+            {cards
+
+
+
+              .slice(
+
+
+
+                0,
+
+
+
+                visibleCount
+
+
+
+              )
+
+
+
+              .map(
+
+
+
+                (q) => (
+
+
+
+                  <Link
+
+
+
+                    key={
+
+
+
+                      q.id
+
+
+
+                    }
+
+
+
+
+
+
+
+                    to={`/${lang}/quiz/${q.id}`}
+
+
+
+
+
+
+
+                    style={{
+
+
+
+                      textDecoration: "none",
+
+
+
+                      width:
+
+
+
+                        "100%",
+
+
+
+
+
+
+
+                      boxSizing:
+
+
+
+                        "border-box",
+
+
+
+
+
+
+
+                      padding:
+
+
+
+                        0,
+
+
+
+
+
+
+
+                      border:
+
+
+
+                        "1px solid #dde2ea",
+
+
+
+
+
+
+
+                      borderRadius:
+
+
+
+                        12,
+
+
+
+
+
+
+
+                      overflow:
+
+
+
+                        "hidden",
+
+
+
+
+
+
+
+                      background:
+
+
+
+                        "#fff",
+
+
+
+
+
+
+
+                      textAlign:
+
+
+
+                        "left",
+
+
+
+
+
+
+
+                      cursor:
+
+
+
+                        "pointer",
+
+
+
+
+
+
+
+                      color:
+
+
+
+                        "#202534",
+
+
+
+
+
+
+
+                      display:
+
+
+
+                        "grid",
+
+
+
+
+
+
+
+                      gridTemplateColumns:
+
+
+
+                        twoColumn
+
+
+
+                            ? "230px minmax(0,1fr)"
+
+
+
+                            : "360px minmax(0,1fr) 190px 160px",
+
+
+
+
+
+
+
+                      gap:
+
+
+
+                        0,
+
+
+
+
+
+
+
+                      alignItems:
+
+
+
+                        "stretch",
+
+
+
+
+
+
+
+                      minHeight:
+
+
+
+                        twoColumn
+
+
+
+                            ? 196
+
+
+
+                            : 240,
+
+                      boxShadow:
+                        "0 14px 32px rgba(15,23,42,0.10)",
+
+                      transition:
+                        "transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease",
+
+
+
+
+
+
+
+                      height:
+
+
+
+                        twoColumn
+
+
+
+                            ? 196
+
+
+
+                            : 240,
+
+
+
+                    }}
+
+
+
+                  >
+
+
+
+                    {/* 썸네일 */}
+
+
+
+
+
+
+
+                    <div
+
+
+
+                      style={{
+
+
+
+                        minHeight:
+
+
+
+                          twoColumn
+
+
+
+                              ? 196
+
+
+
+                              : 240,
+
+
+
+
+
+
+
+                        height:
+
+
+
+                          twoColumn
+
+
+
+                              ? 196
+
+
+
+                              : 240,
+
+
+
+
+
+
+
+                        maxHeight:
+
+
+
+                          twoColumn
+
+
+
+                              ? 180
+
+
+
+                              : 220,
+
+
+
+
+
+
+
+                        background:
+
+
+
+                          "linear-gradient(135deg, #fef2f2 0%, #eef6ff 100%)",
+
+
+
+
+
+
+
+                        border:
+
+
+
+                          "1px solid #e0e6ef",
+
+
+
+
+
+
+
+                        borderRadius:
+
+
+
+                          0,
+
+
+
+
+
+
+
+                        display:
+
+
+
+                          "flex",
+
+
+
+
+
+
+
+                        alignItems:
+
+
+
+                          "center",
+
+
+
+
+
+
+
+                        justifyContent:
+
+
+
+                          "center",
+
+
+
+
+
+
+
+                        overflow:
+
+
+
+                          "hidden",
+
+
+
+                      }}
+
+
+
+                    >
+
+
+
+                      {q.thumbnail_url ? (
+
+
+
+                        <MediaRenderer
+
+
+
+                          url={
+
+
+
+                            q.thumbnail_url
+
+
+
+                          }
+
+
+
+
+
+
+
+                          alt={contentTitle.workTitle(q, lang) || q.title || "Quiz"}
+
+
+
+
+
+
+
+                          playable={
+
+
+
+                            false
+
+
+
+                          }
+
+
+
+
+
+
+
+                          style={{
+
+
+
+                            width:
+
+
+
+                              "100%",
+
+
+
+
+
+
+
+                            height:
+
+
+
+                              "100%",
+
+
+
+
+
+
+
+                            objectFit:
+
+
+
+                              "cover",
+
+                            objectPosition:
+                              "center 35%",
+
+
+
+
+
+
+
+                            display:
+
+
+
+                              "block",
+
+
+
+                          }}
+
+
+
+                        />
+
+
+
+                      ) : (
+
+
+
+                        <span
+
+
+
+                          style={{
+
+
+
+                            fontSize:
+
+
+
+                              54,
+
+
+
+                          }}
+
+
+
+                        >
+
+
+
+                          ?
+
+
+
+                        </span>
+
+
+
+                      )}
+
+
+
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+                    {/* 제목 / 설명 */}
+
+
+
+
+
+
+
+                    <div
+
+
+
+                      style={{
+
+
+
+                        minWidth:
+
+
+
+                          0,
+
+
+
+
+
+
+
+                        padding:
+
+
+
+                          twoColumn
+
+
+
+                              ? "16px 16px"
+
+
+
+                              : "24px 22px",
+
+
+
+
+
+
+
+                        alignSelf:
+
+
+
+                          "center",
+
+
+
+                      }}
+
+
+
+                    >
+
+
+
+                      <div
+
+
+
+                        style={{
+
+
+
+                          fontSize:
+
+
+
+                            22,
+
+
+
+
+
+
+
+                          fontWeight:
+
+
+
+                            900,
+
+
+
+
+
+
+
+                          lineHeight:
+
+
+
+                            1.35,
+
+
+
+
+
+
+
+                          minHeight:
+
+
+
+                            30,
+
+
+
+
+
+
+
+                          marginTop:
+
+
+
+                            0,
+
+
+
+                        }}
+
+
+
+                      >
+
+
+
+                        {
+
+
+
+                          q.displayTitle
+
+
+
+                        }
+
+
+
+                      </div>
+
+
+
+
+
+
+
+
+
+
+
+                      <div
+
+
+
+                        style={{
+
+
+
+                          fontSize:
+
+
+
+                            16,
+
+
+
+
+
+
+
+                          color:
+
+
+
+                            "#657287",
+
+
+
+
+
+
+
+                          lineHeight:
+
+
+
+                            1.4,
+
+
+
+
+
+
+
+                          minHeight:
+
+
+
+                            38,
+
+
+
+
+
+
+
+                          marginTop:
+
+
+
+                            5,
+
+
+
+
+
+
+
+                          overflow:
+
+
+
+                            "hidden",
+
+
+
+
+
+
+
+                          display:
+
+
+
+                            "-webkit-box",
+
+
+
+
+
+
+
+                          WebkitBoxOrient:
+
+
+
+                            "vertical",
+
+
+
+
+
+
+
+                          WebkitLineClamp:
+
+
+
+                            2,
+
+
+
+
+
+
+
+                          textOverflow:
+
+
+
+                            "ellipsis",
+
+
+
+                        }}
+
+
+
+                      >
+
+
+
+                        {q.displayDescription ||
+
+
+
+                          "\u00A0"}
+
+
+
+                      </div>
+
+
+
+
+
+
+
+                      {twoColumn && (
+
+
+
+                        <div
+
+
+
+                          style={{
+
+
+
+                            marginTop: 12,
+
+
+
+                            display: "flex",
+
+
+
+                            alignItems: "center",
+
+
+
+                            justifyContent: "space-between",
+
+
+
+                            gap: 10,
+
+
+
+                          }}
+
+
+
+                        >
+
+
+
+                          <div
+
+
+
+                            style={{
+
+
+
+                              minWidth: 0,
+
+
+
+                              color: "#58657a",
+
+
+
+	                              fontSize: 14,
+
+
+
+                              fontWeight: 800,
+
+
+
+                              overflow: "hidden",
+
+
+
+                              textOverflow: "ellipsis",
+
+
+
+                              whiteSpace: "nowrap",
+
+
+
+                            }}
+
+
+
+                          >
+
+
+
+                            {c[q.category] || c.other}
+
+
+
+                            {" · "}
+
+
+
+                            ▣ {q.question_count || 0} {c.questions}
+
+
+
+                            {" · "}
+
+
+
+                            ▶ {q.play_count || 0}
+
+
+
+                          </div>
+
+
+
+
+
+
+
+                          <div
+
+
+
+                            style={{
+
+
+
+                              flexShrink: 0,
+
+
+
+                              padding: "8px 12px",
+
+
+
+                              borderRadius: 8,
+
+
+
+                              background: "#E53935",
+
+
+
+                              color: "#fff",
+
+
+
+                              fontSize: 14,
+
+
+
+                              fontWeight: 950,
+
+
+
+                            }}
+
+
+
+                          >
+
+
+
+                            {c.playNow}
+
+
+
+                          </div>
+
+
+
+                        </div>
+
+
+
+                      )}
+
+
+
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+                    {/* PC 통계 */}
+
+
+
+
+
+
+
+                    {!twoColumn && (
+
+
+
+                      <div
+
+
+
+                        style={{
+
+
+
+                          alignSelf:
+
+
+
+                            "center",
+
+
+
+
+
+
+
+                          padding:
+
+
+
+                            "4px 20px",
+
+
+
+
+
+
+
+                          borderLeft:
+
+
+
+                            "1px solid #e1e6ee",
+
+
+
+
+
+
+
+                          color:
+
+
+
+                            "#465166",
+
+
+
+
+
+
+
+                          fontSize:
+
+
+
+                            16,
+
+
+
+
+
+
+
+                          fontWeight:
+
+
+
+                            850,
+
+
+
+
+
+
+
+                          lineHeight:
+
+
+
+                            1.9,
+
+
+
+                        }}
+
+
+
+                      >
+
+
+
+                        <div
+
+
+
+                          style={{
+
+
+
+                            display:
+
+
+
+                              "inline-flex",
+
+
+
+
+
+
+
+                            maxWidth:
+
+
+
+                              "100%",
+
+
+
+
+
+
+
+                            padding:
+
+
+
+                              "4px 10px",
+
+
+
+
+
+
+
+                            marginBottom:
+
+
+
+                              5,
+
+
+
+
+
+
+
+                            borderRadius:
+
+
+
+                              999,
+
+
+
+
+
+
+
+                            background:
+
+
+
+                              "#FFF1F1",
+
+
+
+
+
+
+
+                            color:
+
+
+
+                              "#C62828",
+
+
+
+
+
+
+
+                            lineHeight:
+
+
+
+                              1.3,
+
+
+
+
+
+
+
+                            whiteSpace:
+
+
+
+                              "nowrap",
+
+
+
+
+
+
+
+                            overflow:
+
+
+
+                              "hidden",
+
+
+
+
+
+
+
+                            textOverflow:
+
+
+
+                              "ellipsis",
+
+
+
+
+
+
+
+                            fontSize:
+
+
+
+                              14,
+
+
+
+                          }}
+
+
+
+                        >
+
+
+
+                          {c[
+
+
+
+                            q.category
+
+
+
+                          ] ||
+
+
+
+                            c.other}
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                        <div>
+
+
+
+                          ▣{" "}
+
+
+
+                          {q.question_count ||
+
+
+
+                            0}{" "}
+
+
+
+                          {
+
+
+
+                            c.questions
+
+
+
+                          }
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                        <div>
+
+
+
+                          ▶{" "}
+
+
+
+                          {q.play_count ||
+
+
+
+                            0}
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                        <div>
+
+
+
+                          💬{" "}
+
+
+
+                          {q.comment_count ||
+
+
+
+                            0}
+
+
+
+                        </div>
+
+
+
+                      </div>
+
+
+
+                    )}
+
+
+
+
+
+
+
+
+
+
+
+                    {/* PC 시작 버튼 */}
+
+
+
+
+
+
+
+                    {!twoColumn && (
+
+
+
+                      <div
+
+
+
+                        style={{
+
+
+
+                          alignSelf:
+
+
+
+                            "center",
+
+
+
+
+
+
+
+                          margin:
+
+
+
+                            "0 18px",
+
+
+
+
+
+
+
+                          minHeight:
+
+
+
+                            62,
+
+
+
+
+
+
+
+                          display:
+
+
+
+                            "grid",
+
+
+
+
+
+
+
+                          placeItems:
+
+
+
+                            "center",
+
+
+
+
+
+
+
+                          borderRadius:
+
+
+
+                            10,
+
+
+
+
+
+
+
+                          background:
+
+
+
+                            "#E53935",
+
+
+
+
+
+
+
+                          color:
+
+
+
+                            "#fff",
+
+
+
+
+
+
+
+                          fontSize:
+
+
+
+                            19,
+
+
+
+
+
+
+
+                          fontWeight:
+
+
+
+                            950,
+
+
+
+
+
+
+
+                          boxShadow:
+
+
+
+                            "0 5px 12px rgba(229,57,53,.18)",
+
+
+
+                        }}
+
+
+
+                      >
+
+
+
+                        {
+
+
+
+                          c.playNow
+
+
+
+                        }
+
+
+
+                      </div>
+
+
+
+                    )}
+
+
+
+                  </Link>
+
+
+
+                )
+
+
+
+              )}
+
+
+
+          </div>
+
+
+
+        )}
+
+
+
+
+
+
+
+
+
+
+
+        {loading && cards.length > 0 && <p role="status" style={{ textAlign: "center", padding: 16 }}>{c.loading}</p>}
+
+        {/* 더보기 */}
+
+
+
+
+
+
+
+        {!loading && (quizPages.hasMore || visibleCount < cards.length) && (
+
+
+
+            <div
+
+
+
+              style={{
+
+
+
+                display:
+
+
+
+                  "flex",
+
+
+
+
+
+
+
+                justifyContent:
+
+
+
+                  "center",
+
+
+
+
+
+
+
+                gap:
+
+
+
+                  10,
+
+
+
+
+
+
+
+                flexWrap:
+
+
+
+                  "wrap",
+
+
+
+
+
+
+
+                marginTop:
+
+
+
+                  20,
+
+
+
+              }}
+
+
+
+            >
+
+
+
+              <button
+
+
+
+                type="button"
+
+
+
+
+
+
+
+                onClick={async () => {
+                  const count = await quizPages.loadMore(visibleCount + 10);
+                  if (count !== false) setVisibleCount(count);
+                }}
+                disabled={loading}
+
+
+
+
+
+
+
+                style={
+
+
+
+                  { ...primaryButton, border: "2px solid #9f2421" }
+
+
+
+                }
+
+
+
+              >
+
+
+
+                {
+
+
+
+                  c.loadMoreQuizzes
+
+
+
+                }
+
+
+
+              </button>
+
+
+
+
+
+
+
+              <button
+
+
+
+                type="button"
+
+
+
+
+
+
+
+                onClick={async () => {
+                  const count = await quizPages.loadAll();
+                  if (count !== false) setVisibleCount(count);
+                }}
+                disabled={loading}
+
+
+
+
+
+
+
+                style={{
+
+
+
+                  ...primaryButton,
+
+
+
+
+
+
+
+                  background:
+
+
+
+                    "#fff",
+
+
+
+
+
+
+
+                  color:
+
+
+
+                    "#C62828",
+
+
+
+                }}
+
+
+
+              >
+
+
+
+                {
+
+
+
+                  c.showAll
+
+
+
+                }
+
+
+
+              </button>
+
+
+
+            </div>
+
+
+
+          )}
+
+
+
+        </>}
       </div>
-    </>
+
+
+
+    </div>
+
+
+
   );
+
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+const primaryButton = {
+
+
+
+  border:
+
+
+
+    "1px solid #E53935",
+
+
+
+
+
+
+
+  background:
+
+
+
+    "#E53935",
+
+
+
+
+
+
+
+  color:
+
+
+
+    "#fff",
+
+
+
+
+
+
+
+  borderRadius:
+
+
+
+    8,
+
+
+
+
+
+
+
+  padding:
+
+
+
+    "11px 22px",
+
+
+
+
+
+
+
+  fontWeight:
+
+
+
+    900,
+
+
+
+
+
+
+
+  cursor:
+
+
+
+    "pointer",
+
+
+
+};

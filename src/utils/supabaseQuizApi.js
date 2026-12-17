@@ -70,7 +70,7 @@ export const QUIZ_LANGUAGES = [
 const QUIZ_CARD_FIELDS = 'id,user_id,guest_nickname,title,title_translations,description,description_translations,original_language,content_languages,category,thumbnail_url,question_count,play_count,like_count,comment_count,answer_reveal_mode,is_featured,featured_order,created_at,is_published,source_worldcup_ids';
 // Only the home rails have this narrower contract. The language is
 // checked against the supported set before using it in a PostgREST path.
-const QUIZ_HOME_FIELDS = 'id,created_at,title,title_translations,original_language,category,thumbnail_url,question_count,play_count,source_worldcup_ids,description';
+const QUIZ_HOME_FIELDS = 'id,title,title_translations,original_language,category,thumbnail_url,question_count,play_count,source_worldcup_ids,description';
 // Two bounded, left-embedded samples distinguish mixed quizzes without
 // downloading questions, media, answers or an entire question array.
 let formatsAvailable = true;
@@ -102,48 +102,6 @@ async function readQuizCards(build, showFormat, contentLanguage, homeOnly) {
     ...card, description_translations: { [contentLanguage]: home_description },
   })) : data || [];
   return contentTitle.enrichWorkTitles(supabase, cards, contentLanguage);
-}
-
-function applyQuizFilters(query, {category, contentLanguage, ownerId, search = ""}) {
-  if (category && category !== "all") {
-    query = query.eq("category", category);
-  }
-
-  if (contentLanguage) {
-    query = quizRules.filterPlayable(query, contentLanguage);
-  }
-
-  if (ownerId) {
-    query = query.eq("user_id", ownerId);
-  }
-
-  if (search.trim()) {
-    const safe = search.trim().replace(/[%*_,()"\\\r\n]/g, " ").trim();
-    if (safe) {
-      const fields = ["title", "description", ...QUIZ_LANGUAGES.flatMap(({ code }) => [
-        `title_translations->>${code}`, `description_translations->>${code}`,
-      ])];
-      query = query.or(fields.map(field => `${field}.ilike.%${safe}%`).join(","));
-    }
-  }
-  return query;
-}
-
-// Select a single playable ID without downloading every quiz or its questions.
-export async function getRandomQuizId({contentLanguage, category, search, excludeId} = {}) {
-  function candidates(options) {
-    const base = supabase.from("quizzes").select("id", options)
-      .is("deleted_at", null).eq("is_published", true).gt("question_count", 0);
-    const query = applyQuizFilters(base, {category, contentLanguage, search});
-    return excludeId ? query.neq("id", excludeId) : query;
-  }
-  const {count, error} = await candidates({head: true, count: "exact"});
-  if (error) throw error;
-  if (!count) return null;
-  const offset = Math.floor(Math.random() * count);
-  const picked = await candidates().order("id").range(offset, offset);
-  if (picked.error) throw picked.error;
-  return picked.data?.[0]?.id || null;
 }
 
 export async function getQuizzes({
@@ -179,7 +137,28 @@ export async function getQuizzes({
       .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
 
-    return applyQuizFilters(query, {category, contentLanguage, ownerId, search});
+    if (category && category !== "all") {
+      query = query.eq("category", category);
+    }
+
+    if (contentLanguage) {
+      query = quizRules.filterPlayable(query, contentLanguage);
+    }
+
+    if (ownerId) {
+      query = query.eq("user_id", ownerId);
+    }
+
+    if (search.trim()) {
+      const safe = search.trim().replace(/[%*_,()"\\\r\n]/g, " ").trim();
+      if (safe) {
+        const fields = ["title", "description", ...QUIZ_LANGUAGES.flatMap(({ code }) => [
+          `title_translations->>${code}`, `description_translations->>${code}`,
+        ])];
+        query = query.or(fields.map(field => `${field}.ilike.%${safe}%`).join(","));
+      }
+    }
+    return query;
   }, showFormat, contentLanguage, homeOnly));
 }
 
