@@ -139,6 +139,10 @@ function categoryLinks(lang) {
   key, slug, href: '/' + lang + '/' + categorySlug(slug, 1), label: labels[lang][key]
  }));
 }
+// Keep each destination once, including the food category already in the directory.
+function hubFooterLinks(lang) {
+ return [...categoryLinks(lang), ...topicLinks(lang).filter(({slug}) => isCollection(slug))];
+}
 function pageLinks(lang, slug, page, total) {
  return pagination(lang, page, Math.ceil(total / CATEGORY_PAGE_SIZE),
   number => '/' + lang + '/' + categorySlug(slug, number));
@@ -187,5 +191,5 @@ function getCategorySeo(lang, slug, page = 1) {
   slug:categorySlug(slug,page)};
 }
 module.exports = {COLLECTION_SLUGS, isCollection, topicLinks, CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,
- parseCategoryPage, categoryLinks, pageLinks, pagination, navigation};
+ parseCategoryPage, categoryLinks, hubFooterLinks, pageLinks, pagination, navigation};
 

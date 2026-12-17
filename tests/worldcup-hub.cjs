@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const topics = require('../worldcup-collections.json');
 const {LANGUAGES} = require('../src/seo/sitePaths');
-const {topicLinks, COLLECTION_SLUGS, getCategorySeo} = require('../src/seo/categorySeo');
+const {topicLinks, hubFooterLinks, COLLECTION_SLUGS, getCategorySeo} = require('../src/seo/categorySeo');
 const {PAGE_SIZE} = require('../src/seo/worldcupDirectory');
 const {createDirectory} = require('../worldcup-directory.cjs');
 const {makeCache} = require('../content-discovery.cjs');
@@ -12,6 +12,9 @@ test('distinct localized topics use the existing food listing once', () => {
   assert.deepEqual(Object.keys(topics), COLLECTION_SLUGS);
   for (const lang of LANGUAGES) {
     const links = topicLinks(lang);
+    const footer = hubFooterLinks(lang).map(row => row.href);
+    assert.equal(new Set(footer).size, footer.length);
+    assert.ok(links.every(row => footer.includes(row.href)));
     assert.equal(new Set(links.map(link => link.href)).size, 7);
     assert.equal(links.filter(link => link.slug === 'food').length, 1);
     for (const {slug,label,href} of links) {

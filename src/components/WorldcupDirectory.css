@@ -17,8 +17,7 @@
   text-align: start;
   line-height: 1.45;
 }
-/* The interactive hub already has horizontal gutters for its category rows. */
-.home-page--worldcup .cup-directory-preview { padding-inline: 0; }
+
 .cup-directory * { box-sizing: border-box; }
 .cup-directory a { text-decoration: none; color: inherit; }
 .cup-directory a:focus-visible { outline: 3px solid #c2410c; outline-offset: 3px; }
@@ -184,7 +183,6 @@
 .cup-directory .cup-directory-intro p {
   flex-basis:100%; margin:0; max-width:66ch; font-size:16px; color:#526176; line-height:1.6;
 }
-.cup-directory-intro .cup-top-count { color:#a83a0d; font-size:.8em; white-space:nowrap; }
 .cup-card-body { display:flex; align-items:center; gap:10px; }
 .cup-card-body img { flex:none; object-fit:cover; object-position:50% 25%; border-radius:9px; }
 .cup-card-body strong { min-width:0; overflow-wrap:anywhere; }
@@ -192,57 +190,188 @@
   display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0;
 }
 .cup-tools { margin-block:20px; gap:12px; }
-.cup-tools form { margin:0; max-width:100%; }
 .cup-topics { flex:1 1 530px; }
-.cup-tools button, .cup-directory .cup-topics > * {
+.cup-directory .cup-topics > * {
   display:inline-flex; align-items:center; justify-content:center; padding:9px 14px;
   border-radius:12px; border:1px solid #e2e8f0; color:#344155; font:inherit;
   background:#fff; line-height:1.35; font-size:15px; font-weight:700; min-height:42px;
   cursor:pointer; gap:6px; overflow-wrap:anywhere;
 }
 .cup-directory .cup-topics > :is(a:hover,[aria-current]) { background:#fff4e7; border-color:#f19b62; color:#923609; }
-.cup-tools button { background:#b83f09; color:white; border-color:#b83f09; }
-.cup-tools button:hover { background:#953408; }
-.cup-updates { display:flex; gap:16px; flex-wrap:wrap; margin-block:18px 0; }
-.cup-activity { flex:1 1 340px; min-width:0; }
-.cup-directory .cup-activity h2 { margin:0; font-size:20px; line-height:1.4; font-weight:850; text-align:start; }
-.cup-activity p { color:#5a6677; font-size:14px; margin:4px 0; }
-.cup-activity ul { list-style:none; padding:0; margin:8px 0 0; }
-.cup-activity li { padding:0; margin:0; min-width:0; }
-.cup-activity a { display:flex; gap:12px; justify-content:space-between; align-items:center;
-  min-height:42px; padding:8px 0; border-bottom:1px solid #e1e6ef; font-size:15px; font-weight:650; }
-.cup-activity a span:lang(ko) { word-break:keep-all; }
-.cup-activity a:hover { color:#9a3412; }
-.cup-activity a span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.cup-activity bdi { color:#087555; font-size:14px; font-weight:800; white-space:nowrap; }
-@media (min-width:1000px) {
-  .cup-directory-preview .home-shell-list { grid-template-columns:repeat(5,minmax(0,1fr)); }
-}
-@media (min-width:800px) {
-  /* The interactive desktop header already includes the latest games. */
-  .home-page--worldcup .has-activity-panels ~ .cup-directory .cup-activity-latest-worldcups { display:none; }
-  .cup-activity:only-child ul, .home-page--worldcup .cup-activity-rising ul {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); column-gap:20px;
-  }
-}
-@media (max-width:999px) {
-  .cup-directory-preview .home-shell-list, .cup-directory-preview .cup-activity ul, .cup-tools .cup-topics {
-    display:grid; grid-template-rows:auto; grid-template-columns:none; grid-auto-flow:column;
-    grid-auto-columns:min(78%,310px); overflow-x:auto; scroll-snap-type:x proximity;
-    gap:10px; padding:3px; scroll-padding-inline:3px; overscroll-behavior-x:contain;
-  }
-  .cup-directory-preview li, .cup-tools .cup-topics > * { scroll-snap-align:start; }
-  .cup-tools .cup-topics { grid-auto-columns:max-content; }
-  .cup-tools { margin-block:12px; gap:6px; }
-  .cup-updates { gap:14px; margin-top:12px; }
-  .cup-activity ul { margin-top:4px; }
-  .cup-activity a { padding:10px; border:1px solid #e2e8f0; background:#fff; border-radius:10px; }
-  .cup-activity a span { white-space:normal; min-width:0; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-  .cup-directory .cup-activity h2 { font-size:18px; }
-}
 @media (max-width:700px) {
   .cup-directory-full .cup-card-body { flex-direction:column; align-items:start; }
-  .cup-tools form, .cup-tools button { width:100%; }
-  .cup-directory-preview .cup-directory-all { width:auto; padding:6px 9px; font-size:13px; }
-  .cup-directory-preview .cup-directory-intro { margin-bottom:6px; gap:6px; }
+}
+@media (max-width:999px) {
+  .cup-tools .cup-topics {
+    flex-wrap:nowrap; overflow-x:auto; scroll-snap-type:x proximity; padding:3px;
+  }
+  .cup-topics > * { flex:none; scroll-snap-align:start; }
+}
+
+/* Anchor the two charts to the same edges as the search and activity header. */
+.cup-directory.cup-directory-preview {
+  max-width:1900px;
+  padding-inline:28px;
+  margin:24px auto;
+  --chart-gap:clamp(20px, 1.8vw, 34px);
+  --chart-line:#e3e8ef;
+  --chart-type:clamp(16px, 1.06vw, 19px);
+  --chart-meta:clamp(13px, .85vw, 15px);
+}
+.cup-charts {
+  display:grid;
+  grid-template-columns:minmax(0, 2.15fr) minmax(0, 1fr);
+  gap:var(--chart-gap);
+}
+.cup-popular-chart:only-child { grid-column:1 / -1; }
+.cup-popular-chart, .cup-activity-rising {
+  display:grid;
+  grid-template-rows:auto 1fr;
+  min-width:0;
+}
+.cup-chart-heading, .cup-chart-actions {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px;
+}
+.cup-chart-heading {
+  justify-content:space-between;
+  min-height:54px;
+  padding-block:0 10px;
+  border-bottom:2px solid #263449;
+}
+.cup-directory .cup-chart-heading h2 {
+  margin:0; color:#192536; font-size:clamp(21px, 1.48vw, 27px); font-weight:850;
+  line-height:1.35; letter-spacing:-.035em; text-align:start; overflow-wrap:anywhere;
+}
+.cup-top-count { white-space:nowrap; font-size:.88em; color:#be470f; }
+.cup-chart-heading h2 svg {
+  width:1em; height:1em; vertical-align:-.11em; margin-inline-end:8px; color:#087555;
+}
+.cup-change-note { color:#57657a; font-size:var(--chart-meta); font-weight:600; }
+.cup-chart-actions { max-width:100%; }
+.cup-random { margin:0; max-width:100%; }
+.cup-random button, .cup-chart-actions .cup-directory-all {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:7px; min-height:38px; padding:6px 0;
+  font:inherit; font-weight:750; font-size:15px; line-height:1.35;
+  cursor:pointer; text-align:start; overflow-wrap:anywhere;
+  border:0; background:transparent; color:#475569;
+}
+.cup-random button { border-radius:9px; padding-inline:12px; background:#fff2e6; color:#a33c0b; }
+.cup-random button:hover { background:#ffe3c7; }
+.cup-chart-actions .cup-directory-all:hover { background:none; color:#a33c0b; text-decoration:underline; }
+.cup-chart-list, .cup-activity ul {
+  list-style:none; padding:0; margin:0; display:grid; min-width:0;
+}
+.cup-chart-list {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:var(--chart-gap);
+  grid-auto-flow:column;
+}
+.cup-chart-list, .cup-activity-rising ul { grid-template-rows:repeat(5,1fr); }
+.cup-chart-list > li, .cup-activity li {
+  padding:0; margin:0; min-width:0; border-bottom:1px solid var(--chart-line);
+}
+.cup-chart-list > li { container-type:inline-size; }
+.cup-directory-preview .cup-directory-card, .cup-activity a {
+  display:grid; align-items:center; column-gap:clamp(9px,.75vw,14px);
+  height:100%; min-height:80px; padding:10px 4px;
+  background:transparent; border:0; border-radius:0;
+  font-size:var(--chart-type); line-height:1.38; text-align:start;
+}
+.cup-directory-preview .cup-directory-card {
+  grid-template-columns:26px auto minmax(0,1fr) fit-content(34%);
+}
+.cup-directory-preview .cup-directory-card:is(:hover,:focus-visible), .cup-activity a:is(:hover,:focus-visible) {
+  background:#fff7ef; border-radius:9px; color:#a83a0d;
+}
+.cup-chart-rank {
+  color:#718096; font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; text-align:center;
+}
+.cup-chart-list > li:nth-child(-n+3) .cup-chart-rank { color:#bf460c; }
+.cup-chart-list img {
+  grid-column:2; width:56px; height:56px; border-radius:10px;
+  object-fit:cover; object-position:center 25%; background:#f1f5f9;
+}
+.cup-chart-game { grid-column:3; min-width:0; }
+.cup-chart-game strong, .cup-activity-title {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; overflow-wrap:anywhere; font-weight:750; font-size:inherit;
+}
+.cup-activity-title:lang(ko) { word-break:keep-all; }
+.cup-chart-game .cup-directory-meta {
+  display:block; margin:4px 0 0; color:#64748b; font-size:var(--chart-meta); font-weight:600;
+}
+.cup-chart-list .cup-directory-leader {
+  min-width:0; margin:0; padding:0; display:flex; align-items:flex-end;
+  flex-direction:column; gap:4px; color:#475569;
+  font-size:var(--chart-meta); font-weight:700; text-align:end;
+}
+.cup-chart-list .cup-directory-leader bdi {
+  min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.cup-win-count {
+  display:inline-flex; align-items:center; gap:4px; color:#a33c0b; font-weight:750;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.cup-win-count svg { width:16px; height:16px; flex:none; }
+.cup-activity-rising a { grid-template-columns:24px minmax(0,1fr) auto; }
+.cup-activity-rising bdi {
+  line-height:1.5; padding:3px 8px; color:#06674f; background:#e8f7f0;
+  border-radius:7px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.cup-activity-latest-worldcups { margin-top:24px; }
+.cup-activity-latest-worldcups ul { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.cup-activity-latest-worldcups a { min-height:58px; }
+
+/* The secondary line follows the title only when the individual card is narrow. */
+@container (max-width: 399px) {
+  .cup-directory-preview .cup-directory-card {
+    grid-template-columns:20px auto minmax(0,1fr);
+    gap:4px 8px;
+  }
+  .cup-chart-list img, .cup-chart-list .cup-chart-rank { grid-row:1 / 3; }
+  .cup-chart-list img { width:48px; height:48px; }
+  .cup-chart-list .cup-directory-leader {
+    grid-column:3; flex-direction:row; align-items:center; gap:7px; text-align:start;
+  }
+  .cup-chart-list .cup-win-count { flex:none; max-width:60%; }
+  .cup-chart-game { align-self:end; }
+  .cup-chart-game .cup-directory-meta { margin-top:2px; }
+}
+@media (min-width:800px) {
+  .home-page--worldcup .has-activity-panels ~ .cup-directory .cup-activity-latest-worldcups { display:none; }
+}
+@media (max-width:1439px) {
+  .cup-directory.cup-directory-preview { padding-inline:16px; }
+}
+@media (max-width:1199px) {
+  .cup-directory.cup-directory-preview { max-width:1000px; }
+  .cup-charts { grid-template-columns:minmax(0,1fr); }
+  .cup-activity-rising ul { grid-template-rows:none; }
+  .cup-activity-rising a { min-height:48px; padding-block:8px; }
+}
+@media (max-width:799px) {
+  .cup-directory.cup-directory-preview { padding-inline:12px; margin-block:18px; }
+  .cup-chart-list, .cup-activity-latest-worldcups ul {
+    grid-template-rows:auto; grid-template-columns:none; grid-auto-flow:column;
+    grid-auto-columns:min(90%,380px); overflow-x:auto; scroll-snap-type:x proximity;
+    gap:10px; padding:3px; scroll-padding-inline:3px; overscroll-behavior-x:contain;
+  }
+  .cup-chart-list > li, .cup-activity-latest-worldcups li {
+    border:1px solid var(--chart-line); border-radius:12px; scroll-snap-align:start;
+  }
+  .cup-directory-preview .cup-directory-card, .cup-activity-latest-worldcups a { padding:10px; }
+  .cup-chart-heading { min-height:0; padding-bottom:8px; gap:6px 10px; }
+  .cup-chart-actions { gap:12px; }
+  .cup-directory .cup-chart-heading h2 { font-size:20px; }
+  .cup-chart-actions .cup-directory-all, .cup-random button { font-size:14px; min-height:40px; }
+  .cup-activity-latest-worldcups a { min-height:64px; }
+}
+@media (max-width:540px) {
+  .cup-random button { padding-inline:10px; }
+  .cup-random button span { display:none; }
+  .cup-chart-heading .cup-directory-all { gap:3px; }
+  .cup-chart-heading .cup-chart-actions { gap:8px; }
+  .cup-directory .cup-chart-heading h2 { font-size:18px; }
+  .cup-change-note { font-size:12px; }
 }

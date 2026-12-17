@@ -15,7 +15,7 @@ import trashCopy from "../utils/contentTrashCopy.json";
 import NavigationLink from "./NavigationLink";
 import shellCopy from "../seo/homeShellCopy.json";
 import SITE_HOME_COPY from "../seo/worldcupHomeCopy.json";
-import { categoryLinks, navigation } from "../seo/categorySeo";
+import { categoryLinks, hubFooterLinks, navigation } from "../seo/categorySeo";
 import sitePaths from "../seo/sitePaths";
 import WorldcupDirectoryPanel from "./WorldcupDirectoryPanel";
 import useWorldcupHomePages from "../hooks/useWorldcupHomePages";
@@ -3589,7 +3589,7 @@ return (
 )}
 {showDirectory && (
   <nav className="worldcup-categories" aria-label={navigation[lang].category}>
-    {categories.map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
+    {hubFooterLinks(lang).map(({href,label}) => <Link key={href} to={href}>{label}</Link>)}
   </nav>
 )}
 

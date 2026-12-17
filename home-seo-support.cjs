@@ -18,12 +18,12 @@ function insertRoot(html, body) {
   }
   throw new Error('SEO shell root closing tag missing');
 }
-const {categoryLinks, navigation} = require('./src/seo/categorySeo.js');
+const {categoryLinks, hubFooterLinks, navigation} = require('./src/seo/categorySeo.js');
 const HOME_SHELL_COPY = require('./src/seo/homeShellCopy.json');
 const PLATFORM_COPY = require('./src/seo/platformHomeCopy.json');
 const TOP_NINE_COPY = require('./src/components/topNine/copy.json');
 function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular', recent, rising} = {}) {
-  const categories = categoryLinks(lang).map(({href,label}) =>
+  const categories = (preview ? hubFooterLinks(lang) : categoryLinks(lang)).map(({href,label}) =>
     `<a href="${escape(href)}">${escape(label)}</a>`).join(' ');
   const ui = HOME_SHELL_COPY[lang] || HOME_SHELL_COPY.en;
   const paths = [`/${lang}/ideal-type-world-cup`, `/${lang}/quiz`, `/${lang}/tier-list`, `/${lang}/random-pick`, `/${lang}/mytop9`];
