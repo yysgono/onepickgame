@@ -1,6 +1,19 @@
 // Render the same category links in the initial HTML and the interactive home.
-const { createElement: el } = require('react');
+const { createElement: el, Fragment } = require('react');
 const { categoryLinks, hubFooterLinks, navigation } = require('../seo/categorySeo');
+
+const { directorySlug } = require('../seo/worldcupDirectory');
+const copy = require('../seo/worldcupDirectoryCopy.json');
+
+function browseLinks(lang, Link) {
+  const labels = copy[lang];
+  return el('nav', {className:'cup-browse-links', 'aria-label':labels.all},
+    ...[['popular', labels.browsePopular, '🔥'], ['latest', labels.browseLatest, '🆕']].map(([sort,label,icon]) => {
+      const href = '/' + lang + '/' + directorySlug(1,sort);
+      return el(Link || 'a', Link ? {key:sort, to:href} : {key:sort, href},
+        el('span', {'aria-hidden':true}, icon), el('span', null, label));
+    }));
+}
 
 const icons = {
   korea: ['#c55413', 'M12 2 15 8.3 22 9.2 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.2 9 8.3Z'],
@@ -26,7 +39,7 @@ const icons = {
 function WorldcupCategoryNav({lang, preview, Link}) {
   const links = preview ? hubFooterLinks(lang) : categoryLinks(lang);
   const title = navigation[lang].category;
-  return el('nav', {className:'worldcup-categories', 'aria-label':title},
+  const categories = el('nav', {className:'worldcup-categories', 'aria-label':title},
     el('h2', null, title),
     ...links.map(({slug, href, label}) => {
       const [stroke, d] = icons[slug] || icons.etc;
@@ -36,6 +49,7 @@ function WorldcupCategoryNav({lang, preview, Link}) {
           el('path', {d})),
         el('span', null, label));
     }));
+  return preview ? el(Fragment, null, browseLinks(lang, Link), categories) : categories;
 }
 
 module.exports = WorldcupCategoryNav;

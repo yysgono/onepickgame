@@ -433,6 +433,46 @@
 }
 
 /* The hub shows 12 categories followed by six featured topics. */
+.cup-browse-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 620px;
+  box-sizing: border-box;
+  padding-inline: 12px;
+  margin: 0 auto 28px;
+}
+.cup-browse-links > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  min-height: 48px;
+  box-sizing: border-box;
+  border: 1px solid #fdba74;
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+.cup-browse-links > a:last-child { color: #1e40af; background: #eff6ff; border-color: #93c5fd; }
+.cup-browse-links > a:is(:hover,:focus-visible) { border-color: currentColor; }
+.cup-browse-links > a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.cup-browse-links span:last-child { overflow-wrap: anywhere; text-wrap: balance; }
+.cup-browse-links:lang(ko) { word-break: keep-all; }
+@media (max-width: 540px) {
+  .cup-browse-links { gap: 8px; padding-inline: 6px; margin-bottom: 20px; }
+  .cup-browse-links > a { gap: 4px; padding: 9px 4px; font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .cup-browse-links > a { flex-direction: column; }
+}
 .worldcup-categories {
   box-sizing: border-box;
   display: grid;
