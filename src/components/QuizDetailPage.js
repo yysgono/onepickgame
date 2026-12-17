@@ -499,6 +499,7 @@ export default function QuizDetailPage() {
   );
 
   const current = sessionQuestions[index];
+  const hideBottomLabel = current?.answer_match_options?.hide_bottom_label === true;
 
   const score = records.filter((x) => x.correct).length;
 
@@ -1265,9 +1266,15 @@ export default function QuizDetailPage() {
 
             {current.image_url && (
 
-              <div style={{ width: "100%", height: isQuizMobile ? undefined : 540, aspectRatio: isQuizMobile ? "4 / 3" : undefined, maxHeight: isQuizMobile ? undefined : "65vh", background: "#f6f8fb", border: "1.5px solid #cfd8e6", borderRadius: 10, marginBottom: 22, overflow: "hidden" }}>
+              <div style={{ width: "100%", height: isQuizMobile ? undefined : 540, aspectRatio: isQuizMobile ? "4 / 3" : undefined, maxHeight: isQuizMobile ? undefined : "65vh", background: "#f6f8fb", border: "1.5px solid #cfd8e6", borderRadius: 10, marginBottom: 22, overflow: "hidden", ...(hideBottomLabel ? { containerType: "size", display: "flex", alignItems: "center", justifyContent: "center" } : {}) }}>
 
-                <MediaRenderer url={current.image_url} alt={localize(current.question_translations, current.question_text, lang) || title || "Quiz question"} playable active style={{ display: "block", width: "100%", height: "100%", objectFit: "contain", background: "#f6f8fb" }} />
+                <MediaRenderer url={current.image_url} alt={localize(current.question_translations, current.question_text, lang) || title || "Quiz question"} playable active style={{ display: "block", width: "100%", height: "100%", objectFit: "contain", background: "#f6f8fb",
+                  // Some square item cards print the answer in the bottom strip.
+                  ...(hideBottomLabel ? {
+                    width: "min(100cqw, 128cqh)", height: "min(100cqw, 128cqh)", flexShrink: 0,
+                    clipPath: "inset(0 0 22% 0)", transform: "translateY(11%)",
+                  } : {}),
+                }} />
 
               </div>
 
