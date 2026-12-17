@@ -78,6 +78,39 @@ function drawMedia(ctx, media, x, y, size) {
   ctx.drawImage(media, x + (size - width * scale) / 2, y + (size - height * scale) / 2, width * scale, height * scale);
 }
 
+function wrapName(ctx, name, width, maxLines) {
+  const parts = name.split(' - ');
+  if (parts.length > 1 && parts.length <= maxLines &&
+      parts.every(part => part && ctx.measureText(part).width <= width)) {
+    return parts;
+  }
+  const lines = [];
+  let rest = name.trim();
+  while (rest && lines.length < maxLines) {
+    const last = lines.length === maxLines - 1;
+    let line = '';
+    for (const char of rest) {
+      const next = line + char;
+      const suffix = last && next.length < rest.length ? '…' : '';
+      if (ctx.measureText(next + suffix).width > width) break;
+      line = next;
+    }
+    if (line === rest) {
+      lines.push(line);
+      break;
+    }
+    if (last) {
+      lines.push(line.trimEnd() + '…');
+      break;
+    }
+    const space = line.lastIndexOf(' ');
+    if (space > 0 && rest[line.length] !== ' ') line = line.slice(0, space);
+    lines.push(line.trimEnd());
+    rest = rest.slice(line.length).trimStart();
+  }
+  return lines;
+}
+
 export async function downloadTierListImage({
   tiers, labels = {}, getTierCandidates, untitled,
   exportTitle, authorText, createdText,
@@ -85,17 +118,23 @@ export async function downloadTierListImage({
   const width = 1600;
   const padding = 55;
   const labelWidth = 150;
-  const cardSize = 160;
-  const cardHeight = 204;
   const gap = 14;
   const rowPadding = 20;
   const contentWidth = width - padding * 2;
-  const cardsPerLine = Math.floor((contentWidth - labelWidth - rowPadding * 2 + gap) / (cardSize + gap));
+  const available = contentWidth - labelWidth - rowPadding * 2;
+  const capacity = Math.floor((available + gap) / (160 + gap));
   const rows = tiers.map(tier => {
     const items = getTierCandidates(tier);
-    const lines = Math.max(1, Math.ceil(items.length / cardsPerLine));
-    const height = Math.max(230, rowPadding * 2 + lines * cardHeight + (lines - 1) * gap);
-    return { tier, items, height };
+    const lines = Math.max(1, Math.ceil(items.length / capacity));
+    // Balance wrapped rows without enlarging individual cards beyond five across.
+    const cardsPerLine = Math.max(5, Math.ceil(items.length / lines));
+    const cardSize = Math.floor((available + gap) / cardsPerLine) - gap;
+    const fontSize = cardSize >= 200 ? 20 : 18;
+    const maxLines = cardSize >= 200 ? 3 : 2;
+    const captionHeight = maxLines * (fontSize + 4) + 12;
+    const cardHeight = cardSize + captionHeight;
+    const height = items.length ? rowPadding * 2 + lines * cardHeight + (lines - 1) * gap : 244;
+    return { tier, items, height, cardsPerLine, cardSize, cardHeight, fontSize, maxLines };
   });
   // Keep gaps between populated tiers, but omit empty rows at the bottom.
   while (rows.length && rows[rows.length - 1].items.length === 0) {
@@ -120,7 +159,7 @@ export async function downloadTierListImage({
   if (createdText) ctx.fillText(createdText, padding, 148);
 
   let rowY = titleHeight;
-  for (const { tier, items, height } of rows) {
+  for (const { tier, items, height, cardsPerLine, cardSize, cardHeight, fontSize, maxLines } of rows) {
     ctx.fillStyle = TIER_ROW_FILLS[tier] || '#f5f8ff';
     roundedRect(ctx, padding, rowY, contentWidth, height, 16);
     ctx.fill();
@@ -147,9 +186,22 @@ export async function downloadTierListImage({
         drawMedia(ctx, media[column], x, y, cardSize);
         ctx.textAlign = 'center';
         ctx.fillStyle = '#182235';
-        ctx.font = '700 18px Arial, sans-serif';
-        const name = item.name || untitled;
-        ctx.fillText(name.length > 14 ? `${name.slice(0, 13)}…` : name, x + cardSize / 2, y + cardSize + 27, cardSize - 12);
+        const name = String(item.name || untitled || '').trim().replace(/\s+/g, ' ');
+        let size = fontSize;
+        let caption;
+        while (size >= 16) {
+          ctx.font = `700 ${size}px Arial, sans-serif`;
+          caption = wrapName(ctx, name, cardSize - 16, maxLines);
+          if (size <= 16 || !caption[caption.length - 1]?.endsWith('…')) break;
+          size -= 2;
+        }
+        const centerY = y + (cardSize + cardHeight) / 2;
+        ctx.textBaseline = 'middle';
+        caption.forEach((lineText, index) => {
+          const offset = (index - (caption.length - 1) / 2) * (size + 4);
+          ctx.fillText(lineText, x + cardSize / 2, centerY + offset, cardSize - 16);
+        });
+        ctx.textBaseline = 'alphabetic';
       }
     }
     rowY += height + 12;
