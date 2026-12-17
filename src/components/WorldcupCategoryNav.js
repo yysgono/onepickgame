@@ -30,7 +30,7 @@ function WorldcupCategoryNav({lang, preview, Link}) {
     el('h2', null, title),
     ...links.map(({slug, href, label}) => {
       const [stroke, d] = icons[slug] || icons.etc;
-      return el(Link || 'a', {key:slug, ...(Link ? {to:href} : {href})},
+      return el(Link || 'a', Link ? {key:slug, to:href} : {key:slug, href},
         el('svg', {width:21, height:21, viewBox:'0 0 24 24', 'aria-hidden':true,
           fill:'none', stroke, strokeWidth:1.85, strokeLinecap:'round', strokeLinejoin:'round'},
           el('path', {d})),
