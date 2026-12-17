@@ -1,4 +1,6 @@
 const paths = require('./sitePaths');
+const recentCopy = require('./recentWorldcupsCopy.json');
+const searchCopy = require('./homeSearchCopy.json');
 const MODES = [
   { kind: 'worldcup', headerKey: 'worldcup', slug: 'ideal-type-world-cup', icon: '🏆' },
   { kind: 'quiz', headerKey: 'quiz', slug: 'quiz', icon: '❓' },
@@ -17,8 +19,24 @@ function empty(lang) {
   };
 }
 function featuredTemplates(group) {
-  if (group.kind !== 'nine') return [];
+  if (group.kind !== 'nine' && group.kind !== 'tier') return [];
   const rows = group.rows.map(row => row.template).filter(row => row?.label);
   return [...new Map(rows.map(row => [row.href, row])).values()].slice(0, 5);
 }
-module.exports = { MODES, hrefs, VERSION, LIMIT, empty, featuredTemplates };
+// One set of real, localized links for the first HTML and for React.
+function homeLinks(group, lang, recent = []) {
+  if (group.kind !== 'worldcup') {
+    return {heading: searchCopy[lang].templates, links: featuredTemplates(group)};
+  }
+  const shown = new Set(group.rows.map(row => row.href));
+  const links = [];
+  for (const row of Array.isArray(recent) ? recent : []) {
+    if (!row?.label || typeof row.href !== 'string' || !row.href.startsWith('/' + lang + '/select-round/') ||
+        shown.has(row.href) || /[?#]/.test(row.href)) continue;
+    shown.add(row.href);
+    links.push(row);
+    if (links.length === 4) break;
+  }
+  return {heading: recentCopy[lang] || recentCopy.en, links};
+}
+module.exports = { homeLinks, MODES, hrefs, VERSION, LIMIT, empty, featuredTemplates };

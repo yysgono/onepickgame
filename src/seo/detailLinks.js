@@ -1,4 +1,9 @@
 const COPY = require('./detailCopy.json');
+const {worldcupHome} = require('./sitePaths.js');
+function worldcupHubLink(language) {
+  const lang = Object.hasOwn(COPY, language) ? language : 'en';
+  return {href: worldcupHome(lang), label: COPY[lang][1]};
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function worldcupCategoryPath(lang, category) {
   const raw = String(category || '').trim().toLowerCase();
@@ -27,5 +32,5 @@ function renderDetailLinks(language, category, sourceWorldcupId) {
   const { heading, links } = getDetailLinks(language, category, sourceWorldcupId);
   return `<nav aria-label="${escape(heading)}"><h2>${escape(heading)}</h2><ul>${links.map(link => `<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul></nav>`;
 }
-module.exports = { getDetailLinks, renderDetailLinks, worldcupCategoryPath };
+module.exports = { worldcupHubLink, getDetailLinks, renderDetailLinks, worldcupCategoryPath };
 

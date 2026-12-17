@@ -75,7 +75,7 @@ async function loadRaw(client, page, quizLang) {
     const worldcupIds = counts.rows.map(row => String(row.cup_id)).filter(id => uuid.test(id));
     const [cups, sources, settings, originals, previews] = await Promise.all([
       worldcupIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,description,description_translations,category,created_at,data').is('deleted_at', null).in('id', worldcupIds)) : skip(),
-      sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
+      sourceIds.length ? read(client.from('worldcups').select('id,title,title_translations,original_language,is_tier_preset,tier_preset_title_translations').is('deleted_at', null).in('id', sourceIds)) : skip(),
       boardIds.length ? read(client.from('top_nine_templates').select('source_worldcup_id,title_translations,enabled').in('source_worldcup_id', boardIds)) : skip(),
       originalIds.length ? read(client.from('tier_lists').select('id,original_language').is('deleted_at', null).in('id', originalIds)) : skip(),
       sharedCards.loadCards(client, worldcupIds),
@@ -119,6 +119,9 @@ async function localize(client, raw, lang, page) {
     const templates = new Map(titleSources.filter(row => row.featured).map(row => [row.id, {
       href: '/' + lang + '/mytop9/templates/' + row.id, label: contentTitle.templateTitle(row, 'nine', lang)
     }]));
+    const tierTemplates = new Map(titleSources.filter(row => row.is_tier_preset === true).map(row => [row.id, {
+      href: '/' + lang + '/tier-list/create/' + row.id, label: contentTitle.templateTitle(row, 'tier', lang)
+    }]));
     const rows = {
       worldcup: ordered.map(row => {
         const cup = byId.get(String(row.cup_id)), candidates = Array.isArray(cup.data) ? cup.data : [];
@@ -128,7 +131,7 @@ async function localize(client, raw, lang, page) {
       }),
       tier: tierRows.map(row => {
         const item = Object.assign({}, row, { original_language: originalById.get(String(row.id)) || row.original_language });
-        return { href: `/${lang}/tier-list/${row.id}`, label: homeTierTitle(item, titleSources, lang), image: media(row.thumbnail_url), tierPreview: tierPreview.snapshot(row) };
+        return { template: tierTemplates.get(row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId), href: `/${lang}/tier-list/${row.id}`, label: homeTierTitle(item, titleSources, lang), image: media(row.thumbnail_url), tierPreview: tierPreview.snapshot(row) };
       }),
       quiz: quiz.rows.slice(0, limit).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: contentTitle.workTitle(row, lang), image: media(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
       nine: nineRows.map(row => ({ template: (row.source_worldcup_ids || []).map(id => templates.get(id)).find(Boolean), href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
@@ -198,9 +201,9 @@ function render(data, lang, css = '') {
     return '<a class="platform-card platform-card--'+kind+'" href="'+escape(row.href)+'">'+content+'</a>';
   };
   const templateLinks = group => {
-    const links = featuredTemplates(group);
+    const {heading, links} = modeConfig.homeLinks(group, lang, data?.recentGames);
     if (!links.length) return '';
-    return '<nav class="platform-templates"><strong>' + escape(SEARCH_COPY[lang].templates) + '</strong>' +
+    return '<nav class="platform-templates"><strong>' + escape(heading) + '</strong>' +
       links.map(row => '<a href="' + escape(row.href) + '">' + escape(row.label) + '</a>').join('') + '</nav>';
   };
   const modeIcon = (index, size) => modeConfig.MODES[index].kind === 'nine' ? '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="1" fill="white"/><rect x="17" y="17" width="14" height="14" fill="#a34eac"/><path d="M3 3H45V45H3ZM17 3V45M31 3V45M3 17H45M3 31H45" fill="none" stroke="#28222d" stroke-width="2"/></svg>' : modeConfig.MODES[index].icon;

@@ -33,7 +33,7 @@
   },
   "ja": {
     "title": "Tier表メーカー・人気Tierリスト | OnePickGame",
-    "description": "One Pick GameでTier Listを作成・閲覧できます。ゲーム、アニメ、有名人、食べ物、スポーツ、キャラクターなどをランク付けしましょう。",
+    "description": "ゲームやアニメのキャラ、アイドル、食べ物などのテンプレートから、好きなテーマを選んでティア表を作ろう。候補をS、A、Bなどに分けて画像で保存したり、みんなのTier表と見比べたりできます。",
     "categories": {
       "all": "すべて",
       "game": "ゲーム",
@@ -49,7 +49,7 @@
   },
   "zh": {
     "title": "等级榜制作工具・热门排名 | OnePickGame",
-    "description": "在 One Pick Game 创建和浏览 Tier List，为游戏、动漫、明星、美食、体育、角色等主题进行分级排名。",
+    "description": "选择游戏角色、动漫人物、偶像或美食模板，把候选项拖到 S、A、B 等不同等级，制作自己的 Tier List。把分级表保存为图片分享给朋友，看看大家的选择和你有什么不同。",
     "categories": {
       "all": "全部",
       "game": "游戏",

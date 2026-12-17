@@ -26,7 +26,7 @@ const cup = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88">' +
 const roundCss = `
 #root .op-round {
   box-sizing:border-box; width:100%; max-width:1060px; margin:0 auto;
-  padding:clamp(24px,7vh,80px) 16px 32px; min-height:80vh;
+  padding:clamp(24px,7vh,80px) 16px 32px; min-height:100vh; min-height:100svh;
   color:#221e3b; text-align:center; overflow-wrap:anywhere;
   font: 400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -56,12 +56,34 @@ const roundCss = `
 #root .op-round .op-more {text-align:start;max-width:760px;margin:24px auto}
 #root .op-round .op-more a {color:#5737aa}
 #root .op-round .op-more li {margin-block:6px}
-#root .op-round[data-wait] .op-more, #root .op-round[data-static] .op-status {display:none}
+#root .op-round[data-static] .op-status {display:none}
 @media(max-width:540px){
   #root .op-round {padding:20px 12px}
   #root .op-round .op-card {border-radius:18px}
   #root .op-round .op-card:before {height:70px}
   #root .op-round .op-desc {font-size:14px}
+}
+/* With the header mounted, keep the heading on the same baseline as the live
+   panel across the data loader and the lazy route boundary. Leave the space
+   below the preview for the round picker so the footer stays off screen. */
+#root .main-content-outer .op-round {
+  max-width:1060px; padding:0; min-height:100vh; min-height:100svh;
+}
+#root .main-content-outer .op-round .op-card {
+  max-width:none; padding:79px 38px 32px; border-radius:23px;
+}
+#root .main-content-outer .op-round .op-card:before {display:none}
+#root .main-content-outer .op-round h1 {
+  max-width:850px; padding:18px 0 9px;
+  font-family:inherit; font-weight:900; font-size:33px; line-height:1.18;
+  letter-spacing:-1.2px; word-break:break-all; text-wrap:wrap; white-space:pre-line;
+}
+@media(min-width:1300px) {
+  #root .main-content-outer .op-round {width:calc(100% - 360px)}
+}
+@media(max-width:699px) {
+  #root .main-content-outer .op-round .op-card {border:0; border-radius:0; padding:82px 12px 24px}
+  #root .main-content-outer .op-round h1 {font-size:25px; padding:12px 0 8px}
 }
 @media(prefers-reduced-motion:reduce){
   #root .op-round .op-track:after {animation:none;margin:auto}

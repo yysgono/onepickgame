@@ -1,5 +1,5 @@
 const {candidatesOf}=require('./worldcupMetadata.js');
-const {getDetailLinks}=require('./detailLinks.js');
+const {getDetailLinks, worldcupHubLink}=require('./detailLinks.js');
 const {hasTemplateMedia}=require('../utils/worldcupCandidateMedia.js');
 const DETAIL=require('./detailCopy.json');
 const VIEW=require('./worldcupViewSeoCopy.json');
@@ -31,9 +31,11 @@ function renderWorldcupEntryInfo(cup,language,origin,leaders=[]){
  const name=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
  const count=new Intl.NumberFormat(lang).format(candidatesOf(cup).length);
  const root=String(origin).replace(/\/$/,'');
+ const hub=worldcupHubLink(lang);
  const category=getDetailLinks(lang,cup.category).links[0];
  const categoryName=(CATEGORIES[lang]||CATEGORIES.en)[String(cup.category||'').replace(/-/g,'_')];
  const label=categoryName?categoryName+' · '+copy[1]:copy[1];
- return '<p class="worldcup-entry-count">'+escape(copy[7].replace('{n}',count))+'</p>'+ '<nav class="worldcup-entry-links" aria-label="'+escape(copy[0])+'"><ul>'+ '<li><a href="'+escape(root+'/'+lang+'/result/'+encodeURIComponent(cup.id))+'">'+escape(name+' · '+words.result)+'</a></li>'+ '<li><a href="'+escape(root+category.href)+'">'+escape(label)+'</a></li></ul></nav>'+renderLeaders(leaders,lang);
+ return '<p class="worldcup-entry-count">'+escape(copy[7].replace('{n}',count))+'</p>'+ '<nav class="worldcup-entry-links" aria-label="'+escape(copy[0])+'"><ul>'+ '<li><a href="'+escape(root+'/'+lang+'/result/'+encodeURIComponent(cup.id))+'">'+escape(name+' · '+words.result)+'</a></li>'+ (category.href===hub.href?'':'<li><a href="'+escape(root+category.href)+'">'+escape(label)+'</a></li>')+
+  '<li><a href="'+escape(root+hub.href)+'">'+escape(hub.label)+'</a></li></ul></nav>'+renderLeaders(leaders,lang);
 }
 module.exports={renderWorldcupEntryInfo,renderWorldcupCreationLinks};

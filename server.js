@@ -1,6 +1,6 @@
 const worldcupMetadataRules = require('./src/seo/worldcupMetadata.js');
 const platformHome = require('./src/seo/platformHome.js');
-const { directoryView, directorySeo, directorySlug } = require('./src/seo/worldcupDirectory.js');
+const { directoryView, directorySeo, directorySlug, hasDirectoryFilters } = require('./src/seo/worldcupDirectory.js');
 const sitePaths = require('./src/seo/sitePaths.js');
 const { DEFAULT_LANGUAGE } = sitePaths;
 const siteBrand = require('./src/seo/siteBrand.js');
@@ -956,8 +956,19 @@ app.get('/api/game-searches', async (req, res) => {
 async function loadPlatformHome(lang, options = {}) {
   const cards = loadHomeCards(lang, options);
   if (!homePublicClient || options.kind || options.offset) return cards;
-  const [home, rankings] = await Promise.all([cards, loadGameSearches(lang, 500).catch(() => null)]);
-  return {...home, popularSearches: rankings?.all || []};
+  // Reuse the public latest-games cache. This optional rail must not hold up a cold home.
+  let timer;
+  try {
+    const recent = discoverySeo.optional(contentDiscovery.latestWorldcups(lang));
+    const [home, rankings, links] = await Promise.all([
+      cards, loadGameSearches(lang, 500).catch(() => null),
+      Promise.race([recent, new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); })])
+    ]);
+    return {...home, popularSearches: rankings?.all || [],
+      recentGames: links.map(({href, label}) => ({href, label}))};
+  } finally {
+    clearTimeout(timer);
+  }
 }
 // Optional presentation files must not prevent the function from starting.
 function readHomeStyles(read) {
@@ -1013,7 +1024,8 @@ app.use(async (req, res, next) => {
   const listingPage = preview ? undefined : page;
   const homePath = code => isWorldcupHome ? '/' + code + '/' + directorySlug(listingPage,sort) : sitePaths.siteHome(code);
   const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...(isWorldcupHome ? directorySeo(lang, listingPage,sort) : SITE_HOME_COPY[lang]) };
-  const indexable = sort !== 'latest';
+  const filtered = isWorldcupHome ? hasDirectoryFilters(req.query) : Object.hasOwn(req.query, 'q');
+  const indexable = !filtered && sort !== 'latest';
   try {
     const [shell, platformData, directory, latest] = await Promise.all([
       loadSeoTemplate(SITE_URL),
@@ -1028,7 +1040,7 @@ app.use(async (req, res, next) => {
     // Let crawlers retry rather than caching an empty listing as a successful page.
     const unavailable = isWorldcupHome && !directory?.items.length;
     let html = shell;
-    if (preview && !req.query.search && !req.query.creator && homePublicClient) {
+    if (preview && !filtered && homePublicClient) {
       html = html.replace('</head>', () => worldcupFirst.preloadLinks() + '</head>');
     }
 
@@ -1274,7 +1286,8 @@ html = html.replace(
 
     verifyHome(html);
     if (unavailable) res.setHeader("Retry-After", "60");
-    res.setHeader("Cache-Control", unavailable ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600");
+    if (!indexable) res.setHeader("X-Robots-Tag", "noindex, follow");
+    res.setHeader("Cache-Control", unavailable || filtered ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600");
     res.setHeader(
       "Content-Type",
       "text/html; charset=utf-8"
@@ -1954,7 +1967,7 @@ ${safeJson(jsonLd)}
 <style>${roundCss}</style>
 <main id="seo-content" class="op-round" lang="${escapeHtml(lang)}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-static>
   <script>
-    // Without JS (or if boot stalls), leave the full public content readable.
+    // Keep the real links and candidate list readable while the game loads.
     (function () {
       var page = document.currentScript.parentElement;
       page.removeAttribute('data-static');

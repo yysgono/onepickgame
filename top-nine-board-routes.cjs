@@ -1,6 +1,6 @@
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand = require('./src/seo/siteBrand.js');
-const { boardDescription } = require('./src/components/topNine/boardDescription.cjs');
+const { boardDescription, boardSearchTitle } = require('./src/components/topNine/boardDescription.cjs');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 const COPY = require('./src/components/topNine/copy.json');
 const { loadSeoTemplate } = require('./seo-template.cjs');
@@ -30,7 +30,7 @@ function templateLinks(board, lang) {
 
 function renderBoardHtml(template, origin, lang, board) {
   const displayTitle = localizedBoardTitle(board, board.titleSources, lang);
-  const title = siteBrand.localizeTitle(displayTitle + ' | One Pick Game', lang);
+  const title = siteBrand.localizeTitle(boardSearchTitle(displayTitle, board, lang) + ' | One Pick Game', lang);
   const description = boardDescription(board, lang);
   const url = origin + boardPath(lang, board.id);
   const slots = (Array.isArray(board.slots) ? board.slots : []).filter(candidate => candidate && candidate.id !== 'tn-empty-cell');

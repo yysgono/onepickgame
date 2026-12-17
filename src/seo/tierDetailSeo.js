@@ -99,7 +99,7 @@ function getTierListDetailSeo(tier, language, nickname = '') {
   const name = getTierPublicTitle(tier, lang, nickname, copy.fallbackTitle);
   const author = short(text(nickname) || (!tier?.user_id ? text(tier?.guest_nickname) : '') ||
     (tier?.user_id ? copy.unknownAuthor : copy.guestAuthor), 40);
-  const title = short(name, 200)+' | '+copy.brand;
+  const title = require('./siteBrand.js').detailTitle(name, copy.brand);
 
   const candidates = list(tier?.candidates);
   const byId = new Map(candidates.filter(c => c?.id != null).map(c => [String(c.id), c]));

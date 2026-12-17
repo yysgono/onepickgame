@@ -21,6 +21,13 @@ function directoryView(pageValue, sortValue) {
   return {page, preview, sort};
 }
 
+// Read the same keys from Express query objects and React Router's URLSearchParams.
+// Never put a user's query string into public metadata or use it as a cache key here.
+function hasDirectoryFilters(params) {
+  return ['search', 'creator', 'focus', 'q', 'tag'].some(key =>
+    params instanceof URLSearchParams ? params.has(key) : Object.hasOwn(params || {}, key));
+}
+
 function directorySlug(page, sort = 'popular') {
   if (page == null) return WORLDCUP_SLUG;
   return WORLDCUP_SLUG + '?page=' + page + (sort === 'latest' ? '&sort=latest' : '');
@@ -43,4 +50,4 @@ function directorySeo(lang, page, sort = 'popular') {
   };
 }
 
-module.exports = { PAGE_SIZE, POPULAR_SIZE, directoryPage, directoryView, directorySlug, directorySeo };
+module.exports = { PAGE_SIZE, POPULAR_SIZE, directoryPage, directoryView, hasDirectoryFilters, directorySlug, directorySeo };

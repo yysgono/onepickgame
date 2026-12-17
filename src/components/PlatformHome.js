@@ -20,7 +20,6 @@ import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
 import HomeSearch from './HomeSearch';
 import ContentLanguageSelect from './ContentLanguageSelect';
-import searchCopy from '../seo/homeSearchCopy.json';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
 const icons=home.MODES.map(mode=>mode.icon);
@@ -68,11 +67,11 @@ function Card({row,group,index,copy,lang}){
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href}>{content}</Link>;
 }
-function FeaturedTemplates({group, lang}) {
- const templates = home.featuredTemplates(group);
- if (!templates.length) return null;
- return <nav className="platform-templates"><strong>{searchCopy[lang].templates}</strong>
-  {templates.map(row => <Link key={row.href} to={row.href}>{row.label}</Link>)}
+function FeaturedLinks({group, lang, recent}) {
+ const {heading, links} = home.homeLinks(group, lang, recent);
+ if (!links.length) return null;
+ return <nav className="platform-templates"><strong>{heading}</strong>
+  {links.map(row => <Link key={row.href} to={row.href}>{row.label}</Link>)}
  </nav>;
 }
 function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
@@ -176,7 +175,7 @@ export default function PlatformHome({language,listingAd=null}){
  if(legacy)return <Navigate replace to={paths.worldcupHome(lang)+location.search+location.hash}/>;
  const current=state.lang===lang?state:null,groups=current?.data?.groups||home.empty(lang).groups;
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
-  <Seo lang={lang} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
+  <Seo lang={lang} indexable={!query.has('q')} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
   <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p>
    <HomeSearch key={lang} lang={lang} popular={current?.data?.popularSearches}/>
    <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
@@ -186,7 +185,7 @@ export default function PlatformHome({language,listingAd=null}){
   <section className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
    <p className="platform-section-intro">{copy.descriptionLines[index].map((line,i)=><span key={i}>{line}{i<copy.descriptionLines[index].length-1?' ':''}</span>)}</p>
-   {group.kind==='nine'&&<FeaturedTemplates group={group} lang={lang}/>}
+   <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
   </section>

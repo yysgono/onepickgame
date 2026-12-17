@@ -1,3 +1,4 @@
+const {detailTitle} = require('./siteBrand.js');
 const contentTitle = require('../utils/contentTitle.js');
 const {candidateMedia, publicCandidateMedia} = require('../utils/worldcupCandidateMedia.js');
 const topicLabels = require('./worldcupTopicLabels.json');
@@ -42,7 +43,7 @@ function entryName(cup, lang) {
 function worldcupPageTitle(title, lang, category, original) {
   const name = cleanText(title);
   if (lang === 'ko') {
-    return [name, /이상형\s*월드컵/.test(name) ? '' : '이상형 월드컵', '원픽게임'].filter(Boolean).join(' | ');
+    return detailTitle(name, '원픽게임', /이상형\s*월드컵/.test(name) ? '' : '이상형 월드컵');
   }
   const copy = Object.hasOwn(topicLabels, lang) ? topicLabels[lang] : topicLabels.en;
   const subject = name.replace(/\s*[|｜]\s*one\s*pick\s*game$/i, '').trim();
@@ -50,7 +51,7 @@ function worldcupPageTitle(title, lang, category, original) {
   const formatted = /\b(?:tournaments?|brackets?|world[ -]?cups?)\b/i.test(subject)
     || (Object.hasOwn(formatWords, lang) && formatWords[lang].test(subject))
     || subject.toLowerCase().includes(label.toLowerCase());
-  return [subject, formatted ? '' : label, 'OnePickGame'].filter(Boolean).join(' | ');
+  return detailTitle(subject, 'OnePickGame', formatted ? '' : label);
 }
 
 function candidateName(candidate, lang) {

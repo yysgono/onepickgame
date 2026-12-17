@@ -1,7 +1,7 @@
 import ContentDiscoveryLinks, { ContentDiscoveryProvider } from './components/ContentDiscoveryLinks';
 import PlatformHome from "./components/PlatformHome";
 import RouteGuide from "./components/HomeGuide";
-import {directoryView, directorySeo, directorySlug} from "./seo/worldcupDirectory";
+import {directoryView, directorySeo, directorySlug, hasDirectoryFilters} from "./seo/worldcupDirectory";
 import WorldcupDirectoryPanel from "./components/WorldcupDirectoryPanel";
 import {categoryLinks, navigation} from "./seo/categorySeo";
 import GoogleAuthCallback from "./components/GoogleAuthCallback";
@@ -128,7 +128,7 @@ function LanguageWrapper(props) {
   if (!copy) return <NotFoundPage/>;
   return <>
     <Seo lang={lang} slug={directorySlug(listingPage, sort)} title={copy.title}
-      indexable={sort !== 'latest'} description={copy.description}/>
+      indexable={sort !== 'latest' && !hasDirectoryFilters(params)} description={copy.description}/>
     {preview ? <Home {...props}/> : (
       <main className="cup-directory-page">
         <WorldcupDirectoryPanel lang={lang} page={page} sort={sort}/>
@@ -489,7 +489,7 @@ function StatsPageWrapper() {
     );
   }
 
-function AppRoutes() {
+function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup }) {
   const { fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList } = useContext(AppShellContext);
 
     const navigate =
@@ -620,6 +620,8 @@ function handleMakeWorldcup() {
           />
         </div>
 
+{/* Keep navigation and its reserved banner in place while game data loads. */}
+<WorldcupRouteDataLoader worldcupList={worldcupList} allLoaded={worldcupAllLoaded} loadAll={fetchWorldcups} loadOne={fetchOneWorldcup}>
 <AdGuard
   isAdmin={
     isAdmin
@@ -971,6 +973,7 @@ function handleMakeWorldcup() {
           </Routes>
           </DeferredPageBoundary>
         </div>
+</WorldcupRouteDataLoader>
       </></AppRoutesContext.Provider>
     );
   }
@@ -1683,9 +1686,7 @@ overflowX: "hidden",
   <ScrollToTopOnRouteChange />
 
   <ContentDiscoveryProvider>
-  <WorldcupRouteDataLoader worldcupList={worldcupList} allLoaded={worldcupAllLoaded} loadAll={fetchWorldcups} loadOne={fetchOneWorldcup}>
-    <AppRoutes />
-  </WorldcupRouteDataLoader>
+  <AppRoutes worldcupAllLoaded={worldcupAllLoaded} fetchOneWorldcup={fetchOneWorldcup} />
 
   <ContentDiscoveryLinks />
   <RouteGuide />

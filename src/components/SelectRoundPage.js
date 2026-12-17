@@ -6,7 +6,7 @@ import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
-import { worldcupCategoryPath } from '../seo/detailLinks';
+import { worldcupCategoryPath, worldcupHubLink } from '../seo/detailLinks';
 import NavigationLink from "./NavigationLink";
 // src/components/SelectRoundPage.js
 
@@ -335,6 +335,8 @@ useEffect(() => {
 
   // ======================================================
 
+  const hub = worldcupHubLink(normalizedLang);
+  const categoryPath = worldcupCategoryPath(normalizedLang, cup?.category || "etc");
   const translatedTitle = cup ? worldcupMetadata.entryName(cup, normalizedLang) : "";
 
   // ======================================================
@@ -561,7 +563,7 @@ textShadow: "none",
 
     if (cup?.id && normalizedLang) {
 
-      navigate(`/${normalizedLang}/stats/${cup.id}`);
+      navigate(`/${normalizedLang}/result/${cup.id}`);
 
     }
 
@@ -1200,13 +1202,7 @@ boxShadow:
                       url={first.image}
                       previewCrop
 
-                      alt={t(
-
-                        "first_place",
-
-                        "1st"
-
-                      )}
+                      alt={worldcupMetadata.candidateName(first, normalizedLang) || t("first_place", "1st")}
 
                       playable={false}
 
@@ -1271,13 +1267,7 @@ boxShadow:
                       url={second.image}
                       previewCrop
 
-                      alt={t(
-
-                        "second_place",
-
-                        "2nd"
-
-                      )}
+                      alt={worldcupMetadata.candidateName(second, normalizedLang) || t("second_place", "2nd")}
 
                       playable={false}
 
@@ -1877,11 +1867,13 @@ boxShadow: "0 5px 18px rgba(84,66,184,0.08)",
 
     {t("category")} :{" "}
 
-    <Link to={worldcupCategoryPath(normalizedLang, cup?.category || "etc")}>
-
-      {t(`category_${cup?.category || "etc"}`, { defaultValue: cup?.category || "etc" })}
-
-    </Link>
+    <Link to={hub.href}>{hub.label}</Link>
+    {categoryPath !== hub.href && <>
+      <span aria-hidden="true"> › </span>
+      <Link to={categoryPath}>
+        {t(`category_${cup?.category || "etc"}`, { defaultValue: cup?.category || "etc" })}
+      </Link>
+    </>}
 
   </div>
 
@@ -1947,7 +1939,7 @@ visibleDetailTags.length > 0 && (
 
 
 
-          to={`/${normalizedLang}?search=${encodeURIComponent(
+          rel="nofollow" to={`/${normalizedLang}/ideal-type-world-cup?search=${encodeURIComponent(
 
                 tag
 
@@ -1995,7 +1987,7 @@ visibleDetailTags.length > 0 && (
 
 
 
-      to={`/${normalizedLang}?creator=${encodeURIComponent(
+      rel="nofollow" to={`/${normalizedLang}/ideal-type-world-cup?creator=${encodeURIComponent(
 
             creatorId
 

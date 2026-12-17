@@ -4,11 +4,9 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
-import quizSeo from "../src/seo/quizLanguages.js";
 import contentCategories from "../src/utils/contentCategories.js";
 import sitePaths from "../src/seo/sitePaths.js";
 import directory from "../src/seo/worldcupDirectory.js";
-import templateSitemap from "../top-nine-template-sitemap.cjs";
 import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
 dotenv.config();
 import { createClient } from "@supabase/supabase-js";
@@ -103,10 +101,6 @@ function formatDate(dateValue) {
   }
 }
 
-function getContentLastmod(item) {
-  return formatDate(item?.updated_at || item?.modified_at);
-}
-
 // ======================================================
 // sitemap URL entry
 // ======================================================
@@ -177,39 +171,9 @@ async function fetchWorldcups() {
 
   return fetchAllRows({
     table: "worldcups",
-    select: "id, created_at, updated_at, is_tier_preset," + templateSitemap.firstImage,
+    select: "id", orderColumns: ["id"],
     applyFilters: (query) => query.is("deleted_at", null),
     label: "활성 월드컵",
-  });
-}
-
-// ======================================================
-// 티어표 데이터 가져오기
-// ======================================================
-
-async function fetchTierLists() {
-  console.log("🔎 Supabase tier_lists 전체 조회 중...");
-
-  return fetchAllRows({
-    table: "tier_lists",
-    select: "id, created_at, updated_at, original_language, title_translations, description_translations, tier_labels",
-    applyFilters: (query) => query.is("deleted_at", null),
-    label: "티어표",
-  });
-}
-
-// ======================================================
-// 퀴즈 데이터 가져오기
-// ======================================================
-
-async function fetchQuizzes() {
-  console.log("🔎 Supabase quizzes 전체 조회 중...");
-
-  return fetchAllRows({
-    table: "quizzes",
-    select: "id, created_at, original_language, content_languages, title_translations, description_translations",
-    applyFilters: (query) => query.eq("is_published", true).is("deleted_at", null),
-    label: "공개 퀴즈",
   });
 }
 
@@ -231,14 +195,7 @@ async function fetchBlogPosts() {
 // 언어별 sitemap 생성
 // ======================================================
 
-export function generateLanguageSitemap(
-  lang,
-  worldcups,
-  tierLists,
-  quizzes = [],
-  topNineBoards = [],
-  topNineTemplates = []
-) {
+export function generateLanguageSitemap(lang, worldcups) {
   // Do not advertise the build date as a content modification date.
   const today = "";
 
@@ -285,21 +242,8 @@ export function generateLanguageSitemap(
 
   xml += makeUrlEntry({ loc: `${BASE_URL}/${lang}/mytop9`, changefreq: "weekly", priority: "0.7" });
 
-  const activeIds = new Set(worldcups.map(cup => String(cup.id)));
-  for (const template of topNineTemplates) {
-    if (!template.enabled || !activeIds.has(String(template.source_worldcup_id))) continue;
-    xml += makeUrlEntry({
-      loc: `${BASE_URL}/${lang}/mytop9/templates/${template.source_worldcup_id}`,
-      changefreq: "weekly", priority: "0.7"
-    });
-  }
-
-  for (const board of topNineBoards) {
-    xml += makeUrlEntry({loc: `${BASE_URL}/${lang}/mytop9/${board.id}`,lastmod: board.created_at ? new Date(board.created_at).toISOString() : undefined,changefreq:"weekly",priority:"0.6"});
-  }
-
-  // Live templates are served by sitemap-tier-templates.xml.
-
+  // Public boards, playable quizzes, tier results and both template types
+  // are published by the live sitemaps referenced in generateSitemapIndex.
 
   // 티어표 목록
   xml += makeUrlEntry({
@@ -309,13 +253,7 @@ export function generateLanguageSitemap(
     priority: "0.9",
   });
 
-  // 퀴즈 목록
-  xml += makeUrlEntry({
-    loc: `${BASE_URL}/${lang}/quiz`,
-    lastmod: today,
-    changefreq: "daily",
-    priority: "0.9",
-  });
+  // The live quiz sitemap includes the localized quiz hubs as well as details.
 
   for (const category of TOP_NINE_CATEGORY_SLUGS) {
     xml += makeUrlEntry({loc: `${BASE_URL}/${lang}/mytop9?category=${category}`, changefreq: "daily", priority: "0.82"});
@@ -348,68 +286,13 @@ export function generateLanguageSitemap(
     });
   }
 
-  // Creation forms are not included in the sitemap.
-
-  // ====================================================
-  // 개별 월드컵
-  // ====================================================
-
+  // The live worldcup sitemap owns /select-round. Keep the distinct
+  // cumulative result pages here, using their canonical paths.
   for (const cup of worldcups) {
     if (!cup?.id) continue;
-
-    xml += makeUrlEntry({
-      loc:
-        `${BASE_URL}/${lang}` +
-        `/select-round/${cup.id}`,
-
-      lastmod:
-        getContentLastmod(cup),
-
-      changefreq: "weekly",
-
-      priority: "0.8",
-    });
-    // Public cumulative stats have one canonical URL. Legacy /stats URLs redirect here.
     xml += makeUrlEntry({
       loc: `${BASE_URL}/${lang}/result/${cup.id}`,
-      changefreq: "weekly",
-      priority: "0.6",
-    });
-  }
-
-  // ====================================================
-  // 개별 티어표 결과
-  // ====================================================
-
-  for (const tierList of tierLists) {
-    if (!tierList?.id) continue;
-
-    xml += makeUrlEntry({
-      loc:
-        `${BASE_URL}/${lang}` +
-        `/tier-list/${tierList.id}`,
-      lastmod: getContentLastmod(tierList),
-      changefreq: "weekly",
-      priority: "0.75",
-    });
-  }
-
-  // ====================================================
-  // 개별 퀴즈
-  // ====================================================
-
-  for (const quiz of quizzes) {
-    if (!quiz?.id) continue;
-
-    if (!quizSeo.quizLanguages(quiz).includes(lang)) continue;
-
-    xml += makeUrlEntry({
-      loc:
-        `${BASE_URL}/${lang}` +
-        `/quiz/${quiz.id}`,
-      lastmod: getContentLastmod(quiz),
-      changefreq: "weekly",
-      priority: "0.74",
+      changefreq: "weekly", priority: "0.6",
     });
   }
 
@@ -537,40 +420,12 @@ async function generateSitemaps() {
     const worldcups =
       await fetchWorldcups();
 
-    const tierLists =
-      await fetchTierLists();
-
-    const quizzes =
-      await fetchQuizzes();
-
     const blogPosts =
       await fetchBlogPosts();
 
-    const topNineBoards = await fetchAllRows({
-      table: "top_nine_public_boards", select: "id,created_at", label: "공개 구절판"
-    });
-
-    const templates = await fetchAllRows({
-      table: "top_nine_templates", select: "source_worldcup_id,enabled",
-      label: "구절판 템플릿", orderColumns: ["source_worldcup_id"]
-    });
-    const featured = new Set(templates.filter(row => row.enabled).map(row => row.source_worldcup_id));
-    const usable = await templateSitemap.eligibleTemplateIds(
-      getSupabase(), worldcups.filter(cup => featured.has(cup.id)), AbortSignal.timeout(15000)
-    );
-    const topNineTemplates = templates.filter(row => usable.has(row.source_worldcup_id));
-
     // 언어별 sitemap 생성
     for (const lang of LANGS) {
-      const xml =
-        generateLanguageSitemap(
-          lang,
-          worldcups,
-          tierLists,
-          quizzes,
-          topNineBoards,
-          topNineTemplates
-        );
+      const xml = generateLanguageSitemap(lang, worldcups);
 
       const filePath =
         path.join(
@@ -589,7 +444,7 @@ async function generateSitemaps() {
       fs.renameSync(tempPath, filePath);
 
       console.log(
-        `✅ ${lang}: ${worldcups.length}개 월드컵 + ${tierLists.length}개 티어표 + ${quizzes.length}개 퀴즈 → ${filePath}`
+        `✅ ${lang} 목록 및 월드컵 결과 ${worldcups.length}개 → ${filePath}`
       );
     }
 
@@ -650,14 +505,7 @@ async function generateSitemaps() {
     console.log(indexPath);
 
     console.log("");
-    console.log(
-      `🎉 총 ${worldcups.length}개 월드컵 + ${tierLists.length}개 티어표 + ${quizzes.length}개 퀴즈 × ${LANGS.length}개 언어 + 블로그 ${blogPosts.length}개`
-    );
-
-    console.log(
-      `🌍 최대 ${worldcups.length * LANGS.length}개의 개별 월드컵 URL 생성`
-    );
-
+    console.log(`✅ ${LANGS.length}개 언어별 목록 및 결과, 공개 콘텐츠별 실시간 사이트맵 연결 완료`);
     console.log("");
   } catch (error) {
     console.error("");

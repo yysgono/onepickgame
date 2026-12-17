@@ -33,7 +33,10 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
     if (!LANGS.includes(lang)) return res.status(400).send('Unsupported language');
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(req.query || {})) {
-      if (typeof value === 'string' && !['seo', 'lang'].includes(key)) params.set(key, value);
+      if (['seo', 'lang'].includes(key)) continue;
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (typeof item === 'string') params.append(key, item);
+      }
     }
     const meta = getListSeo('tier-list', lang, params);
     if(params.has('page')&&!/^[1-9]\d{0,3}$/.test(params.get('page')))return res.status(404).send('Not found');

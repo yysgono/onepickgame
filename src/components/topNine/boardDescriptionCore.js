@@ -19,4 +19,24 @@ function boardDescription(board,lang='en'){
  const countText=count?(detailCopy[lang]||detailCopy.en)[7].replace('{n}',String(count)):'';
  return [base?Array.from(base).slice(0,100).join('')+'.':'',description,countText].filter(Boolean).join(' ');
 }
-module.exports={boardDescription};
+// Search metadata only. Keep the saved title, artwork and slot names unchanged.
+function boardSearchTitle(display, board, lang) {
+ if (!board || board.unlisted || board.title_is_custom || board.titleIsCustom ||
+     (board.show_names ?? board.names) !== true || !Array.isArray(board.slots)) return display;
+ const names = [];
+ const slots = board.slots;
+ const order = board.design === 'cards' ? [0,1,2,3,4,5,6,7,8] : [4,0,1,2,3,5,6,7,8];
+ const separator = lang === 'ja' || lang === 'zh' ? '、' : ', ';
+ for (const i of order) {
+   const slot = slots[i];
+   if (!slot || slot.id === 'tn-empty-cell' || typeof slot.name !== 'string') continue;
+   const name = slot.name.replace(/<[^>]*>/g, '').replace(/\s+/g,' ').trim();
+   if (!name || names.includes(name) || display.includes(name)) continue;
+   const suffix = names.concat(name).join(separator);
+   if (Array.from(display + ' · ' + suffix).length > 53) continue;
+   names.push(name);
+   if (names.length === 2) break;
+ }
+ return names.length ? display + ' · ' + names.join(separator) : display;
+}
+module.exports={boardDescription,boardSearchTitle};

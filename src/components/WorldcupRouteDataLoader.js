@@ -1,6 +1,6 @@
 import PublicRoutePreview from './PublicRoutePreview';
 import {localizeExtraUi} from "../utils/newLanguageUi";
-import { discardOtherPreviews } from '../utils/initialRoutePreview';
+import { discardOtherPreviews, previewFor } from '../utils/initialRoutePreview';
 import AdGuard from '../ads/AdGuard';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -26,7 +26,9 @@ export default function WorldcupRouteDataLoader({ children, worldcupList, allLoa
   }, [key, ready, loadAll, loadOne, retryTick]);
   if (ready) return children;
   const ko = i18n.language?.startsWith('ko');
+  const preview = previewFor(location);
   if (failure?.key === key) return <div role="alert" style={{ textAlign: 'center', padding: 48 }}>
+    {preview && <><h1>{preview.heading}</h1><p>{preview.seo.description}</p></>}
     <p>{ko ? '게임을 불러오지 못했습니다. 주소를 확인하거나 다시 시도해 주세요.' : localizeExtraUi('Could not load this game. Check the address or try again.')}</p>
     <button type="button" onClick={() => setRetryTick(value => value + 1)}>{t('retry', { defaultValue: ko ? '다시 시도' : localizeExtraUi('Retry') })}</button>
   </div>;

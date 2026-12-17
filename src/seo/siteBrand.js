@@ -8,6 +8,18 @@ function localizeTitle(value,language) {
  if(/^one\s*pick\s*game$/i.test(title.trim()))return '원픽게임';
  return title.replace(/([|｜–—-]\s*)one\s*pick\s*game\s*$/i,'$1원픽게임');
 }
+// Prefer the complete subject over a repeated game label or site suffix.
+function detailTitle(subject, brand, label = '') {
+ const name = String(subject || '').trim();
+ const full = [name, label, brand].filter(Boolean).join(' | ');
+ if (Array.from(full).length <= 70 || !name) return full;
+ const branded = name + ' | ' + brand;
+ if (Array.from(branded).length <= 70) return branded;
+ if (Array.from(name).length <= 70) return name;
+ const prefix = Array.from(name).slice(0, 69).join('');
+ const boundary = prefix.lastIndexOf(' ');
+ return (boundary >= 50 ? prefix.slice(0,boundary) : prefix).trimEnd() + '…';
+}
 function siteMetadata(origin, language) {
  const name = brandName(language);
  return {
@@ -19,4 +31,4 @@ function siteMetadata(origin, language) {
   inLanguage: language,
  };
 }
-module.exports={brandName,localizeTitle,siteMetadata};
+module.exports={detailTitle,brandName,localizeTitle,siteMetadata};

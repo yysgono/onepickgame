@@ -5,7 +5,8 @@ import WinnerStatsSummary from "./WinnerStatsSummary";
 
 import React, { useEffect, useState, lazy, Suspense, useRef } from "react";
 
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { worldcupHubLink } from '../seo/detailLinks';
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
 
@@ -505,6 +506,7 @@ const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
 
 
 
+const hub = worldcupHubLink(normalizedLang);
 const resultHeading = worldcupMetadata.resultHeading(cup, normalizedLang);
 const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
 const resultPreview = (
@@ -824,6 +826,11 @@ textShadow: "none",
 
 
 
+      <div style={{textAlign:"center", margin:"16px auto"}}>
+        <Link to={hub.href} style={{display:"inline-block", padding:"12px", fontWeight:700}}>
+          {hub.label} <span aria-hidden="true">›</span>
+        </Link>
+      </div>
       <ResultRecommendations kind="worldcup" id={cup.id} lang={lang} category={cup.category}/>
       </div> {/* ⭐ 메인 끝 */}
 
