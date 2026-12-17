@@ -515,7 +515,38 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
-.platform-section-worldcup .platform-templates { margin-bottom: 0; }
+.platform-section-worldcup .platform-templates {
+  margin-bottom: 0;
+  overflow: visible;
+  gap: 8px;
+}
+.platform-section-worldcup .platform-templates > strong {
+  max-width: 23%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.platform-section-worldcup .platform-templates > a {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 24rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 960px) {
+  .platform-section-worldcup .platform-templates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .platform-section-worldcup .platform-templates > strong {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .platform-section-worldcup .platform-templates > a {
+    max-width: none;
+    padding-inline: 9px;
+  }
+}
 @media (max-width: 700px) {
   .platform-home { padding-top: 8px; }
   .platform-home .platform-hero { padding: 10px 9px; }
