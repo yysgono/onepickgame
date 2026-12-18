@@ -1,6 +1,7 @@
 const copy = require('./homeSearchCopy.json');
 const INITIAL_TERMS = 7;
 const RANKING_LIMIT = 14;
+const HOME_LIMIT = 20;
 
 // Native Unicode classes keep the full character tables out of the initial bundle.
 let wordPattern;
@@ -19,7 +20,7 @@ function searchTerm(value) {
   return term;
 }
 
-function popularTerms(rows, lang) {
+function popularTerms(rows, lang, limit = RANKING_LIMIT) {
   const terms = new Map();
   for (const row of rows) {
     if (!row || (row.language && row.language !== lang)) continue;
@@ -38,11 +39,11 @@ function popularTerms(rows, lang) {
   // Preserve the RPC's ordering for ties and legacy responses without counts.
   return [...terms.values()]
     .sort((a, b) => b.count - a.count)
-    .slice(0, RANKING_LIMIT)
+    .slice(0, limit)
     .map(term => term.name);
 }
 
-function searchSuggestions(lang, popular = [], siteWide = []) {
+function searchSuggestions(lang, popular = [], siteWide = [], limit = RANKING_LIMIT) {
   const words = copy[lang];
   const terms = [];
   const seen = new Set();
@@ -52,7 +53,7 @@ function searchSuggestions(lang, popular = [], siteWide = []) {
   // counting site-wide suggestions or editorial picks as local search hits.
   for (const list of [popular, siteWide, words.topics]) {
     for (const word of list || []) {
-      if (terms.length === RANKING_LIMIT) break;
+      if (terms.length === limit) break;
       const key = word.normalize('NFKC').trim().toLowerCase();
       if (!key || seen.has(key)) continue;
       seen.add(key);
@@ -67,4 +68,8 @@ function searchSuggestions(lang, popular = [], siteWide = []) {
   return {label: ranked ? words.popular : words.recommended, terms, ranked};
 }
 
-module.exports = {INITIAL_TERMS, searchTerm, popularTerms, searchSuggestions};
+function homeSuggestions(lang, popular) {
+  return searchSuggestions(lang, popular, [], HOME_LIMIT);
+}
+
+module.exports = {INITIAL_TERMS, HOME_LIMIT, homeSuggestions, searchTerm, popularTerms, searchSuggestions};

@@ -1,6 +1,6 @@
 import { countAction } from '../utils/gameMetrics';
 import { recordSearch } from '../utils/recordSearch';
-import { searchSuggestions } from '../seo/homeSearchTerms';
+import { homeSuggestions } from '../seo/homeSearchTerms';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
@@ -142,7 +142,7 @@ export default function HomeSearch({lang, popular}) {
   const navigate = useNavigate();
   const input = useRef(null);
   const submitted = useRef('');
-  const suggestions = searchSuggestions(lang, popular);
+  const suggestions = homeSuggestions(lang, popular);
   const [expanded, setExpanded] = useState(false);
   const visible = suggestions.terms;
   const params = new URLSearchParams(location.search);

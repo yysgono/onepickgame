@@ -938,7 +938,7 @@ app.get('/api/worldcup-directory', async (req, res) => {
   }
 });
 const loadHomeCards = homePublicClient ? platformHome.makeLoader(homePublicClient) : async lang => platformHome.empty(lang);
-const { popularTerms } = require('./src/seo/homeSearchTerms.js');
+const { popularTerms, HOME_LIMIT } = require('./src/seo/homeSearchTerms.js');
 // Share the same ranking across the main page and every game.
 const gameTermCache = discoverySeo.makeCache(Date.now, SUPPORTED_LANGS.length, 5 * 60 * 1000);
 function loadGameSearches(lang, timeout = 1800) {
@@ -950,12 +950,12 @@ function loadGameSearches(lang, timeout = 1800) {
       const legacy = await homePublicClient.rpc('get_popular_searches', {p_language: lang, p_limit: 20})
         .abortSignal(AbortSignal.timeout(500));
       if (legacy.error || !Array.isArray(legacy.data)) throw new Error('Search ranking unavailable');
-      return {all: popularTerms(legacy.data, lang)};
+      return {all: popularTerms(legacy.data, lang, HOME_LIMIT)};
     }
     if (error || !Array.isArray(data)) throw new Error('Search ranking unavailable');
     const lists = {};
     for (const game of ['all', 'worldcup', 'quiz', 'tier', 'nine', 'random']) {
-      lists[game] = popularTerms(data.filter(row => row.game === game), lang);
+      lists[game] = popularTerms(data.filter(row => row.game === game), lang, game === 'all' ? HOME_LIMIT : undefined);
     }
     return lists;
   });

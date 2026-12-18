@@ -25,7 +25,13 @@
       "야구",
       "강아지",
       "동물",
-      "노래"
+      "노래",
+      "롤",
+      "드라마",
+      "원피스",
+      "고양이",
+      "피자",
+      "라면"
     ],
     "less": "접기"
   },
@@ -55,7 +61,13 @@
       "Baseball",
       "Dog",
       "Animal",
-      "Song"
+      "Song",
+      "LoL",
+      "Drama",
+      "One Piece",
+      "Cat",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Show less"
   },
@@ -85,7 +97,13 @@
       "野球",
       "犬",
       "動物",
-      "曲"
+      "曲",
+      "LoL",
+      "ドラマ",
+      "ワンピース",
+      "猫",
+      "ピザ",
+      "ラーメン"
     ],
     "less": "閉じる"
   },
@@ -115,7 +133,13 @@
       "棒球",
       "狗",
       "动物",
-      "歌曲"
+      "歌曲",
+      "英雄联盟",
+      "电视剧",
+      "海贼王",
+      "猫",
+      "披萨",
+      "拉面"
     ],
     "less": "收起"
   },
@@ -145,7 +169,13 @@
       "Béisbol",
       "Perros",
       "Animales",
-      "Canciones"
+      "Canciones",
+      "LoL",
+      "Series",
+      "One Piece",
+      "Gatos",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Mostrar menos"
   },
@@ -175,7 +205,13 @@
       "Baseball",
       "Chiens",
       "Animaux",
-      "Chansons"
+      "Chansons",
+      "LoL",
+      "Séries",
+      "One Piece",
+      "Chats",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Réduire"
   },
@@ -205,7 +241,13 @@
       "Bóng chày",
       "Chó",
       "Động vật",
-      "Bài hát"
+      "Bài hát",
+      "LoL",
+      "Phim bộ",
+      "One Piece",
+      "Mèo",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Thu gọn"
   },
@@ -235,7 +277,13 @@
       "Baseball",
       "Hunde",
       "Tiere",
-      "Lieder"
+      "Lieder",
+      "LoL",
+      "Serien",
+      "One Piece",
+      "Katzen",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Weniger"
   },
@@ -265,7 +313,13 @@
       "Бейсбол",
       "Собаки",
       "Животные",
-      "Песни"
+      "Песни",
+      "LoL",
+      "Сериалы",
+      "Ван-Пис",
+      "Кошки",
+      "Пицца",
+      "Рамен"
     ],
     "less": "Свернуть"
   },
@@ -295,7 +349,13 @@
       "Bisbol",
       "Anjing",
       "Hewan",
-      "Lagu"
+      "Lagu",
+      "LoL",
+      "Drama",
+      "One Piece",
+      "Kucing",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Lebih sedikit"
   },
@@ -325,7 +385,13 @@
       "Beisebol",
       "Cães",
       "Animais",
-      "Músicas"
+      "Músicas",
+      "LoL",
+      "Séries",
+      "One Piece",
+      "Gatos",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Mostrar menos"
   },
@@ -355,7 +421,13 @@
       "बेसबॉल",
       "कुत्ते",
       "जानवर",
-      "गाने"
+      "गाने",
+      "LoL",
+      "ड्रामा",
+      "वन पीस",
+      "बिल्ली",
+      "पिज़्ज़ा",
+      "रामेन"
     ],
     "less": "कम दिखाएँ"
   },
@@ -385,7 +457,13 @@
       "Beyzbol",
       "Köpekler",
       "Hayvanlar",
-      "Şarkılar"
+      "Şarkılar",
+      "LoL",
+      "Dizi",
+      "One Piece",
+      "Kedi",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Daha az"
   },
@@ -415,7 +493,13 @@
       "เบสบอล",
       "สุนัข",
       "สัตว์",
-      "เพลง"
+      "เพลง",
+      "LoL",
+      "ซีรีส์",
+      "วันพีซ",
+      "แมว",
+      "พิซซ่า",
+      "ราเมง"
     ],
     "less": "ย่อ"
   },
@@ -445,7 +529,13 @@
       "بيسبول",
       "كلاب",
       "حيوانات",
-      "أغاني"
+      "أغاني",
+      "LoL",
+      "مسلسلات",
+      "ون بيس",
+      "قطط",
+      "بيتزا",
+      "رامن"
     ],
     "less": "عرض أقل"
   },
@@ -475,7 +565,13 @@
       "বেসবল",
       "কুকুর",
       "প্রাণী",
-      "গান"
+      "গান",
+      "LoL",
+      "নাটক",
+      "ওয়ান পিস",
+      "বিড়াল",
+      "পিৎজা",
+      "রামেন"
     ],
     "less": "কম দেখুন"
   },
@@ -505,7 +601,13 @@
       "Baseball",
       "Cani",
       "Animali",
-      "Canzoni"
+      "Canzoni",
+      "LoL",
+      "Serie TV",
+      "One Piece",
+      "Gatti",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Mostra meno"
   },
@@ -535,7 +637,13 @@
       "Baseball",
       "Psy",
       "Zwierzęta",
-      "Piosenki"
+      "Piosenki",
+      "LoL",
+      "Seriale",
+      "One Piece",
+      "Koty",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Zwiń"
   },
@@ -565,7 +673,13 @@
       "Honkbal",
       "Honden",
       "Dieren",
-      "Liedjes"
+      "Liedjes",
+      "LoL",
+      "Series",
+      "One Piece",
+      "Katten",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Minder"
   },
@@ -595,7 +709,13 @@
       "Baseball",
       "Psi",
       "Zvířata",
-      "Písně"
+      "Písně",
+      "LoL",
+      "Seriály",
+      "One Piece",
+      "Kočky",
+      "Pizza",
+      "Ramen"
     ],
     "less": "Sbalit"
   }
