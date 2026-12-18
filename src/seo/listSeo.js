@@ -27,7 +27,8 @@ function getListSeo(kind, lang, search = '') {
       entertainment:'연예인 티어표 만들기 · 아이돌과 가수',other:'기타 주제 티어표 만들기'};
     const heading=language==='ko'?ko[category]:(category==='all'?'':label+' · ')+base.title.split('|')[0].trim();
     const suffix=page>1?' · '+page:'';
-    const title=heading+suffix+' | '+(language==='ko'?'원픽게임':'OnePickGame');
+    const title=language==='ko' && category==='all' && page===1 && !privateMode
+      ? '티어표 틀 만들기 | 원픽게임' : heading+suffix+' | '+(language==='ko'?'원픽게임':'OnePickGame');
     const description=language==='ko' && category==='all'
      ? '게임 캐릭터부터 아이돌, 음식까지 원하는 주제의 티어표 틀을 골라 후보를 S, A, B 등급에 배치해 보세요. 내 티어표를 이미지로 저장하고 다른 사람들이 만든 등급표와 비교할 수 있어요.'
      :category==='all'?base.description:(base.categoryDescription||'{category} · '+base.description).replace('{category}',label);
@@ -40,7 +41,9 @@ function getListSeo(kind, lang, search = '') {
     ? (language === 'ko' ? `${label} 퀴즈 맞히기` : `${label} · ${base.name}`)
     : base.heading || base.name;
   return { category, slug, heading, indexable: !privateView,
-    title: params.get('mine') === '1' && base.mineTitle ? base.mineTitle : category === 'all' ? base.title : `${label} · ${base.title}`,
+    title: params.get('mine') === '1' && base.mineTitle ? base.mineTitle :
+      language === 'ko' && category === 'all' && !privateView ? '온라인 퀴즈 맞히기 | 원픽게임' :
+      category === 'all' ? base.title : `${label} · ${base.title}`,
     description: kind === 'tier-list' && params.get('mine') === '1' && base.mineTitle
       ? base.mineTitle.split('|')[0].trim() + ' · ' + base.description
       : category === 'all' ? base.description : base.categoryIntros?.[category] || (base.categoryDescription ? base.categoryDescription.replace('{category}', label) : `${label}: ${base.description}`),
