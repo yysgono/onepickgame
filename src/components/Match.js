@@ -4733,7 +4733,7 @@ useEffect(() => {
   t={t}
 
 />
-{c1 && c2 && <img className="worldcup-match-vs" src="/images/match-vs-red.png" alt="" draggable={false} width={270} height={187} />}
+{c1 && c2 && <img className="worldcup-match-vs" src="/images/match-vs-brush.webp" alt="" draggable={false} width={1176} height={1004} />}
 <CandidateBox
   key={
     c2?.id ||

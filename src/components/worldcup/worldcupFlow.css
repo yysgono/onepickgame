@@ -4,9 +4,9 @@
 .worldcup-match-brand .onepick-game-brand-label{display:block}
 .worldcup-match-vs{
  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;
- display:block;width:64px;height:auto;pointer-events:none;user-select:none;
+ display:block;width:80px;height:auto;pointer-events:none;user-select:none;
 }
-@media(max-width:999px){.worldcup-match-vs{width:clamp(38px,8vw,48px)}}
+@media(max-width:999px){.worldcup-match-vs{width:clamp(46px,10vw,58px)}}
 .worldcup-progress-stage{text-align:center;color:#392687;font-weight:900;font-size:clamp(21px,2vw,26px);line-height:1.25;margin:2px 0 6px}
 .worldcup-match-progress{width:min(100%,1000px);box-sizing:border-box;margin:0 auto 18px;text-align:start}.worldcup-progress-head{display:flex;align-items:center;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;font-size:20px;font-weight:600;line-height:1.4;margin-bottom:7px;font-variant-numeric:tabular-nums}.worldcup-progress-head strong{color:#5238be;font-weight:800;margin-inline-start:auto}.worldcup-progress-head>span{color:#475569}.worldcup-progress-head strong{white-space:nowrap}.worldcup-progress-track{height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}.worldcup-progress-track>span{display:block;height:100%;background:#6650d8;border-radius:inherit;transition:width .2s ease}
 @media(max-width:600px){.worldcup-round-selection{padding:12px}.worldcup-round-options{gap:8px}.worldcup-round-options button{flex-basis:calc((100% - 8px)/2)}.worldcup-round-option-title{font-size:17px}.worldcup-round-start{font-size:18px}.worldcup-progress-head{font-size:16px;column-gap:6px}.worldcup-progress-track{height:9px}.worldcup-match-progress{margin-bottom:14px}}
