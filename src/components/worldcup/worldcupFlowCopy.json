@@ -7,7 +7,9 @@
     "baseChoices": "기본 대결 기준 · 부활전에서는 선택 횟수가 늘어날 수 있어요.",
     "progress": "{done} / {total} 선택",
     "matchNumber": "{number}번째 대결",
-    "progressLabel": "월드컵 진행도"
+    "progressLabel": "월드컵 진행도",
+    "final": "결승",
+    "remaining": "{n}번 남음"
   },
   "en": {
     "chooseRound": "Choose a starting round",
@@ -17,7 +19,9 @@
     "baseChoices": "Standard bracket · Resurrection may add more choices.",
     "progress": "{done} / {total} choices",
     "matchNumber": "Match {number}",
-    "progressLabel": "Tournament progress"
+    "progressLabel": "Tournament progress",
+    "final": "Final",
+    "remaining": "Picks left: {n}"
   },
   "ja": {
     "chooseRound": "開始ラウンドを選択",
@@ -27,7 +31,9 @@
     "baseChoices": "通常対戦の回数です。復活戦では増える場合があります。",
     "progress": "{done} / {total}回選択",
     "matchNumber": "第{number}試合",
-    "progressLabel": "大会の進行状況"
+    "progressLabel": "大会の進行状況",
+    "final": "決勝",
+    "remaining": "残り{n}回"
   },
   "zh": {
     "chooseRound": "选择起始轮次",
@@ -37,7 +43,9 @@
     "baseChoices": "按常规对决计算，复活赛可能增加选择次数。",
     "progress": "已选择 {done} / {total} 次",
     "matchNumber": "第 {number} 场",
-    "progressLabel": "对决进度"
+    "progressLabel": "对决进度",
+    "final": "决赛",
+    "remaining": "还需选择 {n} 次"
   },
   "es": {
     "chooseRound": "Elige la ronda inicial",
@@ -47,7 +55,9 @@
     "baseChoices": "Cuadro estándar · La repesca puede añadir elecciones.",
     "progress": "{done} / {total} elecciones",
     "matchNumber": "Duelo {number}",
-    "progressLabel": "Progreso del torneo"
+    "progressLabel": "Progreso del torneo",
+    "final": "Final",
+    "remaining": "Restantes: {n}"
   },
   "fr": {
     "chooseRound": "Choisir le tour initial",
@@ -57,7 +67,9 @@
     "baseChoices": "Tournoi standard · Le repêchage peut ajouter des choix.",
     "progress": "{done} / {total} choix",
     "matchNumber": "Duel {number}",
-    "progressLabel": "Progression du tournoi"
+    "progressLabel": "Progression du tournoi",
+    "final": "Finale",
+    "remaining": "Choix restants : {n}"
   },
   "vi": {
     "chooseRound": "Chọn vòng bắt đầu",
@@ -67,7 +79,9 @@
     "baseChoices": "Đấu thông thường · Vòng hồi sinh có thể thêm lượt chọn.",
     "progress": "{done} / {total} lượt chọn",
     "matchNumber": "Trận {number}",
-    "progressLabel": "Tiến độ giải đấu"
+    "progressLabel": "Tiến độ giải đấu",
+    "final": "Chung kết",
+    "remaining": "Còn {n} lượt chọn"
   },
   "de": {
     "chooseRound": "Startrunde wählen",
@@ -77,7 +91,9 @@
     "baseChoices": "Standardturnier · Wiederbelebung kann weitere Entscheidungen hinzufügen.",
     "progress": "{done} / {total} Entscheidungen",
     "matchNumber": "Duell {number}",
-    "progressLabel": "Turnierfortschritt"
+    "progressLabel": "Turnierfortschritt",
+    "final": "Finale",
+    "remaining": "Noch offen: {n}"
   },
   "ru": {
     "chooseRound": "Выберите начальный раунд",
@@ -87,7 +103,9 @@
     "baseChoices": "Обычная сетка · Возвращение участников может добавить выборы.",
     "progress": "{done} / {total} выборов",
     "matchNumber": "Матч {number}",
-    "progressLabel": "Ход турнира"
+    "progressLabel": "Ход турнира",
+    "final": "Финал",
+    "remaining": "Осталось: {n}"
   },
   "id": {
     "chooseRound": "Pilih babak awal",
@@ -97,7 +115,9 @@
     "baseChoices": "Bagan standar · Babak kebangkitan dapat menambah pilihan.",
     "progress": "{done} / {total} pilihan",
     "matchNumber": "Pertandingan {number}",
-    "progressLabel": "Progres turnamen"
+    "progressLabel": "Progres turnamen",
+    "final": "Final",
+    "remaining": "Sisa pilihan: {n}"
   },
   "pt": {
     "chooseRound": "Escolha a rodada inicial",
@@ -107,7 +127,9 @@
     "baseChoices": "Chave padrão · A repescagem pode adicionar escolhas.",
     "progress": "{done} / {total} escolhas",
     "matchNumber": "Duelo {number}",
-    "progressLabel": "Progresso do torneio"
+    "progressLabel": "Progresso do torneio",
+    "final": "Final",
+    "remaining": "Faltam: {n}"
   },
   "hi": {
     "chooseRound": "शुरुआती राउंड चुनें",
@@ -117,7 +139,9 @@
     "baseChoices": "सामान्य मुकाबले · वापसी राउंड में चुनाव बढ़ सकते हैं।",
     "progress": "{done} / {total} चुनाव",
     "matchNumber": "मुकाबला {number}",
-    "progressLabel": "टूर्नामेंट की प्रगति"
+    "progressLabel": "टूर्नामेंट की प्रगति",
+    "final": "फ़ाइनल",
+    "remaining": "शेष चयन: {n}"
   },
   "bn": {
     "chooseRound": "শুরুর রাউন্ড বাছুন",
@@ -127,7 +151,9 @@
     "baseChoices": "সাধারণ লড়াই · ফিরতি রাউন্ডে নির্বাচন বাড়তে পারে।",
     "progress": "{done} / {total} নির্বাচন",
     "matchNumber": "ম্যাচ {number}",
-    "progressLabel": "টুর্নামেন্টের অগ্রগতি"
+    "progressLabel": "টুর্নামেন্টের অগ্রগতি",
+    "final": "ফাইনাল",
+    "remaining": "বাকি {n} বার"
   },
   "ar": {
     "chooseRound": "اختر جولة البداية",
@@ -137,7 +163,9 @@
     "baseChoices": "المواجهات العادية · قد تزيد جولة العودة عدد الاختيارات.",
     "progress": "{done} / {total} اختيارات",
     "matchNumber": "المواجهة {number}",
-    "progressLabel": "تقدم البطولة"
+    "progressLabel": "تقدم البطولة",
+    "final": "النهائي",
+    "remaining": "الاختيارات المتبقية: {n}"
   },
   "th": {
     "chooseRound": "เลือกรอบเริ่มต้น",
@@ -147,7 +175,9 @@
     "baseChoices": "การแข่งปกติ · รอบคืนชีพอาจเพิ่มจำนวนครั้งที่เลือก",
     "progress": "เลือก {done} / {total} ครั้ง",
     "matchNumber": "คู่ที่ {number}",
-    "progressLabel": "ความคืบหน้าทัวร์นาเมนต์"
+    "progressLabel": "ความคืบหน้าทัวร์นาเมนต์",
+    "final": "รอบชิงชนะเลิศ",
+    "remaining": "เหลืออีก {n} ครั้ง"
   },
   "tr": {
     "chooseRound": "Başlangıç turunu seç",
@@ -157,7 +187,9 @@
     "baseChoices": "Standart eşleşmeler · Geri dönüş turu seçim sayısını artırabilir.",
     "progress": "{done} / {total} seçim",
     "matchNumber": "Eşleşme {number}",
-    "progressLabel": "Turnuva ilerlemesi"
+    "progressLabel": "Turnuva ilerlemesi",
+    "final": "Final",
+    "remaining": "Kalan seçim: {n}"
   },
   "it": {
     "chooseRound": "Scegli il turno iniziale",
@@ -167,7 +199,9 @@
     "baseChoices": "Tabellone standard · Il ripescaggio può aggiungere scelte.",
     "progress": "{done} / {total} scelte",
     "matchNumber": "Sfida {number}",
-    "progressLabel": "Avanzamento del torneo"
+    "progressLabel": "Avanzamento del torneo",
+    "final": "Finale",
+    "remaining": "Scelte rimaste: {n}"
   },
   "pl": {
     "chooseRound": "Wybierz rundę początkową",
@@ -177,7 +211,9 @@
     "baseChoices": "Standardowa drabinka · Powrót uczestników może zwiększyć liczbę wyborów.",
     "progress": "{done} / {total} wyborów",
     "matchNumber": "Pojedynek {number}",
-    "progressLabel": "Postęp turnieju"
+    "progressLabel": "Postęp turnieju",
+    "final": "Finał",
+    "remaining": "Pozostało: {n}"
   },
   "nl": {
     "chooseRound": "Kies de startronde",
@@ -187,7 +223,9 @@
     "baseChoices": "Standaardtoernooi · Een herkansing kan extra keuzes toevoegen.",
     "progress": "{done} / {total} keuzes",
     "matchNumber": "Wedstrijd {number}",
-    "progressLabel": "Toernooivoortgang"
+    "progressLabel": "Toernooivoortgang",
+    "final": "Finale",
+    "remaining": "Nog te kiezen: {n}"
   },
   "cs": {
     "chooseRound": "Vyber úvodní kolo",
@@ -197,6 +235,8 @@
     "baseChoices": "Běžné zápasy · Návrat účastníků může přidat další výběry.",
     "progress": "{done} / {total} výběrů",
     "matchNumber": "Zápas {number}",
-    "progressLabel": "Průběh turnaje"
+    "progressLabel": "Průběh turnaje",
+    "final": "Finále",
+    "remaining": "Zbývá: {n}"
   }
 }

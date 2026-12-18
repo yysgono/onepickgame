@@ -378,108 +378,6 @@ function truncateNames(
 
 
 
-// i18n 스테이지 라벨
-
-function getStageLabel(
-
-  t,
-
-  n,
-
-  isFirst = false
-
-) {
-
-  if (isFirst) {
-
-    return t("round_of", {
-
-      count: n,
-
-    });
-
-  }
-
-
-
-  if (n === 2) {
-
-    return t("match.final");
-
-  }
-
-
-
-  if (n === 4) {
-
-    return t(
-
-      "match.semiFinal"
-
-    );
-
-  }
-
-
-
-  if (n === 8) {
-
-    return t(
-
-      "match.quarterFinal"
-
-    );
-
-  }
-
-
-
-  if (n === 16) {
-
-    return t("match.round16");
-
-  }
-
-
-
-  if (n === 32) {
-
-    return t("match.round32");
-
-  }
-
-
-
-  if (n === 64) {
-
-    return t("match.round64");
-
-  }
-
-
-
-  if (n === 128) {
-
-    return t(
-
-      "match.round128"
-
-    );
-
-  }
-
-
-
-  return t("round_of", {
-
-    count: n,
-
-  });
-
-}
-
-
-
 // AdaptiveTitle
 
 function AdaptiveTitle({
@@ -4367,9 +4265,16 @@ useEffect(() => {
 
     >
 
-      <GameBrandLabel />
-
-      <MatchProgress lang={matchLanguage} bracket={bracket} index={idx} pendingWinners={pendingWinners} history={matchHistory} stageLabel={getStageLabel(t,bracket.length*2+pendingWinners.length,roundNum===1)} tournamentLabel={t('round_of',{count:selectedCount})}/>
+      <div className="worldcup-match-brand"><GameBrandLabel /></div>
+      <MatchProgress
+        lang={matchLanguage}
+        bracket={bracket}
+        index={idx}
+        pendingWinners={pendingWinners}
+        history={matchHistory}
+        roundLabel={count => t('round_of', {count})}
+        tournamentLabel={t('round_of', {count:selectedCount})}
+      />
 
       <AdaptiveTitle
 
@@ -4828,11 +4733,9 @@ useEffect(() => {
   t={t}
 
 />
-
+{c1 && c2 && <span className="worldcup-match-vs" aria-hidden="true" dir="ltr">VS</span>}
 <CandidateBox
-
   key={
-
     c2?.id ||
 
     "c2"

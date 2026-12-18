@@ -36,7 +36,18 @@ const Progress=load('src/components/worldcup/MatchProgress.js',{react:React,'../
   await act(async()=>Simulate.click(document.querySelector('.worldcup-round-start')));assert.equal(started,32);
   await act(async()=>Simulate.keyDown(document.querySelectorAll('[role=radio]')[2],{key:'Home'}));assert.equal(chosen,8);
  }
- await act(async()=>root.render(React.createElement(Progress,{lang:'ko',bracket:[[a,b]],index:0,pendingWinners:[],history:h,stageLabel:'결승',tournamentLabel:'4강'})));
+ await act(async()=>root.render(React.createElement(Progress,{lang:'ko',bracket:[[a,b]],index:0,pendingWinners:[],history:h,roundLabel:n=>n+'강',tournamentLabel:'4강'})));
  assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuenow'),'1');assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),'2');
+ assert.equal(document.querySelector('.worldcup-progress-stage').textContent,'결승');
+ assert.match(document.querySelector('.worldcup-progress-head').textContent,/1번 남음 · 50%/);
+ for(const lang of Object.keys(copy)){
+  await act(async()=>root.render(React.createElement(Progress,{lang,bracket:[[a,b]],index:0,pendingWinners:[],history:Array(30).fill(h[0]),roundLabel:String,tournamentLabel:'32'})));
+  assert.ok(copy[lang].final && copy[lang].remaining.includes('{n}'));
+  assert.equal(document.querySelector('.worldcup-progress-stage').textContent,copy[lang].final);
+  assert.ok(document.querySelector('[role=progressbar]').getAttribute('aria-valuetext').includes(copy[lang].remaining.replace('{n}','1')));
+ }
+ await act(async()=>root.render(React.createElement(Progress,{lang:'ko',bracket:[[a,b],[c,null]],index:0,pendingWinners:[],history:[],roundLabel:n=>n+'강',tournamentLabel:'3강'})));
+ assert.equal(document.querySelector('.worldcup-progress-stage').textContent,'3강');
+ assert.match(document.querySelector('.worldcup-progress-head').textContent,/2번 남음/);
  await act(async()=>root.unmount());dom.window.close();console.log('PASS: 2–65 entrant bracket totals, byes, undo/extra candidates, 20-language round buttons, keyboard selection, start round and accessible progress.');
 })().catch(error=>{console.error(error);process.exitCode=1});
