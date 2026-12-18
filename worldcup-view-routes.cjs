@@ -2,6 +2,7 @@ const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const worldcupMetadataRules=require('./src/seo/worldcupMetadata.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const {rankPublicStats}=require('./src/utils/worldcupRanking.js');
+const {readPublicCup}=require('./public-worldcup-read.cjs');
 const {loadPublicStats,renderPublicStats}=require('./worldcup-public-stats.cjs');
 const {worldcupHubLink}=require('./src/seo/detailLinks.js');
 const COPY=require('./src/seo/worldcupViewSeoCopy.json');
@@ -37,7 +38,8 @@ module.exports=function(app,supabase,origin,readStats=loadPublicStats){app.use(a
  const lang=String(req.query?.lang||match?.[1]||DEFAULT_LANGUAGE),kind=String(req.query?.view||match?.[2]||''),id=String(req.query?.id||match?.[3]||''),round=String(req.query?.round||match?.[4]||'');
  if(!COPY[lang]||!['stats','result','match'].includes(kind)||!UUID.test(id)||kind==='match'&&!/^[0-9]+$/.test(round)||kind==='stats'&&round)return res.status(404).send('Not found');
  try{
-  const {data,error}=await supabase.from('worldcups').select(kind==='stats'?'id':'id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
+  const {data,error}=kind==='result' ? await readPublicCup(supabase,id)
+    : await supabase.from('worldcups').select(kind==='stats'?'id':'id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
   if(error)throw error;if(!data)return res.status(404).send('Not found');
   if(kind==='stats'){
    const extras=new URLSearchParams();

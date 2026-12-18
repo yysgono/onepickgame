@@ -6,7 +6,9 @@ const percent=(n,d,digits=0)=>d?((n/d)*100).toFixed(digits)+'%':'-';
 const {rankPublicStats}=require('./src/utils/worldcupRanking.js');
 async function loadPublicStats(client,cup,{timeoutMs=3500,now=()=>new Date()}={}){
  try{
-  const {data,error}=await client.rpc('get_winner_stats',{p_cup_id:cup.id,p_from:null,p_to:null}).abortSignal(AbortSignal.timeout(timeoutMs));
+  const {data,error}=await client.rpc('get_winner_stats',{p_cup_id:cup.id,p_from:null,p_to:null})
+   .select('candidate_id,name,win_count,match_wins,match_count,total_games')
+   .abortSignal(AbortSignal.timeout(timeoutMs));
   if(error)throw error;
   // Validate the response before returning it as a successful snapshot.
   rankPublicStats(cup,data,'en');

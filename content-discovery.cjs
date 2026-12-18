@@ -121,6 +121,9 @@ function makeCache(now, capacity = 96, ttl = 120000, cacheable = () => true, sta
 }
 function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} } = {}) {
   const cache = makeCache(now);
+  // Detail crawls must not evict shared lists and search catalogues before expiry.
+  const latestCache = makeCache(now, 32);
+  const searchCache = makeCache(now, 10);
   // Some older installations have neither optional visibility field. Probe
   // absent columns only; auth, timeouts and other errors always fail closed.
   const missing = new Map(Object.entries(absentVisibilityColumns).map(([kind, columns]) => [kind, new Set(columns)]));
@@ -166,7 +169,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   function latest(kind, lang, category = 'all') {
     const key = ['latest', kind, kind === 'quiz' ? lang : '', category].join(':');
     const select = kind === 'worldcup' ? WORLDCUP_LATEST_FIELDS : fields(kind,false);
-    return cache(key, () => read(kind, select, q => {
+    return latestCache(key, () => read(kind, select, q => {
       if (category !== 'all') q = q.eq('category', category);
       if (kind === 'quiz') q = q.or('content_languages.cs.{'+lang+'},original_language.eq.'+lang);
       return newest(q, 10);
@@ -408,7 +411,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     };
   }
   function loadPlayCounts(kind, timeout = 1500) {
-    return cache('home-search:plays:' + kind, async () => {
+    return searchCache('home-search:plays:' + kind, async () => {
       const signal = AbortSignal.timeout(timeout);
       if (kind === 'random') {
         const {data, error} = await client.from('random_pick_play_counts').select('mode,play_count').abortSignal(signal);
@@ -466,7 +469,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       rows: rows.filter(isPublicRow),
       next: rows.length === limit ? rows[rows.length - 1].id : null
     };
-  }, cache, searchPreviews, loadPlayCounts, async term => {
+  }, searchCache, searchPreviews, loadPlayCounts, async term => {
     const {data, error} = await client.rpc('home_candidate_matches', {p_term: term})
       .abortSignal(AbortSignal.timeout(1800));
     if (error || !Array.isArray(data)) throw Error('CANDIDATE_SEARCH_UNAVAILABLE');

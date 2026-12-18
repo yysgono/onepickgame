@@ -66,7 +66,7 @@ async function loadRaw(client, page, quizLang) {
     }
     const tierRows = tier.rows.slice(0, limit), nineRows = nine.rows.slice(0, limit);
     const originalIds = tierRows.filter(row => !map(row.tier_labels)._originalLanguage).map(row => row.id).filter(id => uuid.test(String(id)));
-    const boardIds = nineRows.flatMap(row => row.source_worldcup_ids || []).filter(id => uuid.test(String(id)));
+    const boardIds = [...new Set(nineRows.flatMap(row => row.source_worldcup_ids || []).filter(id => uuid.test(String(id))))];
     const sourceIds = Array.from(new Set([
       ...tierRows.map(row => row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId),
       ...boardIds,
@@ -153,7 +153,7 @@ function makeLoader(client) {
   // Only paginated quiz queries depend on language. Keep a
   // small number of raw pages per client. Reuse each localized snapshot until
   // the underlying page expires; a refresh automatically gets a new snapshot.
-  const cache = new Map(), pending = new Map();
+  const firstPage = new Map(), morePages = new Map(), pending = new Map();
   const localized = new WeakMap();
   function localizedPage(raw, lang, page) {
     let variants = localized.get(raw);
@@ -171,6 +171,7 @@ function makeLoader(client) {
     const lang = PATHS.language(language), page = optionsFor(options);
     const quizLang = page.offset && (!page.kind || page.kind === 'quiz') ? lang : undefined;
     const key = JSON.stringify([page.kind, page.offset, page.limit, quizLang]);
+    const cache = !page.kind && !page.offset && page.limit === LIMIT ? firstPage : morePages;
     if (options.refresh) cache.delete(key);
     const cached = cache.get(key);
     if (cached && cached.until > Date.now()) return localizedPage(cached.value, lang, page);
