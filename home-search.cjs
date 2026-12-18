@@ -96,7 +96,7 @@ function count(value) {
   return Number.isFinite(number) && number > 0 ? number : 0;
 }
 
-function searchTitles(rows, lang, term, kind) {
+function searchTitles(rows, lang, term, kind, candidateIds) {
   const query = {compact: term.replace(/ /g, ''), words: term.split(' ')};
   const groups = new Map();
   const templateViews = {tier: new Map(), nine: new Map()};
@@ -125,6 +125,10 @@ function searchTitles(rows, lang, term, kind) {
         : aliases && Object.keys(aliases).find(key => aliases[key] === query.compact);
       const entry = code && (index.byLanguage.get(code) || index.byLanguage.get(lang));
       if (entry) match = {label: entry.label, rank: 0};
+    }
+    if (!match && (type === 'worldcup' || template) && candidateIds.has(record.id)) {
+      const entry = index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0];
+      if (entry) match = {label: entry.label, rank: -1};
     }
     if (match) group.rows.push({ href: '/' + lang + '/' + path, ...match, template, media, popularity });
   }
@@ -203,12 +207,12 @@ async function rankPage(group, offset, loadPlayCounts) {
       row.popularity = count(plays.get(row.media.sourceId || row.media.mode));
     }
   }
-  group.rows.sort((a, b) => b.popularity - a.popularity || b.rank - a.rank ||
+  group.rows.sort((a, b) => Number(a.rank < 0) - Number(b.rank < 0) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
   group.rows = group.rows.slice(offset, offset + pageSize);
 }
 
-function createSearch(readPage, cache, previews, loadPlayCounts) {
+function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames) {
   // Share only title metadata and counters across queries and languages.
   function catalogue(type) {
     return cache('home-search:' + type, async () => {
@@ -237,11 +241,17 @@ function createSearch(readPage, cache, previews, loadPlayCounts) {
       worldcup: ['worldcup'], quiz: ['worldcup', 'quiz'], tier: ['worldcup', 'tier'],
       nine: ['worldcup', 'templates', 'nine'], random: []
     }[kind];
-    const responses = await Promise.allSettled(types.map(catalogue));
+    const term = normalize(q);
+    const searches = types.map(catalogue);
+    if (lookupNames && ['', 'worldcup', 'tier', 'nine'].includes(kind) &&
+        Array.from(term).length >= 2 && /[\p{L}\p{N}]/u.test(term)) {
+      searches.push(lookupNames(term));
+    }
+    const responses = await Promise.allSettled(searches);
     const rows = {worldcup: [], quiz: [], tier: [], nine: [], templates: []};
     types.forEach((type, i) => { rows[type] = responses[i].value || []; });
     const partial = responses.some(item => item.status === 'rejected');
-    const groups = searchTitles(rows, lang, normalize(q), kind);
+    const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
     await Promise.all(groups.map(group => rankPage(group, Number(offset), loadPlayCounts)));
     const media = await previews(groups);
     for (const group of groups) {

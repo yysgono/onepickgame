@@ -257,23 +257,23 @@
 
 /* Share column widths between ranks 1–7 and 8–14 without stretching short terms. */
 @media (min-width: 701px) {
-  .home-search-terms[data-expanded="true"] > div {
+  .home-search-terms:is([data-expanded="true"], .home-two-rows) > div {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, auto));
   }
-  .home-search-terms[data-expanded="true"] > div button {
+  .home-search-terms:is([data-expanded="true"], .home-two-rows) > div button {
     max-width: 100%;
     padding-inline: clamp(5px, .9vw, 12px);
   }
-  .home-search-terms[data-expanded="true"] button bdi {
+  .home-search-terms:is([data-expanded="true"], .home-two-rows) button bdi {
     white-space: normal;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
 }
 @media (min-width: 701px) and (max-width: 1000px) {
-  .home-search-terms[data-expanded="true"] { flex-wrap: wrap; gap: 6px; }
-  .home-search-terms[data-expanded="true"] > div { flex-basis: 100%; order: 1; }
+  .home-search-terms:is([data-expanded="true"], .home-two-rows) { flex-wrap: wrap; gap: 6px; }
+  .home-search-terms:is([data-expanded="true"], .home-two-rows) > div { flex-basis: 100%; order: 1; }
 }
 .home-search-terms[data-ranked="true"] button::before {
   flex: none;
@@ -568,4 +568,15 @@
     inline-size: auto;
     padding-inline: 10px;
   }
+}
+
+@media (min-width: 701px) {
+  .home-two-rows .home-terms-toggle { display: none; }
+}
+@media (max-width: 700px) {
+  .home-search-terms.home-two-rows[data-expanded="false"] > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-two-rows[data-expanded="false"] > div button:nth-child(n+7) { display: none; }
 }

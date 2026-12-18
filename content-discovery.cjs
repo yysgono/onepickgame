@@ -466,7 +466,12 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       rows: rows.filter(isPublicRow),
       next: rows.length === limit ? rows[rows.length - 1].id : null
     };
-  }, cache, searchPreviews, loadPlayCounts);
+  }, cache, searchPreviews, loadPlayCounts, async term => {
+    const {data, error} = await client.rpc('home_candidate_matches', {p_term: term})
+      .abortSignal(AbortSignal.timeout(1800));
+    if (error || !Array.isArray(data)) throw Error('CANDIDATE_SEARCH_UNAVAILABLE');
+    return new Set(data.map(row => row.cup_id));
+  });
 
   // Keep the title index shared across languages. Never transfer full candidate
   // arrays for category HTML. The browser uses get_worldcup_home_rows for cards.

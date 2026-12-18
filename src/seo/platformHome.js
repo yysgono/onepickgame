@@ -1,4 +1,4 @@
-const {searchSuggestions, INITIAL_TERMS} = require('./homeSearchTerms');
+const {searchSuggestions} = require('./homeSearchTerms');
 // Public home cards and bounded pages, shared by the server and the anonymous browser reader.
 const COPY = require('./platformHomeCopy.json');
 const SEARCH_COPY = require('./homeSearchCopy.json');
@@ -211,8 +211,8 @@ function render(data, lang, css = '') {
   const hint = escape(searchCopy.placeholder);
   const search = '<form class="home-search" role="search" method="get"><input type="search" name="q" maxlength="100" enterkeyhint="search" placeholder="'+hint+'" aria-label="'+hint+'"><button type="submit">'+escape(searchCopy.submit)+'</button></form>';
   const suggestions = searchSuggestions(lang, data?.popularSearches);
-  const terms = '<form class="home-search-terms" data-ranked="' + suggestions.ranked + '" method="get"><strong>' + escape(suggestions.label) + '</strong>' +
-    '<div>' + suggestions.terms.slice(0, INITIAL_TERMS).map(({word, marker, title}) =>
+  const terms = '<form class="home-search-terms home-two-rows" data-expanded="false" data-ranked="' + suggestions.ranked + '" method="get"><strong>' + escape(suggestions.label) + '</strong>' +
+    '<div>' + suggestions.terms.map(({word, marker, title}) =>
       '<button type="submit" name="q" title="' + escape(title) + '" aria-label="' + escape(title) +
       '" data-marker="' + escape(marker) + '" value="' + escape(word) + '"><bdi>' + escape(word) + '</bdi></button>'
     ).join('') + '</div></form>';
