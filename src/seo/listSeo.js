@@ -22,14 +22,14 @@ function getListSeo(kind, lang, search = '') {
     const valid=/^[1-9]\d{0,3}$/.test(params.get('page')||'1');
     const page=valid?Number(params.get('page')||1):1;
     const privateMode=privateView||['edit','clone'].some(k=>params.has(k));
-    const ko={all:'티어표 만들기 · 무료 티어리스트 사이트',game:'게임 티어표 만들기 · 캐릭터 등급표',
+    const ko={all:'티어표 만들기 · 무료 티어표 틀',game:'게임 티어표 만들기 · 캐릭터 등급표',
       animation:'애니 캐릭터 티어표 만들기',food:'음식 티어표 만들기 · 음식 취향 순위',sports:'스포츠 티어표 만들기',
       entertainment:'연예인 티어표 만들기 · 아이돌과 가수',other:'기타 주제 티어표 만들기'};
     const heading=language==='ko'?ko[category]:(category==='all'?'':label+' · ')+base.title.split('|')[0].trim();
     const suffix=page>1?' · '+page:'';
     const title=heading+suffix+' | '+(language==='ko'?'원픽게임':'OnePickGame');
     const description=language==='ko' && category==='all'
-     ? '게임 캐릭터부터 아이돌, 음식까지 원하는 주제의 템플릿을 골라 후보를 S, A, B 등급에 배치해 보세요. 내 티어표를 이미지로 저장하고 다른 사람들이 만든 등급표와 비교할 수 있어요.'
+     ? '게임 캐릭터부터 아이돌, 음식까지 원하는 주제의 티어표 틀을 골라 후보를 S, A, B 등급에 배치해 보세요. 내 티어표를 이미지로 저장하고 다른 사람들이 만든 등급표와 비교할 수 있어요.'
      :category==='all'?base.description:(base.categoryDescription||'{category} · '+base.description).replace('{category}',label);
     return {page,category,slug:makeSlug('tier',category,page),heading:heading+suffix,
      title:params.get('mine')==='1'&&base.mineTitle?base.mineTitle:title,
