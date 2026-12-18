@@ -18,6 +18,14 @@ const server=app.listen(0,'127.0.0.1',async()=>{
    assert.equal(response.status,200);assert.equal(doc.querySelectorAll('tbody tr').length,2);assert.equal(doc.querySelector('tbody th').textContent,lang==='ko'?'실제 우승 후보':'Winner');assert.equal(doc.querySelectorAll('tbody tr')[0].querySelectorAll('td')[2].textContent,'4.4%');assert.equal(doc.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/result/${id}`);assert(response.headers.get('cache-control').includes('s-maxage=300'));assert.equal(doc.querySelector('script[src]').getAttribute('src'),'/static/js/app.js');assert.equal(doc.querySelectorAll('meta[name=robots]').length,1);
   }
   const resultDescription=async ()=>(new JSDOM(await (await fetch(`${base}/ko/result/${id}`)).text())).window.document.querySelector('meta[name=description]').content;
+  // Reverse the stored order to ensure the summary follows the podium.
+  cup.data.reverse();
+  const rankedDoc=new JSDOM(await (await fetch(base+'/ko/result/'+id)).text()).window.document;
+  assert.match(rankedDoc.querySelector('main > p').textContent,/실제 우승 후보, Other/);
+  for(const selector of ['meta[name=description]','meta[property="og:description"]']){
+   assert.match(rankedDoc.querySelector(selector).content,/실제 우승 후보, Other/);
+  }
+  cup.data.reverse();
   cup.description='Winner ; Other';
   assert.match(await resultDescription(),/결과입니다\. 실제 우승 후보, Other 등 후보의 순위와 우승률/);
   cup.description='제작자가 직접 쓴 설명';

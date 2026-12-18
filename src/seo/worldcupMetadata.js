@@ -125,7 +125,8 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry', leaders 
  if (saved && cleanText(saved) !== legacyDescription && !isCandidateList) return saved;
  const title = cleanText(contentTitle.worldcupTitle(cup, lang) || 'OnePickGame');
  const names = [];
- const displayNames = leaders.length
+ // A null podium means the result cards have not loaded yet.
+ const displayNames = leaders === null ? [] : leaders.length
   ? leaders.map(leader => cleanText(leader.name))
   : candidates.map(candidate => candidateName(candidate, lang));
  for (const name of new Set(displayNames.filter(Boolean))) {

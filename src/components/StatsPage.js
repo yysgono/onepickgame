@@ -511,6 +511,7 @@ export default function StatsPage({
   selectedCup,
   resultHeading,
   resultDescription,
+  onPodiumChange,
 
   showCommentBox = false,
 
@@ -747,6 +748,7 @@ setStatsLoadedCupId(String(selectedCup.id));
 }, [
 
   selectedCup?.id,
+  normalizedLang,
 
   period,
 
@@ -1104,6 +1106,16 @@ const top3 = useMemo(() => {
 
 
 
+  useEffect(() => {
+    if (!onPodiumChange || loading || !selectedCup?.id) return;
+    if (!statsLoadError && statsLoadedCupId !== String(selectedCup.id)) return;
+    onPodiumChange({
+      cupId: String(selectedCup.id),
+      lang: normalizedLang,
+      leaders: statsLoadError ? [] : top3.map(({name}) => ({name})),
+    });
+  }, [onPodiumChange, loading, selectedCup?.id, statsLoadedCupId, statsLoadError, normalizedLang, top3]);
+
   const selectedCandidate = highlightCandidateId == null ? null : rankedStats.find(
     (row) => String(row.candidate_id) === String(highlightCandidateId)
   );
@@ -1385,7 +1397,7 @@ const top3 = useMemo(() => {
   {resultDescription && <p className="worldcup-result-description" style={{
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 2,
+    WebkitLineClamp: top3.length ? 4 : 2,
     overflow: "hidden",
     whiteSpace: "pre-line",
     overflowWrap: "anywhere",

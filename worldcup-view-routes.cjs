@@ -1,6 +1,7 @@
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const worldcupMetadataRules=require('./src/seo/worldcupMetadata.js');
 const siteBrand=require('./src/seo/siteBrand.js');
+const {rankPublicStats}=require('./src/utils/worldcupRanking.js');
 const {loadPublicStats,renderPublicStats}=require('./worldcup-public-stats.cjs');
 const {worldcupHubLink}=require('./src/seo/detailLinks.js');
 const COPY=require('./src/seo/worldcupViewSeoCopy.json');
@@ -12,7 +13,9 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  kind=kind==='stats'?'result':kind;
  const words=COPY[lang],name=require('./src/utils/contentTitle.js').worldcupTitle(cup,lang);
  const heading=kind==='result'?worldcupMetadataRules.resultHeading(cup,lang):name+' · '+words.start;
- const description=worldcupMetadataRules.worldcupDescription(cup,lang,kind);
+ const leaders=kind==='result' && publicStats?.status==='ready'
+  ? rankPublicStats(cup,publicStats.rows,lang).slice(0,3) : [];
+ const description=worldcupMetadataRules.worldcupDescription(cup,lang,kind,leaders);
  const metaDescription=description.replace(/\s+/g,' ').trim();
  const descriptionStyle=kind==='result'?'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere':'';
  const indexable=kind!=='match';

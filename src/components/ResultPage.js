@@ -201,6 +201,7 @@ const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
 
   const [winner, setWinner] = useState(null);
   const [winnerStatsSummary, setWinnerStatsSummary] = useState(null);
+  const [podium, setPodium] = useState(null);
 
   const [loading, setLoading] = useState(true);
 
@@ -508,7 +509,8 @@ const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
 
 const hub = worldcupHubLink(normalizedLang);
 const resultHeading = worldcupMetadata.resultHeading(cup, normalizedLang);
-const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang, "result");
+const leaders = podium?.cupId === String(cup.id) && podium.lang === normalizedLang ? podium.leaders : null;
+  const translatedDescription = worldcupMetadata.worldcupDescription(cup, normalizedLang, "result", leaders);
 const resultPreview = (
   <WorldcupLoading isResult lang={normalizedLang} heading={resultHeading}
     description={translatedDescription} loading={t("loading")} />
@@ -802,6 +804,7 @@ textShadow: "none",
                   selectedCup={cup}
                   resultHeading={resultHeading}
                   resultDescription={translatedDescription}
+                  onPodiumChange={setPodium}
 
                   showCommentBox={true}
 
