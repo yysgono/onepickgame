@@ -131,6 +131,7 @@ const supabaseAdmin =
     : null;
 
 const templateDirectory = require("./template-directory.cjs").install(app, homePublicClient, supabaseAdmin, SITE_URL);
+require("./worldcup-creator-ban.cjs")(app, supabaseAdmin, SITE_URL);
 require("./account-withdrawal-routes.cjs")(app, supabaseAdmin, SITE_URL);
 require("./guest-content-upload-routes.cjs")(app, supabaseAdmin, SITE_URL);
 

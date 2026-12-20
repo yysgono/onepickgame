@@ -1,3 +1,4 @@
+import CreatorBanButton from "./CreatorBanButton";
 import { entryRanking, rankingLabels } from '../utils/worldcupRanking';
 import worldcupMetadata from '../seo/worldcupMetadata';
 import WorldcupDetailSeo from '../seo/WorldcupDetailSeo';
@@ -1843,21 +1844,12 @@ boxShadow: "0 5px 18px rgba(84,66,184,0.08)",
 
     {t("creator") || "Creator"} :{" "}
 
-    <span
-
-      style={{
-
-        fontWeight: 800,
-
-        color: "#5542b8",
-
-      }}
-
-    >
-
-      {creatorNickname}
-
-    </span>
+    {isAdmin && creatorId && currentUserId && creatorId !== currentUserId ? (
+      <CreatorBanButton key={JSON.stringify([cup.id, creatorId, creatorNickname])}
+        cupId={cup.id} creatorId={creatorId} nickname={creatorNickname} lang={normalizedLang} />
+    ) : (
+      <span style={{ fontWeight: 800, color: "#5542b8" }}>{creatorNickname}</span>
+    )}
 
   </div>
 
