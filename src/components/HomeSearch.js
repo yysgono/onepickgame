@@ -122,7 +122,7 @@ function Results({ lang, term, close, submitted }) {
             {collapsed && more}
           </div>
           {group.rows.length > 0 && <div className="home-search-cards">
-            {visible.map(row => <Link key={row.href} to={row.href} className="home-search-item"
+            {visible.map(row => <Link key={row.href} to={row.href} rel="nosublink" className="home-search-item"
               onClick={() => countAction('search_open')}>
               <SearchPreview row={row} kind={group.kind}/>
               <div className="home-search-caption">

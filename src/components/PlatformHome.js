@@ -59,20 +59,20 @@ function Preview({row,index}){
  return row.image?<MediaRenderer url={row.image} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span className="platform-placeholder" aria-hidden="true">{icons[index]}</span>;
 }
 function Card({row,group,index,copy,lang}){
- if(group.kind==='quiz')return <QuizCard className="platform-card platform-card--quiz" href={row.href} title={row.label} image={row.image} questionCount={row.questionCount} plays={row.plays} copy={quizCopy[lang]||quizCopy.en}/>;
+ if(group.kind==='quiz')return <QuizCard rel="nosublink" className="platform-card platform-card--quiz" href={row.href} title={row.label} image={row.image} questionCount={row.questionCount} plays={row.plays} copy={quizCopy[lang]||quizCopy.en}/>;
  const content=<>{row.slots || row.tierPreview ? <DeferredPreview row={row} index={index}/> : <div className="platform-card-media"><Preview row={row} index={index}/></div>}<strong title={row.label}><span>{row.label}</span></strong></>;
  if(group.kind==='worldcup'){
   const meta=worldcupContent.COPY[lang]||worldcupContent.COPY.en;
-  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href}>{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {meta.updated} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href}>{copy.start}</Link></article>;
+  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {meta.updated} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href} rel="nosublink">{copy.start}</Link></article>;
  }
- return <Link className={'platform-card platform-card--'+group.kind} to={row.href}>{content}</Link>;
+ return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }
 function FeaturedLinks({group, lang, recent}) {
  const {heading, links} = home.homeLinks(group, lang, recent);
  if (!links.length) return null;
- return <nav className="platform-templates"><strong>{heading}</strong>
-  {links.map(row => <Link key={row.href} to={row.href}>{row.label}</Link>)}
- </nav>;
+ return <div className="platform-templates"><strong>{heading}</strong>
+  {links.map(row => <Link key={row.href} to={row.href} rel="nosublink">{row.label}</Link>)}
+ </div>;
 }
 function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
  const track=useRef(null),hasMore=Boolean(group.hasMore),busy=paging||current?.loading;

@@ -684,7 +684,7 @@ export default function Header({
   }}
 >
   <span className="onepick-logo-frame">
-    <img src={logoImgUrl} alt="" width="80" height="80" />
+    <img src={logoImgUrl} alt={isPlatformHome && currentLang === "ko" ? "원픽게임" : ""} width="80" height="80" />
   </span>
 
 <span
