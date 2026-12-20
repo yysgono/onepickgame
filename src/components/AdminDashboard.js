@@ -1,3 +1,4 @@
+import { PostingHistory } from "./CreatorBanButton";
 import WithdrawalRequestsAdmin from "./WithdrawalRequestsAdmin";
 import ContentTrashAdmin from "./ContentTrashAdmin";
 import { adminDisplayTitle } from "../utils/adminDisplayTitle";
@@ -538,6 +539,7 @@ const unassignedCount = useMemo(() => {
         />
       </div>
       <WithdrawalRequestsAdmin />
+      <PostingHistory />
       <ContentTrashAdmin onChanged={loadDashboard} />
 
       {/* ========================================
