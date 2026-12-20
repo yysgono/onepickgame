@@ -1,3 +1,4 @@
+const { createHash } = require('node:crypto');
 const { MODES, hrefs } = require('./src/seo/platformModes');
 const { LANGUAGES } = require('./src/seo/sitePaths');
 const copy = require('./src/seo/platformHomeCopy.json');
@@ -200,9 +201,10 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
 }
 
 async function rankPage(group, offset, loadPlayCounts) {
+  let complete = true;
   if (group.total > 1 && (group.kind === 'worldcup' || group.kind === 'random')) {
     // Keep title matches usable if the optional play counter times out.
-    const plays = await loadPlayCounts(group.kind).catch(() => new Map());
+    const plays = await loadPlayCounts(group.kind).catch(() => { complete = false; return new Map(); });
     for (const row of group.rows) {
       row.popularity = count(plays.get(row.media.sourceId || row.media.mode));
     }
@@ -210,9 +212,23 @@ async function rankPage(group, offset, loadPlayCounts) {
   group.rows.sort((a, b) => Number(a.rank < 0) - Number(b.rank < 0) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
   group.rows = group.rows.slice(offset, offset + pageSize);
+  return complete;
 }
 
-function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames) {
+function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, makeCache, now = Date.now) {
+  // Public data only, per discovery client. Never persist raw search strings.
+  const direct = (_, load) => load();
+  const names = makeCache ? makeCache(now, 96, 20000) : direct;
+  const results = makeCache ? makeCache(now, 64, 20000, value =>
+    value.complete && value.groups.some(g => g.rows.length) &&
+    Buffer.byteLength(JSON.stringify(value)) <= 65536) : direct;
+  // Do not reuse a page after any source snapshot has changed.
+  const versions = new WeakMap();
+  let nextVersion = 0;
+  function version(value) {
+    if (!versions.has(value)) versions.set(value, ++nextVersion);
+    return versions.get(value);
+  }
   // Share only title metadata and counters across queries and languages.
   function catalogue(type) {
     return cache('home-search:' + type, async () => {
@@ -242,24 +258,30 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames) {
       nine: ['worldcup', 'templates', 'nine'], random: []
     }[kind];
     const term = normalize(q);
+    const digest = createHash('sha256').update(term, 'utf16le').digest('hex');
     const searches = types.map(catalogue);
     if (lookupNames && ['', 'worldcup', 'tier', 'nine'].includes(kind) &&
         Array.from(term).length >= 2 && /[\p{L}\p{N}]/u.test(term)) {
-      searches.push(lookupNames(term));
+      searches.push(names(digest, () => lookupNames(term)));
     }
     const responses = await Promise.allSettled(searches);
     const rows = {worldcup: [], quiz: [], tier: [], nine: [], templates: []};
     types.forEach((type, i) => { rows[type] = responses[i].value || []; });
     const partial = responses.some(item => item.status === 'rejected');
-    const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
-    await Promise.all(groups.map(group => rankPage(group, Number(offset), loadPlayCounts)));
-    const media = await previews(groups);
-    for (const group of groups) {
-      group.rows = group.rows.map(({href, label, template, media: ref}) => ({
-        href, label, template, ...media(group.kind, ref)
-      }));
-    }
-    return res.json({groups, partial});
+    const build = async () => {
+      const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
+      const ranked = await Promise.all(groups.map(group => rankPage(group, Number(offset), loadPlayCounts)));
+      const media = await previews(groups);
+      for (const group of groups) {
+        group.rows = group.rows.map(({href, label, template, media: ref}) => ({
+          href, label, template, ...media(group.kind, ref)
+        }));
+      }
+      return {groups, complete: ranked.every(Boolean) && media.complete !== false};
+    };
+    const page = partial ? await build() : await results(
+      JSON.stringify([lang, kind, offset, digest, ...responses.map(r => version(r.value))]), build);
+    return res.json({groups: page.groups, partial});
   };
 }
 

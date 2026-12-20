@@ -402,13 +402,15 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       }
     }
     if (ids.size) jobs.push(loadPairs());
-    await Promise.allSettled(jobs);
-    return (kind, {id, sourceId, mode}) => {
+    const settled = await Promise.allSettled(jobs);
+    const media = (kind, {id, sourceId, mode}) => {
       if (kind === 'random') return {mode};
       const images = pairs.get(sourceId) || [];
       if (kind === 'worldcup') return {images: images.slice(0, 2), backups: images.length > 2 ? images.slice(2) : undefined};
       return {image: covers.get([kind, !id, id || sourceId].join(':')) || images[0]};
     };
+    media.complete = settled.every(job => job.status === 'fulfilled');
+    return media;
   }
   function loadPlayCounts(kind, timeout = 1500) {
     return searchCache('home-search:plays:' + kind, async () => {
@@ -474,7 +476,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       .abortSignal(AbortSignal.timeout(1800));
     if (error || !Array.isArray(data)) throw Error('CANDIDATE_SEARCH_UNAVAILABLE');
     return new Set(data.map(row => row.cup_id));
-  });
+  }, makeCache, now);
 
   // Keep the title index shared across languages. Never transfer full candidate
   // arrays for category HTML. The browser uses get_worldcup_home_rows for cards.
