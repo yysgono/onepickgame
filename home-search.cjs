@@ -268,9 +268,21 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
     const rows = {worldcup: [], quiz: [], tier: [], nine: [], templates: []};
     types.forEach((type, i) => { rows[type] = responses[i].value || []; });
     const partial = responses.some(item => item.status === 'rejected');
+    // Only the first page of opted-in clients can stream. Keep the cached
+    // value and legacy JSON response independent of the transport.
+    const progressive = !kind && req.headers?.accept === 'application/x-ndjson';
+    let streamed = false;
     const build = async () => {
       const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
       const ranked = await Promise.all(groups.map(group => rankPage(group, Number(offset), loadPlayCounts)));
+      if (progressive && !partial && !res.destroyed && groups.some(g => g.rows.length)) {
+        const titles = groups.map(group => ({
+          ...group, rows: group.rows.map(({href, label, template}) => ({href, label, template}))
+        }));
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+        streamed = true;
+        res.write(JSON.stringify({groups: titles, partial: false}) + '\n');
+      }
       const media = await previews(groups);
       for (const group of groups) {
         group.rows = group.rows.map(({href, label, template, media: ref}) => ({
@@ -279,8 +291,18 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
       }
       return {groups, complete: ranked.every(Boolean) && media.complete !== false};
     };
-    const page = partial ? await build() : await results(
-      JSON.stringify([lang, kind, offset, digest, ...responses.map(r => version(r.value))]), build);
+    let page;
+    try {
+      page = partial ? await build() : await results(
+        JSON.stringify([lang, kind, offset, digest, ...responses.map(r => version(r.value))]), build);
+    } catch (error) {
+      if (!streamed) throw error;
+      return res.end(); // The client keeps the ranked links and offers a retry.
+    }
+    if (progressive) {
+      const result = {groups: page.groups, partial, complete: !partial && page.complete};
+      return streamed ? res.end(JSON.stringify(result) + '\n') : res.json(result);
+    }
     return res.json({groups: page.groups, partial});
   };
 }

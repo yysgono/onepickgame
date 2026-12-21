@@ -28,6 +28,7 @@ function fixture() {
     setHeader(key,value) { if (key === 'Cache-Control') assert.equal(value,'no-store'); },
     json(value) { return value; }
   });
+  state.handler = handler;
   return state;
 }
 
@@ -68,4 +69,68 @@ test('retry failed candidate, ranking and thumbnail reads', async () => {
     assert.equal(s.names,failure === 'names' ? 2 : 1);
     assert.match(next.groups[0].rows[0].href,/select-round\/6$/);
   }
+});
+
+const {homeSearchResponse} = require('../src/utils/homeSearchResponse.js');
+
+test('opt-in preview preserves order, keeps private fields out and supports JSON hits', async () => {
+  const s = fixture();
+  const req = {query:{lang:'ko',q:'여자'},headers:{accept:'application/x-ndjson'}};
+  const lines = [];
+  const res = {
+    setHeader() {},
+    write(line) { assert.equal(s.previews,0); lines.push(JSON.parse(line)); },
+    end(line) { lines.push(JSON.parse(line)); },
+    json(data) { return data; }
+  };
+  await s.handler(req,res);
+  const [preview, final] = lines;
+  assert.equal(final.complete,true);
+  assert.deepEqual(preview.groups[0].rows.map(r => r.href),final.groups[0].rows.map(r => r.href));
+  assert.deepEqual(Object.keys(preview.groups[0].rows[0]).sort(),['href','label','template']);
+  assert.deepEqual(await s.handler(req,res),final);
+  assert.deepEqual(await s.search('여자'),{groups: final.groups,partial:false});
+  assert.equal(s.previews,1);
+});
+
+test('split UTF-8, cache isolation, abort, incomplete and legacy responses', async t => {
+  const cache = new Map();
+  const params = new URLSearchParams({lang:'ko',q:'여자'});
+  const titles = {groups:[{rows:[{label:'여자'}]}],partial:false};
+  const data = {...titles,complete:true};
+  const bytes = new TextEncoder().encode(JSON.stringify(titles)+'\n'+JSON.stringify(data)+'\n');
+  let calls = 0, shown = 0;
+  const controller = new AbortController();
+  t.mock.method(globalThis,'fetch',async () => {
+    calls++;
+    const stream = new ReadableStream({start(c) {
+      for (const byte of bytes) c.enqueue(Uint8Array.of(byte));
+      c.close();
+    }});
+    return new Response(stream,{headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}});
+  });
+  const read = () => homeSearchResponse(params,controller.signal,cache,p => {
+    shown++; assert.deepEqual(p,titles);
+  });
+  assert.deepEqual(await read(),data);
+  assert.deepEqual(await read(),data);
+  assert.equal(calls,1);
+  assert.equal(shown,1);
+  cache.get(params.toString()).until = 0;
+  await read();
+  params.set('lang','en');
+  await read();
+  assert.equal(calls,3);
+  params.set('q','other');
+  await assert.rejects(homeSearchResponse(params,controller.signal,cache,() => controller.abort()));
+  assert.equal(cache.size,2);
+  t.mock.restoreAll();
+  t.mock.method(globalThis,'fetch',async () => new Response(JSON.stringify(titles)+'\n',
+    {headers:{'Content-Type':'application/x-ndjson'}}));
+  await assert.rejects(homeSearchResponse(params,new AbortController().signal,cache,()=>{}));
+  assert.equal(cache.size,2);
+  t.mock.restoreAll();
+  t.mock.method(globalThis,'fetch',async () => Response.json({...titles,partial:true}));
+  assert.equal((await homeSearchResponse(params,new AbortController().signal,cache)).partial,true);
+  assert.equal(cache.size,2);
 });

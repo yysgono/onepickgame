@@ -1,3 +1,4 @@
+import { homeSearchResponse } from '../utils/homeSearchResponse';
 import { countAction } from '../utils/gameMetrics';
 import { recordSearch } from '../utils/recordSearch';
 import { homeSuggestions } from '../seo/homeSearchTerms';
@@ -26,7 +27,7 @@ function SearchPreview({ row, kind }) {
   </div>;
 }
 
-function Results({ lang, term, close, submitted }) {
+function Results({ lang, term, close, submitted, cache }) {
   const copy = searchCopy[lang];
   const home = homeCopy[lang];
   const [groups, setGroups] = useState([]);
@@ -55,40 +56,37 @@ function Results({ lang, term, close, submitted }) {
     }
     setLoading(true);
     setFailed(false);
-    fetch('/api/home-search?' + params, {signal: controller.signal})
-      .then(response => {
-        if (!response.ok) throw Error('SEARCH_FAILED');
-        return response.json();
-      })
-      .then(data => {
-        if (controller.signal.aborted) return;
-        if (!Array.isArray(data.groups)) throw Error('INVALID_RESULTS');
-        if (!request.kind) {
-          if (!recorded.current && !data.partial) {
-            recorded.current = true;
-            countAction(data.groups.length ? 'search_hit' : 'search_empty');
-            if (submitted.current === term && data.groups.some(group => group.rows.length)) {
-              recordSearch(term, lang);
-            }
-            submitted.current = '';
+    function display(data) {
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(data.groups)) throw Error('INVALID_RESULTS');
+      if (!request.kind) {
+        if (!recorded.current && !data.partial) {
+          recorded.current = true;
+          countAction(data.groups.length ? 'search_hit' : 'search_empty');
+          if (submitted.current === term && data.groups.some(group => group.rows.length)) {
+            recordSearch(term, lang);
           }
-          setGroups(data.groups);
-          setPartial(data.partial);
-          return;
+          submitted.current = '';
         }
-        const next = data.groups.find(group => group.kind === request.kind);
-        if (data.partial) throw Error('INCOMPLETE_PAGE');
-        setGroups(current => current.map(group => {
-          if (group.kind !== request.kind) return group;
-          const rows = new Map(group.rows.map(row => [row.href, row]));
-          for (const row of next?.rows || []) rows.set(row.href, row);
-          return {...group, total: next?.total || 0, rows: [...rows.values()], offset: request.offset + (next?.rows.length || 0)};
-        }));
-      })
+        setGroups(data.groups);
+        setPartial(data.partial);
+        return;
+      }
+      const next = data.groups.find(group => group.kind === request.kind);
+      if (data.partial) throw Error('INCOMPLETE_PAGE');
+      setGroups(current => current.map(group => {
+        if (group.kind !== request.kind) return group;
+        const rows = new Map(group.rows.map(row => [row.href, row]));
+        for (const row of next?.rows || []) rows.set(row.href, row);
+        return {...group, total: next?.total || 0, rows: [...rows.values()], offset: request.offset + (next?.rows.length || 0)};
+      }));
+    }
+    homeSearchResponse(params, controller.signal, cache.current, display)
+      .then(display)
       .catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [lang, term, request, submitted]);
+  }, [lang, term, request, submitted, cache]);
 
   return <section className="home-search-results" aria-busy={loading}>
     <header>
@@ -142,6 +140,7 @@ export default function HomeSearch({lang, popular}) {
   const navigate = useNavigate();
   const input = useRef(null);
   const submitted = useRef('');
+  const cache = useRef(new Map());
   const suggestions = homeSuggestions(lang, popular);
   const [expanded, setExpanded] = useState(false);
   const visible = suggestions.terms;
@@ -205,6 +204,6 @@ export default function HomeSearch({lang, popular}) {
         </button>
       )}
     </div>
-    {term && <Results key={term} lang={lang} term={term} close={close} submitted={submitted}/>}
+    {term && <Results key={term} lang={lang} term={term} close={close} submitted={submitted} cache={cache}/>}
   </>;
 }
