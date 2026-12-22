@@ -134,88 +134,48 @@ function preloadQuestionImages(questions) {
 
 }
 
+function displayedOptions(question, lang, choiceLabel) {
+  if (!question || question.question_type !== "multiple_choice") return [];
+  if (question.auto_choices && !question.sessionChoicesAligned) return question.options || [];
+  return ensureFourOptions((question.options || []).map((option, index) =>
+    question.options_translations?.[lang]?.[index] || option
+  ), choiceLabel);
+}
+
 function buildSession(allQuestions, count, shuffleOrder = true, choiceLabel = "Choice") {
+  function choice(question, index) {
+    const text = String(question.options?.[index] || "").trim();
+    return { text, question, index };
+  }
 
-  const answerPool = allQuestions
+  const pool = allQuestions
+    .filter(q => q.question_type === "multiple_choice" && q.source_candidate_id)
+    .map(q => choice(q, q.correct_index));
+  const ordered = shuffleOrder ? shuffle(allQuestions) : allQuestions;
 
-    .filter(
+  return ordered.slice(0, count).map(q => {
+    if (q.question_type !== "multiple_choice") return q;
+    if (!q.auto_choices) return { ...q, options: ensureFourOptions(q.options, choiceLabel) };
 
-      (q) =>
-
-        q.question_type === "multiple_choice" &&
-
-        q.source_candidate_id &&
-
-        Array.isArray(q.options) &&
-
-        q.options[q.correct_index]
-
-    )
-
-    .map((q) => String(q.options[q.correct_index]).trim())
-
-    .filter(Boolean);
-
-  const orderedQuestions = shuffleOrder ? shuffle(allQuestions) : [...allQuestions];
-
-  return orderedQuestions
-
-    .slice(0, Math.min(count, allQuestions.length))
-
-    .map((q) => {
-
-      if (q.question_type !== "multiple_choice") {
-
-        return { ...q };
-
-      }
-
-      if (!q.auto_choices) {
-
-        return { ...q, options: ensureFourOptions(q.options, choiceLabel) };
-
-      }
-
-      const correct = String(q.options?.[q.correct_index] || "").trim();
-
-      const originalWrong = (Array.isArray(q.options) ? q.options : [])
-
-        .map((x) => String(x || "").trim())
-
-        .filter((name) => name && name !== correct);
-
-      const wrongPool = Array.from(new Set([...answerPool, ...originalWrong]))
-
-        .filter((name) => name && name !== correct);
-
-      const wrong = shuffle(wrongPool).slice(0, 3);
-
-      let options = shuffle([correct, ...wrong]);
-
-      while (options.length < 4) {
-
-        const fallback = originalWrong.find((name) => !options.includes(name));
-
-        if (!fallback) break;
-
-        options.push(fallback);
-
-      }
-
-      options = ensureFourOptions(options, choiceLabel);
-
-      return {
-
-        ...q,
-
-        options,
-
-        correct_index: Math.max(0, options.indexOf(correct)),
-
-      };
-
-    });
-
+    const correct = choice(q, q.correct_index);
+    const candidates = new Map();
+    for (const item of [...pool, ...(q.options || []).map((_, i) => choice(q, i))]) {
+      if (item.text && item.text !== correct.text) candidates.set(item.text, item);
+    }
+    const choices = shuffle([correct, ...shuffle([...candidates.values()]).slice(0, 3)]);
+    const languages = new Set(choices.flatMap(item => Object.keys(item.question.options_translations || {})));
+    const translations = Object.fromEntries([...languages].map(language => [
+      language,
+      choices.map(item => item.question.options_translations?.[language]?.[item.index] || item.text),
+    ]));
+    return {
+      ...q,
+      options: ensureFourOptions(choices.map(item => item.text), choiceLabel),
+      options_translations: translations,
+      correct_index: choices.indexOf(correct),
+      sessionChoicesAligned: true,
+    };
+  });
 }
 
 export default function QuizDetailPage() {
@@ -499,6 +459,7 @@ export default function QuizDetailPage() {
   );
 
   const current = sessionQuestions[index];
+  const currentOptions = displayedOptions(current, lang, c.choice);
   const hideBottomLabel = current?.answer_match_options?.hide_bottom_label === true;
 
   const score = records.filter((x) => x.correct).length;
@@ -559,21 +520,7 @@ export default function QuizDetailPage() {
 
   async function start(customQuestions = null) {
 
-    const source = (customQuestions || allQuestions).map((question) => {
-
-      const translatedOptions = question?.options_translations?.[lang];
-
-      return Array.isArray(translatedOptions) && translatedOptions.length
-
-        ? { ...question, options: translatedOptions }
-
-        : question;
-
-    });
-
-    const count = customQuestions ? source.length : Math.min(questionCount, source.length);
-
-    const prepared = customQuestions ? source.map((q) => ({ ...q })) : buildSession(source, count, shuffleQuestions, c.choice);
+    const prepared = customQuestions || buildSession(allQuestions, questionCount, shuffleQuestions, c.choice);
 
     setPhase("preparing");
 
@@ -676,7 +623,7 @@ export default function QuizDetailPage() {
 
     }
 
-    const options = Array.isArray(q.options) ? q.options : [];
+    const options = displayedOptions(q, lang, c.choice);
 
     const correct = !forcedTimeout && selected === q.correct_index;
 
@@ -737,6 +684,7 @@ export default function QuizDetailPage() {
     const record = {
 
       question: current,
+      selectedIndex: forcedTimeout || skipped ? null : selected,
 
       ...judged,
 
@@ -1304,7 +1252,7 @@ export default function QuizDetailPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
 
-                {(current.options || []).map((option, oi) => {
+                {currentOptions.map((option, oi) => {
 
                   const isSelected = selected === oi;
 
@@ -1356,7 +1304,7 @@ export default function QuizDetailPage() {
 
                 <div style={{ fontSize: 19, fontWeight: 950 }}>{records[records.length - 1].correct ? `✅ ${c.correctBang}` : `❌ ${c.incorrect}`}</div>
 
-                <div style={{ marginTop: 6 }}><strong>{c.answerLabel}:</strong> {records[records.length - 1].correctAnswer}</div>
+                <div style={{ marginTop: 6 }}><strong>{c.answerLabel}:</strong> {currentOptions[current.correct_index] || records[records.length - 1].correctAnswer}</div>
 
                 {current.explanation && <div style={{ marginTop: 6, color: "#596579" }}>{localize(current.explanation_translations, current.explanation, lang)}</div>}
 
@@ -1477,6 +1425,7 @@ export default function QuizDetailPage() {
               {filteredRecords.slice(0, resultVisibleCount).map((record, ri) => {
 
                 const q = record.question;
+                const labels = displayedOptions(q, lang, c.choice);
 
                 return (
 
@@ -1498,11 +1447,11 @@ export default function QuizDetailPage() {
 
                         <div style={{ fontWeight: 850, lineHeight: 1.5 }}>{localize(q.question_translations, q.question_text, lang)}</div>
 
-                        <div style={{ marginTop: 8 }}><strong>{c.myAnswer}:</strong> {record.userAnswer || `(${c.unanswered})`}</div>
+                        <div style={{ marginTop: 8 }}><strong>{c.myAnswer}:</strong> {labels[record.selectedIndex] || record.userAnswer || `(${c.unanswered})`}</div>
 
                         {showAnswersInResult && (
 
-                          <div style={{ marginTop: 5 }}><strong>{c.answerLabel}:</strong> {record.correctAnswer}</div>
+                          <div style={{ marginTop: 5 }}><strong>{c.answerLabel}:</strong> {labels[q.correct_index] || record.correctAnswer}</div>
 
                         )}
 
