@@ -227,7 +227,7 @@ export async function getQuizQuestions(quizId) {
   const { data, error } = await supabase
     .from("quiz_questions")
     .select(
-      "id,quiz_id,question_type,question_text,question_translations,image_url,options,options_translations,correct_index,answers,answer_match_options,explanation,explanation_translations,source_worldcup_id,source_candidate_id,auto_choices,sort_order"
+      "id,quiz_id,question_type,question_text,question_translations,image_url,audio_url,options,options_translations,correct_index,answers,answer_match_options,explanation,explanation_translations,source_worldcup_id,source_candidate_id,auto_choices,sort_order"
     )
     .eq("quiz_id", quizId)
     .order("sort_order", { ascending: true });
@@ -371,6 +371,7 @@ export async function createQuiz({
         [lang]: String(q.question || "").trim(),
       },
       image_url: q.imageUrl || null,
+      audio_url: q.audioUrl || null,
       options: questionType === "multiple_choice" ? options : [],
       options_translations:
         questionType === "multiple_choice" ? { ...optionsTranslations, [lang]: options } : {},
@@ -396,7 +397,7 @@ export async function createQuiz({
   });
 
   if (guestMode) {
-    if (!user?.id && questions.some(q => q.imageFile || (!q.sourceWorldcupId && !isSavedGuestMedia(q, quizId)))) throw new Error("GUEST_SOURCE_REQUIRED");
+    if (!user?.id && questions.some(q => q.audioFile || q.audioUrl || q.imageFile || (!q.sourceWorldcupId && !isSavedGuestMedia(q, quizId)))) throw new Error("GUEST_SOURCE_REQUIRED");
     const { data, error } = await supabase.rpc("save_guest_quiz", {
       p_quiz_id: quizId || null,
       p_guest_nickname: guestCredentials.nickname.trim(),
@@ -440,6 +441,21 @@ export async function createQuiz({
 
   clearQuizListCache();
   return quiz.id;
+}
+
+export function validQuizAudio(file) {
+  return file?.size > 0 && file.size <= 2 * 1024 * 1024 &&
+    (file.type === "audio/mpeg" || ((!file.type || file.type === "audio/mp3") && /\.mp3$/i.test(file.name)));
+}
+
+export async function uploadQuizAudio(file, userId) {
+  if (!userId) throw new Error("LOGIN_REQUIRED");
+  if (!validQuizAudio(file)) throw new Error("MP3 · ≤ 2 MB");
+  const bucket = supabase.storage.from("quiz-audio");
+  const path = userId + "/" + crypto.randomUUID() + ".mp3";
+  const { error } = await bucket.upload(path, file, { contentType: "audio/mpeg", cacheControl: "31536000" });
+  if (error) throw error;
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
 
 export async function uploadQuizImage(file, userId) {
