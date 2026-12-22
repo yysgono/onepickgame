@@ -44,6 +44,7 @@ import { getQuizSeo, socialImage } from "../seo/quizSeo";
 
 import { getQuizCopy } from "./components/quizCopy";
 
+import QuizAudio from "./QuizAudio";
 import MediaRenderer from "./MediaRenderer";
 
 import { supabase } from "../utils/supabaseClient";
@@ -1218,6 +1219,7 @@ export default function QuizDetailPage() {
 
             )}
 
+            {current.audio_url && <QuizAudio key={current.id} url={current.audio_url} lang={lang} />}
             {current.image_url && (
 
               <div style={{ width: "100%", height: isQuizMobile ? undefined : 540, aspectRatio: isQuizMobile ? "4 / 3" : undefined, maxHeight: isQuizMobile ? undefined : "65vh", background: "#f6f8fb", border: "1.5px solid #cfd8e6", borderRadius: 10, marginBottom: 22, overflow: "hidden", ...(hideBottomLabel ? { containerType: "size", display: "flex", alignItems: "center", justifyContent: "center" } : {}) }}>

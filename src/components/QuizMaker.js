@@ -7,6 +7,7 @@ import { resolveOriginalContentLanguage, originalTitleLabel } from "../utils/ori
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import QuizAudio, { quizAudioLabels } from "./QuizAudio";
 import MediaRenderer from "./MediaRenderer";
 import { getCreatorSafetyCopy, creatorWarningStyle } from "./creatorSafetyCopy";
 import { getQuizMakerCopy, fillCopy } from "./quizMakerCopy";
@@ -16,7 +17,7 @@ import { detectContentLanguage } from "../utils/detectContentLanguage";
 import { getWorldcupTitle } from "../utils/localization";
 import {
   createQuiz,
-  uploadQuizImage,
+  uploadQuizImage, uploadQuizAudio, validQuizAudio,
   searchWorldcupsForQuiz,
   getQuizSourceWorldcups,
   QUIZ_LANGUAGES,
@@ -102,6 +103,8 @@ function emptyQuestion() {
     localId: makeId(),
     type: "multiple_choice",
     question: "",
+    audioFile: null,
+    audioUrl: "",
     imageFile: null,
     imageUrl: "",
     options: ["", "", "", ""],
@@ -241,7 +244,7 @@ export default function QuizMaker() {
         setQuestions(syncSourceQuestions((rows || []).map((q) => {
           const translationCodes = new Set([...Object.keys(q.question_translations || {}), ...Object.keys(q.options_translations || {}), ...Object.keys(q.explanation_translations || {})]);
           const translations = Object.fromEntries([...translationCodes].filter((code) => code !== baseLang).map((code) => [code, { question: q.question_translations?.[code] || "", options: q.options_translations?.[code] || ["", "", "", ""], explanation: q.explanation_translations?.[code] || "", answers: [] }]));
-          return { localId: makeId(), savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
+          return { localId: makeId(), savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", audioFile: null, audioUrl: q.audio_url || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
         }), sourceCups));
   }
 
@@ -372,6 +375,7 @@ export default function QuizMaker() {
     return (
       q?.type === "multiple_choice" &&
       !String(q.question || "").trim() &&
+      !q.audioFile && !q.audioUrl &&
       !q.imageFile &&
       !String(q.imageUrl || "").trim() &&
       !String(q.explanation || "").trim() &&
@@ -567,6 +571,7 @@ export default function QuizMaker() {
     const hasOnlyBlank =
       questions.length === 1 &&
       !questions[0].question &&
+      !questions[0].audioUrl && !questions[0].audioFile &&
       !questions[0].imageUrl &&
       questions[0].type === "multiple_choice" &&
       questions[0].correctIndex === 0 &&
@@ -759,10 +764,11 @@ export default function QuizMaker() {
       const files = [];
       if (thumbnailFile instanceof Blob) files.push({ key: "thumbnail", file: thumbnailFile });
       questions.forEach((question) => {
+        if (question.audioFile instanceof Blob) files.push({ key: `audio:${question.localId}`, file: question.audioFile });
         if (question.imageFile instanceof Blob) files.push({ key: `question:${question.localId}`, file: question.imageFile });
       });
       await writeQuizDraftFiles(files);
-      const safeQuestions = questions.map(({ imageFile, ...question }) => ({ ...question, imageFile: null }));
+      const safeQuestions = questions.map(({ imageFile, audioFile, ...question }) => ({ ...question, imageFile: null, audioFile: null }));
       localStorage.setItem(QUIZ_DRAFT_STORAGE_KEY, JSON.stringify({
         version: 1, savedAt: Date.now(), originalLanguage, title, titleTranslations, description, category, contentLanguages,
         questions: safeQuestions, creationMode, currentQuestionIndex, candidatePool,
@@ -783,7 +789,7 @@ export default function QuizMaker() {
       const fileEntries = await readQuizDraftFiles();
       const fileMap = new Map(fileEntries.map((entry) => [entry.key, entry.file]));
       const restoredQuestions = (Array.isArray(draft.questions) && draft.questions.length ? draft.questions : [emptyQuestion()])
-        .map((question) => ({ ...question, localId: question.localId || makeId(), imageFile: fileMap.get(`question:${question.localId}`) || null }));
+        .map((question) => ({ ...question, localId: question.localId || makeId(), audioFile: fileMap.get(`audio:${question.localId}`) || null, imageFile: fileMap.get(`question:${question.localId}`) || null }));
       setOriginalLanguage(draft.originalLanguage || originalLanguage || lang);
       setTitle(draft.title || "");
       setTitleTranslations(Array.isArray(draft.titleTranslations) ? draft.titleTranslations : []);
@@ -810,7 +816,7 @@ export default function QuizMaker() {
     setError("");
     if (editQuizId && !editReady) return;
     if (guestMode && !validGuestQuizCredentials(guestNickname, guestPassword)) return setError(guestCopy.credentials);
-    if (!user?.id && (thumbnailFile || questions.some(q => q.imageFile))) return setError(guestCopy.upload);
+    if (!user?.id && (thumbnailFile || questions.some(q => q.imageFile || q.audioFile))) return setError(guestCopy.upload);
     if (!title.trim()) return setError(m.titleRequired);
     if (!contentLanguages.length) return setError(m.languageRequired);
     const incompleteTouchedIndex = questions.findIndex(
@@ -840,7 +846,8 @@ export default function QuizMaker() {
       for (const q of completedQuestions) {
         let imageUrl = q.imageUrl || "";
         if (q.imageFile) imageUrl = await uploadQuizImage(q.imageFile, user.id);
-        uploadedQuestions.push({ ...q, imageUrl });
+        const audioUrl = q.audioFile ? await uploadQuizAudio(q.audioFile, user.id) : q.audioUrl;
+        uploadedQuestions.push({ ...q, imageUrl, audioUrl });
       }
 
       const saveOriginalLanguage = editQuizId
@@ -1156,6 +1163,22 @@ export default function QuizMaker() {
               </div>
             </div>
 
+            <div style={labelStyle}>
+              <label>{quizAudioLabels(lang)[0]} (MP3 · ≤ 2 MB)
+                <input type="file" accept="audio/mpeg,.mp3" disabled={!user?.id} onChange={event => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  if (!validQuizAudio(file)) { setError("MP3 · ≤ 2 MB"); return; }
+                  setError("");
+                  patchQuestion(q.localId, { audioFile: file });
+                }} />
+              </label>
+              {(q.audioFile || q.audioUrl) && <>
+                <QuizAudio file={q.audioFile} url={q.audioUrl} lang={lang} />
+                <button type="button" disabled={!user?.id} onClick={() => patchQuestion(q.localId, { audioFile: null, audioUrl: "" })}>{quizAudioLabels(lang)[2]}</button>
+              </>}
+            </div>
             {q.imageUrl && (
               <div style={{ marginTop: 12, width: 150 }}>
                 <MediaRenderer url={q.imageUrl} alt={q.question || `${m.question} ${qi + 1}`} playable={false} style={{ width: 150, height: 150, objectFit: "cover", border: "1.5px solid #cfd8e6", borderRadius: 10, display: "block" }} />
