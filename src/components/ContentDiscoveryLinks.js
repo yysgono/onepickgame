@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { quizReferral } from '../utils/gameMetrics';
 import { Link, useLocation } from 'react-router-dom';
 import latestCopy from '../seo/latestGamesCopy.json';
 import detailCopy from '../seo/detailCopy.json';
@@ -48,9 +49,10 @@ function readInitialDiscovery() {
   if (!request) return null;
   const links = validLinks(readLinks('[data-discovery="source-quiz"] a[href], [data-discovery="quiz-topic"] a[href], [data-discovery="latest-tier-lists"] a[href], [data-discovery="recent-tier-views"] a[href], [data-discovery="recent-nine-views"] a[href]'));
   const latestWorldcups = recentWorldcupLinks(readLinks('[data-discovery="latest-worldcups"] a[href]'));
+  const relatedQuizzes = validLinks(readLinks('[data-discovery="related-quizzes"] a[href]'));
   const recentQuizzes = validLinks(readLinks('[data-discovery="recent-quizzes"] a[href]'));
-  if (!links.length && !latestWorldcups.length && !recentQuizzes.length) return null;
-  return { key: makeKey(pathname,search), links, latestWorldcups, recentQuizzes };
+  if (!relatedQuizzes.length && !links.length && !latestWorldcups.length && !recentQuizzes.length) return null;
+  return { key: makeKey(pathname,search), links, latestWorldcups, recentQuizzes, relatedQuizzes };
 }
 const initial = readInitialDiscovery();
 const DiscoveryContext = createContext(null);
@@ -72,7 +74,7 @@ export function ContentDiscoveryProvider({ children }) {
       .then(value => {
         if (!controller.signal.aborted) setResponse({
           key, links: validLinks(value?.links), latestWorldcups: recentWorldcupLinks(value?.latestWorldcups),
-          recentQuizzes: validLinks(value?.recentQuizzes),
+          recentQuizzes: validLinks(value?.recentQuizzes), relatedQuizzes: validLinks(value?.relatedQuizzes),
         });
       })
       .catch(() => {});
@@ -111,18 +113,19 @@ export function RecentWorldcupLinks() {
   </section>}
   {quiz && <nav className="round-source-quiz" dir={request.lang==='ar'?'rtl':undefined}>
     <strong>{resultCopy[request.lang].sameQuiz}</strong>
-    <Link to={quiz.href}>{quiz.label} <span aria-hidden="true">{request.lang==='ar'?'←':'→'}</span></Link>
+    <Link to={quiz.href} state={{quizFrom:'cup_setup'}} onClick={()=>quizReferral('cup_setup','click')}>{quiz.label} <span aria-hidden="true">{request.lang==='ar'?'←':'→'}</span></Link>
   </nav>}
   </>;
 }
 
-function DiscoveryCards({ heading, links, section, lang, BoardPreview }) {
+function DiscoveryCards({ heading, links, section, lang, BoardPreview, placement }) {
   if (!links?.length) return null;
   const cards = links.slice(0, 4);
   return <section className="discovery-links discovery-card-section" data-discovery={section} dir={lang==='ar'?'rtl':undefined}>
     <h2>{heading}</h2>
     <ul className="discovery-card-grid" data-count={cards.length}>{cards.map(item => <li key={item.href}>
-      <Link className="discovery-card" to={item.href}>
+      <Link className="discovery-card" to={item.href} state={placement ? {quizFrom:placement} : undefined}
+        onClick={placement ? ()=>quizReferral(placement,'click') : undefined}>
         {section==='recent-tier-views' && item.tierPreview?.hasTierPreview
           ? <TierCardPreview item={item.tierPreview}/>
           : BoardPreview && item.boardPreview
@@ -138,13 +141,24 @@ function DiscoveryCards({ heading, links, section, lang, BoardPreview }) {
   </section>;
 }
 
+export function useRelatedQuizzes() {
+  const { request, data } = useContext(DiscoveryContext) || {};
+  if (request?.kind !== 'quiz' || !request.id) return [];
+  return (data?.relatedQuizzes || []).filter(item=>item.href.startsWith('/'+request.lang+'/quiz/') && !item.href.endsWith('/'+request.id));
+}
+
+export function RelatedQuizCards({links, lang, placement}) {
+  return <DiscoveryCards heading={(resultCopy[lang] || resultCopy.en).relatedQuiz} links={links}
+    section="related-quizzes" lang={lang} placement={placement}/>;
+}
+
 export function QuizDiscoveryLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
   if (request?.kind !== 'quiz' || !request.id) return null;
   const { lang } = request;
   return <>
     <DiscoveryCards heading={detailCopy[lang][0]} links={data?.links} section="quiz-topic" lang={lang}/>
-    <DiscoveryCards heading={resultCopy[lang].recentQuiz} links={data?.recentQuizzes} section="recent-quizzes" lang={lang}/>
+    <DiscoveryCards heading={resultCopy[lang].recentQuiz} links={data?.recentQuizzes} section="recent-quizzes" placement="recent" lang={lang}/>
   </>;
 }
 

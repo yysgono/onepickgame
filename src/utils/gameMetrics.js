@@ -48,6 +48,14 @@ export function finishMetric(metric) {
   send(metric, true);
 }
 
+// Only a fixed placement and action leave the browser. No player or quiz identifiers.
+export function quizReferral(placement, action) {
+  if (!['cup_setup','cup_result','quiz_setup','quiz_result','recent'].includes(placement)) return;
+  Promise.resolve().then(() => supabase.rpc('count_quiz_referral_v1', {
+    p_placement: placement, p_action: action
+  })).catch(() => {});
+}
+
 export function countAction(kind) {
   startMetric(kind);
 }

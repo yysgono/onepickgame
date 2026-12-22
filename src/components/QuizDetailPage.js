@@ -1,4 +1,4 @@
-import { startMetric, finishMetric } from '../utils/gameMetrics';
+import { startMetric, finishMetric, quizReferral } from '../utils/gameMetrics';
 import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
 import SocialShareButtons from './sharing/SocialShareButtons';
@@ -7,10 +7,10 @@ import NavigationLink from "./NavigationLink";
 import quizTranslationHint from "./quizTranslationHint";
 import GameBrandLabel from "./GameBrandLabel";
 import { getGuestQuizCopy } from "./guestQuizCopy";
-import { QuizDiscoveryLinks } from "./ContentDiscoveryLinks";
+import { QuizDiscoveryLinks, RelatedQuizCards, useRelatedQuizzes } from "./ContentDiscoveryLinks";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
 
@@ -181,6 +181,9 @@ function buildSession(allQuestions, count, shuffleOrder = true, choiceLabel = "C
 export default function QuizDetailPage() {
 
   const { id, lang: routeLang } = useParams();
+  const related = useRelatedQuizzes();
+  const {state: referralState, key: visitKey} = useLocation();
+  const measuredVisit = useRef(null);
 
   const { i18n } = useTranslation();
 
@@ -440,15 +443,14 @@ export default function QuizDetailPage() {
 
   useEffect(() => {
 
-    if (!quiz) return;
-
+    setRecommended([]);
+    if (!quiz || related.length || phase !== "result") return;
+    let active = true;
     getQuizzes({ category: quiz.category || "all", sort: "popular", contentLanguage: lang, limit: 6 })
-
-      .then((rows) => setRecommended((rows || []).filter((item) => String(item.id) !== String(id)).slice(0, 4)))
-
-      .catch(() => setRecommended([]));
-
-  }, [quiz, lang, id]);
+      .then(rows => { if (active) setRecommended((rows || []).filter(item => String(item.id) !== String(id)).slice(0,4)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [quiz, lang, id, phase, related.length]);
 
   const title = useMemo(
 
@@ -559,6 +561,10 @@ export default function QuizDetailPage() {
     setPhase("playing");
 
     gameMetric.current = startMetric('quiz', id);
+    if (!customQuestions && measuredVisit.current !== visitKey) {
+      measuredVisit.current = visitKey;
+      quizReferral(referralState?.quizFrom,'start');
+    }
     incrementQuizPlay(id);
 
   }
@@ -1491,7 +1497,8 @@ export default function QuizDetailPage() {
 
             {sourceWorldcupIds.length > 0 && <SourceWorldcupCards sourceIds={sourceWorldcupIds} lang={lang}/>}
 
-            {recommended.length > 0 && (
+            <RelatedQuizCards lang={lang} links={related} placement="quiz_result"/>
+            {!related.length && recommended.length > 0 && (
 
               <div style={{ marginTop: 28 }}>
 
@@ -1501,7 +1508,7 @@ export default function QuizDetailPage() {
 
                   {recommended.map((item) => (
 
-                    <Link key={item.id} to={`/${lang}/quiz/${item.id}`} style={{ ...cardStyle, textDecoration: "none", padding: 0, overflow: "hidden", textAlign: "left", cursor: "pointer", color: "#202534" }}>
+                    <Link state={{quizFrom:"quiz_result"}} onClick={()=>quizReferral("quiz_result","click")} key={item.id} to={`/${lang}/quiz/${item.id}`} style={{ ...cardStyle, textDecoration: "none", padding: 0, overflow: "hidden", textAlign: "left", cursor: "pointer", color: "#202534" }}>
 
                       <div style={{ aspectRatio: "16/9", background: "#f3f6fb", overflow: "hidden" }}>
 
@@ -1583,7 +1590,8 @@ export default function QuizDetailPage() {
 
         )}
 
-        {phase !== "playing" && phase !== "preparing" && <QuizDiscoveryLinks />}
+        {phase === "setup" && <RelatedQuizCards lang={lang} links={related} placement="quiz_setup"/>}
+            {phase !== "playing" && phase !== "preparing" && <QuizDiscoveryLinks />}
 
       </div>
 

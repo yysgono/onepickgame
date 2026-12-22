@@ -289,9 +289,19 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   async function quizSections(row,lang) {
     // A category can contain unrelated topics. Keep recents separate and
     // only show public, localized games sharing a source with this quiz.
-    const links = await optional(related('quiz',row,lang));
-    const recentQuizzes = await optional(recentlyPlayedQuizzes(lang,row.id,links.map(item=>item.href.split('/').pop())));
-    return { links, recentQuizzes };
+    const [links, relatedQuizzes, recent] = await Promise.all([
+      optional(related('quiz',row,lang)),
+      optional(cache('neighbors:'+lang+':'+row.id, async () => {
+        const {data,error} = await client.rpc('quiz_neighbors_v1', {p_quiz:row.id,p_lang:lang})
+          .abortSignal(AbortSignal.timeout(750));
+        if (error || !Array.isArray(data)) throw Error('Quiz recommendations unavailable');
+        return data.filter(item=>item && item.id!==row.id && item.title)
+          .map(item=>link('quiz',{...item,original_language:lang},lang)).filter(Boolean).slice(0,4);
+      })),
+      optional(recentlyPlayedQuizzes(lang,row.id))
+    ]);
+    const seen = new Set([...links,...relatedQuizzes].map(item=>item.href));
+    return {links, relatedQuizzes, recentQuizzes:recent.filter(item=>!seen.has(item.href))};
   }
   const current = (kind,id) => cache('current:'+kind+':'+id, () => read(kind, fields(kind), q => q.eq('id',id).limit(1))).then(rows => rows[0]);
   // One XML snapshot per kind/origin, shared across concurrent requests in
@@ -579,9 +589,10 @@ function block(links, language, section) {
     section === 'recent-tier-views' ? result.recentTier :
     section === 'recent-nine-views' ? result.recentNine :
     section === 'source-quiz' ? result.sameQuiz :
+    section === 'related-quizzes' ? result.relatedQuiz :
     section === 'recent-quizzes' ? result.recentQuiz :
     section === 'latest' ? LATEST[language] || LATEST.en : (COPY[language] || COPY.en)[0];
-  const cards = ['latest-tier-lists','recent-tier-views','recent-nine-views','recent-quizzes','quiz-topic'].includes(section);
+  const cards = ['latest-tier-lists','recent-tier-views','recent-nine-views','related-quizzes','recent-quizzes','quiz-topic'].includes(section);
   const items = links.map(item => {
     const preview = (cards || section === 'latest-worldcups') && item.image
       ? ' data-preview="' + escape(item.image) + '"' : '';

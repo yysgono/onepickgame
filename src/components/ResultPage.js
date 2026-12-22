@@ -197,6 +197,7 @@ const isStatsOnly = /\/stats\/\d+/.test(location.pathname);
 
 
 
+  const [quizSlot, setQuizSlot] = useState(null);
   const [cup, setCup] = useState(null);
 
   const [winner, setWinner] = useState(null);
@@ -785,6 +786,7 @@ textShadow: "none",
             </div>
 
             <WinnerStatsSummary summary={winnerStatsSummary} cupId={cup?.id} candidateId={winner.id} lang={lang} />
+            <div ref={setQuizSlot} />
 
           </div>
 
@@ -834,7 +836,7 @@ textShadow: "none",
           {hub.label} <span aria-hidden="true">›</span>
         </Link>
       </div>
-      <ResultRecommendations kind="worldcup" id={cup.id} lang={lang} category={cup.category}
+      <ResultRecommendations quizSlot={quizSlot} kind="worldcup" id={cup.id} lang={lang} category={cup.category}
         currentTitle={cup.title_translations?.[lang] || cup.title}/>
       </div> {/* ⭐ 메인 끝 */}
 

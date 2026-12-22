@@ -65,10 +65,10 @@ const QUIZ_INTRO = {
   ar: ['اختبار', '{n} سؤالًا.', 'اختبر معلوماتك.', 'شاهد الصور وخمّن الإجابات.', 'جرّب أسئلة الاختيار من متعدد.', 'اكتب إجاباتك.', 'جرّب أسئلة الاختيار من متعدد والإجابات المكتوبة.'],
   bn: ['কুইজ', '{n}টি প্রশ্ন।', 'আপনার জ্ঞান যাচাই করুন।', 'ছবি দেখে উত্তর অনুমান করুন।', 'বহুনির্বাচনী প্রশ্নের উত্তর দিন।', 'আপনার উত্তর লিখুন।', 'বহুনির্বাচনী ও লিখিত উত্তরের প্রশ্ন চেষ্টা করুন।'],
 
-"it":["Quiz","Domande {n}.","Metti alla prova le tue conoscenze.","Guarda le immagini e indovina le risposte.","Prova le domande a scelta multipla.","Scrivi le tue risposte.","Prova a rispondere a domande a risposta multipla e a risposta multipla."],
-"pl":["Quiz","Pytania {n}.","Sprawdź swoją wiedzę.","Spójrz na zdjęcia i odgadnij odpowiedzi.","Spróbuj pytań wielokrotnego wyboru.","Wpisz swoje odpowiedzi.","Spróbuj pytań wielokrotnego wyboru i odpowiedzi."],
-"nl":["Quiz","{n} vragen.","Test je kennis.","Kijk naar de beelden en raad de antwoorden.","Probeer de meerkeuzevragen.","Typ je antwoorden.","Probeer meerdere keuzes en getypte antwoordvragen."],
-"cs":["Kvíz","{n} otázky.","Otestuj své znalosti.","Podívej se na ty obrázky a hádej odpovědi.","Zkus pár otázek.","Napiš odpovědi.","Zkuste vícenásobnou volbu a napište odpovědi."]
+"it":["Quiz","Domande {n}.","Metti alla prova le tue conoscenze.","Guarda le immagini e indovina le risposte.","Prova le domande a scelta multipla.","Scrivi le tue risposte.","Alterna domande a scelta multipla e risposte scritte."],
+"pl":["Quiz","Pytania {n}.","Sprawdź swoją wiedzę.","Spójrz na zdjęcia i odgadnij odpowiedzi.","Spróbuj pytań wielokrotnego wyboru.","Wpisz swoje odpowiedzi.","Wybierz odpowiedź lub wpisz ją samodzielnie."],
+"nl":["Quiz","{n} vragen.","Test je kennis.","Kijk naar de beelden en raad de antwoorden.","Probeer de meerkeuzevragen.","Typ je antwoorden.","Beantwoord meerkeuzevragen en open vragen."],
+"cs":["Kvíz","Počet otázek: {n}.","Otestuj své znalosti.","Podívej se na ty obrázky a hádej odpovědi.","Zkus pár otázek.","Napiš odpovědi.","Vyberte odpověď z možností nebo ji napište."]
 };
 function quizDescription(quiz, questions, language) {
   const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
@@ -84,7 +84,28 @@ function quizDescription(quiz, questions, language) {
   const types = new Set(rows.map(q => q?.question_type).filter(Boolean));
   const mode = types.has('multiple_choice') && types.has('short_answer') ? 6 :
     types.has('multiple_choice') ? 4 : types.has('short_answer') ? 5 : 2;
-  return [title + '.', count > 0 ? copy[1].replace('{n}', String(count)) : '',
-    rows.some(q => text(q?.image_url)) ? copy[3] : '', copy[mode]].filter(Boolean).join(' ');
+  const visual = rows.some(q => text(q?.image_url));
+  const lead = /[.!?。！？؟।]$/.test(title) ? title : title + (lang === 'ja' || lang === 'zh' ? '。' : '.');
+  if (lang === 'ko' && quiz?.source_worldcup_ids?.length && visual && count && mode === 4) {
+    const hint = [
+      [/포켓몬/, '모습만 보고 어떤 포켓몬인지 알아볼 수 있나요?'],
+      [/국기.*나라/, '국기의 색과 문양을 살펴보고 나라 이름을 골라 보세요.'],
+      [/로고/, '색상과 도형을 단서로 브랜드를 떠올려 보세요.'],
+      [/야구 선수|축구 ?선수/, '유니폼과 얼굴을 보고 선수 이름을 골라 보세요.'],
+      [/아이돌.*그룹/, '사진 속 멤버들이 속한 그룹을 맞혀 보세요.'],
+      [/아이돌/, '사진에 나온 아이돌이 누구인지 맞혀 보세요.'],
+      [/캐릭터 이름/, '의상과 헤어스타일을 단서로 캐릭터 이름을 떠올려 보세요.'],
+      [/유명인|배우 이름/, '사진 속 인물이 누구인지 보기에서 골라 보세요.'],
+      [/버섯/, '갓의 모양과 색을 비교해 보세요. 실제 식용 여부는 사진으로 판단하지 마세요.'],
+      [/새 이름|새 종류/, '깃털의 색과 부리 모양을 살펴보고 새 이름을 맞혀 보세요.']
+    ].find(([pattern]) => pattern.test(title));
+    return [lead, hint ? hint[1] : '이미지를 보고 보기에서 알맞은 답을 고르세요.',
+      '총 ' + count + '문제의 객관식 퀴즈입니다.'].join(' ');
+  }
+  if (lang === 'en' && quiz?.source_worldcup_ids?.length && visual && count && mode === 4) {
+    return lead + ' Choose the answer that matches each image. ' + count + (count === 1 ? ' question.' : ' questions.');
+  }
+  return [lead, count > 0 ? copy[1].replace('{n}', String(count)) : '',
+    visual ? copy[3] : '', copy[mode]].filter(Boolean).join(' ');
 }
 module.exports = { tierDescription, tierDescriptionFields, quizDescription, isGeneratedList };

@@ -244,7 +244,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         : null;
       const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links + categories +
         discoverySeo.block(latestLinks,lang,'latest') +
-        discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
+        discoverySeo.block(sections?.relatedQuizzes,lang,'related-quizzes') + discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';
 
       const shell = listShell ?? await templateLoader();

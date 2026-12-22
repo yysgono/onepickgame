@@ -6,7 +6,8 @@
     "sameTier": "같은 월드컵 후보로 만든 티어표",
     "sameNine": "이 월드컵으로 만든 다른 구절판",
     "recentNine": "최근 조회된 구절판 취향표",
-    "sameQuiz": "같은 주제로 퀴즈 풀기"
+    "sameQuiz": "같은 주제로 퀴즈 풀기",
+    "relatedQuiz": "관련 퀴즈"
   },
   "en": {
     "resultDescription": "Results for {title}.\nSee rankings and win rates for candidates such as {names}.",
@@ -15,7 +16,8 @@
     "sameTier": "Tier lists made from the same tournament",
     "sameNine": "Other My Top 9 boards from this tournament",
     "recentNine": "Recently viewed My Top 9 boards",
-    "sameQuiz": "Quiz on the same topic"
+    "sameQuiz": "Quiz on the same topic",
+    "relatedQuiz": "Related quizzes"
   },
   "ja": {
     "resultDescription": "「{title}」の結果です。\n{names}などの候補の順位と優勝率をご覧ください。",
@@ -24,7 +26,8 @@
     "sameTier": "同じトーナメントから作られたティア表",
     "sameNine": "同じトーナメントから作られたほかのMy Top 9",
     "recentNine": "最近閲覧されたMy Top 9",
-    "sameQuiz": "同じテーマのクイズ"
+    "sameQuiz": "同じテーマのクイズ",
+    "relatedQuiz": "関連クイズ"
   },
   "zh": {
     "resultDescription": "查看「{title}」的结果。\n了解{names}等候选的排名和夺冠率。",
@@ -33,7 +36,8 @@
     "sameTier": "来自同一赛事的分级榜",
     "sameNine": "来自同一赛事的其他九宫格",
     "recentNine": "最近浏览的九宫格",
-    "sameQuiz": "同主题测验"
+    "sameQuiz": "同主题测验",
+    "relatedQuiz": "相关测验"
   },
   "ru": {
     "resultDescription": "Результаты «{title}».\nУзнайте места и доли побед участников, включая {names}.",
@@ -42,7 +46,8 @@
     "sameTier": "Тир-листы из этого же турнира",
     "sameNine": "Другие подборки My Top 9 из этого турнира",
     "recentNine": "Недавно просмотренные подборки My Top 9",
-    "sameQuiz": "Викторина на ту же тему"
+    "sameQuiz": "Викторина на ту же тему",
+    "relatedQuiz": "Похожие викторины"
   },
   "pt": {
     "resultDescription": "Resultados de {title}.\nVeja a classificação e a taxa de vitórias de participantes como {names}.",
@@ -51,7 +56,8 @@
     "sameTier": "Listas de níveis do mesmo torneio",
     "sameNine": "Outros painéis My Top 9 deste torneio",
     "recentNine": "Painéis My Top 9 vistos recentemente",
-    "sameQuiz": "Quiz sobre o mesmo tema"
+    "sameQuiz": "Quiz sobre o mesmo tema",
+    "relatedQuiz": "Quizzes relacionados"
   },
   "es": {
     "resultDescription": "Resultados de {title}.\nConsulta la clasificación y el porcentaje de victorias de participantes como {names}.",
@@ -60,7 +66,8 @@
     "sameTier": "Listas de niveles del mismo torneo",
     "sameNine": "Otros tableros My Top 9 de este torneo",
     "recentNine": "Tableros My Top 9 vistos recientemente",
-    "sameQuiz": "Quiz del mismo tema"
+    "sameQuiz": "Quiz del mismo tema",
+    "relatedQuiz": "Cuestionarios relacionados"
   },
   "fr": {
     "resultDescription": "Résultats de {title}.\nConsultez le classement et le taux de victoire de candidats comme {names}.",
@@ -69,7 +76,8 @@
     "sameTier": "Classements issus du même tournoi",
     "sameNine": "Autres grilles My Top 9 de ce tournoi",
     "recentNine": "Grilles My Top 9 consultées récemment",
-    "sameQuiz": "Quiz sur le même thème"
+    "sameQuiz": "Quiz sur le même thème",
+    "relatedQuiz": "Quiz similaires"
   },
   "id": {
     "resultDescription": "Hasil {title}.\nLihat peringkat dan persentase juara kandidat seperti {names}.",
@@ -78,7 +86,8 @@
     "sameTier": "Daftar tier dari turnamen yang sama",
     "sameNine": "Papan My Top 9 lain dari turnamen ini",
     "recentNine": "Papan My Top 9 yang baru dilihat",
-    "sameQuiz": "Kuis bertema sama"
+    "sameQuiz": "Kuis bertema sama",
+    "relatedQuiz": "Kuis terkait"
   },
   "hi": {
     "resultDescription": "{title} के परिणाम।\n{names} जैसे उम्मीदवारों की रैंक और जीत की दर देखें।",
@@ -87,7 +96,8 @@
     "sameTier": "इसी टूर्नामेंट की टियर सूचियाँ",
     "sameNine": "इस टूर्नामेंट के अन्य My Top 9 बोर्ड",
     "recentNine": "हाल में देखे गए My Top 9 बोर्ड",
-    "sameQuiz": "इसी विषय पर क्विज़"
+    "sameQuiz": "इसी विषय पर क्विज़",
+    "relatedQuiz": "मिलती-जुलती क्विज़"
   },
   "de": {
     "resultDescription": "Ergebnisse von {title}.\nSieh dir Rang und Siegquote von Kandidaten wie {names} an.",
@@ -96,7 +106,8 @@
     "sameTier": "Tierlisten aus demselben Turnier",
     "sameNine": "Weitere My Top 9 aus diesem Turnier",
     "recentNine": "Kürzlich angesehene My Top 9",
-    "sameQuiz": "Quiz zum selben Thema"
+    "sameQuiz": "Quiz zum selben Thema",
+    "relatedQuiz": "Ähnliche Quizze"
   },
   "vi": {
     "resultDescription": "Kết quả {title}.\nXem thứ hạng và tỷ lệ vô địch của các ứng viên như {names}.",
@@ -105,7 +116,8 @@
     "sameTier": "Bảng xếp hạng từ cùng giải đấu",
     "sameNine": "Các bảng My Top 9 khác từ giải đấu này",
     "recentNine": "Các bảng My Top 9 được xem gần đây",
-    "sameQuiz": "Đố vui cùng chủ đề"
+    "sameQuiz": "Đố vui cùng chủ đề",
+    "relatedQuiz": "Câu đố liên quan"
   },
   "ar": {
     "resultDescription": "نتائج {title}.\nاطّلع على ترتيب ونسب فوز مرشحين مثل {names}.",
@@ -114,7 +126,8 @@
     "sameTier": "قوائم تصنيف من البطولة نفسها",
     "sameNine": "لوحات My Top 9 أخرى من هذه البطولة",
     "recentNine": "لوحات My Top 9 المشاهدة مؤخرًا",
-    "sameQuiz": "اختبار في الموضوع نفسه"
+    "sameQuiz": "اختبار في الموضوع نفسه",
+    "relatedQuiz": "اختبارات مشابهة"
   },
   "bn": {
     "resultDescription": "{title}-এর ফলাফল।\n{names}-এর মতো প্রার্থীদের অবস্থান ও জয়ের হার দেখুন।",
@@ -123,7 +136,8 @@
     "sameTier": "একই টুর্নামেন্টের টিয়ার তালিকা",
     "sameNine": "এই টুর্নামেন্টের অন্য My Top 9 বোর্ড",
     "recentNine": "সম্প্রতি দেখা My Top 9 বোর্ড",
-    "sameQuiz": "একই বিষয়ে কুইজ"
+    "sameQuiz": "একই বিষয়ে কুইজ",
+    "relatedQuiz": "একই ধরনের কুইজ"
   },
   "th": {
     "resultDescription": "ผลของ {title}\nดูอันดับและอัตราชนะของผู้เข้าชิง เช่น {names}",
@@ -132,7 +146,8 @@
     "sameTier": "เทียร์ลิสต์จากทัวร์นาเมนต์เดียวกัน",
     "sameNine": "บอร์ด My Top 9 อื่นจากทัวร์นาเมนต์นี้",
     "recentNine": "บอร์ด My Top 9 ที่ดูล่าสุด",
-    "sameQuiz": "ควิซหัวข้อเดียวกัน"
+    "sameQuiz": "ควิซหัวข้อเดียวกัน",
+    "relatedQuiz": "ควิซที่เกี่ยวข้อง"
   },
   "tr": {
     "resultDescription": "{title} sonuçları.\n{names} gibi adayların sıralamasına ve kazanma oranlarına göz atın.",
@@ -141,7 +156,8 @@
     "sameTier": "Aynı turnuvadan seviye listeleri",
     "sameNine": "Bu turnuvadan diğer My Top 9 panoları",
     "recentNine": "Son görüntülenen My Top 9 panoları",
-    "sameQuiz": "Aynı konuda bir test"
+    "sameQuiz": "Aynı konuda bir test",
+    "relatedQuiz": "Benzer testler"
   },
   "it": {
     "resultDescription": "Risultati di {title}.\nGuarda la classifica e la percentuale di vittorie di concorrenti come {names}.",
@@ -150,7 +166,8 @@
     "sameTier": "Tier list dello stesso torneo",
     "sameNine": "Altre griglie My Top 9 di questo torneo",
     "recentNine": "Griglie My Top 9 viste di recente",
-    "sameQuiz": "Quiz sullo stesso tema"
+    "sameQuiz": "Quiz sullo stesso tema",
+    "relatedQuiz": "Quiz simili"
   },
   "pl": {
     "resultDescription": "Wyniki {title}.\nSprawdź pozycje i odsetek zwycięstw uczestników takich jak {names}.",
@@ -159,7 +176,8 @@
     "sameTier": "Tier listy z tego samego turnieju",
     "sameNine": "Inne plansze My Top 9 z tego turnieju",
     "recentNine": "Ostatnio oglądane plansze My Top 9",
-    "sameQuiz": "Quiz na ten sam temat"
+    "sameQuiz": "Quiz na ten sam temat",
+    "relatedQuiz": "Podobne quizy"
   },
   "nl": {
     "resultDescription": "Resultaten van {title}.\nBekijk de ranglijst en winstpercentages van kandidaten zoals {names}.",
@@ -168,7 +186,8 @@
     "sameTier": "Tierlijsten uit hetzelfde toernooi",
     "sameNine": "Andere My Top 9-borden uit dit toernooi",
     "recentNine": "Recent bekeken My Top 9-borden",
-    "sameQuiz": "Quiz over hetzelfde onderwerp"
+    "sameQuiz": "Quiz over hetzelfde onderwerp",
+    "relatedQuiz": "Vergelijkbare quizzen"
   },
   "cs": {
     "resultDescription": "Výsledky {title}.\nProhlédněte si pořadí a podíl výher kandidátů jako {names}.",
@@ -177,6 +196,7 @@
     "sameTier": "Žebříčky ze stejného turnaje",
     "sameNine": "Další tabulky My Top 9 z tohoto turnaje",
     "recentNine": "Nedávno zobrazené tabulky My Top 9",
-    "sameQuiz": "Kvíz na stejné téma"
+    "sameQuiz": "Kvíz na stejné téma",
+    "relatedQuiz": "Podobné kvízy"
   }
 }
