@@ -1233,6 +1233,9 @@ export default function QuizDetailPage() {
 
             )}
 
+            {!current.image_url && !current.audio_url && quiz.thumbnail_url?.startsWith("https://www.onepickgame.com/quiz-banners/") && (
+              <img src={quiz.thumbnail_url} alt="" style={{ display: "block", width: "100%", maxHeight: 160, objectFit: "cover", borderRadius: 10, marginBottom: 16 }} />
+            )}
             {current.audio_url && <QuizAudio key={current.id} url={current.audio_url} lang={lang} />}
             {current.image_url && (
 
@@ -1250,7 +1253,7 @@ export default function QuizDetailPage() {
 
             )}
 
-            <h2 style={{ fontSize: 25, lineHeight: 1.45, margin: "8px 0 18px" }}>{localize(current.question_translations, current.question_text, lang)}{current.question_type !== "short_answer" && <small style={{ display: "block", fontSize: 16, lineHeight: 1.7, fontWeight: 600, color: "#354f86", marginTop: 10, padding: "12px 16px", background: "#eef3ff", border: "1px solid #c6d4f1", borderRadius: 10 }}>({quizTranslationHint(lang)})</small>}</h2>
+            <h2 style={{ fontSize: 25, lineHeight: 1.45, whiteSpace: "pre-line", overflowWrap: "anywhere", margin: "8px 0 18px" }}>{localize(current.question_translations, current.question_text, lang)}{current.question_type !== "short_answer" && <small style={{ display: "block", fontSize: 16, lineHeight: 1.7, fontWeight: 600, color: "#354f86", marginTop: 10, padding: "12px 16px", background: "#eef3ff", border: "1px solid #c6d4f1", borderRadius: 10 }}>({quizTranslationHint(lang)})</small>}</h2>
 
             {current.question_type === "short_answer" ? (
 
@@ -1467,7 +1470,7 @@ export default function QuizDetailPage() {
 
                       <div>
 
-                        <div style={{ fontWeight: 850, lineHeight: 1.5 }}>{localize(q.question_translations, q.question_text, lang)}</div>
+                        <div style={{ fontWeight: 850, lineHeight: 1.5, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{localize(q.question_translations, q.question_text, lang)}</div>
 
                         <div style={{ marginTop: 8 }}><strong>{c.myAnswer}:</strong> {labels[record.selectedIndex] || record.userAnswer || `(${c.unanswered})`}</div>
 
