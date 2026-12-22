@@ -37,10 +37,19 @@ export default function QuizAudio({ url, file, lang }) {
       setFailed(false);
     } catch { setFailed(true); }
   }
-  return <div style={{display:"flex", alignItems:"center", flexWrap:"wrap", gap:10, margin:"12px 0"}}>
+  return <div style={{display:"flex", alignItems:"center", flexWrap:"wrap", gap:12, maxWidth:520, margin:"12px 0"}}>
     <audio ref={player} key={src} src={src} controls preload="metadata" aria-label={label}
-      onError={() => setFailed(true)} style={{maxWidth:"100%"}} />
-    <button type="button" onClick={restart}>↻ {replay}</button>
+      onError={() => setFailed(true)} style={{flex:"2 1 300px", minWidth:0, maxWidth:"100%"}} />
+    <button type="button" onClick={restart} style={{
+      display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8,
+      flex:"1 1 156px", minHeight:56, maxWidth:"100%", boxSizing:"border-box",
+      padding:"10px 18px", border:"1px solid #1d4ed8", borderRadius:14,
+      background:"#1d4ed8", color:"#fff", fontSize:18, fontWeight:700,
+      lineHeight:1.35, cursor:"pointer", touchAction:"manipulation", overflowWrap:"anywhere"
+    }}>
+      <span aria-hidden="true" style={{fontSize:26, lineHeight:1}}>↻</span>
+      <span>{replay}</span>
+    </button>
     {failed && <span role="alert">⚠ {label}</span>}
   </div>;
 }
