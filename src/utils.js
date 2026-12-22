@@ -162,6 +162,19 @@ export async function deleteOldWinnerLogAndStats(cup_id) {
   invalidateStatsCache(cup_id);
 }
 
+// The database expands untouched candidates to preserve total_games.
+export async function saveWorldcupResult(cupId, winnerId, language, stats) {
+  const {guest_id} = await getUserOrGuestId();
+  const played = stats.filter(s => s.match_count || s.match_wins || s.win_count)
+    .map(s => ({id: s.candidate_id, w: s.match_wins, m: s.match_count}));
+  const {data, error} = await supabase.rpc("save_worldcup_result_v1", {
+    p_cup_id: cupId, p_winner_id: winnerId, p_guest_id: guest_id,
+    p_language: currentActivityLanguage(language), p_stats: played,
+  });
+  if (error) throw error;
+  if (!Number.isInteger(data) || data < 1) throw Error('Result not confirmed');
+}
+
 export async function insertWinnerLog(cup_id, winner_id = null, language) {
   const { user_id, guest_id } = await getUserOrGuestId();
 

@@ -1,4 +1,5 @@
 import { startMetric, finishMetric } from '../utils/gameMetrics';
+import homeCopy from '../seo/platformHomeCopy.json';
 import MatchProgress from './worldcup/MatchProgress';
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import GameBrandLabel from "./GameBrandLabel";
@@ -20,19 +21,17 @@ import {
 
   calcStatsFromMatchHistory,
 
-  deleteOldWinnerLogAndStats,
+  saveWorldcupResult,
 
   fetchWinnerStatsFromDB,
 
   fetchHeadToHead,
 
-  insertWinnerLog,
 
   invalidateStatsCache,
 
   saveHeadToHeadStats,
 
-  upsertMyWinnerStat_parallel,
 
 } from "../utils";
 
@@ -2014,6 +2013,8 @@ useEffect(() => {
     });
 
   const gameMetric = useRef(null);
+  const finishLock = useRef(false);
+  const [retryResult, setRetryResult] = useState(null);
   const matchStateKey =
     cup?.id
       ? `match-state:${cup.id}:${selectedCount || "all"}`
@@ -2053,7 +2054,8 @@ useEffect(() => {
 
 
       setLoading(true);
-
+      finishLock.current = false;
+      setRetryResult(null);
       setError("");
 
       const languageSwitchAt = Number(
@@ -2227,15 +2229,8 @@ useEffect(() => {
 
       try {
 
-        await (
-
-          deleteOldWinnerLogAndStats(
-
-            cup.id
-
-          )
-
-        );
+        // Keep the last completed play until its replacement commits.
+        invalidateStatsCache(cup.id);
 
 
 
@@ -3014,14 +3009,9 @@ useEffect(() => {
 
   ) {
 
-    if (!winner) {
-
-      return;
-
-    }
-
-
-
+    if (!winner || finishLock.current) return;
+    finishLock.current = true;
+    setRetryResult(null);
     setSaving(true);
 
     setError("");
@@ -3044,108 +3034,10 @@ useEffect(() => {
 
 
 
-      await Promise.all([
-
-        insertWinnerLog(
-
-          cup.id,
-
-          winner.id,
-          matchLanguage
-
-        ),
-
-
-
-        upsertMyWinnerStat_parallel(
-
-          statsArr,
-
-          cup.id
-
-        ),
-
-      ]);
-
-
-
-      finishMetric(gameMetric.current);
-      // Fetch statistics after both result writes have completed.
-      invalidateStatsCache(cup.id);
-
-      try {
-
-        await saveHeadToHeadStats(
-
-          cup.id,
-
-          finalMatchHistory
-
-        );
-
-      } catch (
-
-        headToHeadSaveError
-
-      ) {
-
-        // 상대전적 저장 실패가 월드컵 결과 저장/이동을 막지 않도록 합니다.
-
-        console.warn(
-
-          "Head-to-head save error:",
-
-          headToHeadSaveError
-
-        );
-
-      }
-
-
-
-      setSaving(false);
-
-      if (matchStateKey) {
-        sessionStorage.removeItem(matchStateKey);
-      }
-
-      if (matchLanguageSwitchKey) {
-        sessionStorage.removeItem(matchLanguageSwitchKey);
-      }
-
-      setShouldRedirect({
-
-        cup,
-
-        winner,
-
-      });
-
-
-
-      if (
-
-        typeof onResult ===
-
-        "function"
-
-      ) {
-
-        onResult({
-
-          cup,
-
-          winner,
-
-        });
-
-      }
-
-    } catch (
-
-      finishError
-
-    ) {
+      await saveWorldcupResult(cup.id, winner.id, matchLanguage, statsArr);
+    } catch (finishError) {
+      finishLock.current = false;
+      setRetryResult({winner, finalMatchHistory});
 
       console.error(
 
@@ -3179,14 +3071,27 @@ useEffect(() => {
 
       );
 
+      return;
     }
 
+    // Never retry a committed result on a storage or analytics error.
+    try { invalidateStatsCache(cup.id); } catch (e) { console.warn('Stats cache', e); }
+    try { finishMetric(gameMetric.current); } catch (e) { console.warn('Finish metric', e); }
+    try {
+      await saveHeadToHeadStats(cup.id, finalMatchHistory);
+    } catch (e) {
+      console.warn('Head-to-head save error:', e);
+    }
+    try {
+      if (matchStateKey) sessionStorage.removeItem(matchStateKey);
+      if (matchLanguageSwitchKey) sessionStorage.removeItem(matchLanguageSwitchKey);
+    } catch { /* Storage may be disabled. */ }
+    setSaving(false);
+    setShouldRedirect({cup, winner});
+    if (typeof onResult === 'function') onResult({cup, winner});
   }
 
-
-
   useEffect(() => {
-
     if (!shouldRedirect) {
 
       return;
@@ -4303,6 +4208,15 @@ useEffect(() => {
         >
 
           {error}
+          {retryResult && (
+            <div style={{marginTop: 12}}>
+              <button type="button" disabled={saving}
+                style={{padding: '10px 24px', color: 'white', background: '#5943ca', border: 0, borderRadius: 10, fontWeight: 700, cursor: 'pointer'}}
+                onClick={() => handleFinish(retryResult.winner, retryResult.finalMatchHistory)}>
+                {(homeCopy[matchLanguage] || homeCopy.en).retry}
+              </button>
+            </div>
+          )}
 
         </div>
 
