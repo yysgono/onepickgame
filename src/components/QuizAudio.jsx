@@ -37,19 +37,24 @@ export default function QuizAudio({ url, file, lang }) {
       setFailed(false);
     } catch { setFailed(true); }
   }
-  return <div style={{display:"flex", alignItems:"center", flexWrap:"wrap", gap:12, maxWidth:520, margin:"12px 0"}}>
-    <audio ref={player} key={src} src={src} controls preload="metadata" aria-label={label}
-      onError={() => setFailed(true)} style={{flex:"2 1 300px", minWidth:0, maxWidth:"100%"}} />
+  return <div style={{display:"flex", alignItems:"center", justifyContent:"center", flexWrap:"wrap", gap:16, width:"100%", maxWidth:740, margin:"20px auto"}}>
+    {/* Scale the entire native player, including its browser-owned buttons.
+        Reserve the scaled height, and let the player wrap above Replay on phones. */}
+    <div style={{flex:"1 1 480px", minWidth:0, maxWidth:540, height:81, display:"flex", alignItems:"center", justifyContent:"center"}}>
+      <audio ref={player} key={src} src={src} controls preload="metadata" aria-label={label}
+        onError={() => setFailed(true)} style={{display:"block", flex:"0 0 66.666666%", width:"66.666666%",
+          minWidth:0, height:54, transform:"scale(1.5)", transformOrigin:"center"}} />
+    </div>
     <button type="button" onClick={restart} style={{
       display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8,
-      flex:"1 1 156px", minHeight:56, maxWidth:"100%", boxSizing:"border-box",
-      padding:"10px 18px", border:"1px solid #1d4ed8", borderRadius:14,
-      background:"#1d4ed8", color:"#fff", fontSize:18, fontWeight:700,
+      flex:"0 1 200px", minHeight:76, maxWidth:"100%", boxSizing:"border-box",
+      padding:"10px 18px", border:"1px solid #1d4ed8", borderRadius:20,
+      background:"#1d4ed8", color:"#fff", fontSize:21, fontWeight:700,
       lineHeight:1.35, cursor:"pointer", touchAction:"manipulation", overflowWrap:"anywhere"
     }}>
-      <span aria-hidden="true" style={{fontSize:26, lineHeight:1}}>↻</span>
+      <span aria-hidden="true" style={{fontSize:32, lineHeight:1}}>↻</span>
       <span>{replay}</span>
     </button>
-    {failed && <span role="alert">⚠ {label}</span>}
+    {failed && <span role="alert" style={{width:"100%", textAlign:"center"}}>⚠ {label}</span>}
   </div>;
 }
