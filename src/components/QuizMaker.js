@@ -1,3 +1,4 @@
+import { quizFormat, resizeChoices } from "../utils/quizFormats";
 import contentCategories from "../utils/contentCategories";
 import NavigationLink from "./NavigationLink";
 import { syncSourceQuestions, sourceCandidatePool, mergeSourceQuestions } from "../utils/quizSourceSync";
@@ -155,6 +156,7 @@ export default function QuizMaker() {
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [existingThumbnailUrl, setExistingThumbnailUrl] = useState("");
   const [contentLanguages, setContentLanguages] = useState([lang]);
+  const [format, setFormat] = useState("standard");
   const [questions, setQuestions] = useState([emptyQuestion()]);
   const [questionEditLanguages, setQuestionEditLanguages] = useState({});
   const [creationMode, setCreationMode] = useState("direct");
@@ -241,10 +243,11 @@ export default function QuizMaker() {
         setExistingThumbnailUrl(existing.thumbnail_url || "");
         setContentLanguages(existing.content_languages?.length ? existing.content_languages : [baseLang]);
         setSourceWorldcupIds(ids);
+        setFormat(quizFormat(rows));
         setQuestions(syncSourceQuestions((rows || []).map((q) => {
           const translationCodes = new Set([...Object.keys(q.question_translations || {}), ...Object.keys(q.options_translations || {}), ...Object.keys(q.explanation_translations || {})]);
           const translations = Object.fromEntries([...translationCodes].filter((code) => code !== baseLang).map((code) => [code, { question: q.question_translations?.[code] || "", options: q.options_translations?.[code] || ["", "", "", ""], explanation: q.explanation_translations?.[code] || "", answers: [] }]));
-          return { localId: makeId(), savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", audioFile: null, audioUrl: q.audio_url || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
+          return { localId: makeId(), ox: q.answer_match_options?.ox, savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", audioFile: null, audioUrl: q.audio_url || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
         }), sourceCups));
   }
 
@@ -366,8 +369,11 @@ export default function QuizMaker() {
 
   function isQuestionComplete(q) {
     if (!String(q?.question || "").trim()) return false;
+    if (format !== "standard" && ![0, 1].includes(q.ox?.correctIndex)) return false;
+    if (format === "ox") return true;
+    if (format === "both" && !q.ox?.statements?.[originalLanguage]?.trim()) return false;
     if (q.type === "short_answer") return q.answers?.some((answer) => String(answer || "").trim());
-    return q.options?.length === 4 && q.options.every((option) => String(option || "").trim());
+    return [2, 4].includes(q.options?.length) && q.options.every((option) => String(option || "").trim());
   }
 
   function isQuestionUntouched(q) {
@@ -375,6 +381,7 @@ export default function QuizMaker() {
     return (
       q?.type === "multiple_choice" &&
       !String(q.question || "").trim() &&
+      !(format !== "standard" && (q.ox?.statements?.[originalLanguage] || q.ox?.correctIndex != null)) &&
       !q.audioFile && !q.audioUrl &&
       !q.imageFile &&
       !String(q.imageUrl || "").trim() &&
@@ -500,7 +507,7 @@ export default function QuizMaker() {
     const value = q.translations?.[code] || {};
     return {
       question: value.question || "",
-      options: Array.isArray(value.options) ? value.options : ["", "", "", ""],
+      options: (q.options || []).map((_, i) => value.options?.[i] || ""),
       answers: Array.isArray(value.answers) && value.answers.length ? value.answers : [""],
       explanation: value.explanation || "",
     };
@@ -771,7 +778,7 @@ export default function QuizMaker() {
       const safeQuestions = questions.map(({ imageFile, audioFile, ...question }) => ({ ...question, imageFile: null, audioFile: null }));
       localStorage.setItem(QUIZ_DRAFT_STORAGE_KEY, JSON.stringify({
         version: 1, savedAt: Date.now(), originalLanguage, title, titleTranslations, description, category, contentLanguages,
-        questions: safeQuestions, creationMode, currentQuestionIndex, candidatePool,
+        format, questions: safeQuestions, creationMode, currentQuestionIndex, candidatePool,
         sourceWorldcupIds, activeSourceWorldcupId,
       }));
       setDraftMessage(m.draftSaved);
@@ -796,6 +803,7 @@ export default function QuizMaker() {
       setDescription(draft.description || "");
       setCategory(draft.category || "knowledge");
       setContentLanguages(Array.isArray(draft.contentLanguages) && draft.contentLanguages.length ? draft.contentLanguages : [lang]);
+      setFormat(["both","ox"].includes(draft.format) ? draft.format : "standard");
       setQuestions(restoredQuestions);
       setThumbnailFile(fileMap.get("thumbnail") || null);
       setCreationMode(draft.creationMode || "direct");
@@ -877,7 +885,17 @@ export default function QuizMaker() {
         description,
         category,
         thumbnailUrl,
-        questions: uploadedQuestions,
+        questions: uploadedQuestions.map(q => {
+          if (format === "standard") return { ...q, ox: null };
+          const statements = format === "both" ? { ...q.ox.statements, [saveOriginalLanguage]: q.ox.statements[originalLanguage] } : {
+            ...Object.fromEntries(Object.entries(q.translations || {}).filter(([, v]) => v.question?.trim()).map(([l, v]) => [l, v.question])),
+            [saveOriginalLanguage]: q.question,
+          };
+          const ox = { mode: format, correctIndex: q.ox.correctIndex, statements };
+          if (format === "both") return { ...q, ox };
+          return { ...q, ox, type: "multiple_choice", options: ["O", "X"], correctIndex: ox.correctIndex, autoChoices: false,
+            translations: Object.fromEntries(Object.entries(q.translations || {}).map(([l, v]) => [l, { ...v, options: ["O", "X"] }])) };
+        }),
         user,
         nickname,
         lang: saveOriginalLanguage,
@@ -930,6 +948,13 @@ export default function QuizMaker() {
         </h1>
         {editQuizId && sourceWorldcupIds.length > 0 && !error && <p role="status" style={{ color: "#596579", lineHeight: 1.6 }}>{(sourceSyncCopy[lang] || sourceSyncCopy.en)[3]}</p>}
         {guestMode && guestFields}
+        <label style={labelStyle}>{lang === "ko" ? "플레이 방식" : m.question}
+          <select value={format} onChange={e => setFormat(e.target.value)} style={inputStyle}>
+            <option value="standard">{m.multipleChoice} / {m.shortAnswer}</option>
+            <option value="ox">O / X</option>
+            <option value="both">{m.multipleChoice} + O / X</option>
+          </select>
+        </label>
         <div style={{ ...creatorWarningStyle, marginBottom: 18 }}>⚠️ {safetyCopy.warning}</div>
 
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
@@ -1140,6 +1165,7 @@ export default function QuizMaker() {
               <h3 style={{ margin: 0, fontSize: 23, fontWeight: 950 }}>{m.question} {qi + 1}</h3>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
                 <select
+                  disabled={format === "ox"}
                   value={q.type}
                   onChange={(e) => changeQuestionType(q, e.target.value)}
                   style={{
@@ -1211,8 +1237,21 @@ export default function QuizMaker() {
 
             <input value={localizedQuestion.question} onChange={(e) => patchQuestionLocale(q, editLanguage, { question: e.target.value })} placeholder={fillCopy(m.localizedQuestionPlaceholder, { language: editLanguage })} maxLength={200} style={inputStyle} />
 
-            {q.type === "multiple_choice" ? (
+            {format !== "standard" && <fieldset style={{ margin: "12px 0" }}>
+              <legend>O / X</legend>
+              {format === "both" && <label>{m.question} (O / X)
+                <input style={inputStyle} maxLength={200} value={q.ox?.statements?.[editLanguage] || ""} onChange={e => patchQuestion(q.localId, { ox: { ...q.ox, statements: { ...q.ox?.statements, [editLanguage]: e.target.value } } })} />
+              </label>}
+              <span>{m.correct} </span>
+              {["O", "X"].map((label, index) => <button type="button" key={label} aria-pressed={q.ox?.correctIndex === index} style={pillButton(q.ox?.correctIndex === index)} onClick={() => patchQuestion(q.localId, { ox: { ...q.ox, correctIndex: index } })}>{label}</button>)}
+            </fieldset>}
+            {format === "ox" ? null : q.type === "multiple_choice" ? (
               <>
+                <label>{m.choices}
+                  <select value={q.options.length} onChange={e => patchQuestion(q.localId, resizeChoices(q, Number(e.target.value)))} disabled={editLanguage !== originalLanguage}>
+                    <option value={2}>2</option><option value={4}>4</option>
+                  </select>
+                </label>
                 <div style={{ marginBottom: 14 }}>
                   <label style={{ display: "block", marginBottom: 7, fontSize: 19, fontWeight: 950, color: "#4f3cc9" }}>
                     {m.answerDirect}
@@ -1236,12 +1275,12 @@ export default function QuizMaker() {
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
                   <div style={{ fontWeight: 900, fontSize: 18 }}>{m.choices}</div>
-                  {q.sourceWorldcupId && (
+                  {q.sourceWorldcupId && q.options.length === 4 && (
                     <button type="button" onClick={() => randomizeQuestionOptions(q, editLanguage)} disabled={!candidatePool.length} style={{ ...secondaryButton, borderColor: "#e3b0b0", color: "#9c3b42", background: "#fff8f8", fontWeight: 900 }}>{m.reroll}</button>
                   )}
                 </div>
                 <div style={{ display: "grid", gap: 8 }}>
-                  {localizedQuestion.options.map((option, oi) => (
+                  {localizedQuestion.options.slice(0, q.options.length).map((option, oi) => (
                     <div
                       key={oi}
                       style={{
@@ -1255,7 +1294,9 @@ export default function QuizMaker() {
                         border: q.correctIndex === oi ? "1.5px solid #EF5350" : "1.5px solid transparent",
                       }}
                     >
-                      <span style={{ width: 18, height: 18, borderRadius: "50%", border: q.correctIndex === oi ? "5px solid #E53935" : "1.5px solid #aeb8c8", boxSizing: "border-box", flex: "0 0 auto" }} />
+                      <input type="radio" name={`correct-${q.localId}`} aria-label={`${m.correct} ${oi + 1}`} checked={q.correctIndex === oi}
+                        disabled={editLanguage !== originalLanguage}
+                        onChange={() => patchQuestion(q.localId, { correctIndex: oi, sourceAnswer: q.options[oi], autoChoices: false })} />
                       <span style={{ width: 26, fontWeight: 950, fontSize: 18, color: "#E53935" }}>{"ABCD"[oi]}</span>
                       <input
                         value={option}

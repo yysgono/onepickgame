@@ -379,6 +379,7 @@ export async function createQuiz({
         questionType === "multiple_choice" ? Number(q.correctIndex || 0) : null,
       answers: questionType === "short_answer" ? Array.from(new Set([...answers, ...translatedAnswers])) : [],
       answer_match_options: {
+        ...(q.ox ? { ox: q.ox } : {}),
         source_name: String(q.sourceName || "").trim(),
         ignore_case: q.ignoreCase !== false,
         ignore_spaces: Boolean(q.ignoreSpaces),
