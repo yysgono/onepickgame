@@ -1,0 +1,21 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { transformSync } = require('@babel/core');
+const exported = {};
+const source = readFileSync('src/utils/quizFormats.js','utf8');
+new Function('exports', transformSync(source, { plugins: ['@babel/plugin-transform-modules-commonjs'] }).code)(exported);
+const { quizFormat, oxQuestion, resizeChoices } = exported;
+const row = { id: 1, question_type: 'multiple_choice', question_text: 'Role?', options: ['Gong','Su'], correct_index: 1,
+  answer_match_options: { ox: { mode: 'both', statements: { ko: '공이다.', en: 'This character is the gong.' }, correctIndex: 1 } } };
+assert.equal(quizFormat([]), 'standard');
+assert.equal(quizFormat([row, {}]), 'standard');
+assert.equal(quizFormat([row]), 'both');
+const session = oxQuestion(row, 'ko');
+assert.deepEqual(session.options, ['O', 'X']);
+assert.equal(session.correct_index, 1);
+assert.equal(session.question_translations.en, row.answer_match_options.ox.statements.en);
+assert.equal(row.options[1], 'Su');
+const resized = resizeChoices({ options: ['a','b','c','d'], correctIndex: 3, translations: { ko: { options: ['가','나','다','라'] } } }, 2);
+assert.deepEqual(resized.options, ['d','b']);
+assert.equal(resized.translations.ko.options[resized.correctIndex], '라');
+console.log('Quiz format checks passed');

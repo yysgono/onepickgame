@@ -1,3 +1,5 @@
+import { getQuizMakerCopy } from "./quizMakerCopy";
+import { quizFormat, oxQuestion } from "../utils/quizFormats";
 import { startMetric, finishMetric, quizReferral } from '../utils/gameMetrics';
 import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
@@ -93,7 +95,7 @@ function formatCopy(text, values = {}) {
 
 }
 
-function ensureFourOptions(options, choiceLabel = "Choice") {
+function displayChoiceLabels(options, choiceLabel = "Choice") {
 
   const result = (Array.isArray(options) ? options : [])
 
@@ -101,7 +103,8 @@ function ensureFourOptions(options, choiceLabel = "Choice") {
 
     .slice(0, 4);
 
-  while (result.length < 4) result.push("");
+  const count = result.length === 2 ? 2 : 4;
+  while (result.length < count) result.push("");
 
   return result.map((value, index) => value || `${choiceLabel} ${index + 1}`);
 
@@ -138,7 +141,7 @@ function preloadQuestionImages(questions) {
 function displayedOptions(question, lang, choiceLabel) {
   if (!question || question.question_type !== "multiple_choice") return [];
   if (question.auto_choices && !question.sessionChoicesAligned) return question.options || [];
-  return ensureFourOptions((question.options || []).map((option, index) =>
+  return displayChoiceLabels((question.options || []).map((option, index) =>
     question.options_translations?.[lang]?.[index] || option
   ), choiceLabel);
 }
@@ -156,7 +159,7 @@ function buildSession(allQuestions, count, shuffleOrder = true, choiceLabel = "C
 
   return ordered.slice(0, count).map(q => {
     if (q.question_type !== "multiple_choice") return q;
-    if (!q.auto_choices) return { ...q, options: ensureFourOptions(q.options, choiceLabel) };
+    if (!q.auto_choices) return { ...q, options: displayChoiceLabels(q.options, choiceLabel) };
 
     const correct = choice(q, q.correct_index);
     const candidates = new Map();
@@ -171,7 +174,7 @@ function buildSession(allQuestions, count, shuffleOrder = true, choiceLabel = "C
     ]));
     return {
       ...q,
-      options: ensureFourOptions(choices.map(item => item.text), choiceLabel),
+      options: displayChoiceLabels(choices.map(item => item.text), choiceLabel),
       options_translations: translations,
       correct_index: choices.indexOf(correct),
       sessionChoicesAligned: true,
@@ -205,6 +208,8 @@ export default function QuizDetailPage() {
   ].filter(value => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(String(value))))], [quiz?.source_worldcup_ids, allQuestions]);
 
 
+  const [playFormat, setPlayFormat] = useState("standard");
+  const availableFormat = useMemo(() => quizFormat(allQuestions), [allQuestions]);
   const [questionCount, setQuestionCount] = useState(10);
 
   const [timerSeconds, setTimerSeconds] = useState(0);
@@ -381,6 +386,7 @@ export default function QuizDetailPage() {
         setQuiz(q);
 
         setAllQuestions(questions);
+        setPlayFormat(quizFormat(questions) === "ox" ? "ox" : "standard");
 
         setQuestionCount(Math.min(10, Math.max(1, questions.length)));
 
@@ -410,6 +416,7 @@ export default function QuizDetailPage() {
 
               setTimerSeconds(saved.timerSeconds || 0);
 
+              setPlayFormat(saved.playFormat || (quizFormat(questions) === "ox" ? "ox" : "standard"));
               setPlayerRevealMode(saved.playerRevealMode || q.answer_reveal_mode || "both");
 
               setAttemptToken(saved.attemptToken || "");
@@ -523,7 +530,9 @@ export default function QuizDetailPage() {
 
   async function start(customQuestions = null) {
 
-    const prepared = customQuestions || buildSession(allQuestions, questionCount, shuffleQuestions, c.choice);
+    const useOx = playFormat === "ox" && availableFormat !== "standard";
+    const pool = useOx ? allQuestions.map(q => oxQuestion(q, quiz.original_language)) : allQuestions;
+    const prepared = customQuestions || buildSession(pool, questionCount, shuffleQuestions, c.choice);
 
     setPhase("preparing");
 
@@ -578,7 +587,7 @@ export default function QuizDetailPage() {
 
       savedAt: Date.now(), records, sessionQuestions, questionCount,
 
-      timerSeconds, playerRevealMode, attemptToken,
+      timerSeconds, playerRevealMode, playFormat, attemptToken,
 
     }));
 
@@ -755,6 +764,7 @@ export default function QuizDetailPage() {
 
     setTimerSeconds(previousResult.timerSeconds || 0);
 
+    setPlayFormat(previousResult.playFormat || (availableFormat === "ox" ? "ox" : "standard"));
     setPlayerRevealMode(previousResult.playerRevealMode || quiz?.answer_reveal_mode || "both");
 
     setAttemptToken(previousResult.attemptToken || "");
@@ -1137,6 +1147,10 @@ export default function QuizDetailPage() {
 
               </div>
 
+              <div style={buttonRow}>
+                <button type="button" aria-pressed={playFormat === "standard"} disabled={availableFormat === "ox"} onClick={() => setPlayFormat("standard")} style={choiceButton(playFormat === "standard")}>{allQuestions.some(q => q.question_type === "short_answer") ? [getQuizMakerCopy(lang).multipleChoice, getQuizMakerCopy(lang).shortAnswer].join(" / ") : getQuizMakerCopy(lang).multipleChoice}</button>
+                <button type="button" aria-pressed={playFormat === "ox"} disabled={availableFormat === "standard"} onClick={() => setPlayFormat("ox")} style={{ ...choiceButton(playFormat === "ox"), opacity: availableFormat === "standard" ? 0.45 : 1 }}>{lang === "ko" ? "OX로 맞히기" : "O / X"}</button>
+              </div>
               <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 20, minHeight: 62, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
 
               <SocialShareButtons lang={lang} title={title} url={`${window.location.origin}/${lang}/quiz/${encodeURIComponent(id)}`}/>
