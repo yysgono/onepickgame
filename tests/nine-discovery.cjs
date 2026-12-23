@@ -20,6 +20,11 @@ test('Recommended subjects use relevant Korean terms without editing originals o
   assert.equal(JSON.stringify(cup),before);
   assert.equal(templateHeading({...cup,top_nine_recommended:false},'ko'),cup.title);
  }
+ for(const [full,short] of [['여자 아이돌','여돌'],['남자 아이돌','남돌']]){
+  const intro=templatePageIntro(sample('최애 '+full+' '+short+' 구절판 만들기'),'ko');
+  assert(intro.startsWith('최애 '+short+' 구절판 · '+full));
+  assert.equal(intro.split(full).length,2);
+ }
  assert(!templateHeading(sample('브롤스타즈 구절판'),'ko').includes('리그 오브 레전드'));
  assert.match(templatePageIntro(sample('최애 치어리더 구절판'),'ko'),/14명 중 9명/);
  assert.match(templatePageIntro(sample('인생 영화 구절판'),'ko'),/14편 중 9편/);

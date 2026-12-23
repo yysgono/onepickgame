@@ -42,7 +42,7 @@ function templatePageTitle(cup, lang, kind = 'nine') {
 }
 
 const {koreanPresetTitle}=require('../../seo/koreanPresetTitle.js');
-const {idolAlias} = require('./templateCatalog.js');
+const {idolAlias,recommendationTitle} = require('./templateCatalog.js');
 function templateHeading(cup,lang) {
   const title=templatePageTitle(cup,lang);
   const alias=lang==='ko' && idolAlias(title);
@@ -146,7 +146,7 @@ function koreanIntro(title, category, count, names, words, recommended) {
   const prompt = topic?.[1] || words[category] || words.other;
   const target = '9' + unit + (['개', '마리'].includes(unit) ? '를' : '을');
   if (recommended) {
-    const subject = title.replace(/\s*(?:취향표 )?만들기$/, '');
+    const subject = recommendationTitle(title,'ko').replace(/\s*(?:취향표 )?만들기$/, '');
     const heading = subject.includes('구절판') ? subject : subject + ' 구절판';
     return heading + ' · ' + prompt + ' ' + examples + '후보 ' + total + unit + ' 중 ' + target +
       ' 직접 고르거나 게임으로 뽑아 나만의 3×3 취향표를 만들어 보세요.';
