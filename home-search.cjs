@@ -38,15 +38,14 @@ const fields = {
 const pageSize = 5;
 const cataloguePageSize = 500;
 
-function normalize(text) {
-  return String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\u200b]+/g, ' ').trim();
-}
+const {gameTitleRank, normalizeTitle: normalize} = require('./src/utils/gameTitleRank');
 
-function score(text, {compact, words}) {
-  if (text === compact) return 4;
-  if (text.startsWith(compact)) return 3;
-  if (text.includes(compact)) return 2;
-  return words.every(word => text.includes(word)) ? 1 : 0;
+function score(text, query) {
+  const flat = text.replace(/ /g, '');
+  const specificity = flat === query.compact ? 4 : flat.startsWith(query.compact) ? 3 :
+    flat.includes(query.compact) ? 2 : Number(query.words.every(word => flat.includes(word)));
+  if (!specificity) return 0;
+  return 10 * Math.max(1, gameTitleRank(text, query.term)) + specificity;
 }
 
 // Resolve the same public titles as the cards. Index each distinct spelling once
@@ -62,7 +61,7 @@ function titleIndex(record, key, resolve, original, sources, templates) {
   function include(label) {
     if (typeof label !== 'string' || !label.trim()) return;
     if (!distinct.has(label)) {
-      distinct.set(label, {label, text: normalize(label).replace(/ /g, '')});
+      distinct.set(label, {label, text: normalize(label)});
     }
     return distinct.get(label);
   }
@@ -73,21 +72,17 @@ function titleIndex(record, key, resolve, original, sources, templates) {
   return index;
 }
 
+const rankTier = rank => Math.floor(rank / 10);
+
 function matchTitle(index, lang, query) {
   const current = index.byLanguage.get(lang);
-  const localRank = current && score(current.text, query);
-  if (localRank) return {label: current.label, rank: localRank};
-  // Shared names such as Minecraft occur in many translations. Prefer English
-  // over an arbitrary third language when the page's own title doesn't match.
   const english = index.byLanguage.get('en');
-  const englishRank = english && english !== current && score(english.text, query);
-  if (englishRank) return {label: english.label, rank: englishRank};
   let best;
-  for (const entry of index.variants) {
-    if (entry === current || entry === english) continue;
+  for (const entry of new Set([current, english, ...index.variants])) {
+    if (!entry) continue;
     const rank = score(entry.text, query);
-    if (rank && (!best || rank > best.rank)) best = {label: entry.label, rank};
-    if (rank === 4) break;
+    if (rank && (!best || rankTier(rank) > rankTier(best.rank))) best = {label: entry.label, rank};
+    if (rankTier(rank) === 2) break;
   }
   return best;
 }
@@ -98,7 +93,7 @@ function count(value) {
 }
 
 function searchTitles(rows, lang, term, kind, candidateIds) {
-  const query = {compact: term.replace(/ /g, ''), words: term.split(' ')};
+  const query = {term, compact: term.replace(/ /g, ''), words: term.split(' ')};
   const groups = new Map();
   const templateViews = {tier: new Map(), nine: new Map()};
   const links = hrefs(lang);
@@ -193,13 +188,13 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
     const alias = group.kind === 'nine' &&
       ['취향구절판', '이상형구절판', '최애구절판만들기'].includes(query.compact);
     const index = MODES.findIndex(mode => mode.kind === group.kind);
-    if (total || alias || LANGUAGES.some(code => score(normalize(copy[code].titles[index]).replace(/ /g, ''), query))) {
+    if (total || alias || LANGUAGES.some(code => score(normalize(copy[code].titles[index]), query))) {
       result.push({...group, total});
     }
   }
   // A mode with title hits appears before modes matched only by source or candidate.
-  const hasTitle = group => group.rows.some(row => row.rank > 0);
-  return result.sort((a, b) => Number(hasTitle(b)) - Number(hasTitle(a)));
+  const bestRank = group => group.rows.reduce((best, row) => Math.max(best, rankTier(row.rank)), -1);
+  return result.sort((a, b) => bestRank(b) - bestRank(a));
 }
 
 async function rankPage(group, offset, loadPlayCounts) {
@@ -211,7 +206,7 @@ async function rankPage(group, offset, loadPlayCounts) {
       row.popularity = count(plays.get(row.media.sourceId || row.media.mode));
     }
   }
-  group.rows.sort((a, b) => Number(b.rank > 0) - Number(a.rank > 0) || Number(a.rank < 0) - Number(b.rank < 0) || b.popularity - a.popularity || b.rank - a.rank ||
+  group.rows.sort((a, b) => rankTier(b.rank) - rankTier(a.rank) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
   group.rows = group.rows.slice(offset, offset + pageSize);
   return complete;

@@ -448,7 +448,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:normalizeTierSearch(searchKeyword),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -459,7 +459,7 @@ function TierListPage({
       if (live) { setPresetError(error.message); setPresetHasMore(false); }
     }).finally(() => { if (live) setTierPresetLoaded(true); });
     return () => { live = false; };
-  }, [category, presetPage, mineOnly, presetSearchFilter, presetRetry]);
+  }, [category, presetPage, mineOnly, searchKeyword, presetSearchFilter, presetRetry]);
 
   const listMetadata = listSeo.getListSeo('tier-list',lang,location.search);
   const pageNumber = listMetadata.page || 1;

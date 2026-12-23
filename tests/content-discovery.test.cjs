@@ -305,12 +305,12 @@ test('home search matches template display titles before ranking, including inhe
   assert.equal(results.partial,false);
   const labels = (data,kind) => data.groups.find(group=>group.kind===kind).rows.map(row=>row.label);
   assert(labels(results,'worldcup').includes(voice.title));
-  assert.deepEqual(labels(results,'nine'),['남자 최애 가수 구절판', actor.title]);
-  assert.deepEqual(labels(results,'tier'),['남자 가수 티어표', actor.title]);
+  assert.deepEqual(labels(results,'nine'),['남자 최애 가수 구절판', actor.title, '최애 성우 취향표 구절판']);
+  assert.deepEqual(labels(results,'tier'),['남자 가수 티어표', actor.title, '성우 티어표']);
   for (const kind of ['nine','tier']) {
     const page = await search({kind,offset:'1'});
-    assert.equal(page.groups[0].total,2);
-    assert.deepEqual(labels(page,kind),[actor.title]);
+    assert.equal(page.groups[0].total,3);
+    assert.deepEqual(labels(page,kind),[actor.title, kind==='nine'?'최애 성우 취향표 구절판':'성우 티어표']);
     assert.equal(labels(await search({kind,q:'성우'}),kind)[0],kind==='nine'?'최애 성우 취향표 구절판':'성우 티어표');
     assert.deepEqual(labels(await search({kind,lang:'en',q:'voice'}),kind),[voice.title_translations.en]);
   }

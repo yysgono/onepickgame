@@ -1,3 +1,4 @@
+import {gameTitleRank} from '../../utils/gameTitleRank';
 import {categoryValues} from './categoryGroups';
 
 export async function searchCategoryBoards(client,{keyword,category,sort,page,signal}) {
@@ -26,10 +27,9 @@ export async function searchCategoryBoards(client,{keyword,category,sort,page,si
     return rows;
   }));
   const rows = [...new Map(groups.flat().map(row=>[row.id,row])).values()];
-  const term = keyword.trim().toLowerCase();
-  const titleHit = row => String(row.title || '').toLowerCase().includes(term);
+  const titleHit = row => gameTitleRank(row.title, keyword);
   rows.sort((left,right) => {
-    const titleOrder = Number(titleHit(right)) - Number(titleHit(left));
+    const titleOrder = titleHit(right) - titleHit(left);
     if(titleOrder)return titleOrder;
     if(sort === 'popular') {
       const leftViews = left.view_count == null ? -Infinity : Number(left.view_count);

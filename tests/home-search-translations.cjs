@@ -10,7 +10,7 @@ const cup = {
   tier_preset_title_translations: {en:'Minecraft Mob Tier List', ko:'마인크래프트 몹 티어표'}
 };
 const template = {id:'mc',top_nine_title_translations:{en:'My Top 9 Minecraft Mobs',ko:'최애 마인크래프트 몹 구절판'}};
-function fixture(data, plays = new Map()) {
+function fixture(data, plays = new Map(), lookupNames) {
   const cache = new Map(), reads = [];
   const search = createSearch(async (kind, fields) => {
     reads.push(kind);
@@ -19,7 +19,7 @@ function fixture(data, plays = new Map()) {
   }, (key, load) => {
     if (!cache.has(key)) cache.set(key,load());
     return cache.get(key);
-  }, async () => () => ({}), async () => plays);
+  }, async () => () => ({}), async () => plays, lookupNames);
   async function run(q, lang='en', kind='', offset='0') {
     const headers = {};
     const result = await search({query:{lang,q,kind,offset}}, {
@@ -120,4 +120,13 @@ test('novel page and book preset are distinct, scoped to public sources',async()
     assert.equal((await f.run('인생 책',lang,'nine')).length,1);
   }
   assert.deepEqual(await fixture({templates:[settings]}).run('소설','ko','nine'),[]);
+});
+
+test('whole words outrank embedded title hits and popular candidate hits before pagination', async () => {
+  const names = ['야구 퀴즈','오늘의 야구!','최애 야구','야구 순위','야구 테스트','나의 야구','프로야구','간식'];
+  const worldcup = names.map((title, i) => ({id:String(i),title,original_language:'ko'}));
+  const plays = new Map(worldcup.map((row,i) => [row.id,i]));
+  const f = fixture({worldcup},plays,async () => new Set(['7']));
+  const found = (await f.run('야구','ko','worldcup')).concat(await f.run('야구','ko','worldcup','5'));
+  assert.deepEqual(found.map(row => row.label), names.slice(0,6).reverse().concat(names.slice(6)));
 });

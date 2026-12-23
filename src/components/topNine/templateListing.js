@@ -1,3 +1,4 @@
+const {gameTitleRank} = require('../../utils/gameTitleRank');
 const { categoryValues, templateCategory } = require('./categoryGroups.js');
 const categoryLabels = require('./categoryLabels.json');
 const copy = require('./copy.json');
@@ -63,9 +64,17 @@ function listText(lang, category, page, templates) {
 async function categoryRows(client, category, start, keyword, signal) {
   const catalog = await loadCatalog(client);
   if (signal?.aborted) throw signal.reason;
-  const matches = row => [row.title, ...Object.values(translationMap(row.title_translations)),
-    ...Object.values(translationMap(row.top_nine_title_translations))]
-    .some(value => String(value || '').toLowerCase().includes(keyword.toLowerCase()));
+  const ranks = new Map();
+  function rank(row) {
+    if (!ranks.has(row.id)) {
+      const titles = [row.title, ...Object.values(translationMap(row.title_translations)),
+        ...Object.values(translationMap(row.top_nine_title_translations))];
+      ranks.set(row.id, Math.max(0, ...titles.map(title => gameTitleRank(title, keyword))));
+    }
+    return ranks.get(row.id);
+  }
+  const matches = row => rank(row) > 0;
+  const ranked = rows => keyword ? rows.sort((a,b) => rank(b)-rank(a)) : rows;
   const presets = catalog.partial ? [] : catalog.rows.filter(row => templateCategory(row) === category);
   const presetIds = new Set(presets.map(row => row.id));
   const hasLegacyCards = [...catalog.assigned].some(([id, topic]) => topic === category && !presetIds.has(id));
@@ -73,7 +82,7 @@ async function categoryRows(client, category, start, keyword, signal) {
   // Reuse them across category links, localized searches and subsequent pages.
   if (presets.length && !hasLegacyCards) {
     const filtered = keyword ? presets.filter(matches) : presets;
-    return {data: filtered.slice(start, start + PAGE_SIZE + 1)};
+    return {data: ranked(filtered).slice(start, start + PAGE_SIZE + 1)};
   }
   const automatic = presets.filter(row => !row.template_category && (!keyword || matches(row)));
 
@@ -84,16 +93,13 @@ async function categoryRows(client, category, start, keyword, signal) {
   for (let offset = first; offset <= start + PAGE_SIZE; offset += 500) {
     if (signal?.aborted) throw signal.reason;
     const last = Math.min(start + PAGE_SIZE, offset + 499);
-    let query = client.from('top_nine_category_cards')
-      .select('id,title,title_translations,top_nine_title_translations,category,sort_order')
+    const source = keyword
+      ? client.rpc('title_ranked_nine_category_cards', {p_term:keyword}, {get:true})
+      : client.from('top_nine_category_cards');
+    let query = source.select('id,title,title_translations,top_nine_title_translations,category,sort_order')
       .in('category', categoryValues(category));
-    if (keyword) {
-      const pattern = '"%' + keyword.replace(/[\\%_]/g, '\\$&').replace(/"/g, '\\"') + '%"';
-      const fields = ['title', ...Object.keys(categoryLabels).flatMap(lang =>
-        ['title_translations->>' + lang, 'top_nine_title_translations->>' + lang])];
-      query = query.or(fields.map(field => field + '.ilike.' + pattern).join(','));
-    }
-    query = query.order('sort_order', {ascending: true, nullsFirst: false}).order('id').range(offset, last);
+    if (!keyword) query = query.order('sort_order', {ascending:true, nullsFirst:false}).order('id');
+    query = query.range(offset,last);
     const {data, error} = await (signal && query.abortSignal ? query.abortSignal(signal) : query);
     if (error || !Array.isArray(data)) throw error || Error('INVALID_TEMPLATE_LIST');
     rows.push(...data);
@@ -101,7 +107,7 @@ async function categoryRows(client, category, start, keyword, signal) {
   }
   const seen = new Set(rows.map(row => row.id));
   const combined = rows.concat(automatic.filter(row => !seen.has(row.id)));
-  return {data: combined.slice(start - first, start - first + PAGE_SIZE + 1), partial: catalog.partial};
+  return {data: ranked(combined).slice(start - first, start - first + PAGE_SIZE + 1), partial: catalog.partial};
 }
 
 // Public catalogue only. Share this query between HTML, client navigation and "more".
