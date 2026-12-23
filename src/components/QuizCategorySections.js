@@ -77,7 +77,15 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
 
  </section>;
 }
-export default function QuizCategorySections({lang,contentLanguage,sort,c}){
+export default function QuizCategorySections({lang,contentLanguage,sort,c,section='all'}){
  const container=useRef(null),{columns,cardWidth,mobile}=useColumns(container),[visible,setVisible]=useState(4),copy=COPY[lang]||COPY.en;
- return <div ref={container} className="quiz-category-sections" style={{'--quiz-card-width':`${cardWidth}px`}} dir={lang==='ar'?'rtl':'ltr'}>{CATEGORIES.slice(0,visible).map((category,index)=><CategoryRow key={`${category}:${contentLanguage}:${sort}`} {...{category,index,columns,lang,contentLanguage,sort,copy,c,mobile}}/>)}{visible<CATEGORIES.length&&<button type="button" className="quiz-more-categories" onClick={()=>setVisible(value=>Math.min(CATEGORIES.length,value+2))}>{copy.moreCategories} ↓</button>}</div>;
+ const start = section === 'remaining' ? 1 : 0;
+ const end = section === 'first' ? 1 : visible;
+ return <div ref={container} className="quiz-category-sections" style={{'--quiz-card-width':`${cardWidth}px`}} dir={lang==='ar'?'rtl':'ltr'}>
+   {CATEGORIES.slice(start,end).map((category,index)=>
+     <CategoryRow key={`${category}:${contentLanguage}:${sort}`} index={start+index}
+       {...{category,columns,lang,contentLanguage,sort,copy,c,mobile}}/>)}
+   {section !== 'first' && visible<CATEGORIES.length &&
+     <button type="button" className="quiz-more-categories" onClick={()=>setVisible(value=>Math.min(CATEGORIES.length,value+2))}>{copy.moreCategories} ↓</button>}
+ </div>;
 }

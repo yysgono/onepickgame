@@ -1017,6 +1017,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
               </div>
               <ContentLanguageSelect />
             </div>
+            {mobile && showCategoryOverview && <QuizCategorySections section="first" lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />}
             {!mineOnly && (
               <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>
             )}
@@ -1046,7 +1047,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
         {showCategoryOverview ? (
           <>
-            <QuizCategorySections lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
+            <QuizCategorySections section={mobile ? 'remaining' : 'all'} lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
             {showPublicLinks && <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}
               heading={sort === "latest" ? c.latest : c.popular}/>}
           </>

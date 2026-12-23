@@ -74,3 +74,15 @@
     padding: 9px 5px;
   }
 }
+
+@media (max-width: 700px) {
+  .tier-home-intro .opg-start-tier { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .tier-home-intro .opg-start-tier button:first-child { font-size: 1.125rem; min-height: 48px; }
+  .tier-home-intro .opg-start-tier button:nth-child(2) {
+    justify-self: center;
+    border-color: transparent;
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

@@ -585,9 +585,54 @@
   .home-search-terms.home-two-rows button bdi { white-space: nowrap; }
 }
 @media (max-width: 700px) {
-  .home-search-terms.home-two-rows[data-expanded="false"] > div {
+  .platform-home .home-two-rows[data-expanded="false"] {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
   }
-  .home-two-rows[data-expanded="false"] > div button:nth-child(n+7) { display: none; }
+  .platform-home .home-two-rows[data-expanded="false"] > strong {
+    max-width: 6em;
+  }
+  .platform-home .home-two-rows[data-expanded="false"] > div {
+    display: flex;
+    order: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .platform-home .home-two-rows[data-expanded="false"] > div button {
+    flex: none;
+    width: auto;
+  }
+  .platform-home .home-two-rows[data-expanded="false"] .home-terms-toggle { max-width: 7em; }
+  .platform-home .platform-section-worldcup { display: flex; flex-direction: column; gap: 8px; }
+  .platform-section-worldcup .platform-section-intro { order: 1; margin: 0; }
+  .platform-section-worldcup .platform-templates { order: 2; }
+  .platform-home .platform-card--worldcup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    min-height: 0;
+  }
+  .platform-card--worldcup .platform-card-link {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-content: start;
+  }
+  .platform-card--worldcup .platform-card-media { width: 100%; height: 84px; min-height: 0; }
+  .platform-card--worldcup .platform-card-link > strong {
+    height: auto;
+    min-height: 84px;
+    padding: 6px;
+    font-size: 16px;
+  }
+  .platform-card--worldcup .platform-card-candidates,
+  .platform-card--worldcup .platform-card-meta { grid-column: 1 / -1; }
+  .platform-home .platform-card-start {
+    align-self: start;
+    max-width: 6em;
+    margin: 20px 5px 0;
+    padding: 6px 9px;
+    overflow-wrap: anywhere;
+  }
 }

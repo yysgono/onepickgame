@@ -1,3 +1,4 @@
+const searchTiming = require('./home-search-timing.cjs');
 const { inlineQuizThumbnail } = require('./src/utils/inlineQuizThumbnail.js');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
@@ -619,7 +620,7 @@ async function optional(work) {
 function install(app, discovery, origin) {
   app.get('/api/home-search', async (req, res) => {
     try {
-      await discovery.search(req, res);
+      await searchTiming.measure(req, () => discovery.search(req, res));
     } catch {
       res.status(503).json({error: 'SEARCH_UNAVAILABLE'});
     }

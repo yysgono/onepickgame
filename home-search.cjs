@@ -1,3 +1,4 @@
+const searchTiming = require('./home-search-timing.cjs');
 const { createHash } = require('node:crypto');
 const { MODES, hrefs } = require('./src/seo/platformModes');
 const { LANGUAGES } = require('./src/seo/sitePaths');
@@ -300,6 +301,7 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
       const result = {groups: page.groups, partial, complete: !partial && page.complete};
       return streamed ? res.end(JSON.stringify(result) + '\n') : res.json(result);
     }
+    searchTiming.report(res);
     return res.json({groups: page.groups, partial});
   };
 }
