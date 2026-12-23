@@ -131,3 +131,24 @@ test('localized introductions use selected names and count playable entries only
     assert.doesNotMatch(small + full, /게임으로|play to|undefined|\{\w+\}/);
   }
 });
+
+test('paired idol recommendations stay in the approved K-pop pool and keep original titles',()=>{
+ const {templateSearchTitle,templatePageTitle}=require('../src/components/topNine/templateIntroCore');
+ const {recommendationTitle}=require('../src/components/topNine/templateCatalog');
+ const data=Array.from({length:9},(_,i)=>({image:'https://example.com/'+i+'.jpg'}));
+ const entries=['최애 여자 아이돌 여돌 구절판 만들기','아이돌 직캠','최애  남자 아이돌 남돌 구절판 만들기'].map((ko,i)=>({
+   id:id(i),template_category:'kpop',top_nine_title_translations:{ko,en:'Idols '+i},data
+ }));
+ const [girl,other,boy]=entries;
+ assert.equal(templateSearchTitle(boy,'ko'),'최애 남돌 구절판 만들기 – 남자 아이돌 9명 고르기');
+ assert.equal(templatePageTitle(boy,'ko'),boy.top_nine_title_translations.ko);
+ assert.equal(templateSearchTitle(boy,'en'),'Idols 2');
+ assert.equal(templateSearchTitle(other,'ko'),'아이돌 직캠');
+ assert(!templateSearchTitle({...boy,data:data.slice(0,8)},'ko').includes('9명'));
+ assert.equal(recommendationTitle(boy.top_nine_title_translations.ko,'ko'),'최애 남돌 구절판 만들기');
+ assert.equal(recommendationTitle('내 최애 남자 아이돌 남돌 구절판 만들기','ko'),'내 최애 남자 아이돌 남돌 구절판 만들기');
+ const catalog={rows:entries,assigned:new Map()};
+ assert.equal(relatedTemplates(catalog,girl)[0].id,boy.id);
+ assert.equal(relatedTemplates(catalog,boy)[0].id,girl.id);
+ assert.deepEqual(relatedTemplates({...catalog,rows:[girl,other]},girl),[other]);
+});

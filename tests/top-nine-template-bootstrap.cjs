@@ -30,7 +30,7 @@ videoDom.window.close();
 delete global.document;assert.equal(read(source.id),null);
 console.log('20-language template HTML, 12 candidate images, safe JSON, matching IDs and malformed/missing bootstrap fallback passed.');
 
-const idol={...source,template_category:'kpop',top_nine_title_translations:{ko:'최애 여자 아이돌 여돌 구절판 만들기'}};
+const idol={...source,template_category:'kpop',top_nine_title_translations:{...Object.fromEntries(Object.keys(copy).map(lang=>[lang,copy[lang].nav+' K-pop'])),ko:'최애 여자 아이돌 여돌 구절판 만들기'}};
 for(const lang of Object.keys(copy)){
  const origin='https://www.onepickgame.com';
  const dom=new JSDOM(renderTemplateHtml(shell,origin,lang,idol));
@@ -42,8 +42,15 @@ for(const lang of Object.keys(copy)){
  assert.equal(path[2].item,doc.querySelector('link[rel=canonical]').href);
  assert.deepEqual([...doc.querySelectorAll('.tn-template-guide dd')].map(x=>x.textContent),[copy[lang].center,copy[lang].gameHelp]);
  if(lang==='ko'){
-  assert.equal(doc.title,'최애 여자 아이돌 구절판 만들기 | 원픽게임');
-  assert.equal(doc.querySelector('h1').textContent,idol.top_nine_title_translations.ko);
+  const heading='최애 여돌 구절판 만들기 – 여자 아이돌 9명 고르기';
+  assert.equal(doc.title,heading+' | 원픽게임');
+  assert.equal(doc.querySelector('h1').textContent,heading);
+  assert.equal(path[2].name,heading);
+  assert.equal(doc.querySelector('meta[property="og:title"]').content,heading);
+  assert.deepEqual(JSON.parse(doc.getElementById('top-nine-template-data').textContent),idol);
+ }else{
+  assert.equal(doc.querySelector('h1').textContent,idol.top_nine_title_translations[lang]);
+  assert(!doc.title.includes('여돌'));
  }
  dom.window.close();
 }

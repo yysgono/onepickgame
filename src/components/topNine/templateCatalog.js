@@ -113,6 +113,19 @@ const nearby = {
   music: ['kpop', 'celebrities'], sports: ['games', 'celebrities']
 };
 
+// Only the paired legacy captions. Do not rename group, performance or custom titles.
+function idolAlias(title) {
+  const text=String(title||'').replace(/\s+/g,' ').trim();
+  if(text==='최애 여자 아이돌 여돌 구절판 만들기')return '여돌';
+  if(text==='최애 남자 아이돌 남돌 구절판 만들기')return '남돌';
+  return '';
+}
+
+function recommendationTitle(title, lang) {
+  const alias=lang==='ko' && idolAlias(title);
+  return alias?'최애 '+alias+' 구절판 만들기':title;
+}
+
 function keywords(row) {
   const title = row.top_nine_title_translations?.ko || row.title_translations?.ko || row.title;
   const generic = /^(?:나의|최애|이상형|월드컵|구절판|취향표|만들기|남자|여자|캐릭터|the|my|top|9)$/i;
@@ -143,9 +156,18 @@ function relatedTemplates(catalog, cup) {
   const terms = new Set(keywords(cup));
   const match = same.findIndex(row => keywords(row).some(term => terms.has(term)));
   if (match > 0) same.unshift(...same.splice(match, 1));
+  // Reorder only eligible recommendations, never inject a hidden or missing preset.
+  if (category === 'kpop') {
+    const alias = row => idolAlias(row.top_nine_title_translations?.ko || row.title);
+    const current = alias(cup);
+    if (current) {
+      const peer = same.findIndex(row => alias(row) === (current === '남돌' ? '여돌' : '남돌'));
+      if (peer > 0) same.unshift(...same.splice(peer, 1));
+    }
+  }
   // Small topics (sometimes just one preset) have few incoming links of their own.
   const bySize = (a, b) => counts.get(templateCategory(a)) - counts.get(templateCategory(b));
   return same.concat(close.sort(bySize), others.sort(bySize)).slice(0, 12);
 }
 
-module.exports = {PAGE_SIZE, loadCategories, loadCatalog, clearCatalog, relatedTemplates};
+module.exports = {PAGE_SIZE, loadCategories, loadCatalog, clearCatalog, relatedTemplates, idolAlias, recommendationTitle};

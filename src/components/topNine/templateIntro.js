@@ -1,3 +1,3 @@
 import intro from './templateIntroCore';
-const {templateCategoryLink,templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=intro;
-export {templateCategoryLink,templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson};
+const {templateHeading,templateCategoryLink,templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=intro;
+export {templateHeading,templateCategoryLink,templatePageTitle,introCandidates,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson};

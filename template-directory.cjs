@@ -1,7 +1,7 @@
 const {LANGUAGES}=require('./src/seo/sitePaths');
 const {templateTitle}=require('./src/utils/contentTitle');
 const {categoryGroups}=require('./src/utils/tierSourcePage');
-const {loadCatalog}=require('./src/components/topNine/templateCatalog');
+const {loadCatalog,recommendationTitle}=require('./src/components/topNine/templateCatalog');
 const {templateCategory}=require('./src/components/topNine/categoryGroups');
 const categories=require('./src/components/topNine/categoryLabels.json').en;
 const {windowFor,sorts}=require('./src/components/catalog/order');
@@ -88,7 +88,8 @@ function createDirectory(client,admin) {
   // Send each title and thumbnail once. The rail reuses rows from the ranked list.
   const featured=new Set(result.highlights.map(row=>row.id));
   const localize=({raw:r,id})=>{
-   const title=templateTitle(r,kind,lang);
+   const label=templateTitle(r,kind,lang);
+   const title=kind==='nine'?recommendationTitle(label,lang):label;
    const thumbnail=originalStorageImageUrl(photos?.get(id)||r.tier_preset_thumbnail_url||r.thumbnail||'');
    return {id,title,thumbnail,localizedFor:lang,featured:featured.has(id)||undefined};
   };

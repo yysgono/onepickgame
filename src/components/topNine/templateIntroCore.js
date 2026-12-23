@@ -40,14 +40,18 @@ function templatePageTitle(cup, lang, kind = 'nine') {
   return templateTitle(cup, kind, lang) || (kind === 'tier' ? 'Tier List' : 'My Top 9');
 }
 
+const {idolAlias} = require('./templateCatalog.js');
+function templateHeading(cup,lang) {
+  const title=templatePageTitle(cup,lang);
+  const alias=lang==='ko' && idolAlias(title);
+  if (!alias) return title;
+  const topic=alias==='여돌'?'여자 아이돌':'남자 아이돌';
+  const canPickNine=Array.isArray(cup.data) && cup.data.slice(0,2048).filter(hasCandidateMedia).length>=9;
+  return '최애 '+alias+' 구절판 만들기 – '+topic+(canPickNine?' 9명 고르기':'');
+}
+
 function templateSearchTitle(cup, lang) {
-  const title = templatePageTitle(cup, lang);
-  // Remove redundant aliases in the search heading only, preserving authored titles.
-  if (lang === 'ko') {
-    const concise = title.replace(/여자 아이돌 여돌 구절판/g, '여자 아이돌 구절판')
-      .replace(/남자 아이돌 남돌 구절판/g, '남자 아이돌 구절판');
-    if (concise !== title) return concise;
-  }
+  const title = templateHeading(cup, lang);
   const own = translationMap(cup?.top_nine_title_translations);
   if (String(own[lang] || '').trim() || templateFallback(cup,'nine',lang)) return title;
   const label = (modeCopy[lang] || modeCopy.en).nav;
@@ -176,12 +180,12 @@ function breadcrumbJson(origin, cup, lang) {
   const category = templateCategoryLink(cup,lang);
   const path = [{name:modeCopy[lang].title,item:root}];
   if (category) path.push({name:category.name,item:origin+category.href});
-  path.push({name:templatePageTitle(cup,lang),item:root+'/templates/'+cup.id});
+  path.push({name:templateHeading(cup,lang),item:root+'/templates/'+cup.id});
   return JSON.stringify({
     '@context':'https://schema.org', '@type':'BreadcrumbList',
     itemListElement:path.map((entry,i)=>({'@type':'ListItem',position:i+1,name:entry.name,item:entry.item}))
   }).replace(/</g, '\\u003c');
 }
 
-module.exports = {templateCategoryLink, templatePageTitle, introCandidates, templatePageIntro, templateChoiceGuide,
+module.exports = {templateHeading, templateCategoryLink, templatePageTitle, introCandidates, templatePageIntro, templateChoiceGuide,
   templateImage, templateSearchTitle, breadcrumbJson};

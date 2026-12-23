@@ -30,7 +30,7 @@ import {createPrivateCompletionTracker} from './topNine/privateCompletions';
 import {TemplateDirectory, Highlights, useDirectory} from './catalog/TemplateDirectory';
 import labels from './catalog/labels.json';
 import {pageNumber, listSlug, listText} from './topNine/templateListing';
-import {templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
+import {templateHeading,templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
 import {supabase} from '../utils/supabaseClient';
 import {boardDescription, boardSearchTitle} from './topNine/boardDescriptionCore';
@@ -536,7 +536,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const changedSinceSave=savedBoard.current!==JSON.stringify({slots,title,titleIsCustom,names,design,showRanks,sourceIds,category});
  const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
  const list = listText(lang, activeCategory, page, templates);
- const heading = templateSource ? templatePageTitle(templateSource,lang) : list.title;
+ const heading = templateSource ? templateHeading(templateSource,lang) : list.title;
  const seoTitle = publicId ? boardSearchTitle(displayTitle,publicBoard,lang) : templateSource ? templateSearchTitle(templateSource,lang) : (list.searchTitle || list.title);
  const templateInfo = useMemo(() => templateSource ? {
    intro: templatePageIntro(templateSource,lang), image: templateImage(templateSource,lang)

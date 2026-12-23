@@ -2,7 +2,7 @@ const {needsJsonArrayFilter}=require('../utils/sourceArrayFilter.js');
 const sharedCards=require('../utils/sharedWorldcupCards.js');
 const tierCardTitles=require('./tierCardTitles.js');
 const {localizedBoardTitle}=require('../components/topNine/localizedBoardTitleCore.js');
-const {loadCatalog, relatedTemplates} = require('../components/topNine/templateCatalog.js');
+const {loadCatalog, relatedTemplates, recommendationTitle} = require('../components/topNine/templateCatalog.js');
 const {templateCategory} = require('../components/topNine/categoryGroups.js');
 // Shared public, read-only card metadata for the first HTML and React UI.
 const COPY=require('./templateDiscoveryCopy.json');
@@ -20,7 +20,10 @@ const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const map=v=>{if(typeof v==='string'){try{return JSON.parse(v)||{};}catch{return {};}}return v||{};};
 const media=v=>typeof v==='string'&&/^https?:\/\//i.test(v)?v:'';
 const image=c=>media(c?.image||c?.image_url||c?.url);
-function title(row,kind,lang){return require('../utils/contentTitle.js').templateTitle(row,kind,lang);}
+function title(row,kind,lang){
+ const text=require('../utils/contentTitle.js').templateTitle(row,kind,lang);
+ return kind==='nine'?recommendationTitle(text,lang):text;
+}
 function homeLinks(rows,kind,lang){return (rows||[]).filter(r=>UUID.test(String(r.id))).slice(0,48).map(r=>({href:`/${lang}/${kind==='tier'?'tier-list/create':'mytop9/templates'}/${r.id}`,label:title(r,kind,lang),image:media(r.tier_preset_thumbnail_url||r.thumbnail)})).filter(r=>r.label);}
 async function load(client,cup,kind,lang){
  const c=COPY[lang]||COPY.en,id=String(cup?.id||'');if(!UUID.test(id))return null;

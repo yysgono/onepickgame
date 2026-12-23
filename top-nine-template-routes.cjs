@@ -6,7 +6,7 @@ const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
-const {templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
+const {templateHeading,templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {candidateMedia,hasCandidateMedia,hasTemplateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +16,7 @@ function cleanTemplateShell(shell,lang){
 function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const route=kind==='tier'?'tier-list/create':'mytop9/templates';
  const tier=kind==='tier'?tierMakerMetadata({...cup,is_tier_preset:true},lang):null;
- const title=templatePageTitle(cup,lang,kind),description=tier?.description||templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
+ const title=tier?templatePageTitle(cup,lang,kind):templateHeading(cup,lang),description=tier?.description||templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
  const clean=cleanTemplateShell(shell,lang);
  const searchTitle=kind==='nine'?templateSearchTitle(cup,lang):title;
  const nav=tier?tierPresetNavigation(cup,lang,origin):null;

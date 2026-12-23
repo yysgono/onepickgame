@@ -37,6 +37,9 @@ function listText(lang, category, page, templates) {
   } else if (topic) {
     intro = topic + ' · ' + intro;
   }
+  if (lang === 'ko' && category === 'kpop' && page === 1) {
+    intro = '최애 여돌 구절판과 남돌 구절판 중 원하는 템플릿을 골라 보세요. 여자 아이돌이나 남자 아이돌 9명을 뽑아 가장 좋아하는 멤버를 가운데 놓고 이미지로 저장할 수 있어요.';
+  }
   if (page > 1) {
     const examples = templates.slice(0, 2).map(row => templateTitle(row, 'nine', lang)).filter(Boolean);
     intro = [words.templates, ...examples].join(' · ');
