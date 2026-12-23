@@ -608,4 +608,6 @@
   .platform-home .platform-section-worldcup { display: flex; flex-direction: column; gap: 8px; }
   .platform-section-worldcup .platform-section-intro { order: 1; margin: 0; }
   .platform-section-worldcup .platform-templates { order: 2; }
+  /* Center the arrows on the 196px image so they never cover the title. */
+  .platform-section-worldcup .platform-rail-arrow { top: 98px; transform: translateY(-50%); }
 }
