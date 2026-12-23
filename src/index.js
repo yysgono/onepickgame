@@ -33,22 +33,34 @@ if (!recoveryLanguage && document.getElementById('top-nine-board-data')) {
   import('./components/topNine/PublicBoardPage').catch(() => {});
 }
 
-function renderApp() {
+// Keep the public template visible until its own CSS and component are ready.
+// On slow or failed downloads the existing lazy route and retry UI take over.
+function prepareTemplate() {
+  return new Promise(resolve => {
+    const timer = setTimeout(resolve, 4000);
+    import("./components/topNine/TemplatePage")
+      .then(page => resolve(page.default), () => resolve())
+      .finally(() => clearTimeout(timer));
+  });
+}
+const templateReady = !recoveryLanguage && document.getElementById('top-nine-template-data')
+  ? prepareTemplate() : undefined;
+
+function renderApp(initialTemplatePage) {
   const container = document.getElementById("root");
   capturePublicLinks(container);
   captureRoutePreview(container, window.location);
   const root = ReactDOM.createRoot(container);
   root.render(
     <HelmetProvider>
-      {recoveryLanguage ? <ResetPasswordPage /> : <App />}
+      {recoveryLanguage ? <ResetPasswordPage /> : <App initialTemplatePage={initialTemplatePage} />}
     </HelmetProvider>
   );
 }
 // On a translation download failure the lazy loader retains a working fallback.
-translationsReady.then(renderApp, error => {
+translationsReady.catch(error => {
   console.warn("Initial language setup failed", error);
-  renderApp();
-});
+}).then(() => templateReady).then(renderApp);
 
 // Cache public candidate images only. Leave existing workers and local builds alone.
 if (process.env.NODE_ENV === "production" &&

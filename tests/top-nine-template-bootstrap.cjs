@@ -8,6 +8,15 @@ new Function('module','exports','require',babel.transformSync(fs.readFileSync('s
 const read=moduleShim.exports.readTemplateBootstrap;
 for(const lang of Object.keys(copy)){
  const dom=new JSDOM(renderTemplateHtml(shell,'https://www.onepickgame.com',lang,source));global.document=dom.window.document;
+ const preview=document.querySelector('article.tn-first');
+ assert(document.head.querySelector('#tn-first-style').textContent.includes('.tn-first ul'));
+ assert.equal(preview.querySelector('[role=status]').textContent,copy[lang].loading);
+ assert.equal(preview.querySelectorAll('h1').length,1);
+ assert.equal(preview.querySelector('header p').textContent,document.querySelector('meta[name=description]').content);
+ assert.equal(preview.querySelectorAll('ul>li>img').length,12);
+ assert.equal(preview.querySelectorAll('button').length,0);
+ assert.equal(document.querySelectorAll('link[hreflang]').length,21);
+ assert.equal(document.documentElement.dir,lang==='ar'?'rtl':'ltr');
  assert.equal(document.querySelectorAll('article img').length,12);
  assert.equal(document.querySelectorAll('script').length,2);
  const breadcrumb = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
@@ -54,3 +63,6 @@ for(const lang of Object.keys(copy)){
  }
  dom.window.close();
 }
+
+const tierHtml=renderTemplateHtml(shell,'https://www.onepickgame.com','ko',source,'tier');
+assert(!tierHtml.includes('tn-first'));

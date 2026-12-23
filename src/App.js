@@ -506,7 +506,7 @@ function StatsPageWrapper() {
     );
   }
 
-function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup }) {
+function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup, TemplatePage = TopNineTemplatePage }) {
   const { fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList } = useContext(AppShellContext);
 
     const navigate =
@@ -688,7 +688,7 @@ function handleMakeWorldcup() {
 />
   }
 />
-<Route path="/:lang/mytop9/templates/:templateId" element={<TopNineTemplatePage />}/>
+<Route path="/:lang/mytop9/templates/:templateId" element={<TemplatePage />}/>
 <Route path="/:lang/mytop9/:id" element={<><PublicBoardPage />{mobileViewport && !isAdmin && <CoupangHeaderBanner lang={currentLang} />}</>} />
 <Route path="/:lang/mytop9" element={<TopNinePage listingAd={listingAd} />} />
 <Route path="/:lang/top-nine" element={<LegacyTopNineRedirect />} />
@@ -1328,7 +1328,7 @@ function RedirectStatsToResult() {
       );
     }
 
-function App() {
+function App({ initialTemplatePage }) {
  useIsMobile();
   const [worldcupList, setWorldcupList] = useState([]);
   const [worldcupAllLoaded, setWorldcupAllLoaded] = useState(false);
@@ -1709,7 +1709,7 @@ overflowX: "hidden",
   <ScrollToTopOnRouteChange />
 
   <ContentDiscoveryProvider>
-  <AppRoutes worldcupAllLoaded={worldcupAllLoaded} fetchOneWorldcup={fetchOneWorldcup} />
+  <AppRoutes TemplatePage={initialTemplatePage} worldcupAllLoaded={worldcupAllLoaded} fetchOneWorldcup={fetchOneWorldcup} />
 
   <ContentDiscoveryLinks />
   <RouteGuide />

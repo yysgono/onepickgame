@@ -7,6 +7,7 @@ const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const {templateHeading,templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
+const firstPaint=require('./top-nine-preview.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {candidateMedia,hasCandidateMedia,hasTemplateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,13 +59,17 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  }).join('');
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
- const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidateHtml+'</ul>'+discovery.render(groups,kind,lang,origin)+'</article>';
+ const summary='<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>';
+ const opening=kind==='nine'
+   ? '<article class="tn-first">'+firstPaint.shell(escape(COPY[lang].loading))+'<header>'+parent+firstPaint.icon+summary+'</header>'
+   : '<article>'+parent+summary;
+ const body=opening+choices+'<ul>'+candidateHtml+'</ul>'+discovery.render(groups,kind,lang,origin)+'</article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
  const bootstrap=kind==='nine'?'<script id="top-nine-template-data" type="application/json">'+JSON.stringify(cup).replace(/</g,'\\u003c')+'</script>':'';
  const withoutLoading=clean.replace(/<div\b[^>]*class=["']loading-screen["'][^>]*>\s*Loading\.\.\.\s*<\/div>/gi,'');
  // Keep the title, summary and links ahead of large candidate arrays in the document.
- return withoutLoading.replace('</head>', () => head + '</head>')
+ return withoutLoading.replace('</head>', () => head + (kind==='nine'?firstPaint.style:'') + '</head>')
    .replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i, root => root + body)
    .replace('</body>', () => bootstrap + linksBootstrap + '</body>');
 }
