@@ -423,3 +423,21 @@ test('recent My Top 9 titles match public details across languages, with one cac
  assert.equal((await createDiscovery(custom.db).recentTopNine('ko'))[0].label,boards[1].title);
  assert(!custom.calls.some(c=>c.table==='worldcups'||c.table==='top_nine_templates'));
 });
+
+test('standalone quiz covers survive home search, home cards and server rendering', async () => {
+  const home = require('../src/seo/platformHome');
+  const cards = require('./platform-home-fixtures.cjs');
+  const {inlineQuizThumbnail} = require('../src/utils/inlineQuizThumbnail');
+  for (const url of ['data:image/svg+xml;base64,AAAA', 'data:image/png;base64,AA"A',
+    'data:image/webp;base64,' + 'A'.repeat(200004)]) assert.equal(inlineQuizThumbnail(url), '');
+  for (const type of ['png','webp']) {
+    const url = 'data:image/' + type + ';base64,AAAA';
+    const row = quiz(1, null, {title:'세계 수도 퀴즈', source_worldcup_ids:[], thumbnail_url:url});
+    const service = createDiscovery(fixture({quizzes:[row]}).db);
+    const result = await service.search({query:{lang:'ko',q:'수도',kind:'quiz'}}, {setHeader(){},json:data=>data});
+    assert.equal(result.groups[0].rows[0].image, url);
+    const data = await home.load(cards.client(new Set(), {quizzes:[row]}), 'ko');
+    assert.equal(data.groups.find(g=>g.kind==='quiz').rows[0].image, url);
+    assert.ok(home.render(data,'ko').includes('src="' + url + '"'));
+  }
+});
