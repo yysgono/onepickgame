@@ -47,8 +47,13 @@ function templateTitle(source, kind, lang) {
   if(configured && code==='ko' && /이상형\s*월드컵$/.test(configured)){
     return configured.replace(/이상형\s*월드컵$/,kind==='tier'?'티어표':'구절판');
   }
-  return configured || templateFallback(source,kind,lang) || translatedTitle(source, lang) ||
+  const label = configured || templateFallback(source,kind,lang) || translatedTitle(source, lang) ||
     ownOriginal || originalTitle(source);
+  // This legacy Thai caption duplicated the Turkish translation. Prefer any later correction.
+  if(kind==='tier' && code==='th' && label==='K-Pop Kadın İdolleri Tier List Oluşturucu'){
+    return 'สร้างเทียร์ลิสต์ไอดอลหญิง K-Pop';
+  }
+  return label;
 }
 function workTitle(record, lang) {
   const own = text(translationMap(record?.title_translations)[language(lang)]) || translatedTitle(record, lang);

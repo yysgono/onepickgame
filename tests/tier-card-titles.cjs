@@ -37,11 +37,13 @@ let calls=[], tierRows=[row];const client={from(table){const q={table,filters:[]
  tierRows=[translatedRow];
  const service=createDiscovery(client,Date.now,{absentVisibilityColumns:{tier:['is_public','visibility']}});
  const xml=await service.sitemap('https://www.onepickgame.com','tier');
- const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');
+ const {generateLanguageSitemap,generateSitemapIndex}=await import('../scripts/generate-sitemap.mjs');
+ // Public works are served by the dynamic sitemap, separate from localized directories.
+ assert(generateSitemapIndex().includes('<loc>https://www.onepickgame.com/sitemap-tier-lists.xml</loc>'));
  for(const lang of ['ko','en','ja']){
   const url='https://www.onepickgame.com/'+lang+'/tier-list/'+work;
   assert(xml.includes(url));
-  assert(generateLanguageSitemap(lang,[],[translatedRow]).includes(url));
+  assert(generateLanguageSitemap(lang,[]).includes('<loc>https://www.onepickgame.com/'+lang+'/tier-list</loc>'));
  }
  assert(xml.includes('/de/tier-list/'+work));
  console.log('PASS: automatic tier-card titles use template translations and preserve authors; custom/original and explicit translations are respected; batched metadata only; first HTML and card titles agree.');

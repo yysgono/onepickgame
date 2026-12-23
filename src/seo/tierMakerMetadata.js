@@ -29,11 +29,14 @@ function tierMakerMetadata(cup, lang) {
       description: topic + ' 티어표에서 ' + pool + ' 원하는 등급에 배치하고 나만의 순위를 공유해 보세요.' + examples,
     };
   }
-  // Each curated localized caption already names the game in its own language.
-  if (lang !== 'en' && cup.is_tier_preset && name === templateFallback(cup, 'tier', lang)) {
+  // Localized maker phrases can be prefixes, not just suffixes.
+  const maker = base.title.split('|')[0].trim();
+  const namesGame = name.toLowerCase().includes(maker.toLowerCase()) ||
+    /tier\s*(?:list|表|排行榜)|ティア表|टियर लिस्ट|เทียร์ลิสต์/i.test(name);
+  if (lang !== 'en' && cup.is_tier_preset &&
+      (namesGame || name === templateFallback(cup, 'tier', lang))) {
     return {title: name + ' | One Pick Game', description: templatePageIntro(cup, lang, 'tier')};
   }
-  const maker = base.title.split('|')[0].trim();
   const topic = lang === 'en' ? name.replace(/\s+(?:ideal type world cup|tier list(?: maker)?)$/i, '') : name;
   const heading = name.toLowerCase().endsWith(maker.toLowerCase()) ? name :
     lang === 'en' ? topic + ' ' + maker : name + ' · ' + maker;

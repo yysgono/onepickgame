@@ -85,6 +85,15 @@ function check(html, expected, indexable) {
       assert(!r.html.includes('BreadcrumbList'));
     }
   }
+  for(const [lang,caption] of Object.entries({es:'Creador de Tier List de K-Pop',ja:'女性アイドルTier表メーカー',ar:'إنشاء قائمة تصنيف الموسيقى',vi:'Tạo Bảng Xếp Hạng K-Pop',th:'K-Pop Kadın İdolleri Tier List Oluşturucu'})){
+    const localized={...publicCup,tier_preset_title_translations:{[lang]:caption}};
+    const expected=lang==='th'?'สร้างเทียร์ลิสต์ไอดอลหญิง K-Pop':caption;
+    const dom=new JSDOM(route.renderTemplateHtml(shell,origin,lang,localized,'tier'));
+    assert.equal(dom.window.document.title,expected+' | One Pick Game');
+    assert.equal(dom.window.document.querySelector('h1').textContent,expected);
+    assert.equal(localized.tier_preset_title_translations[lang],caption);
+    dom.window.close();
+  }
   const unsafePreset={...cup,tier_preset_title_translations:{ko:'</script><script>bad()</script>'},data:[{name:'test',image:'https://example.com/a.jpg?token=secret'}]};
   const nav=require('../src/seo/tierMakerMetadata').tierPresetNavigation(unsafePreset,'ko',origin);
   assert(!nav.json.includes('<'));
