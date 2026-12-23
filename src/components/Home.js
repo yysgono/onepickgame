@@ -1,3 +1,4 @@
+import searchResultLabels from '../seo/searchResultLabels.json';
 import recentWorldcups from "../seo/recentWorldcupsCopy.json";
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import worldcupCardContent from '../seo/worldcupCardContent';
@@ -3061,7 +3062,11 @@ justifyContent:
 
 
 
-const categorySections = categories.map(category => ({
+const rankedSearch = remoteHome && Boolean(normalizeSearchQuery(search));
+const categorySections = rankedSearch ? [{
+  key: 'search', label: searchResultLabels[lang] || searchResultLabels.en,
+  cups: homePages.rows.search?.items || [],
+}] : categories.map(category => ({
   ...category,
   cups: remoteHome ? (homePages.rows[category.key]?.items || []) : sortCategoryCups(filtered.filter(cup => (cup.category || "etc") === category.key), category.key),
 }));
@@ -3423,7 +3428,7 @@ return (
 </div>}
 {/* 검색 결과 없음 */}
 
-{search.trim() && filtered.length === 0 && !homePages.loading && !homePages.error && (
+{search.trim() && (remoteHome ? worldcupList.length : filtered.length) === 0 && !homePages.loading && !homePages.error && (
 
   <div
 

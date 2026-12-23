@@ -5,6 +5,7 @@ export const PRIMARY_HOME_ROWS = ['korea','anime_manga','game'];
 export function createWorldcupHomePager({ fetchRows, search = '', creator = '', sorts = {}, pageSize = 1, startOffset = 0, onChange = () => {} }) {
   let active = true;
   let state = { rows: {}, totals: {}, activity: { created: [], played: [] }, loading: false, error: null };
+  const validKey = key => HOME_ROW_KEYS.includes(key) || (key === 'search' && Boolean(search));
   const pending = new Map();
   const controllers = new Set();
   const emit = () => { if (active) onChange({ ...state, loading: pending.size > 0 }); };
@@ -48,11 +49,11 @@ export function createWorldcupHomePager({ fetchRows, search = '', creator = '', 
     setPageSize(value) { pageSize = Math.max(1, Math.min(40, Number(value) || 1)); },
     snapshot: () => ({ ...state, loading: pending.size > 0 }),
     ensureRows(keys, includeActivity = false) {
-      const requests = keys.filter(key => HOME_ROW_KEYS.includes(key) && !state.rows[key]).map(key => ({ key, offset: startOffset, limit: defaultLimit(key), sort: sorts[key] || 'popular' }));
+      const requests = keys.filter(key => validKey(key) && !state.rows[key]).map(key => ({ key, offset: startOffset, limit: defaultLimit(key), sort: sorts[key] || 'popular' }));
       return request(requests, includeActivity);
     },
     async loadMore(key, desired) {
-      if (!HOME_ROW_KEYS.includes(key)) return false;
+      if (!validKey(key)) return false;
       while (active) {
         if (pending.has(key) && !await pending.get(key)) return false;
         const row = state.rows[key];

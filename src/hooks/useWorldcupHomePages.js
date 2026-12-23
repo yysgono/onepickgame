@@ -21,13 +21,13 @@ export default function useWorldcupHomePages({ enabled, search, creator, sorts, 
     pagerRef.current = pager;
     const timer = setTimeout(() => {
       const config = latest.current;
-      pager.ensureRows(config.includeDeferred ? HOME_ROW_KEYS : PRIMARY_HOME_ROWS, config.includeActivity);
+      pager.ensureRows(querySearch ? ['search'] : config.includeDeferred ? HOME_ROW_KEYS : PRIMARY_HOME_ROWS, config.includeActivity);
     }, querySearch ? 250 : 0);
     return () => { clearTimeout(timer); pager.dispose(); if (pagerRef.current === pager) pagerRef.current = null; };
   }, [enabled, queryKey, retryTick]);
   useEffect(() => {
-    if (enabled && includeDeferred) pagerRef.current?.ensureRows(HOME_ROW_KEYS, includeActivity);
-  }, [enabled, includeDeferred, includeActivity]);
+    if (enabled && includeDeferred) pagerRef.current?.ensureRows(search ? ['search'] : HOME_ROW_KEYS, includeActivity);
+  }, [enabled, search, includeDeferred, includeActivity]);
   // A viewport change must not dispose the pager or clear loaded / expanded rows.
   useEffect(() => {
     if (!enabled) return undefined;
@@ -37,14 +37,14 @@ export default function useWorldcupHomePages({ enabled, search, creator, sorts, 
     const timer = setTimeout(async () => {
       if (pagerRef.current !== pager || pager.snapshot().error) return;
       const config = latest.current;
-      const keys = config.includeDeferred ? HOME_ROW_KEYS : PRIMARY_HOME_ROWS;
+      const keys = search ? ['search'] : config.includeDeferred ? HOME_ROW_KEYS : PRIMARY_HOME_ROWS;
       if (keys.some(key => !pager.snapshot().rows[key]) &&
           !await pager.ensureRows(keys, config.includeActivity)) return;
       if (pagerRef.current !== pager) return;
       await Promise.all(keys.filter(key => key !== 'etc').map(key => pager.loadMore(key, pageSize)));
     }, 250);
     return () => clearTimeout(timer);
-  }, [enabled, queryKey, pageSize, retryTick]);
+  }, [enabled, search, queryKey, pageSize, retryTick]);
   const loadMore = useCallback((key, desired) => pagerRef.current?.loadMore(key, desired) || Promise.resolve(false), []);
   const retry = useCallback(() => setRetryTick(value => value + 1), []);
   // Keep the same list identity until actual page data changes. Thumbnail state and

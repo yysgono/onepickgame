@@ -74,7 +74,7 @@ const QUIZ_HOME_FIELDS = 'id,title,title_translations,original_language,category
 // Two bounded, left-embedded samples distinguish mixed quizzes without
 // downloading questions, media, answers or an entire question array.
 let formatsAvailable = true;
-async function readQuizCards(build, showFormat, contentLanguage, homeOnly) {
+async function readQuizCards(build, showFormat, contentLanguage, homeOnly, ranked) {
   const withFormat = showFormat && formatsAvailable;
   const compact = homeOnly && QUIZ_LANGUAGES.some(item => item.code === contentLanguage);
   const cardFields = compact
@@ -83,19 +83,19 @@ async function readQuizCards(build, showFormat, contentLanguage, homeOnly) {
   const fields = withFormat
     ? cardFields + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
     : cardFields;
-  let query = build(supabase.from('quizzes').select(fields));
+  let query = build((ranked ? supabase.rpc('title_ranked_quizzes', ranked, {get:true}) : supabase.from('quizzes')).select(fields));
   if (withFormat) {
     query = query.eq('choice_sample.question_type', 'multiple_choice').limit(1, { referencedTable: 'choice_sample' })
       .eq('text_sample.question_type', 'short_answer').limit(1, { referencedTable: 'text_sample' });
   }
   const { data, error } = await query;
   if (error && compact && ['PGRST100','PGRST204','42703','42883'].includes(error.code)) {
-    return readQuizCards(build, showFormat, contentLanguage, false);
+    return readQuizCards(build, showFormat, contentLanguage, false, ranked);
   }
   if (error && withFormat && ['PGRST100','PGRST108','PGRST200','PGRST201','PGRST204','42501','42703','42P01','57014'].includes(error.code)) {
     // Older schemas or restricted question reads can still serve the cards.
     formatsAvailable = false;
-    return readQuizCards(build, false, contentLanguage, homeOnly);
+    return readQuizCards(build, false, contentLanguage, homeOnly, ranked);
   }
   if (error) throw error;
   const cards = compact ? (data || []).map(({ home_description, ...card }) => ({
@@ -128,14 +128,15 @@ export async function getQuizzes({
     offset,
   });
 
+  const ranked = search.trim() ? { p_term: search.trim(), p_sort: sort } : null;
   return getCachedQuizList(key, () => readQuizCards(base => {
     let query = base.is("deleted_at", null)
-      .eq("is_published", true)
-      .order(sort === "latest" ? "created_at" : "play_count", {
+      .eq("is_published", true);
+    if (!ranked) query = query.order(sort === "latest" ? "created_at" : "play_count", {
         ascending: false,
       })
-      .order("id", { ascending: true })
-      .range(offset, offset + limit - 1);
+      .order("id", { ascending: true });
+    query = query.range(offset, offset + limit - 1);
 
     if (category && category !== "all") {
       query = query.eq("category", category);
@@ -159,7 +160,7 @@ export async function getQuizzes({
       }
     }
     return query;
-  }, showFormat, contentLanguage, homeOnly));
+  }, showFormat, contentLanguage, homeOnly, ranked));
 }
 
 

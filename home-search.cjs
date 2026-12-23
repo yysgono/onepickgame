@@ -197,7 +197,9 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
       result.push({...group, total});
     }
   }
-  return result;
+  // A mode with title hits appears before modes matched only by source or candidate.
+  const hasTitle = group => group.rows.some(row => row.rank > 0);
+  return result.sort((a, b) => Number(hasTitle(b)) - Number(hasTitle(a)));
 }
 
 async function rankPage(group, offset, loadPlayCounts) {
@@ -209,7 +211,7 @@ async function rankPage(group, offset, loadPlayCounts) {
       row.popularity = count(plays.get(row.media.sourceId || row.media.mode));
     }
   }
-  group.rows.sort((a, b) => Number(a.rank < 0) - Number(b.rank < 0) || b.popularity - a.popularity || b.rank - a.rank ||
+  group.rows.sort((a, b) => Number(b.rank > 0) - Number(a.rank > 0) || Number(a.rank < 0) - Number(b.rank < 0) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
   group.rows = group.rows.slice(offset, offset + pageSize);
   return complete;

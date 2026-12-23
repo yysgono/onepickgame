@@ -448,7 +448,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:searchKeyword,category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -459,7 +459,7 @@ function TierListPage({
       if (live) { setPresetError(error.message); setPresetHasMore(false); }
     }).finally(() => { if (live) setTierPresetLoaded(true); });
     return () => { live = false; };
-  }, [category, presetPage, mineOnly, presetSearchFilter, presetRetry]);
+  }, [category, presetPage, mineOnly, searchKeyword, presetSearchFilter, presetRetry]);
 
   const listMetadata = listSeo.getListSeo('tier-list',lang,location.search);
   const pageNumber = listMetadata.page || 1;
@@ -617,11 +617,11 @@ function TierListPage({
             from +
             PAGE_SIZE;
 
-          let query =
-            supabase
-              .from(
-                "tier_list_home_cards"
-              )
+          const cleanSearch = normalizeTags([collectionKeyword])[0] || "";
+          const source = cleanSearch
+            ? supabase.rpc('title_ranked_tiers', {p_term:cleanSearch, p_sort:sort}, {get:true})
+            : supabase.from('tier_list_home_cards');
+          let query = source
        .select(
   "id, user_id, guest_nickname, title, title_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates, tier_preview_counts"
 );
@@ -652,15 +652,12 @@ function TierListPage({
               );
           }
 
-      const cleanSearch =
-  normalizeTags([collectionKeyword])[0] || "";
+          if (cleanSearch) {
+            const filter = await tierSearchFilter(supabase, cleanSearch);
+            if (filter) query = query.or(filter);
+          }
 
-if (cleanSearch) {
- const filter=await tierSearchFilter(supabase,cleanSearch);
- if(filter)query=query.or(filter);
-}
-
-          if (
+          if (!cleanSearch &&
             sort === "popular"
           ) {
             query =
@@ -686,7 +683,7 @@ if (cleanSearch) {
                       false,
                   }
                 );
-          } else if (
+          } else if (!cleanSearch &&
             sort ===
             "mostCreated"
           ) {
@@ -706,7 +703,7 @@ if (cleanSearch) {
                       false,
                   }
                 );
-          } else {
+          } else if (!cleanSearch) {
             query =
               query.order(
                 "created_at",
@@ -722,7 +719,7 @@ if (cleanSearch) {
             requestKey,
             async () => {
               const { data, error } =
-                await query.order("id", { ascending: true }).range(
+                await (cleanSearch ? query : query.order("id", { ascending: true })).range(
                   from,
                   to
                 );
