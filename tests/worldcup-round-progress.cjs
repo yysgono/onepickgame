@@ -28,9 +28,11 @@ const React=require('react'),{act}=React,{createRoot}=require('react-dom/client'
 const Selection=load('src/components/worldcup/RoundSelection.js',{react:React,'./worldcupFlowCopy.json':copy,'./worldcupFlow.css':{}}).default;
 const Progress=load('src/components/worldcup/MatchProgress.js',{react:React,'../../utils/worldcupProgress':{worldcupProgress},'./worldcupFlowCopy.json':copy,'./worldcupFlow.css':{}}).default;
 (async()=>{const root=createRoot(document.getElementById('root'));let chosen=16,started;
- function View({lang}){const [round,setRound]=React.useState(16);return React.createElement(Selection,{lang,rounds:[8,16,32],selected:round,onChange:value=>{chosen=value;setRound(value)},onStart:value=>started=value,roundLabel:value=>value+'강',candidateCount:32,recommended:32});}
+ function View({lang}){const [round,setRound]=React.useState(16);return React.createElement(Selection,{lang,rounds:[8,16,32],selected:round,onChange:value=>{chosen=value;setRound(value)},onStart:value=>started=value,roundLabel:value=>value+'강',candidateCount:32,recommended:16});}
  for(const lang of Object.keys(copy)){
   await act(async()=>root.render(React.createElement(View,{lang,key:lang})));
+  assert.ok(copy[lang].playAgain.trim());
+  assert.equal(document.querySelector('[aria-checked=true] small').textContent,copy[lang].recommended);
   assert.equal(document.querySelectorAll('[role=radio]').length,3);assert.equal(document.querySelector('select'),null);
   await act(async()=>Simulate.click(document.querySelectorAll('[role=radio]')[2]));assert.equal(chosen,32);
   await act(async()=>Simulate.click(document.querySelector('.worldcup-round-start')));assert.equal(started,32);

@@ -1,6 +1,7 @@
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import WorldcupReportButton from './sharing/WorldcupReportButton';
 import SocialShareButtons from './sharing/SocialShareButtons';
+import worldcupFlowCopy from "./worldcup/worldcupFlowCopy.json";
 import statsTableLabels from "../locales/statsTableLabels.json";
 import { statsPageWithSelected } from "../utils/statsPageWithSelected";
 import StatsCandidateName from "./StatsCandidateName";
@@ -1447,7 +1448,7 @@ const top3 = useMemo(() => {
 
   >
 
-    ▶ {t("start")}
+    ▶ {(worldcupFlowCopy[normalizedLang] || worldcupFlowCopy.en).playAgain}
 
   </button>
 

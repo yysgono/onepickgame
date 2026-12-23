@@ -1,5 +1,6 @@
 {
   "ko": {
+    "playAgain": "다시 시작",
     "chooseRound": "시작 라운드 선택",
     "recommended": "추천",
     "choices": "{count}번 선택",
@@ -12,6 +13,7 @@
     "remaining": "{n}번 남음"
   },
   "en": {
+    "playAgain": "Play again",
     "chooseRound": "Choose a starting round",
     "recommended": "Recommended",
     "choices": "{count} choices",
@@ -24,6 +26,7 @@
     "remaining": "Picks left: {n}"
   },
   "ja": {
+    "playAgain": "もう一度プレイ",
     "chooseRound": "開始ラウンドを選択",
     "recommended": "おすすめ",
     "choices": "{count}回選択",
@@ -36,6 +39,7 @@
     "remaining": "残り{n}回"
   },
   "zh": {
+    "playAgain": "再玩一次",
     "chooseRound": "选择起始轮次",
     "recommended": "推荐",
     "choices": "选择 {count} 次",
@@ -48,6 +52,7 @@
     "remaining": "还需选择 {n} 次"
   },
   "es": {
+    "playAgain": "Volver a jugar",
     "chooseRound": "Elige la ronda inicial",
     "recommended": "Recomendado",
     "choices": "{count} elecciones",
@@ -60,6 +65,7 @@
     "remaining": "Restantes: {n}"
   },
   "fr": {
+    "playAgain": "Rejouer",
     "chooseRound": "Choisir le tour initial",
     "recommended": "Recommandé",
     "choices": "{count} choix",
@@ -72,6 +78,7 @@
     "remaining": "Choix restants : {n}"
   },
   "vi": {
+    "playAgain": "Chơi lại",
     "chooseRound": "Chọn vòng bắt đầu",
     "recommended": "Đề xuất",
     "choices": "{count} lượt chọn",
@@ -84,6 +91,7 @@
     "remaining": "Còn {n} lượt chọn"
   },
   "de": {
+    "playAgain": "Erneut spielen",
     "chooseRound": "Startrunde wählen",
     "recommended": "Empfohlen",
     "choices": "{count} Entscheidungen",
@@ -96,6 +104,7 @@
     "remaining": "Noch offen: {n}"
   },
   "ru": {
+    "playAgain": "Сыграть снова",
     "chooseRound": "Выберите начальный раунд",
     "recommended": "Рекомендуется",
     "choices": "Выборов: {count}",
@@ -108,6 +117,7 @@
     "remaining": "Осталось: {n}"
   },
   "id": {
+    "playAgain": "Main lagi",
     "chooseRound": "Pilih babak awal",
     "recommended": "Disarankan",
     "choices": "{count} pilihan",
@@ -120,6 +130,7 @@
     "remaining": "Sisa pilihan: {n}"
   },
   "pt": {
+    "playAgain": "Jogar novamente",
     "chooseRound": "Escolha a rodada inicial",
     "recommended": "Recomendado",
     "choices": "{count} escolhas",
@@ -132,6 +143,7 @@
     "remaining": "Faltam: {n}"
   },
   "hi": {
+    "playAgain": "फिर से खेलें",
     "chooseRound": "शुरुआती राउंड चुनें",
     "recommended": "सुझाया गया",
     "choices": "{count} चुनाव",
@@ -144,6 +156,7 @@
     "remaining": "शेष चयन: {n}"
   },
   "bn": {
+    "playAgain": "আবার খেলুন",
     "chooseRound": "শুরুর রাউন্ড বাছুন",
     "recommended": "প্রস্তাবিত",
     "choices": "{count}টি নির্বাচন",
@@ -156,6 +169,7 @@
     "remaining": "বাকি {n} বার"
   },
   "ar": {
+    "playAgain": "العب مجددًا",
     "chooseRound": "اختر جولة البداية",
     "recommended": "موصى به",
     "choices": "{count} اختيارات",
@@ -168,6 +182,7 @@
     "remaining": "الاختيارات المتبقية: {n}"
   },
   "th": {
+    "playAgain": "เล่นอีกครั้ง",
     "chooseRound": "เลือกรอบเริ่มต้น",
     "recommended": "แนะนำ",
     "choices": "เลือก {count} ครั้ง",
@@ -180,6 +195,7 @@
     "remaining": "เหลืออีก {n} ครั้ง"
   },
   "tr": {
+    "playAgain": "Tekrar oyna",
     "chooseRound": "Başlangıç turunu seç",
     "recommended": "Önerilen",
     "choices": "{count} seçim",
@@ -192,6 +208,7 @@
     "remaining": "Kalan seçim: {n}"
   },
   "it": {
+    "playAgain": "Gioca di nuovo",
     "chooseRound": "Scegli il turno iniziale",
     "recommended": "Consigliato",
     "choices": "{count} scelte",
@@ -204,6 +221,7 @@
     "remaining": "Scelte rimaste: {n}"
   },
   "pl": {
+    "playAgain": "Zagraj ponownie",
     "chooseRound": "Wybierz rundę początkową",
     "recommended": "Polecane",
     "choices": "{count} wyborów",
@@ -216,6 +234,7 @@
     "remaining": "Pozostało: {n}"
   },
   "nl": {
+    "playAgain": "Opnieuw spelen",
     "chooseRound": "Kies de startronde",
     "recommended": "Aanbevolen",
     "choices": "{count} keuzes",
@@ -228,6 +247,7 @@
     "remaining": "Nog te kiezen: {n}"
   },
   "cs": {
+    "playAgain": "Hrát znovu",
     "chooseRound": "Vyber úvodní kolo",
     "recommended": "Doporučeno",
     "choices": "{count} výběrů",

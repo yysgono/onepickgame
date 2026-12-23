@@ -358,8 +358,8 @@ useEffect(() => {
 
   const possibleRounds = useMemo(() => worldcupRounds(candidates.length), [candidates.length]);
 
-  const recommendedRound = possibleRounds.includes(32)
-    ? 32
+  const recommendedRound = possibleRounds.includes(16)
+    ? 16
     : possibleRounds[possibleRounds.length - 1] || 2;
   const selectedRound = possibleRounds.includes(chosenRound) ? chosenRound : recommendedRound;
 

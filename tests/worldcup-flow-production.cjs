@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
 const build=path.resolve(process.argv[2]||'../worldcup-round-progress-build'),lang=process.argv[3]||'en';
 const candidateCount=Number(process.argv[4])||16;
 const useDefault = process.argv[5] === 'recommended';
-const selectedRound = Math.min(candidateCount, useDefault ? 32 : 8);
+const selectedRound = Math.min(candidateCount, useDefault ? 16 : 8);
 const total = selectedRound - 1;
 const id='a1111111-1111-4111-8111-111111111111',cup={id,title:'Test tournament',title_translations:{ko:'테스트 월드컵',en:'Test tournament'},data:Array.from({length:candidateCount},(_,i)=>({id:i+1,name:'Candidate '+i,image:'https://example.com/'+i+'.jpg'}))};
 cup.category='animals_plants';
@@ -48,7 +48,7 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
   assert(document.querySelector('h1').compareDocumentPosition(document.querySelector('.worldcup-round-selection'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING,'Round picker follows the title');
   const heading=require('../src/seo/detailCopy.json')[lang][0];assert.equal(document.querySelector('nav[aria-label="'+heading+'"]'),null);
   const options = [...picker.querySelectorAll('[role=radio]')];
-  const recommended = options[ candidateCount >= 32 ? 2 : options.length - 1 ];
+  const recommended = options[ candidateCount >= 16 ? 1 : options.length - 1 ];
   assert.equal(recommended.getAttribute('aria-checked'),'true');
   assert.equal(picker.querySelectorAll('small').length,1);
   assert(recommended.querySelector('small'));
@@ -69,11 +69,11 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
   await wait(()=>document.querySelector('img[alt^="Candidate"]'));
   document.querySelector('img[alt^="Candidate"]').dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true}));
   await wait(()=>document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')==='1');
-  assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));assert(deletes.some(value=>value.endsWith('/winner_logs')),'Existing fresh-game record cleanup must still run');
+  assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));assert.deepEqual(deletes,[],'Starting a new bracket must not delete stored results');
   if(candidateCount>=8){
   const backLabel=require('../src/locales/'+lang+'/translation.json').match_back;
   const back=[...document.querySelectorAll('button')].find(button=>button.getAttribute('aria-label')===backLabel);assert(back&&!back.disabled);back.click();await wait(()=>document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')==='0');assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));
   }
-  process.stdout.write('PASS: built '+lang+' game selects a round, clears stale resume marker, starts at 0/'+total+', advances to 1/'+total+' and keeps existing fresh-game cleanup.\n');
+  process.stdout.write('PASS: built '+lang+' game selects a round, clears stale resume marker, starts at 0/'+total+', advances to 1/'+total+' and preserves stored results.\n');
  }finally{dom.window.close();}
 })().catch(error=>{process.stderr.write(String(error.stack)+'\n');process.exitCode=1});
