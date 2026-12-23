@@ -853,6 +853,7 @@ const creatorFilter =
 const homePages = useWorldcupHomePages({
   enabled: remoteHome,
   search: normalizeSearchQuery(search),
+  searchScope: JSON.stringify([lang, user?.id, Boolean(isAdmin)]),
   creator: creatorFilter || "",
   sorts: categorySorts,
   pageSize: initialPageCount,
@@ -2380,7 +2381,8 @@ const renderCategorySection = ({
     <section
 
       key={rowKey}
-
+      inert={rowKey === 'search' && homePages.replacing ? '' : undefined}
+      aria-busy={rowKey === 'search' && homePages.replacing || undefined}
       className="home-category-section"
 
 style={{
@@ -3073,7 +3075,7 @@ const categorySections = rankedSearch ? [{
 
 const visibleCategorySections = categorySections.filter(
 
-  (section) => remoteHome ? ((homePages.totals[section.key] || 0) > 0 || (!homePages.rows[section.key] && !homePages.error && PRIMARY_HOME_CATEGORY_KEYS.has(section.key))) : section.cups.length > 0
+  (section) => remoteHome ? ((homePages.totals[section.key] || 0) > 0 || (!homePages.rows[section.key] && !homePages.error && (section.key === 'search' || PRIMARY_HOME_CATEGORY_KEYS.has(section.key)))) : section.cups.length > 0
 
 );
 
@@ -3421,7 +3423,7 @@ return (
 
 
 {remoteHome && <WorldcupDirectoryPanel lang={lang} page={1} preview visible={showDirectory}/>}
-{remoteHome && homePages.loading && homePages.cups.length === 0 && <p className="home-loading-status" role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
+{remoteHome && homePages.loading && (homePages.cups.length === 0 || homePages.replacing) && <p className={rankedSearch ? "worldcup-search-status" : "home-loading-status"} role="status">{t("loading", { defaultValue: "Loading..." })}</p>}
 {remoteHome && homePages.error && <div role="alert" style={{ textAlign: "center", padding: 16 }}>
   <p>{lang === "ko" ? (showDirectory ? "카테고리별 카드를 불러오지 못했어요." : "게임 목록을 불러오지 못했습니다. 다시 시도해 주세요.") : localizeExtraUi("Could not load games. Please try again.")}</p>
   <button type="button" onClick={homePages.retry}>{t("retry", { defaultValue: lang === "ko" ? "다시 시도" : localizeExtraUi("Retry") })}</button>

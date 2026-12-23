@@ -261,3 +261,6 @@ input::placeholder,textarea::placeholder{color:#68758a!important;opacity:1}
   }
 }
 
+
+.worldcup-search-status{text-align:center;color:#595368;font-weight:600;margin:10px auto;overflow-wrap:anywhere}
+.home-category-section[inert][aria-busy="true"]{opacity:.52;pointer-events:none}
