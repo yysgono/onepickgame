@@ -572,7 +572,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    <button type="button" onClick={()=>{
     templateStart.current?.focus({preventScroll:true});
     templateStart.current?.scrollIntoView({block:'start'});
-   }}>{(labels[lang]||labels.en).nine} <span aria-hidden="true">↓</span></button>
+   }}>{activeCategory==='all'?labels[lang].recommendedNine:labels[lang].nine} <span aria-hidden="true">↓</span></button>
    <button type="button" disabled={busy} onClick={()=>{
     pickUpload();
     editorStart.current?.scrollIntoView({block:'start'});
@@ -691,7 +691,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    <button type="submit">{searchText.search}</button>
  </form>
  <GameSearchTerms lang={lang} game="nine" value={query} onSelect={setQuery}/>
- <h2>{searched?searchText.templates:(labels[lang]||labels.en).nine}</h2>
+ <h2>{searched?searchText.templates:activeCategory==='all'?labels[lang].recommendedNine:labels[lang].nine}</h2>
  {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
  {!searched?<TemplateDirectory d={listing}/>:<>
  <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{sources.filter(c=>{

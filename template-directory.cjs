@@ -1,3 +1,4 @@
+const {boardImage}=require('./src/components/topNine/boardImage');
 const {LANGUAGES}=require('./src/seo/sitePaths');
 const {templateTitle}=require('./src/utils/contentTitle');
 const {categoryGroups}=require('./src/utils/tierSourcePage');
@@ -50,6 +51,29 @@ function createDirectory(client,admin) {
   if(catalog.partial&&!catalog.rows.length)throw Error('Incomplete template catalog');
   return catalog;
  },120000);
+ // Keep the home preview independent of public board views and directory sorting.
+ // Fetch only the first recommended batch, once for all languages.
+ const homeRows=memo(async()=>{
+  const results=await rows(client.rpc('search_top_nine_sources',{p_query:'',p_offset:0,p_recommended:true}));
+  const seen=new Set();
+  const picks=results.filter(r=>{
+   if(!uuid.test(r.id)||r.enabled===false||r.deleted_at||r.is_public===false||r.unlisted||
+    (r.visibility&&r.visibility!=='public')||seen.has(r.id))return false;
+   seen.add(r.id);
+   return !/19금|야동|성인용|(?:^|[\s(])AV\s*배우/i.test(templateTitle(r,'nine','ko'));
+  }).sort((a,b)=>(a.sort_order??Infinity)-(b.sort_order??Infinity)).slice(0,6);
+  if(!picks.length)return [];
+  const custom=await rows(client.from('top_nine_thumbnails').select('source_worldcup_id,image_url')
+    .in('source_worldcup_id',picks.map(r=>r.id))).catch(()=>[]);
+  const byId=new Map(custom.map(r=>[r.source_worldcup_id,r.image_url]));
+  return picks.map(r=>({row:r,image:boardImage([byId.get(r.id),r.thumbnail].map(url=>({src:originalStorageImageUrl(url)})))||''}));
+ },120000);
+ async function homeNine(lang){
+  return (await homeRows()).map(({row,image})=>({
+   href:'/'+lang+'/mytop9/templates/'+row.id,
+   label:recommendationTitle(templateTitle(row,'nine',lang),lang),image
+  })).filter(link=>link.label);
+ }
  const images=kind=>memo(async()=>{
   const data=await readPages(()=>client.from(kind==='tier'?'tier_preset_thumbnails':'top_nine_thumbnails')
    .select('source_worldcup_id,image_url').order('source_worldcup_id'));
@@ -106,7 +130,7 @@ function createDirectory(client,admin) {
   if(!ids.length||ids.length*LANGUAGES.length>50000)throw Error('Invalid template sitemap size');
   return ids;
  },60000);
- return {list,sitemap,tier};
+ return {list,sitemap,tier,homeNine};
 }
 
 function install(app,client,admin,origin){

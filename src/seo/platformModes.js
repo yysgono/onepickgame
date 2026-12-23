@@ -1,3 +1,4 @@
+const labels = require('../components/catalog/labels.json');
 const paths = require('./sitePaths');
 const recentCopy = require('./recentWorldcupsCopy.json');
 const searchCopy = require('./homeSearchCopy.json');
@@ -24,7 +25,10 @@ function featuredTemplates(group) {
   return [...new Map(rows.map(row => [row.href, row])).values()].slice(0, 5);
 }
 // One set of real, localized links for the first HTML and for React.
-function homeLinks(group, lang, recent = []) {
+function homeLinks(group, lang, recent = [], ninePicks) {
+  if (group.kind === 'nine' && Array.isArray(ninePicks)) {
+    return {heading: labels[lang].recommendedNine, links: ninePicks, preview: true};
+  }
   if (group.kind !== 'worldcup') {
     return {heading: searchCopy[lang].templates, links: featuredTemplates(group)};
   }

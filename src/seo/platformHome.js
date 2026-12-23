@@ -202,8 +202,11 @@ function render(data, lang, css = '') {
     return '<a class="platform-card platform-card--'+kind+'" href="'+escape(row.href)+'" rel="nosublink">'+content+'</a>';
   };
   const templateLinks = group => {
-    const {heading, links} = modeConfig.homeLinks(group, lang, data?.recentGames);
+    const {heading, links, preview} = modeConfig.homeLinks(group, lang, data?.recentGames, data?.ninePicks);
     if (!links.length) return '';
+    if (preview) return '<div class="platform-nine-picks"><h3>'+escape(heading)+'</h3><div>'+
+      links.map(row=>'<a rel="nosublink" href="'+escape(row.href)+'" title="'+escape(row.label)+'">'+
+        (image(row.image)||'<span aria-hidden="true">▦</span>')+'<bdi>'+escape(row.label)+'</bdi></a>').join('')+'</div></div>';
     return '<div class="platform-templates"><strong>' + escape(heading) + '</strong>' +
       links.map(row => '<a rel="nosublink" href="' + escape(row.href) + '">' + escape(row.label) + '</a>').join('') + '</div>';
   };

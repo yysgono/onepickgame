@@ -9,6 +9,7 @@ const empty = home.empty;
 
 function merge(primary, fallback, lang) {
   const data = empty(lang);
+  if (primary?.ninePicks) data.ninePicks = primary.ninePicks;
   if (primary?.recentGames) data.recentGames = primary.recentGames;
   if (primary?.popularSearches) data.popularSearches = primary.popularSearches;
   data.groups = data.groups.map((missing, i) => {

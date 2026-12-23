@@ -982,17 +982,20 @@ async function loadPlatformHome(lang, options = {}) {
   const cards = loadHomeCards(lang, options);
   if (!homePublicClient || options.kind || options.offset) return cards;
   // Reuse the public latest-games cache. This optional rail must not hold up a cold home.
-  let timer;
+  let timer, picksTimer;
   try {
     const recent = discoverySeo.optional(contentDiscovery.latestWorldcups(lang));
-    const [home, rankings, links] = await Promise.all([
+    const [home, rankings, links, ninePicks] = await Promise.all([
       cards, loadGameSearches(lang, 500).catch(() => null),
-      Promise.race([recent, new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); })])
+      Promise.race([recent, new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); })]),
+      Promise.race([templateDirectory.homeNine(lang).catch(() => null),
+        new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })])
     ]);
-    return {...home, popularSearches: rankings?.all || [],
+    return {...home, ninePicks, popularSearches: rankings?.all || [],
       recentGames: links.map(({href, label}) => ({href, label}))};
   } finally {
     clearTimeout(timer);
+    clearTimeout(picksTimer);
   }
 }
 // Optional presentation files must not prevent the function from starting.

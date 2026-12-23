@@ -5,7 +5,8 @@
     "hotTier": "인기 티어표 순위",
     "hotNine": "인기 구절판 순위",
     "tier": "티어표 템플릿",
-    "nine": "구절판 템플릿"
+    "nine": "구절판 템플릿",
+    "recommendedNine": "⭐ 추천 구절판 템플릿"
   },
   "en": {
     "popular": "Popular",
@@ -13,7 +14,8 @@
     "hotTier": "Most viewed tier lists of all time",
     "hotNine": "Most viewed Top 9 collages of all time",
     "tier": "Tier list templates",
-    "nine": "My Top 9 templates"
+    "nine": "My Top 9 templates",
+    "recommendedNine": "⭐ Recommended My Top 9 templates"
   },
   "ja": {
     "popular": "人気順",
@@ -21,7 +23,8 @@
     "hotTier": "ティア表の累計閲覧数ランキング",
     "hotNine": "推し9選の累計閲覧数ランキング",
     "tier": "ティア表テンプレート",
-    "nine": "推し9選テンプレート"
+    "nine": "推し9選テンプレート",
+    "recommendedNine": "⭐ おすすめの推し9選テンプレート"
   },
   "zh": {
     "popular": "最热",
@@ -29,7 +32,8 @@
     "hotTier": "分级表累计浏览量排行",
     "hotNine": "九宫格累计浏览量排行",
     "tier": "分级表模板",
-    "nine": "九宫格模板"
+    "nine": "九宫格模板",
+    "recommendedNine": "⭐ 推荐九宫格模板"
   },
   "es": {
     "popular": "Populares",
@@ -37,7 +41,8 @@
     "hotTier": "Tier lists más vistas de todos los tiempos",
     "hotNine": "Top 9 más vistos de todos los tiempos",
     "tier": "Plantillas de tier lists",
-    "nine": "Plantillas de mis 9 favoritos"
+    "nine": "Plantillas de mis 9 favoritos",
+    "recommendedNine": "⭐ Plantillas recomendadas para mis 9 favoritos"
   },
   "fr": {
     "popular": "Popularité",
@@ -45,7 +50,8 @@
     "hotTier": "Tier lists les plus vues depuis le début",
     "hotNine": "Top 9 les plus vus depuis le début",
     "tier": "Modèles de tier lists",
-    "nine": "Modèles de Top 9"
+    "nine": "Modèles de Top 9",
+    "recommendedNine": "⭐ Modèles de Top 9 recommandés"
   },
   "vi": {
     "popular": "Phổ biến",
@@ -53,7 +59,8 @@
     "hotTier": "Bảng xếp hạng có nhiều lượt xem nhất từ trước đến nay",
     "hotNine": "Top 9 được xem nhiều nhất từ trước đến nay",
     "tier": "Mẫu bảng xếp hạng",
-    "nine": "Mẫu Top 9"
+    "nine": "Mẫu Top 9",
+    "recommendedNine": "⭐ Mẫu Top 9 đề xuất"
   },
   "de": {
     "popular": "Beliebt",
@@ -61,7 +68,8 @@
     "hotTier": "Meistgesehene Tierlisten aller Zeiten",
     "hotNine": "Meistgesehene Top 9 aller Zeiten",
     "tier": "Tierlisten-Vorlagen",
-    "nine": "Top-9-Vorlagen"
+    "nine": "Top-9-Vorlagen",
+    "recommendedNine": "⭐ Empfohlene Top-9-Vorlagen"
   },
   "ru": {
     "popular": "Популярные",
@@ -69,7 +77,8 @@
     "hotTier": "Тир-листы с наибольшим числом просмотров за всё время",
     "hotNine": "Самые просматриваемые топ-9 за всё время",
     "tier": "Шаблоны тир-листов",
-    "nine": "Шаблоны топ-9"
+    "nine": "Шаблоны топ-9",
+    "recommendedNine": "⭐ Рекомендуемые шаблоны топ-9"
   },
   "id": {
     "popular": "Populer",
@@ -77,7 +86,8 @@
     "hotTier": "Tier list paling banyak dilihat sepanjang masa",
     "hotNine": "Top 9 paling banyak dilihat sepanjang masa",
     "tier": "Templat tier list",
-    "nine": "Templat Top 9"
+    "nine": "Templat Top 9",
+    "recommendedNine": "⭐ Templat Top 9 yang direkomendasikan"
   },
   "pt": {
     "popular": "Populares",
@@ -85,7 +95,8 @@
     "hotTier": "Tier lists mais vistas de todos os tempos",
     "hotNine": "Top 9 mais vistos de todos os tempos",
     "tier": "Modelos de tier list",
-    "nine": "Modelos de Top 9"
+    "nine": "Modelos de Top 9",
+    "recommendedNine": "⭐ Modelos de Top 9 recomendados"
   },
   "hi": {
     "popular": "लोकप्रिय",
@@ -93,7 +104,8 @@
     "hotTier": "अब तक सबसे ज़्यादा देखी गई टियर लिस्ट",
     "hotNine": "अब तक सबसे ज़्यादा देखे गए टॉप 9",
     "tier": "टियर लिस्ट टेम्पलेट",
-    "nine": "टॉप 9 टेम्पलेट"
+    "nine": "टॉप 9 टेम्पलेट",
+    "recommendedNine": "⭐ सुझाए गए टॉप 9 टेम्पलेट"
   },
   "tr": {
     "popular": "Popüler",
@@ -101,7 +113,8 @@
     "hotTier": "Tüm zamanların en çok görüntülenen seviye listeleri",
     "hotNine": "Tüm zamanların en çok görüntülenen ilk 9 listeleri",
     "tier": "Seviye listesi şablonları",
-    "nine": "İlk 9 şablonları"
+    "nine": "İlk 9 şablonları",
+    "recommendedNine": "⭐ Önerilen İlk 9 şablonları"
   },
   "th": {
     "popular": "ยอดนิยม",
@@ -109,7 +122,8 @@
     "hotTier": "เทียร์ลิสต์ที่มียอดเข้าชมสะสมสูงสุด",
     "hotNine": "9 อันดับโปรดที่มียอดเข้าชมสะสมสูงสุด",
     "tier": "เทมเพลตเทียร์ลิสต์",
-    "nine": "เทมเพลต 9 อันดับ"
+    "nine": "เทมเพลต 9 อันดับ",
+    "recommendedNine": "⭐ เทมเพลต 9 อันดับแนะนำ"
   },
   "ar": {
     "popular": "الأكثر شعبية",
@@ -117,7 +131,8 @@
     "hotTier": "قوائم التصنيف الأكثر مشاهدة على الإطلاق",
     "hotNine": "تشكيلات أفضل 9 الأكثر مشاهدة على الإطلاق",
     "tier": "قوالب التصنيف",
-    "nine": "قوالب أفضل 9"
+    "nine": "قوالب أفضل 9",
+    "recommendedNine": "⭐ قوالب أفضل 9 المقترحة"
   },
   "bn": {
     "popular": "জনপ্রিয়",
@@ -125,7 +140,8 @@
     "hotTier": "এখন পর্যন্ত সবচেয়ে বেশি দেখা টিয়ার লিস্ট",
     "hotNine": "এখন পর্যন্ত সবচেয়ে বেশি দেখা সেরা ৯",
     "tier": "টিয়ার লিস্ট টেমপ্লেট",
-    "nine": "সেরা ৯ টেমপ্লেট"
+    "nine": "সেরা ৯ টেমপ্লেট",
+    "recommendedNine": "⭐ প্রস্তাবিত সেরা ৯ টেমপ্লেট"
   },
   "it": {
     "popular": "Popolari",
@@ -133,7 +149,8 @@
     "hotTier": "Tier list più viste di sempre",
     "hotNine": "Top 9 più viste di sempre",
     "tier": "Modelli di tier list",
-    "nine": "Modelli di Top 9"
+    "nine": "Modelli di Top 9",
+    "recommendedNine": "⭐ Modelli Top 9 consigliati"
   },
   "pl": {
     "popular": "Popularne",
@@ -141,7 +158,8 @@
     "hotTier": "Najczęściej oglądane tier listy wszech czasów",
     "hotNine": "Najczęściej oglądane zestawienia Top 9 wszech czasów",
     "tier": "Szablony tier list",
-    "nine": "Szablony top 9"
+    "nine": "Szablony top 9",
+    "recommendedNine": "⭐ Polecane szablony top 9"
   },
   "nl": {
     "popular": "Populair",
@@ -149,7 +167,8 @@
     "hotTier": "Meest bekeken tierlijsten aller tijden",
     "hotNine": "Meest bekeken top 9-lijsten aller tijden",
     "tier": "Sjablonen voor tierlijsten",
-    "nine": "Top 9-sjablonen"
+    "nine": "Top 9-sjablonen",
+    "recommendedNine": "⭐ Aanbevolen top 9-sjablonen"
   },
   "cs": {
     "popular": "Oblíbené",
@@ -157,6 +176,7 @@
     "hotTier": "Nejzobrazovanější tier listy všech dob",
     "hotNine": "Nejzobrazovanější žebříčky Top 9 všech dob",
     "tier": "Šablony tier listů",
-    "nine": "Šablony top 9"
+    "nine": "Šablony top 9",
+    "recommendedNine": "⭐ Doporučené šablony top 9"
   }
 }

@@ -611,3 +611,18 @@
   /* Center the arrows on the 196px image so they never cover the title. */
   .platform-section-worldcup .platform-rail-arrow { top: 98px; transform: translateY(-50%); }
 }
+
+.platform-nine-picks{max-width:1440px;margin:0 auto 24px}
+.platform-nine-picks h3{margin:0 0 12px;text-align:center;color:#52239c;font-size:clamp(18px,2vw,23px);overflow-wrap:anywhere}
+.platform-nine-picks>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.platform-nine-picks a{display:flex;flex-direction:column;align-items:center;min-width:0;border:1px solid #d3c1f6;border-radius:12px;overflow:hidden;background:white;text-align:center}
+.platform-nine-picks a:hover{border-color:#8249cd;box-shadow:0 3px 12px #572da018}
+.platform-nine-picks a img,.platform-nine-picks a span{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%}
+.platform-nine-picks a img[hidden]{display:none}
+.platform-nine-picks a span{display:grid;place-items:center;background:#f6f2ff;color:#8249cd;font-size:32px}
+.platform-nine-picks bdi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;margin:10px 0;padding:0 8px;line-height:1.4;font-size:16px;font-weight:750}
+@media(max-width:950px){.platform-nine-picks>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+ .platform-nine-picks>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .platform-nine-picks bdi{font-size:14px;margin:7px 0;padding:0 6px}
+}

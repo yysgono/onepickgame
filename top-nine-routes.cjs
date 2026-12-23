@@ -67,7 +67,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const body = '<main style="max-width:1100px;margin:32px auto;padding:24px">' + example + '<h1>' + escape(heading) +
     '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
     (hot ? '<section><h2>'+escape(labels[lang].hotNine)+'</h2><ul>'+hot+'</ul></section>' : '') +
-    (list ? '<section><h2>' + escape(links.directory ? labels[lang].nine : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav>' + pageMenu + '</section>' : '') +
+    (list ? '<section><h2>' + escape(links.directory ? (category==='all'?labels[lang].recommendedNine:labels[lang].nine) : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav>' + pageMenu + '</section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
     (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');

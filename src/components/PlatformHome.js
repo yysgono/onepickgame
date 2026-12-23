@@ -67,9 +67,16 @@ function Card({row,group,index,copy,lang}){
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }
-function FeaturedLinks({group, lang, recent}) {
- const {heading, links} = home.homeLinks(group, lang, recent);
+function FeaturedLinks({group, lang, recent, ninePicks}) {
+ const {heading, links, preview} = home.homeLinks(group, lang, recent, ninePicks);
  if (!links.length) return null;
+ if (preview) return <div className="platform-nine-picks">
+  <h3>{heading}</h3>
+  <div>{links.map(row=><Link key={row.href} to={row.href} rel="nosublink" title={row.label}>
+   {row.image?<img src={row.image} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>:<span aria-hidden="true">▦</span>}
+   <bdi>{row.label}</bdi>
+  </Link>)}</div>
+ </div>;
  return <div className="platform-templates"><strong>{heading}</strong>
   {links.map(row => <Link key={row.href} to={row.href} rel="nosublink">{row.label}</Link>)}
  </div>;
@@ -184,7 +191,7 @@ export default function PlatformHome({language,listingAd=null}){
   <section className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>
    <div className="platform-section-heading"><h2 id={'platform-'+group.kind}><Link className="platform-section-main-link" to={group.href}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={32}/>:icons[index]} </span>{copy.titles[index]}</Link></h2><Link to={group.href}>{copy.all} <span aria-hidden="true">→</span></Link></div>
    <p className="platform-section-intro">{copy.descriptionLines[index].map((line,i)=><span key={i}>{line}{i<copy.descriptionLines[index].length-1?' ':''}</span>)}</p>
-   {group.kind!=='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
+   {group.kind!=='worldcup' && <FeaturedLinks ninePicks={current?.data?.ninePicks} group={group} lang={lang} recent={current?.data?.recentGames}/>}
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {group.kind==='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
