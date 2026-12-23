@@ -34,17 +34,10 @@ if (!recoveryLanguage && document.getElementById('top-nine-board-data')) {
 }
 
 // Keep the public template visible until its own CSS and component are ready.
-// On slow or failed downloads the existing lazy route and retry UI take over.
-function prepareTemplate() {
-  return new Promise(resolve => {
-    const timer = setTimeout(resolve, 4000);
-    import("./components/topNine/TemplatePage")
-      .then(page => resolve(page.default), () => resolve())
-      .finally(() => clearTimeout(timer));
-  });
-}
+// Only a failed import should hand control back to the lazy route and retry UI.
 const templateReady = !recoveryLanguage && document.getElementById('top-nine-template-data')
-  ? prepareTemplate() : undefined;
+  ? import("./components/topNine/TemplatePage").then(page => page.default, () => undefined)
+  : undefined;
 
 function renderApp(initialTemplatePage) {
   const container = document.getElementById("root");
