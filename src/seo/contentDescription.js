@@ -86,6 +86,17 @@ function quizDescription(quiz, questions, language) {
     types.has('multiple_choice') ? 4 : types.has('short_answer') ? 5 : 2;
   const visual = rows.some(q => text(q?.image_url));
   const lead = /[.!?。！？؟।]$/.test(title) ? title : title + (lang === 'ja' || lang === 'zh' ? '。' : '.');
+  const topics = require('./quizTopics.json')[lang];
+  if (topics) {
+    const subject = quiz?.title_translations?.ko || quiz?.title || title;
+    const audio = rows.some(q => q?.audio_url || q?.has_audio);
+    const ox = rows.length && rows.every(q => ['both', 'ox'].includes(q?.ox_mode || q?.answer_match_options?.ox?.mode));
+    const hint = audio ? topics.types.sound.intro :
+      /사투리|방언/.test(subject) ? topics.dialect :
+      /장보기|백분율|계량컵|인분 조절|축척|로마 숫자|시계 읽기|달력|버스 시간표|단위 변환|계산|구구단|분수 퀴즈/.test(subject) ? topics.types.math.intro : '';
+    if (hint || ox) return [lead, count ? copy[1].replace('{n}', String(count)) : '',
+      hint, ox ? topics.types.ox.intro : ''].filter(Boolean).join(' ');
+  }
   if (lang === 'ko' && quiz?.source_worldcup_ids?.length && visual && count && mode === 4) {
     const hint = [
       [/포켓몬/, '모습만 보고 어떤 포켓몬인지 알아볼 수 있나요?'],
@@ -108,4 +119,7 @@ function quizDescription(quiz, questions, language) {
   return [lead, count > 0 ? copy[1].replace('{n}', String(count)) : '',
     visual ? copy[3] : '', copy[mode]].filter(Boolean).join(' ');
 }
-module.exports = { tierDescription, tierDescriptionFields, quizDescription, isGeneratedList };
+function quizCount(lang, n) {
+  return (QUIZ_INTRO[lang] || QUIZ_INTRO.en)[1].replace('{n}', String(n)).replace(/[.。।]$/, '');
+}
+module.exports = { quizCount, tierDescription, tierDescriptionFields, quizDescription, isGeneratedList };

@@ -1,3 +1,9 @@
+const topics = require('./src/seo/quizTopics.json');
+function topicLinks(lang) {
+  return '<nav>' + Object.entries(topics[lang].types).map(([key, item]) =>
+    '<a href="/' + lang + '/quiz/topic/' + key + '">' + esc(item.name) + '</a>').join(' · ') + '</nav>';
+}
+
 const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const { filterPlayable } = require('./src/seo/quizLanguages.js');
 const { DEFAULT_LANGUAGE, defaultAlternateLanguage } = require('./src/seo/sitePaths.js');
@@ -26,7 +32,7 @@ function renderHtml(template, seo, body, indexable = true) {
     .replace(/<link\b[^>]*rel\s*=\s*(?:["'](?:canonical|alternate)["']|(?:canonical|alternate)(?=[\s/>]))[^>]*>/gi, '')
     .replace(/<html\b[^>]*>/i, '<html lang="' + seo.lang + '" dir="' + (seo.lang === 'ar' ? 'rtl' : 'ltr') + '">');
   const meta = (attribute, key, value) => '<meta data-rh="true" ' + attribute + '="' + key + '" content="' + esc(value) + '">';
-  const jsonLd = { '@context': 'https://schema.org', '@type': seo.slug === 'quiz' ? 'CollectionPage' : 'WebPage', name: seo.title, description: seo.description, url: seo.canonical, inLanguage: seo.lang, primaryImageOfPage: { '@type': 'ImageObject', url: seo.image }, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: new URL(seo.canonical).origin } };
+  const jsonLd = { '@context': 'https://schema.org', '@type': seo.slug === 'quiz' || seo.slug.startsWith('quiz/topic/') ? 'CollectionPage' : 'WebPage', name: seo.title, description: seo.description, url: seo.canonical, inLanguage: seo.lang, primaryImageOfPage: { '@type': 'ImageObject', url: seo.image }, isPartOf: { '@type': 'WebSite', name: 'OnePickGame', url: new URL(seo.canonical).origin } };
   if (seo.items) jsonLd.mainEntity = { '@type': 'ItemList', itemListElement: seo.items.map((q, index) => ({ '@type': 'ListItem', position: index + 1, name: contentTitle.workTitle(q, seo.lang), url: new URL('/' + seo.lang + '/quiz/' + encodeURIComponent(q.id), seo.canonical).href })) };
   const defaultLanguage = defaultAlternateLanguage(seo.languages);
   const head = [
@@ -68,6 +74,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       const urls = new Set(LANGS.map(l => origin + '/' + l + '/quiz'));
 
+      for (const l of LANGS) for (const key of Object.keys(topics[l].types)) urls.add(origin + '/' + l + '/quiz/topic/' + key);
       for (let from = 0; ; from += 1000) {
 
         const { data, error } = await db.from('quizzes')
@@ -113,6 +120,35 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
     if (req.query?.seo === 'quiz-sitemap') return sitemap(req, res);
 
     const path = req.path || '';
+
+    const topic = path.match(/^\/([a-z]{2})\/quiz\/topic\/([^/]+)\/?$/);
+    if (topic || req.query?.seo === 'quiz-topic') {
+      const lang = topic?.[1] || req.query.lang;
+      const key = topic?.[2] || req.query.topic;
+      if (!LANGS.includes(lang) || !Object.keys(topics[lang].types).includes(key))
+        return res.set('Cache-Control','no-store').status(404).send('Quiz collection not found');
+      const { name, intro } = topics[lang].types[key];
+      const slug = 'quiz/topic/' + key;
+      try {
+        const [shell, items] = await Promise.all([templateLoader(), listCache(lang + ':' + slug, async () => {
+          const { data, error } = await (options.publicClient || db).rpc('quiz_collections_v1', { p_lang: lang, p_type: key });
+          if (error || !Array.isArray(data)) throw error || new Error('No collection data');
+          return data.filter(q => UUID.test(q.id) && q.title).map(({ id, title }) => ({ id, title }));
+        })]);
+        const seo = { ...getQuizSeo(lang, undefined, origin), name, slug, items,
+          title: name + ' | ' + (lang === 'ko' ? '원픽게임' : 'OnePickGame'),
+          description: intro, canonical: origin + '/' + lang + '/' + slug };
+        const base = '/' + lang + '/quiz';
+        const body = '<main><a href="' + base + '">' + esc(COPY[lang].name) + '</a><h1>' + esc(name) +
+          '</h1><p>' + esc(intro) + '</p>' + topicLinks(lang) + '<ul>' + items.map(q =>
+            '<li><a href="' + base + '/' + q.id + '">' + esc(q.title) + '</a></li>').join('') + '</ul></main>';
+        const html = renderHtml(shell, seo, body, items.length > 0);
+        return res.set('Cache-Control',items.length ? PUBLIC_CACHE : 'no-store').type('html').send(html);
+      } catch (error) {
+        console.error('Quiz collection unavailable', error?.message);
+        return res.set('Cache-Control','no-store').status(503).send('Quiz collection temporarily unavailable');
+      }
+    }
 
     const legacy = path.match(/^\/quiz(?:\/(.*))?\/?$/);
 
@@ -194,13 +230,19 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
           const { data: images, error: imageError } = await db.from('quiz_questions')
 
-            .select('image_url,question_text,question_translations,question_type').eq('quiz_id', id)
+            .select('image_url,question_text,question_translations,question_type,ox_mode:answer_match_options->ox->>mode').eq('quiz_id', id)
 
             .order('sort_order', { ascending: true }).limit(20);
 
           if (imageError) throw imageError;
 
           data.seo_questions = images || [];
+          // Keep base64 audio out of the metadata response.
+          if (images?.length) {
+            const { data: clips } = await db.from('quiz_questions').select('sort_order')
+              .eq('quiz_id',id).not('audio_url','is',null).neq('audio_url','').limit(1);
+            if (clips?.length) images[0].has_audio = true;
+          }
 
           data.seo_image_url = (images || []).map(q => socialImage(q.image_url, origin))
 
@@ -243,6 +285,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         ? await options.discovery.current('quiz',id).then(row => row ? options.discovery.quizSections(row,lang) : null).catch(() => null)
         : null;
       const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links + categories +
+        (categories && listMeta.category === 'all' ? topicLinks(lang) : '') +
         discoverySeo.block(latestLinks,lang,'latest') +
         discoverySeo.block(sections?.relatedQuizzes,lang,'related-quizzes') + discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';

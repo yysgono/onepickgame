@@ -189,6 +189,7 @@ const CategoryPage = lazy(() => import("./components/CategoryPage"));
 const TierListPage = lazy(() => import("./components/TierListPage"));
 const TierListMaker = lazy(() => import("./components/TierListMaker"));
 const TierListResultPage = lazy(() => import("./components/TierListResultPage"));
+const QuizTopics = lazy(() => import("./components/QuizTopics"));
 const QuizPage = lazy(() => import("./components/QuizPage"));
 const QuizMaker = lazy(() => import("./components/QuizMaker"));
 const QuizDetailPage = lazy(() => import("./components/QuizDetailPage"));
@@ -725,6 +726,10 @@ function handleMakeWorldcup() {
 <Route
   path="/:lang/quiz"
   element={new URLSearchParams(location.search).get('mine')==='1'?<PrivateContentCards kind="quiz" user={user}/>:<QuizPage user={user} listingAd={listingAd} />}
+/>
+<Route
+  path="/:lang/quiz/topic/:topic"
+  element={<QuizTopics />}
 />
 <Route
   path="/:lang/quiz/create"
