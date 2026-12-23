@@ -97,6 +97,11 @@ function quizDescription(quiz, questions, language) {
     if (hint || ox) return [lead, count ? copy[1].replace('{n}', String(count)) : '',
       hint, ox ? topics.types.ox.intro : ''].filter(Boolean).join(' ');
   }
+  // Only expand generated descriptions for short picture quizzes.
+  const pictureTip = require('./quizPictureTips.json')[lang];
+  const enhance = intro => visual && mode === 4 && quiz?.source_worldcup_ids?.length &&
+    pictureTip && Array.from(intro).length < 100 && !rows.some(q => /youtu(be\.com|\.be)\//i.test(q?.image_url || ''))
+    ? intro + ' ' + pictureTip : intro;
   if (lang === 'ko' && quiz?.source_worldcup_ids?.length && visual && count && mode === 4) {
     const hint = [
       [/포켓몬/, '모습만 보고 어떤 포켓몬인지 알아볼 수 있나요?'],
@@ -110,14 +115,14 @@ function quizDescription(quiz, questions, language) {
       [/버섯/, '갓의 모양과 색을 비교해 보세요. 실제 식용 여부는 사진으로 판단하지 마세요.'],
       [/새 이름|새 종류/, '깃털의 색과 부리 모양을 살펴보고 새 이름을 맞혀 보세요.']
     ].find(([pattern]) => pattern.test(title));
-    return [lead, hint ? hint[1] : '이미지를 보고 보기에서 알맞은 답을 고르세요.',
-      '총 ' + count + '문제의 객관식 퀴즈입니다.'].join(' ');
+    return enhance([lead, hint ? hint[1] : '이미지를 보고 보기에서 알맞은 답을 고르세요.',
+      '총 ' + count + '문제의 객관식 퀴즈입니다.'].join(' '));
   }
   if (lang === 'en' && quiz?.source_worldcup_ids?.length && visual && count && mode === 4) {
-    return lead + ' Choose the answer that matches each image. ' + count + (count === 1 ? ' question.' : ' questions.');
+    return enhance(lead + ' Choose the answer that matches each image. ' + count + (count === 1 ? ' question.' : ' questions.'));
   }
-  return [lead, count > 0 ? copy[1].replace('{n}', String(count)) : '',
-    visual ? copy[3] : '', copy[mode]].filter(Boolean).join(' ');
+  return enhance([lead, count > 0 ? copy[1].replace('{n}', String(count)) : '',
+    visual ? copy[3] : '', copy[mode]].filter(Boolean).join(' '));
 }
 function quizCount(lang, n) {
   return (QUIZ_INTRO[lang] || QUIZ_INTRO.en)[1].replace('{n}', String(n)).replace(/[.。।]$/, '');

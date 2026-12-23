@@ -79,7 +79,7 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate){
   // The editor renders its own noindex title. It needs no template intro.
   const editorOnly=isTier && (privateMode || importing);
   const fetchTemplate=()=>Promise.all([
-   supabase.from('worldcups').select(isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
+   supabase.from('worldcups').select(editorOnly?'id,title,title_translations,original_language,is_tier_preset,tier_preset_title_translations':isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
    isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
    editorOnly?Promise.resolve({data:null}):supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
   ]);

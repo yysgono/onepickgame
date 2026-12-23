@@ -1,3 +1,4 @@
+const { readCollection } = require('./src/utils/quizCollectionRows.js');
 const topics = require('./src/seo/quizTopics.json');
 function topicLinks(lang) {
   return '<nav>' + Object.entries(topics[lang].types).map(([key, item]) =>
@@ -131,8 +132,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
       const slug = 'quiz/topic/' + key;
       try {
         const [shell, items] = await Promise.all([templateLoader(), listCache(lang + ':' + slug, async () => {
-          const { data, error } = await (options.publicClient || db).rpc('quiz_collections_v1', { p_lang: lang, p_type: key });
-          if (error || !Array.isArray(data)) throw error || new Error('No collection data');
+          const data = await readCollection(options.publicClient || db, lang, key, undefined, true);
           return data.filter(q => UUID.test(q.id) && q.title).map(({ id, title }) => ({ id, title }));
         })]);
         const seo = { ...getQuizSeo(lang, undefined, origin), name, slug, items,

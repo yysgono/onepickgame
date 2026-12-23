@@ -33,8 +33,13 @@ function directorySlug(page, sort = 'popular') {
   return WORLDCUP_SLUG + '?page=' + page + (sort === 'latest' ? '&sort=latest' : '');
 }
 
-function directorySeo(lang, page, sort = 'popular') {
+function directorySeo(lang, page, sort = 'popular', params) {
   const copy = homeCopy[lang];
+  if (copy && ['search','q'].some(key => params instanceof URLSearchParams ? params.has(key) : Object.hasOwn(params || {}, key))) {
+    // Keep user input out of metadata, and separate filtered pages from the public hub.
+    const label = require('./searchResultLabels.json')[lang];
+    return Object.assign({},copy,{title:label + ' · ' + copy.title, description:label + ' · ' + labels[lang].description});
+  }
   if (!copy || page == null) return copy;
   const text = labels[lang];
   const order = sort === 'latest' ? text.latest : text.popular;
