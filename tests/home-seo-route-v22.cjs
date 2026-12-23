@@ -17,9 +17,16 @@ const server=app.listen(0,'127.0.0.1',async()=>{
      const dom = new (require('jsdom').JSDOM)(html);
      const document = dom.window.document;
      assert.equal(document.title,copy[lang].title,lang);
-     assert.equal(document.querySelector('meta[name=description]').content,copy[lang].siteIntro);
+     assert.equal(document.querySelector('meta[name=description]').content,copy[lang].description);
      assert.equal(document.querySelectorAll('meta[name=description]').length,1);
      assert.equal(document.querySelectorAll('title').length,1);
+     for (const key of ['title','description']) {
+       for (const selector of ['meta[property="og:'+key+'"]','meta[name="twitter:'+key+'"]']) {
+         const tags = document.querySelectorAll(selector);
+         assert.equal(tags.length,1,lang+' '+selector);
+         assert.equal(tags[0].content,copy[lang][key],lang+' '+selector);
+       }
+     }
      assert(html.includes(`/${lang}/select-round/009dd2c3`));
      assert(!html.includes('Changed loading'));
      assert(!html.includes('width:1px'));

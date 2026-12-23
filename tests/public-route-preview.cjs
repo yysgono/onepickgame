@@ -28,8 +28,17 @@ function capture(pathname, search = '', robots = 'index, follow', canonical = or
 test('home metadata and language links preserve every locale including root and /en', () => {
   const shell = readFileSync(require.resolve('../public/index.html'), 'utf8');
   assert(copy.ko.title.includes('퀴즈 맞히기') && copy.ko.title.length <= 40);
-  assert.equal(shell.split(copy.ko.title).length, 4);
-  assert.equal(shell.split(copy.ko.description).length, 4);
+  const dom = new (require('jsdom').JSDOM)(shell);
+  const head = dom.window.document.head;
+  for (const key of ['title','description']) {
+    for (const selector of [key==='title'?'title':'meta[name="description"]',
+        'meta[property="og:'+key+'"]','meta[name="twitter:'+key+'"]']) {
+      const tags=head.querySelectorAll(selector);
+      assert.equal(tags.length,1,selector);
+      assert.equal(selector==='title'?tags[0].textContent:tags[0].content,copy.ko[key],selector);
+    }
+  }
+  dom.window.close();
   assert.equal(siteHome('ko'), '/');
   assert.equal(siteHome('en'), '/en');
   assert.equal(LANGUAGES.length, 20);

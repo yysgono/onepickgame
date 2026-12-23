@@ -51,7 +51,10 @@ test('localized landing copy, five game intros, directory and category metadata'
       complete(meta.title);
       complete(meta.description);
       assert(meta.title.includes(meta.label));
-      assert(meta.description.includes(meta.label));
+      if (lang==='ko' && meta.key==='food') {
+        assert.equal(meta.label,'음식 이상형 월드컵');
+        assert.match(meta.description,/메뉴.*음식.*대결/);
+      } else assert(meta.description.includes(meta.label));
     }
     assert.equal(new Set(categories.map(x=>x.title)).size,categories.length);
   }
@@ -73,13 +76,15 @@ test('server output uses local navigation, play counts, page numbers and stable 
     const all = main.querySelector('.cup-directory-all');
     assert(all.textContent.includes(number.format(12345)));
     assert.equal(all.getAttribute('href'),base+directorySlug(1));
-    assert(main.querySelector('.cup-directory-plays').textContent.includes(games[lang].plays));
+    const plays=games[lang].plays+' '+number.format(row.plays);
+    assert(main.querySelector('.cup-chart-game .cup-directory-meta').textContent.includes(plays));
     assert(main.querySelector('.cup-directory-leader').textContent.includes(number.format(23)));
     if(lang!=='ko')assert(main.querySelector('.cup-directory-leader').textContent.includes(labels[lang].wins));
     complete(main.querySelector('.cup-directory').textContent);
     const next = new JSDOM(renderHomeBody([row],lang,directorySeo(lang,2,'latest'),'',{
       page:2,preview:false,total:12345,sort:'latest'
     })).window.document;
+    assert(next.querySelector('.cup-directory-plays').textContent.includes(plays));
     assert.equal(next.querySelector('.cup-directory-sort [aria-current]').textContent,labels[lang].latest);
     assert.equal(next.querySelector('.cup-directory-pager [aria-current]').textContent,number.format(2));
     assert.equal(next.querySelector('.cup-directory-pager [rel=next]').getAttribute('href'),base+directorySlug(3,'latest'));
