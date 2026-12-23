@@ -237,6 +237,11 @@ export async function getQuizQuestions(quizId) {
   return data || [];
 }
 
+export async function isQuizAdmin() {
+  const { data, error } = await supabase.rpc("account_site_admin");
+  return !error && data === true;
+}
+
 export async function deleteQuiz(quizId) {
  await trashContent('quiz',quizId);
  clearQuizListCache();
@@ -313,6 +318,7 @@ export async function createQuiz({
   contentLanguages,
   answerRevealMode,
   sourceWorldcupIds = [],
+  adminEdit = false,
   guestCredentials = null,
 }) {
   const guestMode = Boolean(guestCredentials) || !user?.id;
@@ -412,6 +418,16 @@ export async function createQuiz({
     if (!data?.id) throw new Error(data?.error || "GUEST_SETUP_REQUIRED");
     clearQuizListCache();
     return data.id;
+  }
+
+  if (adminEdit && quizId) {
+    const { data, error } = await supabase.rpc("admin_edit_quiz", {
+      p_id: quizId, p_quiz: quizPayload,
+      p_questions: rows.map((row, index) => ({ ...row, id: questions[index].savedQuestionId || null })),
+    });
+    if (error) throw error;
+    clearQuizListCache();
+    return data;
   }
 
   const quizQuery = quizId

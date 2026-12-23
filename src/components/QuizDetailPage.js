@@ -32,10 +32,11 @@ import {
 
   reportQuizQuestion,
 
-  deleteQuiz,
+  deleteQuiz, isQuizAdmin,
 
 } from "../utils/supabaseQuizApi";
 
+import QuizAccuracyResults from "./QuizAccuracyResults";
 import QuizCommentBox from "./QuizCommentBox";
 
 import Seo from "../seo/Seo";
@@ -268,6 +269,7 @@ export default function QuizDetailPage() {
 
   const [reportSending, setReportSending] = useState(false);
 
+  const [admin, setAdmin] = useState(false);
   const [currentUserId, setCurrentUserId] = useState("");
 
   const [deletingQuiz, setDeletingQuiz] = useState(false);
@@ -303,15 +305,24 @@ export default function QuizDetailPage() {
 
   useEffect(() => {
 
-    supabase.auth.getUser().then(({ data }) => setCurrentUserId(data?.user?.id || ""));
+    let active = true;
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!active) return;
+      setCurrentUserId(data?.user?.id || "");
+      const allowed = data?.user && await isQuizAdmin();
+      if (active) setAdmin(Boolean(allowed));
+    });
+    return () => { active = false; };
 
   }, []);
 
   const isOwner = Boolean(currentUserId && quiz?.user_id && String(currentUserId) === String(quiz.user_id));
 
+  const canManage = isOwner || Boolean(quiz && admin);
+
   async function removeOwnedQuiz() {
 
-    if (!isOwner || deletingQuiz) return;
+    if (!canManage || deletingQuiz) return;
 
     if (!window.confirm((trashCopy[lang] || trashCopy.en))) return;
 
@@ -337,7 +348,7 @@ export default function QuizDetailPage() {
 
   }
 
-  const ownerControls = isOwner ? (
+  const ownerControls = canManage ? (
 
     <div style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
 
@@ -1155,6 +1166,8 @@ export default function QuizDetailPage() {
               </div>
               <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 20, minHeight: 62, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
 
+              <QuizAccuracyResults key={id} quizId={id} lang={lang} copy={c} />
+
               <SocialShareButtons lang={lang} title={title} url={`${window.location.origin}/${lang}/quiz/${encodeURIComponent(id)}`}/>
 
               {previousResult?.records?.length > 0 && (
@@ -1361,6 +1374,7 @@ export default function QuizDetailPage() {
               <div style={{ fontSize: 17, fontWeight: 900, color: "#596579", marginBottom: 6 }}>{title}</div>
 
               <h1 style={{ marginTop: 0 }}>{c.resultTitle}</h1>
+              {!rankingLoading && <QuizAccuracyResults key={id} quizId={id} lang={lang} copy={c} />}
 
               <div style={{ fontSize: 50, fontWeight: 950, color: "#E53935" }}>{score} / {records.length}</div>
 

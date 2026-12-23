@@ -17,7 +17,7 @@ import { supabase } from "../utils/supabaseClient";
 import { detectContentLanguage } from "../utils/detectContentLanguage";
 import { getWorldcupTitle } from "../utils/localization";
 import {
-  createQuiz,
+  createQuiz, isQuizAdmin,
   uploadQuizImage, uploadQuizAudio, validQuizAudio,
   searchWorldcupsForQuiz,
   getQuizSourceWorldcups,
@@ -142,6 +142,7 @@ export default function QuizMaker() {
   const [authChecked, setAuthChecked] = useState(false);
   const [guestNickname, setGuestNickname] = useState("");
   const [guestPassword, setGuestPassword] = useState("");
+  const [adminEdit, setAdminEdit] = useState(false);
   const [guestEdit, setGuestEdit] = useState(false);
   const [editReady, setEditReady] = useState(!editQuizId);
   const [verifyingGuest, setVerifyingGuest] = useState(false);
@@ -247,7 +248,7 @@ export default function QuizMaker() {
         setQuestions(syncSourceQuestions((rows || []).map((q) => {
           const translationCodes = new Set([...Object.keys(q.question_translations || {}), ...Object.keys(q.options_translations || {}), ...Object.keys(q.explanation_translations || {})]);
           const translations = Object.fromEntries([...translationCodes].filter((code) => code !== baseLang).map((code) => [code, { question: q.question_translations?.[code] || "", options: q.options_translations?.[code] || ["", "", "", ""], explanation: q.explanation_translations?.[code] || "", answers: [] }]));
-          return { localId: makeId(), ox: q.answer_match_options?.ox, savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", audioFile: null, audioUrl: q.audio_url || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
+          return { localId: makeId(), savedQuestionId: q.id, ox: q.answer_match_options?.ox, savedGuestMedia: { quizId: existing.id, imageUrl: q.image_url || "", sourceWorldcupId: q.source_worldcup_id || null }, type: q.question_type === "short_answer" ? "short_answer" : "multiple_choice", question: q.question_translations?.[baseLang] || q.question_text || "", audioFile: null, audioUrl: q.audio_url || "", imageFile: null, imageUrl: q.image_url || "", options: q.options_translations?.[baseLang] || q.options || ["", "", "", ""], correctIndex: Number(q.correct_index || 0), answers: q.answers?.length ? q.answers : [""], ignoreCase: q.answer_match_options?.ignore_case !== false, ignoreSpaces: Boolean(q.answer_match_options?.ignore_spaces), explanation: q.explanation_translations?.[baseLang] || q.explanation || "", sourceWorldcupId: q.source_worldcup_id || null, sourceCandidateId: q.source_candidate_id || null, sourceAnswer: "", sourceName: q.answer_match_options?.source_name || "", autoChoices: Boolean(q.auto_choices), translations };
         }), sourceCups));
   }
 
@@ -257,14 +258,18 @@ export default function QuizMaker() {
     setEditReady(false);
     getQuiz(editQuizId).then(async existing => {
       if (!alive) return;
-      if (!existing.user_id) {
+      const owner = Boolean(user?.id && existing.user_id === user.id);
+      const admin = Boolean(user?.id && !owner && await isQuizAdmin());
+      if (!alive) return;
+      setAdminEdit(admin);
+      if (!existing.user_id && !admin) {
         setGuestEdit(true);
         setCreationMode("preset");
         setGuestNickname(existing.guest_nickname || "");
         return;
       }
       setGuestEdit(false);
-      if (!user?.id || String(existing.user_id) !== String(user.id)) throw new Error(m.editForbidden || m.loginRequired);
+      if (!owner && !admin) throw new Error(m.editForbidden || m.loginRequired);
       const rows = await getQuizQuestions(editQuizId);
       if (!alive) return;
       await hydrateQuiz(existing, rows, () => alive);
@@ -869,6 +874,7 @@ export default function QuizMaker() {
 
       const id = await createQuiz({
         quizId: editQuizId,
+        adminEdit,
         title,
         titleTranslations: Object.fromEntries([
           [saveOriginalLanguage, title.trim()],
