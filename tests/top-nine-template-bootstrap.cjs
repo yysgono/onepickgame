@@ -29,3 +29,21 @@ assert.equal(document.querySelector('article img').src,'https://i.ytimg.com/vi/d
 videoDom.window.close();
 delete global.document;assert.equal(read(source.id),null);
 console.log('20-language template HTML, 12 candidate images, safe JSON, matching IDs and malformed/missing bootstrap fallback passed.');
+
+const idol={...source,template_category:'kpop',top_nine_title_translations:{ko:'최애 여자 아이돌 여돌 구절판 만들기'}};
+for(const lang of Object.keys(copy)){
+ const origin='https://www.onepickgame.com';
+ const dom=new JSDOM(renderTemplateHtml(shell,origin,lang,idol));
+ const doc=dom.window.document;
+ const path=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent).itemListElement;
+ assert.deepEqual(path.map(x=>x.position),[1,2,3]);
+ assert.equal(path[1].item,origin+'/'+lang+'/mytop9?category=kpop');
+ assert.equal(doc.querySelector('a[href="'+path[1].item+'"]').textContent,path[1].name);
+ assert.equal(path[2].item,doc.querySelector('link[rel=canonical]').href);
+ assert.deepEqual([...doc.querySelectorAll('.tn-template-guide dd')].map(x=>x.textContent),[copy[lang].center,copy[lang].gameHelp]);
+ if(lang==='ko'){
+  assert.equal(doc.title,'최애 여자 아이돌 구절판 만들기 | 원픽게임');
+  assert.equal(doc.querySelector('h1').textContent,idol.top_nine_title_translations.ko);
+ }
+ dom.window.close();
+}

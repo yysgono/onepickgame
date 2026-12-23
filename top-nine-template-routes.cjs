@@ -6,7 +6,7 @@ const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
 const {loadSeoTemplate}=require('./seo-template.cjs');
-const {templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
+const {templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
 const COPY=require('./src/components/topNine/copy.json');
 const {candidateMedia,hasCandidateMedia,hasTemplateMedia}=require('./src/utils/worldcupCandidateMedia.js');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,11 +24,13 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
    '<meta data-rh="true" property="og:type" content="website">'+
    '<meta data-rh="true" name="twitter:card" content="summary_large_image">'+
    '<meta data-rh="true" name="twitter:image" content="'+escape(image)+'">' : '';
+ const categoryLink=kind==='nine'?templateCategoryLink(cup,lang):null;
  const parent=kind==='nine'?'<a href="'+escape(origin+'/'+lang+'/mytop9')+'">'+escape(COPY[lang].title)+'</a>'+
+    (categoryLink?'<span aria-hidden="true"> · </span><a href="'+escape(origin+categoryLink.href)+'">'+escape(categoryLink.name)+'</a>':'')+
     '<script type="application/ld+json">'+breadcrumbJson(origin,cup,lang)+'</script>':'';
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
  const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
- const head=preview+'<title data-rh="true">'+escape(tier?.title||siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(tier?.title||title)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
+ const head=preview+'<title data-rh="true">'+escape(tier?.title||siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(tier?.title||searchTitle)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
  const items = Array.isArray(cup.data) ? cup.data : [];
  let candidates;
  if (kind === 'nine') {

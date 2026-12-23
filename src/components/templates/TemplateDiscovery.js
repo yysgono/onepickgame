@@ -64,6 +64,7 @@ export default function TemplateDiscovery({cup,kind,lang}){
     <div className="result-source-worldcup-grid"><Card action kind="tier" row={{href:tier.href,label:groups.source.tierTitle||groups.source.label,image:/^https?:\/\//i.test(tierImage||'')?tierImage:''}}/></div>
    </div>
   </div>:sourceCard}
+  {kind==='tier'&&groups.nine&&<p><a href={groups.nine.href}>{groups.nine.label}</a></p>}
   <CardRail title={c[kind+'Works']} rows={works} kind={kind} lang={lang} copy={c}/>
   <CardRail title={c.related} rows={groups.templates} kind={kind} lang={lang} copy={c}/>
  </section>;

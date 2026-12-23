@@ -30,7 +30,7 @@ import {createPrivateCompletionTracker} from './topNine/privateCompletions';
 import {TemplateDirectory, Highlights, useDirectory} from './catalog/TemplateDirectory';
 import labels from './catalog/labels.json';
 import {pageNumber, listSlug, listText} from './topNine/templateListing';
-import {templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
+import {templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
 import {supabase} from '../utils/supabaseClient';
 import {boardDescription, boardSearchTitle} from './topNine/boardDescriptionCore';
@@ -528,7 +528,8 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const templateStart=useRef(null);
  const editorStart=useRef(null);
  const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all'&&page===1);
- const templateGuide=templateChoiceGuide(templateSource,lang);
+ const templateGuide=useMemo(()=>templateChoiceGuide(templateSource,lang),[templateSource,lang]);
+ const categoryLink=templateCategoryLink(templateSource,lang);
  const showNames=stage==='preview'?(previewNames??names):names;
  const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
  const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
@@ -552,6 +553,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {!publicId&&<header className="tn-heading">
   {templateSource&&<>
    <Link to={'/'+lang+'/mytop9'}>{lang==='ar'?'→':'←'} {t.title}</Link>
+   {categoryLink&&<><span aria-hidden="true"> · </span><Link to={categoryLink.href}>{categoryLink.name}</Link></>}
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:breadcrumbJson('https://www.onepickgame.com',templateSource,lang)}}/>
   </>}
   {stage==='home'&&!templateSource&&list.image

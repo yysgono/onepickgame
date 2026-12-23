@@ -6,6 +6,8 @@ const {loadCatalog, relatedTemplates} = require('../components/topNine/templateC
 const {templateCategory} = require('../components/topNine/categoryGroups.js');
 // Shared public, read-only card metadata for the first HTML and React UI.
 const COPY=require('./templateDiscoveryCopy.json');
+const nineActions=require('../components/templates/sourceNineCopy.json');
+const {hasTemplateMedia}=require('../utils/worldcupCandidateMedia.js');
 const tierActions=require('../components/templates/sourceTierCopy.json');
 function tierAction(source,kind,lang){
  if(kind!=='nine'||!source)return null;
@@ -79,6 +81,7 @@ async function load(client,cup,kind,lang){
   const tierPreset=tierPresets.find(r=>r.id===id);
   const sourceImages=sourcePreview.status==='stored'?sourcePreview.images:[];
   return {
+   nine:kind==='tier'&&hasTemplateMedia(cup.data)?{href:'/'+lang+'/mytop9/templates/'+id,label:nineActions[lang]||nineActions.en}:undefined,
    category,scope:kind==='nine'?'source':undefined,
    source:{tierTitle:kind==='nine'?title(Object.assign({},cup,{tier_preset_title_translations:tierPreset?.tier_preset_title_translations}),'tier',lang):undefined,tierImage:kind==='nine'?(media(tierThumbs.find(r=>r.source_worldcup_id===id)?.image_url)||
      media(tierPreset?.tier_preset_thumbnail_url)||sourceImages[0]||image(cup.data?.[0])||image(cup.preview)):undefined,
@@ -96,7 +99,8 @@ function render(groups,kind,lang,origin=''){
  const list=(heading,rows)=>rows?.length?'<div class="td-group"><h2>'+e(heading)+'</h2><div class="td-rail-frame"><ul class="td-card-rail">'+rows.slice(0,5).map(r=>'<li>'+card(r)+'</li>').join('')+'</ul></div></div>':'';
  const action=tierAction(groups.source,kind,lang);
  const panel=(heading,body,extra='')=>'<div class="td-group td-source-group'+extra+'"><h2>'+e(heading)+'</h2><div class="result-source-worldcup-grid">'+body+'</div></div>';
- const original=groups.source?panel(c.source,card(groups.source,true)):'';
+ const nine=kind==='tier'&&groups.nine?'<p><a href="'+e(origin+groups.nine.href)+'">'+e(groups.nine.label)+'</a></p>':'';
+ const original=groups.source?panel(c.source,card(groups.source,true))+nine:'';
  const actions=action?'<div class="template-discovery result-source-worldcups result-source-actions tn-template-actions">'+original+
   panel(action.label,card(Object.assign({},action,{tierAction:true,label:groups.source.tierTitle||groups.source.label})),' td-source-tier-group')+'</div>':original;
  return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+actions+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
