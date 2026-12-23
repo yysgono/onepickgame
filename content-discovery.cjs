@@ -1,3 +1,4 @@
+const { inlineQuizThumbnail } = require('./src/utils/inlineQuizThumbnail.js');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
 const {loadCatalog} = require('./src/components/topNine/templateCatalog.js');
@@ -369,7 +370,8 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
         return data.map(item => ({id: item.source_worldcup_id, thumbnail_url: item.image_url}));
       });
       for (const item of items) {
-        const cover = searchCover(item.thumbnail_url) || searchCover(item.first_image) || searchCover(item.second_image);
+        const cover = (kind === 'quiz' && inlineQuizThumbnail(item.thumbnail_url)) ||
+          searchCover(item.thumbnail_url) || searchCover(item.first_image) || searchCover(item.second_image);
         if (cover) covers.set([kind, template, item.id].join(':'), cover);
       }
     }
