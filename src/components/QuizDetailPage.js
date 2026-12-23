@@ -47,7 +47,8 @@ import { getQuizSeo, socialImage } from "../seo/quizSeo";
 import { getQuizCopy } from "./components/quizCopy";
 
 import QuizAudio from "./QuizAudio";
-import MediaRenderer from "./MediaRenderer";
+import WatchLink, { youtubeWatchUrl } from "./WatchLink";
+import MediaRenderer, { getYoutubeId } from "./MediaRenderer";
 
 import { supabase } from "../utils/supabaseClient";
 
@@ -469,6 +470,7 @@ export default function QuizDetailPage() {
   );
 
   const current = sessionQuestions[index];
+  const watchUrl = youtubeWatchUrl(current?.image_url, getYoutubeId(current?.image_url));
   const currentOptions = displayedOptions(current, lang, c.choice);
   const hideBottomLabel = current?.answer_match_options?.hide_bottom_label === true;
 
@@ -1239,7 +1241,7 @@ export default function QuizDetailPage() {
             {current.audio_url && <QuizAudio key={current.id} url={current.audio_url} lang={lang} />}
             {current.image_url && (
 
-              <div style={{ width: "100%", height: isQuizMobile ? undefined : 540, aspectRatio: isQuizMobile ? "4 / 3" : undefined, maxHeight: isQuizMobile ? undefined : "65vh", background: "#f6f8fb", border: "1.5px solid #cfd8e6", borderRadius: 10, marginBottom: 22, overflow: "hidden", ...(hideBottomLabel ? { containerType: "size", display: "flex", alignItems: "center", justifyContent: "center" } : {}) }}>
+              <div style={{ width: "100%", height: isQuizMobile ? undefined : 540, aspectRatio: isQuizMobile ? "4 / 3" : undefined, maxHeight: isQuizMobile ? undefined : "65vh", background: "#f6f8fb", border: "1.5px solid #cfd8e6", borderRadius: 10, marginBottom: watchUrl ? 0 : 22, overflow: "hidden", ...(hideBottomLabel ? { containerType: "size", display: "flex", alignItems: "center", justifyContent: "center" } : {}) }}>
 
                 <MediaRenderer url={current.image_url} alt={localize(current.question_translations, current.question_text, lang) || title || "Quiz question"} playable active style={{ display: "block", width: "100%", height: "100%", objectFit: "contain", background: "#f6f8fb",
                   // Some square item cards print the answer in the bottom strip.
@@ -1253,6 +1255,11 @@ export default function QuizDetailPage() {
 
             )}
 
+            {watchUrl && (
+              <div style={{ marginBottom: 22 }}>
+                <WatchLink href={watchUrl} lang={lang} mobile={isQuizMobile} />
+              </div>
+            )}
             <h2 style={{ fontSize: 25, lineHeight: 1.45, whiteSpace: "pre-line", overflowWrap: "anywhere", margin: "8px 0 18px" }}>{localize(current.question_translations, current.question_text, lang)}{current.question_type !== "short_answer" && <small style={{ display: "block", fontSize: 16, lineHeight: 1.7, fontWeight: 600, color: "#354f86", marginTop: 10, padding: "12px 16px", background: "#eef3ff", border: "1px solid #c6d4f1", borderRadius: 10 }}>({quizTranslationHint(lang)})</small>}</h2>
 
             {current.question_type === "short_answer" ? (
@@ -1466,7 +1473,12 @@ export default function QuizDetailPage() {
 
                     <div style={{ display: "grid", gridTemplateColumns: q.image_url ? "120px 1fr" : "1fr", gap: 14, alignItems: "start" }}>
 
-                      {q.image_url && <MediaRenderer url={q.image_url} alt={localize(q.question_translations, q.question_text, lang) || title || "Quiz question"} playable={false} style={{ width: 120, height: 120, objectFit: "cover", border: "1px solid #d5dde9", borderRadius: 8 }} />}
+                      {q.image_url && (
+                        <div>
+                          <MediaRenderer url={q.image_url} alt={localize(q.question_translations, q.question_text, lang) || title || "Quiz question"} playable={false} style={{ width: 120, height: 120, objectFit: "cover", border: "1px solid #d5dde9", borderRadius: 8 }} />
+                          <ReviewWatchLink url={q.image_url} lang={lang} />
+                        </div>
+                      )}
 
                       <div>
 
@@ -1730,3 +1742,8 @@ const choiceButton = (active) => ({
 
 
 
+
+function ReviewWatchLink({ url, lang }) {
+  const href = youtubeWatchUrl(url, getYoutubeId(url));
+  return href ? <WatchLink href={href} lang={lang} mobile /> : null;
+}
