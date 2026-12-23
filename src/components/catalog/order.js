@@ -1,6 +1,9 @@
 // Shared window size for SSR, API and deep links. The grid reveals four rows at a time.
 const SIZE=12;
 const sorts=['popular','latest'];
+function directorySorts(kind,category){
+ return kind==='nine'&&category==='all'?['recommended',...sorts]:sorts;
+}
 function slug(kind,category='all',page=1) {
  const params=new URLSearchParams();
  if(category!=='all')params.set('category',category);
@@ -15,10 +18,14 @@ function byDate(a,b) {return b.added-a.added || b.order-a.order || a.id.localeCo
 // Later pages, categories and latest always have 12 entries per response.
 function windowFor(input,category,page,sort='popular') {
  const rows=[...new Map(input.filter(r=>category==='all'||r.group===category).map(r=>[r.id,r])).values()];
- rows.sort(sort==='latest'?byDate:byViews);
- const featured=category==='all' && sort==='popular' && rows.length>SIZE
-  ? rows.filter(row=>row.views>0&&!row.mature).slice(0,Math.min(SIZE,rows.length-SIZE)) : [];
- const extra=featured.length;
+ // Only the recommended grid uses the order returned by the public preset RPC.
+ // The popularity rail is independent and must never move or remove grid items.
+ const recommended=sort==='recommended';
+ rows.sort(recommended?byOrder:sort==='latest'?byDate:byViews);
+ const featured=category==='all' && sort!=='latest' && rows.length>SIZE
+  ? rows.filter(row=>row.views>0&&!row.mature).sort(byViews).slice(0,Math.min(SIZE,rows.length-SIZE)) : [];
+ // Keep the same page boundaries even when the view scores are unavailable.
+ const extra=recommended?Math.min(SIZE,Math.max(0,rows.length-SIZE)):featured.length;
  const start=page===1?0:(page-1)*SIZE+extra;
  const end=page*SIZE+extra;
  const templates=rows.slice(start,end);
@@ -26,9 +33,9 @@ function windowFor(input,category,page,sort='popular') {
  const last=Math.max(1,Math.ceil((rows.length-extra)/SIZE));
  return {
   templates,
-  highlights:page===1?featured.filter(row=>templates.includes(row)):[],
+  highlights:page===1?(recommended?featured:featured.filter(row=>templates.includes(row))):[],
   total:rows.length,pages:last,hasNext:rows.length>end,
   redirectPage:page===previousLast && page>last ? last : undefined
  };
 }
-module.exports={slug,windowFor,SIZE,sorts};
+module.exports={slug,windowFor,SIZE,sorts,directorySorts};

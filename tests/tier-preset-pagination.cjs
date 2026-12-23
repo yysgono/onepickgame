@@ -70,7 +70,7 @@ const client={from(name){
  const rows=name==='worldcup_tier_preset_cards'?shared:[];
  return {select(cols){assert(!cols.split(',').includes('data'));return this;},order(){return this;},range(a,b){reads++;return {data:rows.slice(a,b+1)};}};
 },rpc(name,opt){assert.equal(name,'search_top_nine_sources');return {data:shared.slice(0,58).slice(opt.p_offset,opt.p_offset+30)};}};
-const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:String(r.views)})))};}};
+const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:String(kind==='nine'?r.order+1:r.views)})))};}};
 const dir=createDirectory(client,admin);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 let requests=0;
@@ -98,20 +98,27 @@ async function scenario(kind,lang,width,size){
  assert.equal(grid().length,size);
  assert.equal(all('.opg-hot .opg-card').length,12);
  const titles=()=>grid().map(a=>a.title);
- assert.equal(grid()[0].href,get('.opg-hot a').href);
+ if(kind==='nine')assert.equal(get('.opg-hot a').title,'Test 57');
+ else assert.equal(grid()[0].href,get('.opg-hot a').href);
  assert.equal(all('.opg-grid a').length,24);
  assert.equal(all('.opg-grid a[hidden]').length,24-size);
  assert(!get('.opg-grid a[hidden] .opg-art'));
  assert.equal(get('a[rel=next]').getAttribute('href'),'/'+lang+'/'+slug(kind,'all',2));
  const tabs=all('.opg-tabs button');
- assert.equal(tabs.length,2);
- if(lang==='ko')assert.deepEqual(tabs.map(el=>el.textContent),['인기순','최신순']);
+ assert.equal(tabs.length,kind==='nine'?3:2);
+ if(kind==='nine')assert.equal(tabs[0].textContent,require('../src/components/catalog/labels.json')[lang].recommended);
+ if(lang==='ko')assert.deepEqual(tabs.map(el=>el.textContent),kind==='nine'?['추천순','인기순','최신순']:['인기순','최신순']);
  assert.equal(tabs[0].getAttribute('aria-pressed'),'true');
  const pinned=all('.opg-hot a').map(a=>a.title);
  const remaining=Array.from({length:total},(_,i)=>'Test '+i);
  assert.deepEqual(titles(),remaining.slice(0,size));
- await press(tabs[1]);
- assert.equal(tabs[1].getAttribute('aria-pressed'),'true');
+ if(kind==='nine'){
+  await press(tabs[1]);
+  assert.equal(titles()[0],'Test 57');
+  assert.deepEqual(all('.opg-hot a').map(a=>a.title),pinned);
+ }
+ await press(tabs.at(-1));
+ assert.equal(tabs.at(-1).getAttribute('aria-pressed'),'true');
  assert.equal(titles()[0],'Test '+(total-1));
  assert.equal(grid().length,size);
  assert(!get('a[rel=next]'));
@@ -135,7 +142,7 @@ async function scenario(kind,lang,width,size){
  assert.deepEqual(titles(),remaining);
  assert.equal(new Set(titles()).size,total);
  assert.deepEqual(all('.opg-hot a').map(a=>a.title),pinned);
- await press(tabs[1]);
+ await press(tabs.at(-1));
  for(let old=size;old<total;old+=size)await press(get('.opg-controls button'));
  assert.deepEqual(titles(),Array.from({length:total},(_,i)=>'Test '+(total-1-i)));
  assert(!get('.opg-controls a,.opg-controls button'));
@@ -148,6 +155,9 @@ async function scenario(kind,lang,width,size){
   await scenario(kind,'en',1100,16);
   await scenario(kind,'ar',700,8);
  }
+ const langs=Object.keys(require('../src/components/catalog/labels.json'));
+ assert.equal(langs.length,20);
+ for(const lang of langs)if(!['ko','en','ar'].includes(lang))await scenario('nine',lang,390,8);
  assert.equal(rankReads,1);assert(reads<=5);
  const src=fs.readFileSync(filename,'utf8');
  assert(!src.includes('template-selection'));

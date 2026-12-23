@@ -1326,7 +1326,7 @@ html = html.replace(
     verifyHome(html);
     if (unavailable) res.setHeader("Retry-After", "60");
     if (!indexable) res.setHeader("X-Robots-Tag", "noindex, follow");
-    res.setHeader("Cache-Control", unavailable || filtered ? "no-store" : "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", unavailable || filtered ? "no-store" : isWorldcupHome ? "public, s-maxage=300, stale-while-revalidate=3600" : "public, s-maxage=120, stale-while-revalidate=30");
     res.setHeader(
       "Content-Type",
       "text/html; charset=utf-8"

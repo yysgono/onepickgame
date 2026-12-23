@@ -3,7 +3,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import MediaRenderer from '../MediaRenderer';
 import copy from '../topNine/copy.json';
 import labels from './labels.json';
-import {slug,sorts} from './order';
+import {slug,directorySorts} from './order';
 import './TemplateDirectory.css';
 
 const cache=new Map();
@@ -14,7 +14,7 @@ function initial(key){
  try{
   const data=JSON.parse(document.getElementById('opg-template-data')?.textContent||'null');
   // A cached v3 shell may still contain two disjoint lists. Refresh it once.
-  if(data&&keyFor(data)===key&&Array.isArray(data.templates)&&!data.highlights?.length){
+  if(data&&keyFor(data)===key&&Array.isArray(data.templates)&&(data.sort==='recommended'||!data.highlights?.length)){
    cache.set(key,{data,expires:Date.now()+60000});return data;
   }
  }catch{}
@@ -43,24 +43,27 @@ function batchSize(){
 }
 export function useDirectory(kind,lang,category,page,enabled){
  const navigate=useNavigate();
- const [sort,setSort]=useState('popular');
+ const defaultSort=directorySorts(kind,category)[0];
+ const [choice,setSort]=useState(null);
+ const sort=choice?.category===category?choice.value:defaultSort;
  const key=keyFor({kind,lang,category,page,sort});
  const [data,setData]=useState(()=>enabled?initial(key):null);
  const [attempt,retry]=useState(0);
  const [batch,setBatch]=useState(batchSize);
  const [visible,setVisible]=useState(0);
  const current=data&&keyFor(data)===key?data:null;
- const featured=React.useMemo(()=>current?.templates.filter(row=>row.featured)||[],[current?.templates]);
+ const featured=React.useMemo(()=>current?.sort==='recommended'?current.highlights||[]:
+  current?.templates.filter(row=>row.featured)||[],[current]);
  const preloaded=useRef(current);
  // Sorting the lower directory should not move the editor or the scroll position.
  const rail=useRef(null);
  useEffect(()=>{
-  if(current?.sort==='popular'&&current?.category==='all'&&current?.page===1&&!current.error){
+  if(current?.sort===defaultSort&&current?.category==='all'&&current?.page===1&&!current.error){
    rail.current={lang,items:featured};
   }
- },[current,lang,featured]);
+ },[current,lang,featured,defaultSort]);
  const highlights=category==='all'&&page===1
-  ? (current?.sort==='popular'&&!current.error ? featured : (rail.current?.lang===lang?rail.current.items:[]))
+  ? (current?.sort===defaultSort&&!current.error ? featured : (rail.current?.lang===lang?rail.current.items:[]))
   : [];
  useEffect(()=>{
   const queries=['(max-width:700px)','(max-width:1100px)'].map(q=>window.matchMedia?.(q));
@@ -112,7 +115,7 @@ export function useDirectory(kind,lang,category,page,enabled){
  function choose(next){
   if(next===sort)return;
   if(page>1)navigate('/'+lang+'/'+slug(kind,category),{state:{preserveScroll:true}});
-  setSort(next);
+  setSort({category,value:next});
  }
  function more(event){
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -161,6 +164,7 @@ export function Highlights({d}){
 export function TemplateDirectory({d}){
  const {kind,lang,category,page,templates,loaded,sort,hasNext,reveal,error,loading}=d;
  const ui=copy[lang]||copy.en,words=labels[lang]||labels.en;
+ const sorts=directorySorts(kind,category);
  const link=n=>'/'+lang+'/'+slug(kind,category,n);
  const moreText=loading?ui.loading:error?ui.retry:ui.more;
  return <div className={'opg-catalog opg-'+kind}>
@@ -174,10 +178,10 @@ export function TemplateDirectory({d}){
   </div>
   <div className="opg-controls">
    {!templates.length&&(loading?<span role="status">{ui.loading}</span>:error?<button type="button" onClick={d.retry}>{ui.retry}</button>:<span>{ui.empty}</span>)}
-   {(reveal&&!hasNext)||sort!=='popular'?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:
+   {(reveal&&!hasNext)||sort!==sorts[0]?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:
     hasNext&&<Link rel="next" to={link(d.nextPage)} aria-disabled={!!loading} onClick={d.more}>{moreText}</Link>}
   </div>
-  {sort==='popular'&&d.pages>1&&d.pages<=100&&<details className="opg-pages">
+  {sort===sorts[0]&&d.pages>1&&d.pages<=100&&<details className="opg-pages">
     <summary>{words[kind]} · <bdi>1–{d.pages}</bdi></summary>
     <nav aria-label={words[kind]}>
       {Array.from({length:d.pages},(_,i)=>i+1).map(n=>n===page

@@ -57,7 +57,8 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     '<a href="' + escape(base + listSlug(key, 1)) + '">' + escape(label) + '</a>').join(' ');
   const list = presets.map(row => '<li><a href="' + escape(base + 'mytop9/templates/' + row.id) +
     '">' + escape(templatePageTitle(row, lang)) + '</a></li>').join('');
-  const hot=presets.filter(row=>row.featured).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
+  const ranked=links.directory?.sort==='recommended'?links.directory.highlights:presets.filter(row=>row.featured);
+  const hot=(ranked||[]).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
   const pageMenu = require('./src/seo/templatePages.js')(links.directory,labels[lang].nine,n=>path(lang,n),escape);
   const previous = page > 1 ? '<a rel="prev" href="' + path(lang, page - 1) + '">' + escape(copy.back) + '</a>' : '';
   const next = hasNext ? '<a rel="next" href="' + path(lang, page + 1) + '">' + escape(copy.more) + '</a>' : '';
@@ -142,7 +143,7 @@ module.exports = function(app, origin, supabase, discovery, directory) {
       }
       const noindex=['search','q','edit','clone','mine'].some(k=>Object.hasOwn(req.query,k));
       if(noindex)res.setHeader('X-Robots-Tag','noindex, follow');
-      res.setHeader('Cache-Control',links.partial||noindex ? 'no-store' : 'public,s-maxage=300,stale-while-revalidate=3600');
+      res.setHeader('Cache-Control',links.partial||noindex ? 'no-store' : category==='all'?'public,s-maxage=120,stale-while-revalidate=30':'public,s-maxage=300,stale-while-revalidate=3600');
       return res.type('html').send(renderTopNineHtml(shell, origin, lang, {...links, recent,noindex}));
     } catch {
       res.setHeader('Cache-Control', 'no-store');

@@ -5,7 +5,7 @@ const {categoryGroups}=require('./src/utils/tierSourcePage');
 const {loadCatalog,recommendationTitle}=require('./src/components/topNine/templateCatalog');
 const {templateCategory}=require('./src/components/topNine/categoryGroups');
 const categories=require('./src/components/topNine/categoryLabels.json').en;
-const {windowFor,sorts}=require('./src/components/catalog/order');
+const {windowFor,directorySorts}=require('./src/components/catalog/order');
 const {originalStorageImageUrl}=require('./src/utils/originalStorageImageUrl');
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const allowed=(kind,category)=>['tier','nine'].includes(kind) &&
@@ -80,8 +80,8 @@ function createDirectory(client,admin) {
   return new Map(data.map(row=>[row.source_worldcup_id,row.image_url]));
  },120000);
  const thumbs={tier:images('tier'),nine:images('nine')};
- async function list(kind,lang,category='all',page=1,sort='popular'){
-  if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!sorts.includes(sort)||
+ async function list(kind,lang,category='all',page=1,sort=directorySorts(kind,category)[0]){
+  if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!directorySorts(kind,category).includes(sort)||
     !Number.isInteger(page)||page<1||page>9999)throw Error('Invalid template request');
   const [catalog,ranking,photos]=await Promise.all([
    kind==='tier'?tier():nine(),viewTotals().catch(()=>null),thumbs[kind]().catch(()=>null)
@@ -109,7 +109,7 @@ function createDirectory(client,admin) {
   // If the daily ranking is temporarily unavailable, preserve distinct curated
   // positions for the directory; never label manual order as live popularity.
   const result=windowFor(indexed,category,page,sort);
-  // Send each title and thumbnail once. The rail reuses rows from the ranked list.
+  // The recommended grid and popularity rail can contain different rows.
   const featured=new Set(result.highlights.map(row=>row.id));
   const localize=({raw:r,id})=>{
    const label=templateTitle(r,kind,lang);
@@ -118,10 +118,11 @@ function createDirectory(client,admin) {
    return {id,title,thumbnail,localizedFor:lang,featured:featured.has(id)||undefined};
   };
   return {kind,lang,page,sort,category,total:result.total,
-   pages:sort==='popular'&&category==='all'&&!catalog.partial&&ranking?result.pages:undefined,
+   pages:category==='all'&&!catalog.partial&&(sort==='recommended'||(sort==='popular'&&ranking))?result.pages:undefined,
    hasNext:result.hasNext,
    redirectPage:!catalog.partial?result.redirectPage:undefined,
-   templates:result.templates.map(localize),highlights:[],
+   templates:result.templates.map(localize),
+   highlights:sort==='recommended'?result.highlights.map(localize):[],
    partial:!photos||!ranking||Boolean(catalog.partial)};
  }
  const sitemap=memo(async ()=>{
@@ -136,12 +137,12 @@ function createDirectory(client,admin) {
 function install(app,client,admin,origin){
  const directory=createDirectory(client,admin);
  app.get('/api/template-directory',async(req,res)=>{
-  const {kind,lang,category='all',sort='popular',page='1'}=req.query;
-  if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!sorts.includes(sort)||
+  const {kind,lang,category='all',sort=directorySorts(kind,category)[0],page='1'}=req.query;
+  if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!directorySorts(kind,category).includes(sort)||
     typeof page!=='string'||!/^[1-9]\d{0,3}$/.test(page))return res.sendStatus(400);
   try{
    const result=await directory.list(kind,lang,category,Number(page),sort);
-   res.setHeader('Cache-Control',result.partial?'no-store':'public,s-maxage=120,stale-while-revalidate=300');
+   res.setHeader('Cache-Control',result.partial?'no-store':sort==='recommended'?'public,s-maxage=60,stale-while-revalidate=30':'public,s-maxage=120,stale-while-revalidate=300');
    return res.json(result);
   }catch{return res.sendStatus(503);}
  });
