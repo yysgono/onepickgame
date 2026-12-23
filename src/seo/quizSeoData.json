@@ -2,7 +2,7 @@
   "ko": {
     "name": "퀴즈 맞히기",
     "title": "퀴즈 맞히기 · 온라인 퀴즈 사이트 | 원픽게임",
-    "description": "사진을 보고 아이돌과 애니·게임 캐릭터의 이름을 맞혀 보세요. 음식, 스포츠, 여행, 상식 등 관심 있는 주제의 퀴즈를 골라 풀고 친구와 점수를 비교하거나 직접 퀴즈를 만들어 공유할 수 있어요.",
+    "description": "악기와 동물 소리를 듣고 정답을 맞혀 보세요. 사진 속 인물과 게임 캐릭터부터 상식 OX 퀴즈와 생활 속 계산 문제까지, 좋아하는 퀴즈를 골라 친구와 점수를 비교해 보세요.",
     "heading": "퀴즈 맞히기 · 온라인 퀴즈 사이트",
     "categoryIntros": {
       "animation": "포켓몬부터 귀멸의 칼날까지, 그림을 보고 애니 캐릭터 이름을 맞혀 보세요. 친구와 같은 퀴즈를 풀고 점수를 비교해 보세요.",
@@ -22,115 +22,115 @@
   "en": {
     "name": "Quiz",
     "title": "Online Quizzes · Free Quiz Site | OnePickGame",
-    "description": "Play free quizzes about games, anime, celebrities, sports, trivia and more, or create your own quiz and share it with others.",
+    "description": "Guess instruments and animals by sound, identify famous faces and game characters, or try true or false trivia and everyday math. Compare scores with friends.",
     "heading": "Online Quizzes · Free Quiz Site"
   },
   "ja": {
     "name": "クイズ",
     "title": "クイズに挑戦 · オンラインクイズサイト | OnePickGame",
-    "description": "写真やイラストを見て、アイドルやアニメ・ゲームのキャラクターの名前を当てよう。スポーツ、グルメ、雑学など好きなジャンルのクイズを選んで、友達と点数を競ったり、自作の問題をシェアしたりできます。",
+    "description": "楽器や動物の音を聞き分けたり、写真から有名人やゲームキャラを当てたりしよう。雑学の○×クイズや身近な計算問題で友達とスコアを比べよう。",
     "heading": "クイズに挑戦 · オンラインクイズサイト"
   },
   "zh": {
     "name": "测验",
     "title": "在线测验 · 免费答题网站 | OnePickGame",
-    "description": "看照片或插画，猜猜这些明星、动漫人物和游戏角色叫什么名字。选择美食、体育、旅行或常识等感兴趣的主题挑战答题，和朋友比比分数，也可以自己出题，分享给朋友来猜。",
+    "description": "听声音猜乐器和动物，看图猜名人和游戏角色。还可以挑战常识判断题和生活计算题，与好友比比分数。",
     "heading": "在线测验 · 免费答题网站"
   },
   "es": {
     "name": "Quiz",
     "title": "Quiz online · Sitio de quizzes gratis | OnePickGame",
-    "description": "Disfruta gratis de quizzes sobre juegos, anime, famosos, deportes, cultura general y más, o crea tu propio quiz.",
+    "description": "Adivina instrumentos y animales por su sonido, reconoce famosos y personajes de videojuegos o prueba los retos de verdadero o falso y cálculo cotidiano.",
     "heading": "Quiz online · Sitio de quizzes gratis"
   },
   "fr": {
     "name": "Quiz",
     "title": "Quiz en ligne · Site de quiz gratuit | OnePickGame",
-    "description": "Jouez gratuitement à des quiz sur les jeux, les anime, les célébrités, le sport, la culture générale et plus, ou créez votre propre quiz.",
+    "description": "Reconnaissez des instruments et des animaux à l’oreille ou des célébrités en photo. Défiez vos amis avec des quiz vrai ou faux et des calculs du quotidien.",
     "heading": "Quiz en ligne · Site de quiz gratuit"
   },
   "vi": {
     "name": "Đố vui",
     "title": "Đố vui trực tuyến · Trang quiz miễn phí | OnePickGame",
-    "description": "Chơi miễn phí các câu đố về game, anime, người nổi tiếng, thể thao, kiến thức và nhiều chủ đề khác, hoặc tự tạo câu đố của riêng bạn.",
+    "description": "Nghe âm thanh đoán nhạc cụ và con vật, nhìn ảnh đoán người nổi tiếng và nhân vật game. Thử sức với câu đố đúng sai và toán đời sống cùng bạn bè.",
     "heading": "Đố vui trực tuyến · Trang quiz miễn phí"
   },
   "de": {
     "name": "Quiz",
     "title": "Online-Quiz · Kostenlose Quiz-Seite | OnePickGame",
-    "description": "Spiele kostenlose Quizze zu Games, Anime, Prominenten, Sport, Allgemeinwissen und mehr oder erstelle dein eigenes Quiz.",
+    "description": "Erkenne Instrumente und Tiere am Klang oder Promis auf Fotos. Vergleiche deine Punkte bei Richtig-oder-falsch-Fragen und Alltagsmathe mit Freunden.",
     "heading": "Online-Quiz · Kostenlose Quiz-Seite"
   },
   "ru": {
     "name": "Викторины",
     "title": "Онлайн-викторины · Бесплатный сайт викторин | OnePickGame",
-    "description": "Проходите бесплатные викторины об играх, аниме, знаменитостях, спорте, общих знаниях и других темах или создавайте свои.",
+    "description": "Угадайте инструмент или животное по звуку, узнайте звезду по фото. Сравните с друзьями результаты игр «Правда или ложь» и задач на счёт.",
     "heading": "Онлайн-викторины · Бесплатный сайт викторин"
   },
   "id": {
     "name": "Kuis",
     "title": "Kuis Online · Situs Kuis Gratis | OnePickGame",
-    "description": "Mainkan kuis gratis tentang game, anime, selebritas, olahraga, pengetahuan umum, dan lainnya, atau buat kuis kamu sendiri.",
+    "description": "Tebak alat musik dan hewan dari suaranya atau kenali selebritas dari foto. Bandingkan skor kuis benar atau salah dan matematika sehari-hari dengan teman.",
     "heading": "Kuis Online · Situs Kuis Gratis"
   },
   "pt": {
     "name": "Quiz",
     "title": "Quiz Online · Site de Quiz Grátis | OnePickGame",
-    "description": "Divirta-se com quizzes gratuitos sobre jogos, anime, celebridades, esportes, conhecimentos gerais e muito mais, ou crie o seu próprio quiz.",
+    "description": "Adivinhe instrumentos e animais pelo som ou reconheça famosos pelas fotos. Compare resultados com amigos em testes de verdadeiro ou falso e matemática do dia a dia.",
     "heading": "Quiz Online · Site de Quiz Grátis"
   },
   "hi": {
     "name": "क्विज़",
     "title": "ऑनलाइन क्विज़ · मुफ्त क्विज़ साइट | OnePickGame",
-    "description": "गेम, एनीमे, सेलिब्रिटी, खेल, सामान्य ज्ञान और कई अन्य विषयों पर मुफ्त क्विज़ खेलें या अपना खुद का क्विज़ बनाएं।",
+    "description": "आवाज़ सुनकर वाद्ययंत्र और जानवर पहचानें या तस्वीर से मशहूर हस्तियों के नाम बताएं। सही या गलत और रोज़मर्रा के गणित के सवालों में दोस्तों से स्कोर मिलाएं।",
     "heading": "ऑनलाइन क्विज़ · मुफ्त क्विज़ साइट"
   },
   "tr": {
     "name": "Quiz",
     "title": "Online Quiz · Ücretsiz Quiz Sitesi | OnePickGame",
-    "description": "Oyunlar, anime, ünlüler, spor, genel kültür ve daha birçok konuda ücretsiz quiz çözün veya kendi quizinizi oluşturun.",
+    "description": "Seslerinden hayvanları ve enstrümanları, fotoğraflardan ünlüleri tanıyın. Doğru yanlış ve günlük matematik testlerinde puanınızı arkadaşlarınızla karşılaştırın.",
     "heading": "Online Quiz · Ücretsiz Quiz Sitesi"
   },
   "th": {
     "name": "ควิซ",
     "title": "ควิซออนไลน์ · เว็บไซต์ควิซฟรี | OnePickGame",
-    "description": "สนุกกับควิซฟรีเกี่ยวกับเกม อนิเมะ คนดัง กีฬา ความรู้รอบตัว และหัวข้ออื่น ๆ หรือสร้างควิซของคุณเอง",
+    "description": "ฟังเสียงทายเครื่องดนตรีและสัตว์ หรือดูภาพทายคนดัง ลองตอบคำถามถูกผิดและโจทย์คณิตในชีวิตประจำวันแล้วเทียบคะแนนกับเพื่อน",
     "heading": "ควิซออนไลน์ · เว็บไซต์ควิซฟรี"
   },
   "ar": {
     "name": "اختبارات",
     "title": "اختبارات أونلاين · موقع اختبارات مجاني | OnePickGame",
-    "description": "استمتع باختبارات مجانية عن الألعاب والأنمي والمشاهير والرياضة والمعلومات العامة وغيرها، أو أنشئ اختبارك الخاص.",
+    "description": "تعرّف على الآلات الموسيقية والحيوانات من أصواتها والمشاهير من صورهم. قارن نتائجك مع أصدقائك في أسئلة الصح والخطأ والحساب اليومي.",
     "heading": "اختبارات أونلاين · موقع اختبارات مجاني"
   },
   "bn": {
     "name": "কুইজ",
     "title": "অনলাইন কুইজ · ফ্রি কুইজ সাইট | OnePickGame",
-    "description": "গেম, অ্যানিমে, সেলিব্রিটি, খেলাধুলা, সাধারণ জ্ঞানসহ নানা বিষয়ে বিনামূল্যে কুইজ খেলুন অথবা নিজের কুইজ তৈরি করুন।",
+    "description": "শব্দ শুনে বাদ্যযন্ত্র ও প্রাণী চিনুন বা ছবি দেখে তারকাদের নাম বলুন। সত্য মিথ্যা আর দৈনন্দিন গণিতের কুইজে বন্ধুদের সঙ্গে স্কোর মেলান।",
     "heading": "অনলাইন কুইজ · ফ্রি কুইজ সাইট"
   },
   "it": {
     "name": "Quiz",
     "title": "Quiz online gratuiti | OnePickGame",
-    "description": "Gioca quiz gratis su giochi, anime, celebrità, sport, curiosità e altro ancora, o creare il proprio quiz e condividerlo con gli altri.",
+    "description": "Indovina strumenti e animali dal suono o riconosci i personaggi famosi in foto. Sfida gli amici con quiz vero o falso e calcoli quotidiani.",
     "heading": "Quiz online gratuiti"
   },
   "pl": {
     "name": "Quiz",
     "title": "Darmowe quizy online | OnePickGame",
-    "description": "Zagraj w darmowe quizy o gry, anime, gwiazdy, sporty, ciekawostki i wiele innych, lub utworzyć własny quiz i podzielić się nim z innymi.",
+    "description": "Rozpoznawaj instrumenty i zwierzęta po dźwięku, a gwiazdy po zdjęciach. Porównaj wyniki ze znajomymi w quizach prawda czy fałsz i zadaniach z matematyki.",
     "heading": "Darmowe quizy online"
   },
   "nl": {
     "name": "Quiz",
     "title": "Gratis online quizzen | OnePickGame",
-    "description": "Speel gratis quizzen over games, anime, beroemdheden, sporten, trivia en meer, of maak je eigen quiz en deel het met anderen.",
+    "description": "Herken instrumenten en dieren aan hun geluid of beroemdheden op foto’s. Vergelijk scores met vrienden bij waar-of-niet-waarvragen en alledaagse rekensommen.",
     "heading": "Gratis online quizzen"
   },
   "cs": {
     "name": "Kvíz",
     "title": "Bezplatné online kvízy | OnePickGame",
-    "description": "Hrát zdarma kvízy o hrách, anime, celebrity, sport, trivia a další, nebo vytvořit svůj vlastní kvíz a sdílet jej s ostatními.",
+    "description": "Poznejte nástroje a zvířata podle zvuku nebo slavné osobnosti podle fotek. Porovnejte s přáteli výsledky kvízů pravda či lež a úloh z běžného života.",
     "heading": "Bezplatné online kvízy"
   }
 }

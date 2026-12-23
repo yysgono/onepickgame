@@ -9,6 +9,7 @@ import {localizeExtraUi} from "../utils/newLanguageUi";
 import "../styles/activityPanels.css";
 import useClickTargetDebug from "../hooks/useClickTargetDebug";
 import { quizCardSummary } from "./quizCardSummary";
+import { QuizTopicNav } from "./QuizTopics";
 import QuizCategorySections from "./QuizCategorySections";
 import { FeaturedQuizzes, QuizPreview } from "./QuizPreview";
 import "./QuizBrowse.css";
@@ -1039,6 +1040,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
             ))}
           </nav>
         )}
+        {showCategoryOverview && <QuizTopicNav lang={lang} />}
         {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
         {listingAd}
 

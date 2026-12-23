@@ -1,0 +1,582 @@
+{
+  "ko": {
+    "dialect": "지역 사투리로 쓰인 표현이 표준어로 어떤 뜻인지 맞혀 보세요.",
+    "types": {
+      "sound": {
+        "name": "소리 맞히기 퀴즈",
+        "intro": "소리를 듣고 무엇인지 맞혀 보세요. 헷갈리면 다시 듣기로 비교해 보세요."
+      },
+      "ox": {
+        "name": "OX 퀴즈",
+        "intro": "OX 모드에서는 문장이 맞으면 O, 틀리면 X를 고르세요."
+      },
+      "knowledge": {
+        "name": "상식 퀴즈",
+        "intro": "세계 국기와 수도부터 교통 표지판까지, 다양한 분야의 상식을 시험해 보세요."
+      },
+      "people": {
+        "name": "인물 퀴즈",
+        "intro": "눈만 보고도 누군지 알 수 있나요? 배우와 가수, 스포츠 선수의 이름을 맞혀 보세요."
+      },
+      "picture": {
+        "name": "사진 퀴즈",
+        "intro": "사진과 그림 속 색깔과 모양을 단서로 정답을 찾아보세요."
+      },
+      "math": {
+        "name": "생활 계산 퀴즈",
+        "intro": "문제에 나온 숫자와 단위를 살펴보고 알맞은 값을 구해 보세요."
+      }
+    }
+  },
+  "en": {
+    "dialect": "Match a regional Korean expression to its meaning in standard Korean.",
+    "types": {
+      "sound": {
+        "name": "Guess the sound",
+        "intro": "Listen and identify what you hear. Replay the clip to catch subtle differences."
+      },
+      "ox": {
+        "name": "True or false quizzes",
+        "intro": "In O/X mode, choose O for true and X for false."
+      },
+      "knowledge": {
+        "name": "General knowledge quizzes",
+        "intro": "Test your knowledge of flags, capitals and road signs around the world."
+      },
+      "people": {
+        "name": "Guess the person",
+        "intro": "Can you name actors, singers and athletes from just their eyes?"
+      },
+      "picture": {
+        "name": "Picture quizzes",
+        "intro": "Use colors and shapes in each photo or illustration to find the answer."
+      },
+      "math": {
+        "name": "Everyday math quizzes",
+        "intro": "Check the numbers and units in each problem to find the right value."
+      }
+    }
+  },
+  "ja": {
+    "dialect": "韓国の方言が標準語でどんな意味か当てよう。",
+    "types": {
+      "sound": {
+        "name": "音当てクイズ",
+        "intro": "音を聞いて何の音か当てよう。迷ったらもう一度再生してみよう。"
+      },
+      "ox": {
+        "name": "○×クイズ",
+        "intro": "○×モードでは文が正しければ○、間違っていれば×を選ぼう。"
+      },
+      "knowledge": {
+        "name": "雑学クイズ",
+        "intro": "世界の国旗や首都、道路標識に関する知識を試そう。"
+      },
+      "people": {
+        "name": "人物当てクイズ",
+        "intro": "目元だけでわかる？俳優や歌手、スポーツ選手の名前を当てよう。"
+      },
+      "picture": {
+        "name": "画像クイズ",
+        "intro": "写真やイラストの色と形をヒントに答えを探そう。"
+      },
+      "math": {
+        "name": "暮らしの計算クイズ",
+        "intro": "数字と単位に注目して、正しい値を求めよう。"
+      }
+    }
+  },
+  "zh": {
+    "dialect": "猜猜韩国方言用标准韩语怎么表达。",
+    "types": {
+      "sound": {
+        "name": "听声猜谜",
+        "intro": "仔细听，猜猜是什么声音。拿不准时可以重听。"
+      },
+      "ox": {
+        "name": "对错判断题",
+        "intro": "在 OX 模式中，正确选 O，错误选 X。"
+      },
+      "knowledge": {
+        "name": "常识问答",
+        "intro": "从世界各国的国旗和首都到交通标志，考考你的常识。"
+      },
+      "people": {
+        "name": "猜人物",
+        "intro": "只看眼睛就能认出演员、歌手和运动员吗？"
+      },
+      "picture": {
+        "name": "看图猜谜",
+        "intro": "根据照片和插画中的颜色与形状找出答案。"
+      },
+      "math": {
+        "name": "生活计算题",
+        "intro": "留意题目中的数字和单位，算出正确的数值。"
+      }
+    }
+  },
+  "es": {
+    "dialect": "Adivina el significado de las expresiones regionales en coreano estándar.",
+    "types": {
+      "sound": {
+        "name": "Adivina el sonido",
+        "intro": "Identifica lo que oyes. Vuelve a escuchar el audio si tienes dudas."
+      },
+      "ox": {
+        "name": "Verdadero o falso",
+        "intro": "En el modo O/X, elige O si la frase es verdadera y X si es falsa."
+      },
+      "knowledge": {
+        "name": "Cultura general",
+        "intro": "Pon a prueba lo que sabes sobre banderas, capitales y señales de tráfico."
+      },
+      "people": {
+        "name": "Adivina quién es",
+        "intro": "¿Reconoces a actores, cantantes y deportistas solo por sus ojos?"
+      },
+      "picture": {
+        "name": "Quiz de imágenes",
+        "intro": "Busca pistas en las formas y colores de las fotos y los dibujos."
+      },
+      "math": {
+        "name": "Cálculo cotidiano",
+        "intro": "Fíjate en las cifras y las unidades para calcular el valor correcto."
+      }
+    }
+  },
+  "fr": {
+    "dialect": "Retrouvez le sens d’expressions régionales en coréen standard.",
+    "types": {
+      "sound": {
+        "name": "Devinez le son",
+        "intro": "Identifiez ce que vous entendez. Réécoutez l’extrait en cas de doute."
+      },
+      "ox": {
+        "name": "Quiz vrai ou faux",
+        "intro": "En mode O/X, choisissez O pour vrai et X pour faux."
+      },
+      "knowledge": {
+        "name": "Culture générale",
+        "intro": "Testez vos connaissances sur les drapeaux, les capitales et les panneaux routiers."
+      },
+      "people": {
+        "name": "Qui est-ce ?",
+        "intro": "Saurez-vous reconnaître des acteurs, chanteurs et sportifs à leurs yeux ?"
+      },
+      "picture": {
+        "name": "Quiz en images",
+        "intro": "Observez les formes et les couleurs des photos et des dessins pour trouver la réponse."
+      },
+      "math": {
+        "name": "Calcul au quotidien",
+        "intro": "Vérifiez les nombres et les unités pour calculer la bonne valeur."
+      }
+    }
+  },
+  "vi": {
+    "dialect": "Đoán nghĩa của từ địa phương trong tiếng Hàn chuẩn.",
+    "types": {
+      "sound": {
+        "name": "Đoán âm thanh",
+        "intro": "Nghe và đoán âm thanh gì. Nếu chưa chắc, hãy nghe lại."
+      },
+      "ox": {
+        "name": "Đố đúng sai",
+        "intro": "Ở chế độ O/X, chọn O nếu câu đúng và X nếu sai."
+      },
+      "knowledge": {
+        "name": "Kiến thức tổng hợp",
+        "intro": "Kiểm tra kiến thức về quốc kỳ, thủ đô và biển báo giao thông."
+      },
+      "people": {
+        "name": "Đoán tên nhân vật",
+        "intro": "Bạn có nhận ra diễn viên, ca sĩ và vận động viên chỉ qua đôi mắt?"
+      },
+      "picture": {
+        "name": "Đố vui bằng hình ảnh",
+        "intro": "Tìm đáp án dựa vào màu sắc và hình dạng trong ảnh và tranh."
+      },
+      "math": {
+        "name": "Toán đời sống",
+        "intro": "Chú ý các con số và đơn vị để tính giá trị đúng."
+      }
+    }
+  },
+  "de": {
+    "dialect": "Finde die Bedeutung koreanischer Dialektausdrücke im Standardkoreanischen.",
+    "types": {
+      "sound": {
+        "name": "Geräusche erraten",
+        "intro": "Hör genau hin und errate das Geräusch. Spiele den Ton bei Bedarf erneut ab."
+      },
+      "ox": {
+        "name": "Richtig oder falsch?",
+        "intro": "Wähle im O/X-Modus O für richtig und X für falsch."
+      },
+      "knowledge": {
+        "name": "Allgemeinwissen",
+        "intro": "Teste dein Wissen über Flaggen, Hauptstädte und Verkehrszeichen."
+      },
+      "people": {
+        "name": "Wer ist das?",
+        "intro": "Erkennst du Filmstars, Musiker und Sportler allein an den Augen?"
+      },
+      "picture": {
+        "name": "Bilderquiz",
+        "intro": "Farben und Formen in Fotos und Zeichnungen geben dir Hinweise."
+      },
+      "math": {
+        "name": "Mathe im Alltag",
+        "intro": "Achte auf Zahlen und Einheiten und berechne den richtigen Wert."
+      }
+    }
+  },
+  "ru": {
+    "dialect": "Угадайте значение диалектных выражений на литературном корейском языке.",
+    "types": {
+      "sound": {
+        "name": "Угадай звук",
+        "intro": "Угадайте, что звучит. Если сомневаетесь, послушайте ещё раз."
+      },
+      "ox": {
+        "name": "Правда или ложь",
+        "intro": "В режиме O/X выберите O, если утверждение верно, и X, если нет."
+      },
+      "knowledge": {
+        "name": "Общие знания",
+        "intro": "Проверьте свои знания флагов, столиц и дорожных знаков."
+      },
+      "people": {
+        "name": "Угадай знаменитость",
+        "intro": "Узнаете актёров, певцов и спортсменов только по глазам?"
+      },
+      "picture": {
+        "name": "Викторины по картинкам",
+        "intro": "Ищите подсказки в цветах и формах на фото и рисунках."
+      },
+      "math": {
+        "name": "Математика в быту",
+        "intro": "Обратите внимание на числа и единицы измерения и вычислите ответ."
+      }
+    }
+  },
+  "id": {
+    "dialect": "Tebak arti ungkapan daerah dalam bahasa Korea baku.",
+    "types": {
+      "sound": {
+        "name": "Tebak suara",
+        "intro": "Dengarkan dan tebak bunyinya. Putar ulang jika ragu."
+      },
+      "ox": {
+        "name": "Benar atau salah",
+        "intro": "Dalam mode O/X, pilih O jika pernyataannya benar dan X jika salah."
+      },
+      "knowledge": {
+        "name": "Pengetahuan umum",
+        "intro": "Uji pengetahuanmu tentang bendera, ibu kota, dan rambu lalu lintas."
+      },
+      "people": {
+        "name": "Tebak tokoh",
+        "intro": "Bisakah kamu mengenali aktor, penyanyi, dan atlet hanya dari matanya?"
+      },
+      "picture": {
+        "name": "Tebak gambar",
+        "intro": "Cari petunjuk dari warna dan bentuk dalam foto dan ilustrasi."
+      },
+      "math": {
+        "name": "Matematika sehari-hari",
+        "intro": "Perhatikan angka dan satuan untuk menghitung nilai yang tepat."
+      }
+    }
+  },
+  "pt": {
+    "dialect": "Descubra o significado de expressões regionais em coreano padrão.",
+    "types": {
+      "sound": {
+        "name": "Adivinhe o som",
+        "intro": "Identifique o que está ouvindo. Se tiver dúvidas, ouça novamente."
+      },
+      "ox": {
+        "name": "Verdadeiro ou falso",
+        "intro": "No modo O/X, marque O para verdadeiro e X para falso."
+      },
+      "knowledge": {
+        "name": "Conhecimentos gerais",
+        "intro": "Teste seus conhecimentos sobre bandeiras, capitais e placas de trânsito."
+      },
+      "people": {
+        "name": "Quem é?",
+        "intro": "Você reconhece atores, cantores e atletas só pelos olhos?"
+      },
+      "picture": {
+        "name": "Quiz de imagens",
+        "intro": "Procure pistas nas cores e formas das fotos e ilustrações."
+      },
+      "math": {
+        "name": "Matemática do dia a dia",
+        "intro": "Confira os números e as unidades para calcular o valor correto."
+      }
+    }
+  },
+  "it": {
+    "dialect": "Indovina il significato di espressioni dialettali in coreano standard.",
+    "types": {
+      "sound": {
+        "name": "Indovina il suono",
+        "intro": "Indovina cosa senti. Se hai dubbi, riascolta la registrazione."
+      },
+      "ox": {
+        "name": "Vero o falso",
+        "intro": "In modalità O/X scegli O per vero e X per falso."
+      },
+      "knowledge": {
+        "name": "Cultura generale",
+        "intro": "Metti alla prova le tue conoscenze su bandiere, capitali e segnali stradali."
+      },
+      "people": {
+        "name": "Indovina chi è",
+        "intro": "Riconosci attori, cantanti e sportivi solo dagli occhi?"
+      },
+      "picture": {
+        "name": "Quiz per immagini",
+        "intro": "Cerca indizi nei colori e nelle forme di foto e disegni."
+      },
+      "math": {
+        "name": "Matematica quotidiana",
+        "intro": "Controlla i numeri e le unità per calcolare il valore corretto."
+      }
+    }
+  },
+  "pl": {
+    "dialect": "Odgadnij znaczenie regionalnych wyrażeń w standardowym języku koreańskim.",
+    "types": {
+      "sound": {
+        "name": "Zgadnij dźwięk",
+        "intro": "Zgadnij, co słyszysz. W razie wątpliwości odtwórz nagranie ponownie."
+      },
+      "ox": {
+        "name": "Prawda czy fałsz",
+        "intro": "W trybie O/X wybierz O dla prawdy i X dla fałszu."
+      },
+      "knowledge": {
+        "name": "Wiedza ogólna",
+        "intro": "Sprawdź swoją wiedzę o flagach, stolicach i znakach drogowych."
+      },
+      "people": {
+        "name": "Kto to jest?",
+        "intro": "Rozpoznasz aktorów, piosenkarzy i sportowców po samych oczach?"
+      },
+      "picture": {
+        "name": "Quizy obrazkowe",
+        "intro": "Szukaj wskazówek w kolorach i kształtach na zdjęciach i rysunkach."
+      },
+      "math": {
+        "name": "Matematyka na co dzień",
+        "intro": "Zwróć uwagę na liczby i jednostki, aby obliczyć właściwą wartość."
+      }
+    }
+  },
+  "nl": {
+    "dialect": "Raad wat uitdrukkingen uit Koreaanse dialecten in het Standaardkoreaans betekenen.",
+    "types": {
+      "sound": {
+        "name": "Raad het geluid",
+        "intro": "Raad wat je hoort. Speel het fragment bij twijfel opnieuw af."
+      },
+      "ox": {
+        "name": "Waar of niet waar?",
+        "intro": "Kies in de O/X-modus O voor waar en X voor niet waar."
+      },
+      "knowledge": {
+        "name": "Algemene kennis",
+        "intro": "Test je kennis van vlaggen, hoofdsteden en verkeersborden."
+      },
+      "people": {
+        "name": "Wie is het?",
+        "intro": "Herken jij acteurs, zangers en sporters alleen aan hun ogen?"
+      },
+      "picture": {
+        "name": "Fotoquizzen",
+        "intro": "Zoek aanwijzingen in de kleuren en vormen op foto’s en tekeningen."
+      },
+      "math": {
+        "name": "Rekenen in het dagelijks leven",
+        "intro": "Let op de getallen en eenheden en bereken de juiste waarde."
+      }
+    }
+  },
+  "cs": {
+    "dialect": "Odhadněte význam nářečních výrazů ve spisovné korejštině.",
+    "types": {
+      "sound": {
+        "name": "Poznejte zvuk",
+        "intro": "Poznejte, co slyšíte. Pokud váháte, přehrajte si zvuk znovu."
+      },
+      "ox": {
+        "name": "Pravda, nebo lež?",
+        "intro": "V režimu O/X zvolte O pro pravdu a X pro nepravdu."
+      },
+      "knowledge": {
+        "name": "Všeobecné znalosti",
+        "intro": "Otestujte své znalosti vlajek, hlavních měst a dopravních značek."
+      },
+      "people": {
+        "name": "Kdo je to?",
+        "intro": "Poznáte herce, zpěváky a sportovce jen podle očí?"
+      },
+      "picture": {
+        "name": "Obrázkové kvízy",
+        "intro": "Hledejte nápovědu v barvách a tvarech na fotkách a kresbách."
+      },
+      "math": {
+        "name": "Matematika pro život",
+        "intro": "Podle čísel a jednotek vypočítejte správnou hodnotu."
+      }
+    }
+  },
+  "tr": {
+    "dialect": "Yöresel ifadelerin standart Korecedeki anlamını tahmin edin.",
+    "types": {
+      "sound": {
+        "name": "Sesi tahmin et",
+        "intro": "Duyduğunuz sesi tanımaya çalışın. Emin değilseniz tekrar dinleyin."
+      },
+      "ox": {
+        "name": "Doğru mu yanlış mı?",
+        "intro": "O/X modunda ifade doğruysa O, yanlışsa X seçin."
+      },
+      "knowledge": {
+        "name": "Genel kültür",
+        "intro": "Bayraklar, başkentler ve trafik işaretleri hakkındaki bilginizi sınayın."
+      },
+      "people": {
+        "name": "Bu kim?",
+        "intro": "Oyuncuları, şarkıcıları ve sporcuları sadece gözlerinden tanıyabilir misiniz?"
+      },
+      "picture": {
+        "name": "Resimli testler",
+        "intro": "Fotoğraf ve çizimlerdeki renk ve şekillerden ipucu bulun."
+      },
+      "math": {
+        "name": "Günlük matematik",
+        "intro": "Sayı ve birimlere dikkat ederek doğru değeri hesaplayın."
+      }
+    }
+  },
+  "hi": {
+    "dialect": "कोरियाई बोलियों के शब्दों का मानक कोरियाई में अर्थ बताएं।",
+    "types": {
+      "sound": {
+        "name": "आवाज़ पहचानें",
+        "intro": "ध्यान से सुनकर आवाज़ पहचानें। संदेह हो तो फिर से सुनें।"
+      },
+      "ox": {
+        "name": "सही या गलत",
+        "intro": "O/X मोड में सही कथन के लिए O और गलत के लिए X चुनें।"
+      },
+      "knowledge": {
+        "name": "सामान्य ज्ञान",
+        "intro": "झंडों, राजधानियों और ट्रैफ़िक संकेतों पर अपना ज्ञान परखें।"
+      },
+      "people": {
+        "name": "कौन है ये?",
+        "intro": "क्या आप सिर्फ़ आँखों से कलाकारों, गायकों और खिलाड़ियों को पहचान सकते हैं?"
+      },
+      "picture": {
+        "name": "चित्र प्रश्नोत्तरी",
+        "intro": "तस्वीरों और चित्रों के रंगों और आकारों से जवाब खोजें।"
+      },
+      "math": {
+        "name": "रोज़मर्रा का गणित",
+        "intro": "संख्याओं और इकाइयों पर ध्यान देकर सही मान निकालें।"
+      }
+    }
+  },
+  "th": {
+    "dialect": "ทายความหมายของคำถิ่นเกาหลีในภาษาเกาหลีมาตรฐาน",
+    "types": {
+      "sound": {
+        "name": "ทายเสียง",
+        "intro": "ฟังแล้วทายว่าเป็นเสียงอะไร ถ้าไม่แน่ใจให้ฟังซ้ำ"
+      },
+      "ox": {
+        "name": "ถูกหรือผิด",
+        "intro": "ในโหมด O/X เลือก O ถ้าข้อความถูก และ X ถ้าผิด"
+      },
+      "knowledge": {
+        "name": "ความรู้ทั่วไป",
+        "intro": "ทดสอบความรู้เรื่องธงชาติ เมืองหลวง และป้ายจราจร"
+      },
+      "people": {
+        "name": "ทายบุคคล",
+        "intro": "คุณจำดารา นักร้อง และนักกีฬาจากดวงตาได้ไหม"
+      },
+      "picture": {
+        "name": "ทายภาพ",
+        "intro": "มองหาคำใบ้จากสีและรูปทรงในภาพถ่ายและภาพวาด"
+      },
+      "math": {
+        "name": "คณิตในชีวิตประจำวัน",
+        "intro": "ดูตัวเลขและหน่วยเพื่อคำนวณหาค่าที่ถูกต้อง"
+      }
+    }
+  },
+  "ar": {
+    "dialect": "خمّن معنى تعبيرات اللهجات الكورية باللغة الكورية المعيارية.",
+    "types": {
+      "sound": {
+        "name": "خمّن الصوت",
+        "intro": "استمع وخمّن مصدر الصوت. أعد تشغيل المقطع إذا ترددت."
+      },
+      "ox": {
+        "name": "صح أم خطأ؟",
+        "intro": "في وضع O/X اختر O إذا كانت العبارة صحيحة وX إذا كانت خاطئة."
+      },
+      "knowledge": {
+        "name": "معلومات عامة",
+        "intro": "اختبر معلوماتك عن الأعلام والعواصم وإشارات المرور."
+      },
+      "people": {
+        "name": "من هو؟",
+        "intro": "هل تعرف الممثلين والمغنين والرياضيين من عيونهم فقط؟"
+      },
+      "picture": {
+        "name": "ألغاز بالصور",
+        "intro": "ابحث عن الإجابة من خلال الألوان والأشكال في الصور والرسوم."
+      },
+      "math": {
+        "name": "الحساب اليومي",
+        "intro": "انتبه إلى الأرقام والوحدات واحسب القيمة الصحيحة."
+      }
+    }
+  },
+  "bn": {
+    "dialect": "কোরিয়ার আঞ্চলিক কথার অর্থ প্রমিত কোরীয় ভাষায় অনুমান করুন।",
+    "types": {
+      "sound": {
+        "name": "শব্দ চিনুন",
+        "intro": "মন দিয়ে শুনে শব্দটি চিনুন। সন্দেহ হলে আবার শুনুন।"
+      },
+      "ox": {
+        "name": "সত্য না মিথ্যা",
+        "intro": "O/X মোডে বক্তব্য সত্য হলে O আর মিথ্যা হলে X বেছে নিন।"
+      },
+      "knowledge": {
+        "name": "সাধারণ জ্ঞান",
+        "intro": "পতাকা, রাজধানী ও রাস্তার সংকেত নিয়ে আপনার জ্ঞান যাচাই করুন।"
+      },
+      "people": {
+        "name": "ইনি কে?",
+        "intro": "শুধু চোখ দেখে অভিনেতা, গায়ক আর খেলোয়াড়দের চিনতে পারবেন?"
+      },
+      "picture": {
+        "name": "ছবির কুইজ",
+        "intro": "ছবি ও আঁকার রং এবং আকার দেখে উত্তর খুঁজুন।"
+      },
+      "math": {
+        "name": "দৈনন্দিন গণিত",
+        "intro": "সংখ্যা ও একক দেখে সঠিক মান হিসাব করুন।"
+      }
+    }
+  }
+}
