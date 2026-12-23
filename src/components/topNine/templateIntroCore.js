@@ -82,8 +82,8 @@ function introCandidates(cup, lang, kind = 'nine') {
   return [...unique.values()];
 }
 
-function templateImage(cup, lang) {
-  return originalStorageImageUrl(boardImage(introCandidates(cup, lang))) || '/ogimg.png';
+function templateImage(cup, lang, kind = 'nine') {
+  return originalStorageImageUrl(boardImage(introCandidates(cup, lang, kind))) || '/ogimg.png';
 }
 
 // A topic can be more specific than the source category (a game can be about

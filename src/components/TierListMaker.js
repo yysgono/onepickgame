@@ -37,6 +37,7 @@ import React, {
 } from "react";
 
 import {
+  Link,
   useLocation,
   useNavigate,
   useParams,
@@ -4156,17 +4157,22 @@ if (editingTierListId) {
   const privateMode = queryParams.has("clone") || queryParams.has("edit");
   const sourceEntry = Boolean(id && !privateMode && selectedCup && String(selectedCup.id) === String(id));
   const seoLanguage = routeLanguage || lang;
-  const {title: seoTitle, description: seoDescription} = useMemo(() => {
+  const publicPreset = !embedded && sourceEntry && isPresetEntry && !fromSourceCandidates;
+  const {title: seoTitle, description: seoDescription, presetNav} = useMemo(() => {
     if (!sourceEntry) return makerMetadata.tierMakerMetadata(null, seoLanguage);
     const preset = presetMetadata.find(row => String(row.id) === String(id));
     const isPublic = selectedCup.is_tier_preset ?? preset?.is_tier_preset;
-    return makerMetadata.tierMakerMetadata({
+    const seoCup = {
       ...selectedCup,
       is_tier_preset: isPublic,
       tier_preset_title_translations: preset?.tier_preset_title_translations ?? selectedCup.tier_preset_title_translations,
       intro_sources: isPublic && presetIntro?.id === id ? presetIntro.sources : [],
-    }, seoLanguage);
-  }, [id, sourceEntry, selectedCup, presetMetadata, presetIntro, seoLanguage]);
+    };
+    return {
+      ...makerMetadata.tierMakerMetadata(seoCup, seoLanguage),
+      presetNav: publicPreset ? makerMetadata.tierPresetNavigation(seoCup, seoLanguage, "https://www.onepickgame.com") : null,
+    };
+  }, [id, sourceEntry, selectedCup, presetMetadata, presetIntro, seoLanguage, publicPreset]);
 
       /* =========================
      id 로딩
@@ -4406,6 +4412,7 @@ if (editingTierListId) {
         slug={sourceEntry ? `tier-list/create/${id}` : "tier-list/create"}
         title={seoTitle}
         description={seoDescription}
+        image={presetNav?.image}
         indexable={!privateMode && (!id || (isPresetEntry && !fromSourceCandidates))}
       />}
     <div
@@ -4464,6 +4471,15 @@ if (editingTierListId) {
             textAlign: "center",
           }}
         >
+          {presetNav && <>
+            <nav style={{marginBottom:8,overflowWrap:"anywhere"}}>
+              {presetNav.links.map((link,index)=><React.Fragment key={link.href}>
+                {index>0 && <span aria-hidden="true"> · </span>}
+                <Link to={link.href}>{link.name}</Link>
+              </React.Fragment>)}
+            </nav>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{__html:presetNav.json}}/>
+          </>}
           <h1
             style={{
               margin:
@@ -4526,7 +4542,7 @@ if (editingTierListId) {
                 700,
             }}
           >
-            {isPresetEntry ? presetDescription : (isBuilderMode ? text.builderDesc : text.sourceDesc)}
+            {isPresetEntry ? (publicPreset ? seoDescription : presetDescription) : (isBuilderMode ? text.builderDesc : text.sourceDesc)}
           </div>
         </div>
         )}

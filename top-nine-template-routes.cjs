@@ -1,4 +1,4 @@
-const {tierMakerMetadata}=require('./src/seo/tierMakerMetadata.js');
+const {tierMakerMetadata,tierPresetNavigation}=require('./src/seo/tierMakerMetadata.js');
 const {renderTierMakerHtml}=require('./tier-maker-routes.cjs');
 const {originalStorageImageUrl,isPublicStorageImage}=require('./src/utils/originalStorageImageUrl.js');
 const {candidateName}=require('./src/seo/worldcupMetadata.js');
@@ -19,15 +19,17 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  const title=templatePageTitle(cup,lang,kind),description=tier?.description||templatePageIntro(cup,lang,kind),url=origin+'/'+lang+'/'+route+'/'+cup.id;
  const clean=cleanTemplateShell(shell,lang);
  const searchTitle=kind==='nine'?templateSearchTitle(cup,lang):title;
- const image=kind==='nine'?new URL(templateImage(cup,lang), origin).href:'';
+ const nav=tier?tierPresetNavigation(cup,lang,origin):null;
+ const image=new URL(nav?nav.image:templateImage(cup,lang),origin).href;
  const preview=image ? '<meta data-rh="true" property="og:image" content="'+escape(image)+'">'+
    '<meta data-rh="true" property="og:type" content="website">'+
    '<meta data-rh="true" name="twitter:card" content="summary_large_image">'+
    '<meta data-rh="true" name="twitter:image" content="'+escape(image)+'">' : '';
  const categoryLink=kind==='nine'?templateCategoryLink(cup,lang):null;
- const parent=kind==='nine'?'<a href="'+escape(origin+'/'+lang+'/mytop9')+'">'+escape(COPY[lang].title)+'</a>'+
+ const parent=nav?'<nav>'+nav.links.map(link=>'<a href="'+escape(origin+link.href)+'">'+escape(link.name)+'</a>').join(' · ')+'</nav>'+
+   '<script type="application/ld+json">'+nav.json+'</script>':'<a href="'+escape(origin+'/'+lang+'/mytop9')+'">'+escape(COPY[lang].title)+'</a>'+
     (categoryLink?'<span aria-hidden="true"> · </span><a href="'+escape(origin+categoryLink.href)+'">'+escape(categoryLink.name)+'</a>':'')+
-    '<script type="application/ld+json">'+breadcrumbJson(origin,cup,lang)+'</script>':'';
+    '<script type="application/ld+json">'+breadcrumbJson(origin,cup,lang)+'</script>';
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+route+'/'+cup.id)+'">';
  const alternates=[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join('');
  const head=preview+'<title data-rh="true">'+escape(tier?.title||siteBrand.localizeTitle(searchTitle+' | One Pick Game',lang))+'</title><meta data-rh="true" name="description" content="'+escape(description)+'"><meta data-rh="true" name="robots" content="index,follow"><link data-rh="true" rel="canonical" href="'+escape(url)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(tier?.title||searchTitle)+'"><meta data-rh="true" property="og:description" content="'+escape(description)+'"><meta data-rh="true" property="og:url" content="'+escape(url)+'">';
@@ -56,8 +58,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
  }).join('');
  const guide=kind==='nine'?templateChoiceGuide(cup,lang):null;
  const choices=guide?'<dl class="tn-template-guide">'+Object.values(guide).map(({label,description})=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(description)+'</dd></div>').join('')+'</dl>':'';
- const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidateHtml+'</ul>'+discovery.render(groups,kind,lang,origin)+
-  (kind==='tier'?'<a href="'+origin+'/'+lang+'/tier-list">'+escape(title)+'</a>':'')+'</article>';
+ const body='<article>'+parent+'<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p>'+choices+'<ul>'+candidateHtml+'</ul>'+discovery.render(groups,kind,lang,origin)+'</article>';
  // Reuse the public data already fetched by the server; escape raw script delimiters.
  const linksBootstrap=groups?'<script id="template-discovery-data" type="application/json">'+JSON.stringify({id:cup.id,kind,lang,groups}).replace(/</g,'\\u003c')+'</script>':'';
  const bootstrap=kind==='nine'?'<script id="top-nine-template-data" type="application/json">'+JSON.stringify(cup).replace(/</g,'\\u003c')+'</script>':'';

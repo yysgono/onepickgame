@@ -1,7 +1,10 @@
 // Both the server and Helmet use the source record, never an unsaved editor title.
 const copy = require('./tierMakerSeoCopy.json');
 const {templateFallback, templateTitle, worldcupTitle} = require('../utils/contentTitle');
-const {introCandidates, templatePageIntro} = require('../components/topNine/templateIntroCore');
+const {categoryGroups} = require('../utils/tierSourcePage');
+const labels = require('../components/catalog/labels.json');
+const categories = require('./tierListSeoData.json');
+const {introCandidates, templateImage, templatePageIntro} = require('../components/topNine/templateIntroCore');
 
 function tierMakerMetadata(cup, lang) {
   const base = copy[lang] || copy.en;
@@ -15,10 +18,11 @@ function tierMakerMetadata(cup, lang) {
     // Strip only trailing game labels. Preserve qualifiers such as "월드컵 우승팀".
     const topic = name.replace(/\s*[|｜–—-]\s*(?:원픽게임|one\s*pick\s*game)$/i, '')
       .replace(/(?:\s*(?:이상형\s*월드컵|티어\s*표(?:\s*만들기)?|티어\s*리스트(?:\s*만들기)?))+$/, '').trim() || name;
-    const names = introCandidates(cup, lang, 'tier').map(item => Array.from(item.name).slice(0, 20).join(''));
+    const names = introCandidates(cup, lang, 'tier').map(item => item.name.replace(/\s*\([^)]*$/, '').trim() || item.name);
     const count = Array.isArray(cup.data) ? cup.data.length : 0;
     const examples = names.length ? ' 대표 후보는 ' + names.join(', ') + (count > names.length ? ' 등' : '') + '입니다.' : '';
-    const pool = count ? '후보 ' + count.toLocaleString('ko-KR') + '개를' : '후보를';
+    const unit = /^(?:최애\s*)?(?:여자|남자)?\s*아이돌$/.test(topic) ? '명을' : '개를';
+    const pool = count ? '후보 ' + count.toLocaleString('ko-KR') + unit : '후보를';
     const heading = /티어표 만들기$/.test(topic) ? topic : topic + ' 티어표 만들기';
     return {
       title: heading + ' | 원픽게임',
@@ -38,4 +42,20 @@ function tierMakerMetadata(cup, lang) {
     description: templatePageIntro(cup, lang, 'tier'),
   };
 }
-module.exports = {tierMakerMetadata};
+// Only called for public presets. Use the same category mapping as the directory.
+function tierPresetNavigation(cup, lang, origin) {
+  const root = '/' + lang + '/tier-list';
+  const links = [{href:root,name:labels[lang].tier}];
+  const category = Object.keys(categoryGroups).find(key=>categoryGroups[key].includes(cup.category));
+  const label = category && categories[lang].categories[category];
+  if (label) links.push({href:root+'?category='+category,name:label});
+  const current = {href:root+'/create/'+cup.id,name:templateTitle(cup,'tier',lang)||copy[lang].listLabel};
+  const json = JSON.stringify({
+    '@context':'https://schema.org', '@type':'BreadcrumbList',
+    itemListElement:links.concat(current).map((entry,i)=>({
+      '@type':'ListItem',position:i+1,name:entry.name,item:origin+entry.href
+    }))
+  }).replace(/</g,'\\u003c');
+  return {links,json,image:templateImage(cup,lang,'tier')};
+}
+module.exports = {tierMakerMetadata,tierPresetNavigation};

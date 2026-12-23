@@ -8,7 +8,7 @@ const client={rpc:async name=>{assert.equal(name,'search_top_nine_sources');retu
   calls.push(q);if(q.sourceFilter&&sourceResponse){const result=sourceResponse(q.sourceFilter);if(result)return Promise.resolve(result).then(resolve,reject);}let data=[];
   if(table==='worldcups')data=q.single?[cup]:[{...cup,preview:cup.data[0]},{...cup,id:related,title:'Other',tier_preset_title_translations:{en:'Other tier'},preview:cup.data[0]},{...cup,id:'not-a-uuid'}];
   else if(table==='worldcup_card_previews')data=[{cup_id:id,image_urls:['https://example.com/p.jpg','https://example.com/q.jpg']}];
-  else if(table==='worldcup_tier_preset_cards')data=[{...cup,id:related,title:'Other',tier_preset_title_translations:{en:'Other tier'},tier_preset_thumbnail_url:'https://example.com/tier.jpg'}];
+  else if(table==='worldcup_tier_preset_cards')data=[cup,{...cup,id:related,title:'Other',tier_preset_title_translations:{en:'Other tier'},tier_preset_thumbnail_url:'https://example.com/tier.jpg'}];
   else if(table.endsWith('_thumbnails'))data=[{source_worldcup_id:related,image_url:'https://example.com/custom.jpg'}];
   else if(table==='top_nine_templates')data=[{title_translations:{en:'Source grid'},enabled:true}];
   else if(table.endsWith('_intros'))data=[{candidate_sources:[]}];
@@ -28,11 +28,17 @@ const response=()=>({statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v}
   for(const lang of Object.keys(discovery.COPY)){
    const localized=await discovery.load(client,cup,kind,lang);
    const html=templateRoute.renderTemplateHtml(shell,'https://www.onepickgame.com',lang,cup,kind,localized),dom=new JSDOM(html),d=dom.window.document;
+   if(kind==='nine'){
+    assert(d.querySelector('a[href$="/'+lang+'/tier-list/create/'+id+'"]'));
+    assert(d.querySelector('a[href$="/'+lang+'/tier-list/create/'+id+'?from=source-candidates"]'));
+    assert(!discovery.render({...localized,tierPreset:undefined},kind,lang).includes('/create/'+id+'"'));
+   }
    const crossLink=d.querySelector('.template-discovery a[href$="/'+lang+'/mytop9/templates/'+id+'"]');
    assert.equal(Boolean(crossLink),kind==='tier');
    if(crossLink)assert.equal(crossLink.textContent,require('../src/components/templates/sourceNineCopy.json')[lang]);
    assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('meta[name=robots]').content,'index,follow');assert(d.querySelector('.template-discovery a[href*="select-round"]'));assert(d.querySelector('.template-discovery a[href$="'+work+'"]'));assert.equal(d.querySelectorAll('script:not([type="application/json"]):not([type="application/ld+json"])').length,0);
-   assert.equal(d.querySelectorAll('script[type="application/ld+json"]').length,kind==='nine'?1:0);
+   assert.equal(d.querySelectorAll('script[type="application/ld+json"]').length,1);
+   assert.equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@type'],'BreadcrumbList');
    assert.equal(JSON.parse(d.getElementById('template-discovery-data').textContent).id,id);dom.window.close();
   }
  }

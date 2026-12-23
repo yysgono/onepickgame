@@ -63,6 +63,33 @@ function check(html, expected, indexable) {
   const preset=tierMakerMetadata(cup,'ko');
   assert.equal(preset.title,'발로란트 무기 스킨 티어표 만들기 | 원픽게임');
   check(route.renderTemplateHtml(shell,origin,'ko',cup,'tier'),preset,true);
+  const publicCup={...cup,category:'korea',data:[{name:'JIWOO (Hearts2Hearts)',image:'https://example.com/a.jpg'}]};
+  assert.match(tierMakerMetadata(publicCup,'ko').description,/JIWOO \(Hearts2Hearts\)/);
+  for(const lang of Object.keys(copy)){
+    const dom=new JSDOM(route.renderTemplateHtml(shell,origin,lang,publicCup,'tier'));
+    const doc=dom.window.document;
+    const url=origin+'/'+lang+'/tier-list';
+    const path=JSON.parse(doc.querySelector('article script[type="application/ld+json"]').textContent).itemListElement;
+    assert.deepEqual(path.map(item=>item.item),[url,url+'?category=entertainment',url+'/create/'+id]);
+    assert.deepEqual(path.map(item=>item.position),[1,2,3]);
+    assert.equal(path[2].item,doc.querySelector('link[rel=canonical]').href);
+    for(const entry of path.slice(0,2))assert.equal(doc.querySelector('nav a[href="'+entry.item+'"]').textContent,entry.name);
+    assert.equal(doc.querySelectorAll('link[hreflang]').length,21);
+    assert.equal(doc.querySelector('meta[property="og:image"]').content,publicCup.data[0].image);
+    assert.equal(doc.querySelector('meta[name="twitter:image"]').content,publicCup.data[0].image);
+    assert.equal(doc.querySelector('meta[name=description]').content,doc.querySelector('article p').textContent);
+    dom.window.close();
+    for(const extra of [{from:'source-candidates'},{edit:id},{clone:id}]){
+      const r=await request({lang,from:undefined,...extra});
+      assert.equal(r.headers['X-Robots-Tag'],'noindex,follow');
+      assert(!r.html.includes('BreadcrumbList'));
+    }
+  }
+  const unsafePreset={...cup,tier_preset_title_translations:{ko:'</script><script>bad()</script>'},data:[{name:'test',image:'https://example.com/a.jpg?token=secret'}]};
+  const nav=require('../src/seo/tierMakerMetadata').tierPresetNavigation(unsafePreset,'ko',origin);
+  assert(!nav.json.includes('<'));
+  assert.equal(nav.image,'/ogimg.png');
+  assert.equal(nav.links.length,1);
   for(const extra of [{edit:id},{clone:id},{edit:''}]) {
     const response=await request(extra);
     assert.match(response.html,/noindex,follow/);
