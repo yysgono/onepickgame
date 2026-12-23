@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="アニメ · 日本語">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#42235f"/><stop offset="1" stop-color="#b63259"/></linearGradient>
+    <pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><circle fill="#fff" r="2" cx="16" cy="16"/></pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/><rect width="800" height="450" fill="url(#p)" opacity=".2"/>
+  <g transform="rotate(-5 400 225)">
+    <rect x="138" y="81" width="540" height="310" rx="30" fill="#101932" opacity=".65"/>
+    <rect x="128" y="68" width="540" height="310" rx="30" fill="#fffcf3"/>
+    <path d="M160 159H636" stroke="#c7c1b4" stroke-width="3" stroke-dasharray="10,7"/>
+    <g text-anchor="middle" font-family="sans-serif" font-weight="900" fill="#202339">
+      <text x="398" y="133" font-size="44" letter-spacing="6">アニメ × 日本語</text>
+      <text x="391" y="312" font-size="144">変身<tspan fill="#dc354d">?</tspan></text>
+    </g>
+  </g>
+  <path d="M89 99l12 36 35 12-35 11-12 36-12-36-35-11 35-12zm623 135 14 45 44 14-44 14-14 45-14-45-44-14 44-14z" fill="#ffda54"/>
+</svg>

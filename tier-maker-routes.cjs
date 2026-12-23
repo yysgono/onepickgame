@@ -8,14 +8,14 @@ function renderTierMakerHtml(shell,origin,lang,indexable=true,metadata=null){
  if(!String(copy.title||'').trim())copy.title=COPY[lang].title;
  const canonical=origin+'/'+lang+'/tier-list/create'+(metadata?.id?'/'+encodeURIComponent(metadata.id):'');
  const html=shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
- .replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,'')
- .replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,'')
+ .replace(/<meta\b[^>]*(?:name=["']?(?:description|robots|twitter:[^"'\s>]+)["']?(?=[\s>])|property=["']?og:[^"'\s>]+["']?)[^>]*>/gi,'')
+ .replace(/<link\b[^>]*rel=["']?(?:canonical|alternate)["']?(?=[\s>])[^>]*>/gi,'')
  .replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">');
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/tier-list/create')+'">';
  const alternates=indexable?[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join(''):'';
  const head='<title data-rh="true">'+escape(copy.title)+'</title><meta data-rh="true" name="description" content="'+escape(copy.description)+'"><meta data-rh="true" name="robots" content="'+(indexable?'index,follow':'noindex,follow')+'"><link data-rh="true" rel="canonical" href="'+escape(canonical)+'">'+alternates+'<meta data-rh="true" property="og:title" content="'+escape(copy.title)+'"><meta data-rh="true" property="og:description" content="'+escape(copy.description)+'"><meta data-rh="true" property="og:url" content="'+escape(canonical)+'">';
  const body='<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>'+escape(copy.title.split('|')[0].trim())+'</h1><p>'+escape(copy.description)+'</p><a href="'+escape(origin+'/'+lang+'/tier-list')+'">'+escape(copy.listLabel)+'</a></main>';
- const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;
+ const root=/<div\b[^>]*\sid\s*=\s*(?:["']root["']|root(?=[\s>]))[^>]*>/i;
  if(!root.test(html))throw Error('TIER_MAKER_ROOT_MISSING');
  // Keep metadata before scripts and styles, with the charset declaration first.
  const start=/<head\b[^>]*>(?:\s*(?:<!--[\s\S]*?-->\s*)*<meta\b[^>]*\bcharset\s*=[^>]*>)?/i;

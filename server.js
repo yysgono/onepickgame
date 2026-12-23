@@ -1054,7 +1054,7 @@ app.use(async (req, res, next) => {
   const {page = 1, preview = false, sort = 'popular'} = view || {};
   const listingPage = preview ? undefined : page;
   const homePath = code => isWorldcupHome ? '/' + code + '/' + directorySlug(listingPage,sort) : sitePaths.siteHome(code);
-  const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...(isWorldcupHome ? directorySeo(lang, listingPage,sort) : SITE_HOME_COPY[lang]) };
+  const seo = { ...(HOME_SEO[lang] || HOME_SEO.en), ...(isWorldcupHome ? directorySeo(lang, listingPage,sort,req.query) : SITE_HOME_COPY[lang]) };
   const filtered = isWorldcupHome ? hasDirectoryFilters(req.query) : Object.hasOwn(req.query, 'q');
   const indexable = !filtered && sort !== 'latest';
   try {
@@ -1961,16 +1961,14 @@ ${safeJson(jsonLd)}
      */
 
     const candidateNames =
-      candidates
-        .slice(0, 12)
-        .map(candidate => worldcupMetadataRules.candidateName(candidate, lang))
-        .filter(Boolean);
+      [...new Set(candidates.map(candidate => worldcupMetadataRules.candidateName(candidate, lang))
+        .filter(Boolean))].slice(0, 20);
 
     const candidateList =
       candidateNames.length
         ? `
 <section>
-  <h2>${escapeHtml(require('./src/seo/worldcupViewSeoCopy.json')[lang].candidates)}</h2>
+  <h2>${escapeHtml(worldcupTitle)} · ${escapeHtml(require('./src/seo/worldcupViewSeoCopy.json')[lang].candidates)}</h2>
 
   <ul>
     ${candidateNames

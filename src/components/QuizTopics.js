@@ -1,3 +1,4 @@
+import collections from '../utils/quizCollectionRows';
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Seo from '../seo/Seo';
@@ -32,8 +33,7 @@ function Collection({ lang, topic }) {
     async function fetchCollection() {
       setRows(null);
       try {
-        const { data, error } = await supabase.rpc('quiz_collections_v1', { p_lang:lang, p_type:topic });
-        if (error || !Array.isArray(data)) throw error || new Error('Invalid collection');
+        const data = await collections.readCollection(supabase, lang, topic, () => active);
         if (active) setRows(data);
       } catch {
         if (active) setRows(false);

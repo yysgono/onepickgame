@@ -142,7 +142,7 @@ function LanguageWrapper(props) {
   if (!view || params.getAll('page').length > 1) return <NotFoundPage/>;
   const {page, preview, sort} = view;
   const listingPage = preview ? undefined : page;
-  const copy = directorySeo(lang, listingPage, sort);
+  const copy = directorySeo(lang, listingPage, sort, params);
   if (!copy) return <NotFoundPage/>;
   return <>
     <Seo lang={lang} slug={directorySlug(listingPage, sort)} title={copy.title}

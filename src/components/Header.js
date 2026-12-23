@@ -674,6 +674,7 @@ export default function Header({
 <Link
   to={sitePaths.siteHome(currentLang)}
   style={{ textDecoration: "none" }}
+  aria-label={currentLang === "ko" ? "원픽게임" : "One Pick Game"}
   className="onepick-header-brand"
   onClick={(event) => {
     const homePath = sitePaths.siteHome(currentLang);
@@ -684,7 +685,7 @@ export default function Header({
   }}
 >
   <span className="onepick-logo-frame">
-    <img src={logoImgUrl} alt={isPlatformHome && currentLang === "ko" ? "원픽게임" : ""} width="80" height="80" />
+    <img src={logoImgUrl} alt={currentLang === "ko" ? "원픽게임" : "One Pick Game"} width="80" height="80" />
   </span>
 
 <span
