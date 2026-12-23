@@ -118,7 +118,8 @@ function createDirectory(client,admin) {
    return {id,title,thumbnail,localizedFor:lang,featured:featured.has(id)||undefined};
   };
   return {kind,lang,page,sort,category,total:result.total,
-   pages:category==='all'&&!catalog.partial&&(sort==='recommended'||(sort==='popular'&&ranking))?result.pages:undefined,
+   pages:!catalog.partial && (sort==='recommended'||(sort==='popular'&&
+     (category==='all'?ranking:kind==='nine'))) ? result.pages : undefined,
    hasNext:result.hasNext,
    redirectPage:!catalog.partial?result.redirectPage:undefined,
    templates:result.templates.map(localize),

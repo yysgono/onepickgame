@@ -9,6 +9,7 @@ const copy=require('./templateIntroCopy.json');
 const categoryLabels=require('./categoryLabels.json');
 const {templateCategory,savedCategory} = require('./categoryGroups.js');
 const modeCopy=require('./copy.json');
+const discovery=require('./nineDiscovery');
 const gameGuide=require('./gameTemplateGuide.json');
 function templateCategoryLink(cup,lang){
  const key=savedCategory(cup?.template_category);
@@ -47,7 +48,7 @@ function templateHeading(cup,lang) {
   const alias=lang==='ko' && idolAlias(title);
   if (!alias) {
     if (lang!=='ko'||!cup?.top_nine_recommended) return title;
-    const label=koreanPresetTitle(title);
+    const label=discovery.nineLabel(koreanPresetTitle(title));
     return label.includes('구절판') ? label : label+' · 구절판';
   }
   const topic=alias==='여돌'?'여자 아이돌':'남자 아이돌';
@@ -132,17 +133,24 @@ const koreanTopics = [
   [/게임/, '처음부터 다시 플레이하고 싶은 게임은 무엇인가요?']
 ];
 
-function koreanIntro(title, category, count, names, words) {
+function koreanIntro(title, category, count, names, words, recommended) {
   const examples = names.length ? names.join(', ') + (count > names.length ? ' 등 ' : ' · ') : '';
   const total = count.toLocaleString('ko-KR');
   if (count <= 9) {
     const pool = count ? examples + '후보 ' + total + '개. ' : '';
-    return title + '. ' + pool + (count < 9 ? words.add : words.exact);
+    return title + '. ' + pool + (count < 9 ? words.add : words.exact) + (recommended ? ' ' + discovery.layout.ko : '');
   }
-  const topic = koreanTopics.find(([pattern]) => pattern.test(title));
+  const specific = recommended && discovery.topics.find(([pattern]) => pattern.test(title));
+  const topic = specific || koreanTopics.find(([pattern]) => pattern.test(title));
   const unit = topic?.[2] || (category === 'books' ? '권' : '개');
   const prompt = topic?.[1] || words[category] || words.other;
   const target = '9' + unit + (['개', '마리'].includes(unit) ? '를' : '을');
+  if (recommended) {
+    const subject = title.replace(/\s*(?:취향표 )?만들기$/, '');
+    const heading = subject.includes('구절판') ? subject : subject + ' 구절판';
+    return heading + ' · ' + prompt + ' ' + examples + '후보 ' + total + unit + ' 중 ' + target +
+      ' 직접 고르거나 게임으로 뽑아 나만의 3×3 취향표를 만들어 보세요.';
+  }
   const subject = topic && names.length && !/캐릭터|카드|게임|일본/.test(title) ? '' : title + ' · ';
   const finish = prompt.includes('구절판') ? '뽑아 보세요.' : '뽑아 구절판을 완성해 보세요.';
   return subject + prompt + ' ' + examples + '후보 ' + total + unit + ' 중 ' + target +
@@ -168,16 +176,16 @@ function templatePageIntro(cup, lang, kind = 'nine') {
   const shorter = names.join(separator).length > 94
     ? names.map(name => name.replace(/\s+\([^()]+\)$/, '')) : names;
   const displayNames = new Set(shorter).size === names.length ? shorter : names;
-  if (lang === 'ko') return koreanIntro(heading, category, count, displayNames, words);
+  if (lang === 'ko') return koreanIntro(heading, category, count, displayNames, words, cup?.top_nine_recommended);
   const examples = displayNames.length ? ' (' + displayNames.join(separator) + (count > names.length ? '…' : '') + ')' : '';
   const end = ['ja','zh'].includes(lang) ? '。' : '.';
   if (count <= 9) {
-    return [heading + examples + end, total, count < 9 ? words.add : words.exact].filter(Boolean).join(' ');
+    return [heading + examples + end, total, count < 9 ? words.add : words.exact, cup?.top_nine_recommended && discovery.layout[lang]].filter(Boolean).join(' ');
   }
   const topic = {celebrities:'people', kpop:'people', sports:'people', games:'games',
     books:'stories', anime:'stories', movies:'stories'}[category] || 'other';
   const pick = words.pick.replace('{n}', String(count)).replace('{examples}', () => examples);
-  return [heading + end, words[topic], pick].join(' ');
+  return [heading + end, words[topic], pick, cup?.top_nine_recommended && discovery.layout[lang]].filter(Boolean).join(' ');
 }
 
 function breadcrumbJson(origin, cup, lang) {

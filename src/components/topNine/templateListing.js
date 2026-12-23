@@ -6,12 +6,7 @@ const { templateTitle, translationMap } = require('../../utils/contentTitle.js')
 const { PAGE_SIZE, loadCatalog } = require('./templateCatalog.js');
 const { uuid: validId } = require('../../utils/topNineSourceMedia.js');
 
-const topics = {
-  games: '게임과 캐릭터', books: '책과 작품 속 인물', anime: '애니와 만화 캐릭터',
-  movies: '영화와 드라마', sports: '스포츠 선수와 구단', music: '노래와 아티스트',
-  kpop: 'K-pop 그룹과 아이돌', celebrities: '배우와 셀럽', brands: '브랜드와 제품',
-  animals_plants: '동물과 식물', other: '다양한 주제'
-};
+const {categories, layout} = require('./nineDiscovery');
 
 function pageNumber(value) {
   if (value == null) return 1;
@@ -32,13 +27,10 @@ function listText(lang, category, page, templates) {
     ? topic + ' 구절판 템플릿' : topic + ' · ' + words.title;
   const title = page > 1 ? heading + ' · ' + page : heading;
   let intro = words.subtitle;
-  if (topic && lang === 'ko') {
-    intro = topics[category] + ' 중에서 내 취향을 가장 잘 보여 주는 아홉 가지를 골라 보세요. 템플릿을 열어 사진을 배치하고 완성한 구절판을 이미지로 저장할 수 있어요.';
-  } else if (topic) {
-    intro = topic + ' · ' + intro;
-  }
-  if (lang === 'ko' && category === 'kpop' && page === 1) {
-    intro = '최애 여돌 구절판과 남돌 구절판 중 원하는 템플릿을 골라 보세요. 여자 아이돌이나 남자 아이돌 9명을 뽑아 가장 좋아하는 멤버를 가운데 놓고 이미지로 저장할 수 있어요.';
+  if (topic && page === 1) {
+    const examples = [...new Set(templates.slice(0, 2).map(row => templateTitle(row, 'nine', lang)).filter(Boolean))];
+    const lead = lang === 'ko' ? categories[category][1] : topic + ' · ' + layout[lang];
+    intro = [lead, ...examples.filter(name => name.length <= 50 && !lead.includes(name))].join(' · ');
   }
   if (page > 1) {
     const examples = templates.slice(0, 2).map(row => templateTitle(row, 'nine', lang)).filter(Boolean);
@@ -56,9 +48,8 @@ function listText(lang, category, page, templates) {
       ]
     };
   }
-  const names={kpop:'최애 아이돌 구절판 만들기',anime:'최애 애니 캐릭터 구절판 만들기',games:'최애 게임 캐릭터 구절판 만들기'};
-  if(lang==='ko'&&Object.hasOwn(names,category)){
-    const localized=names[category]+(page>1?' · '+page:'');
+  if(lang==='ko' && topic){
+    const localized=categories[category][0]+(page>1?' · '+page:'');
     return {title:localized,searchTitle:localized,intro};
   }
   return {title, intro};
