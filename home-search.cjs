@@ -301,7 +301,7 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
       const result = {groups: page.groups, partial, complete: !partial && page.complete};
       return streamed ? res.end(JSON.stringify(result) + '\n') : res.json(result);
     }
-    searchTiming.report(res);
+    searchTiming.report(res, !partial && page.complete);
     return res.json({groups: page.groups, partial});
   };
 }

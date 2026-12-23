@@ -449,6 +449,31 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       }
     });
   }
+  // Match these settings only against the public World Cup catalogue in searchTitles.
+  // Search needs IDs and translated titles, not thumbnails or category assignments.
+  async function enabledTemplateTitles(signal) {
+    const rows = [];
+    const size = 500;
+    let after;
+    for (;;) {
+      let query = client.from('top_nine_templates').select('source_worldcup_id,title_translations')
+        .eq('enabled', true).order('source_worldcup_id', {ascending:true}).limit(size);
+      if (after) query = query.gt('source_worldcup_id', after);
+      const {data, error} = await query.abortSignal(signal);
+      if (error) {
+        // Older installations may expose recommendations only through the public RPC.
+        if (!['42P01','42703','PGRST204','PGRST205'].includes(error.code)) throw error;
+        const catalog = await loadCatalog(client);
+        if (catalog.partial) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
+        return catalog.rows;
+      }
+      for (const row of data) rows.push({id:row.source_worldcup_id, top_nine_title_translations:row.title_translations});
+      if (data.length < size) return rows;
+      const next = data[data.length-1].source_worldcup_id;
+      if (!next || (after && next <= after)) throw Error('INVALID_TEMPLATE_CURSOR');
+      after = next;
+    }
+  }
   const searchCounters = {quiz: 'play_count', tier: 'view_count', nine: 'view_count'};
   const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal) => {
     const page = query => {
@@ -458,14 +483,14 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     let rows;
     if (kind === 'templates') {
       const query = page(client.from('top_nine_category_cards').select(select));
-      const [{data, error}, catalog] = await Promise.all([
-        query.abortSignal(signal), after ? null : loadCatalog(client)
+      const [{data, error}, enabled] = await Promise.all([
+        query.abortSignal(signal), after ? [] : enabledTemplateTitles(signal)
       ]);
       if (error || !Array.isArray(data)) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
       // Some older presets have no category card. Keep the pagination cursor
       // tied to the view, and add only public preset titles to the search index.
       const cards = new Map(data.filter(isPublicRow).map(row => [row.id, row]));
-      for (const row of catalog?.rows || []) {
+      for (const row of enabled) {
         if (!cards.has(row.id)) cards.set(row.id, {id: row.id, top_nine_title_translations: row.top_nine_title_translations});
       }
       return {rows: [...cards.values()], next: data.length === limit ? data[data.length - 1].id : null};

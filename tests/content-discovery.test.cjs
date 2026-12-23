@@ -322,7 +322,8 @@ test('home search includes recommended templates missing a category and avoids d
   const f = fixture({
     worldcups:[worldcup(1), worldcup(2), worldcup(3)],
     top_nine_category_cards:[assigned],
-    search_top_nine_sources:[unassigned, assigned, {...unassigned, id:uuid(3), unlisted:true}]
+    top_nine_templates:[unassigned, assigned, {...unassigned,id:uuid(3)}, {...unassigned,id:uuid(4)}]
+      .map(row=>({source_worldcup_id:row.id, title_translations:row.top_nine_title_translations, enabled:row.id!==uuid(3)}))
   });
   const service = createDiscovery(f.db);
   const {groups, partial} = await service.search({query:{lang:'ko', q:'치어리더', kind:'nine'}},
@@ -330,6 +331,19 @@ test('home search includes recommended templates missing a category and avoids d
   assert.equal(partial, false);
   assert.deepEqual(groups[0].rows.map(r => r.href).sort(),
     [1, 2].map(n => '/ko/mytop9/templates/' + uuid(n)));
+});
+
+test('enabled preset titles paginate without loading recommendation media or category lists', async () => {
+  const presets = Array.from({length:501}, (_,i)=>({source_worldcup_id:uuid(i+1), enabled:true,
+    title_translations:{ko:'추천 '+i}}));
+  const f = fixture({worldcups:[worldcup(501)],top_nine_templates:presets});
+  const service = createDiscovery(f.db);
+  const response = await service.search({query:{lang:'ko',q:'추천 500',kind:'nine'}},
+    {setHeader(){},json:data=>data});
+  assert.equal(response.partial,false);
+  assert.deepEqual(response.groups[0].rows.map(r=>r.href),['/ko/mytop9/templates/'+uuid(501)]);
+  assert.equal(f.calls.filter(q=>q.table==='top_nine_templates').length,2);
+  assert(!f.calls.some(q=>['search_top_nine_sources','top_nine_template_categories'].includes(q.table)));
 });
 
 test('home search shares paged public titles across locales and honours quiz restrictions', async () => {
@@ -375,7 +389,7 @@ test('home search shares paged public titles across locales and honours quiz res
     assert.equal(en.groups.some(group=>group.kind==='quiz'),false);
     const next = await request({lang:'ko',q:'축구',kind:'worldcup',offset:500}).then(r=>r.json());
     assert.equal(next.groups[0].rows.length,2);
-    assert.equal(f.calls.filter(call=>call.fields.includes('title')).length,6,'one paged title catalogue across searches');
+    assert.equal(f.calls.filter(call=>call.fields.includes('title') && call.table!=='top_nine_templates').length,6,'one paged title catalogue across searches');
     assert.deepEqual(next.groups[0].rows.at(-1).images,['https://example.com/first.png','https://example.com/second.png']);
     assert.equal(ko.groups[1].rows[0].image,'https://example.com/quiz.jpg');
     assert.equal(ko.groups[2].rows[0].image,'https://example.com/tier.png');
