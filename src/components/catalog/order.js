@@ -27,7 +27,7 @@ function windowFor(input,category,page,sort='popular') {
  return {
   templates,
   highlights:page===1?featured.filter(row=>templates.includes(row)):[],
-  total:rows.length,hasNext:rows.length>end,
+  total:rows.length,pages:last,hasNext:rows.length>end,
   redirectPage:page===previousLast && page>last ? last : undefined
  };
 }

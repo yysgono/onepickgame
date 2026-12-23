@@ -36,7 +36,7 @@ export async function loadTemplatePage(id){
  ]);
  if(settings.error)throw settings.error;
  if(!hasTemplateMedia(raw.data))throw new Error('NOT_FOUND');
- return {...raw,template_category:category.error ? undefined : category.data?.category || '',
+ return {...raw,top_nine_recommended:settings.data?.enabled===true,template_category:category.error ? undefined : category.data?.category || '',
   top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
 }
 

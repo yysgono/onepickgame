@@ -93,7 +93,9 @@ function createDirectory(client,admin) {
    const thumbnail=originalStorageImageUrl(photos?.get(id)||r.tier_preset_thumbnail_url||r.thumbnail||'');
    return {id,title,thumbnail,localizedFor:lang,featured:featured.has(id)||undefined};
   };
-  return {kind,lang,page,sort,category,total:result.total,hasNext:result.hasNext,
+  return {kind,lang,page,sort,category,total:result.total,
+   pages:sort==='popular'&&category==='all'&&!catalog.partial&&ranking?result.pages:undefined,
+   hasNext:result.hasNext,
    redirectPage:!catalog.partial?result.redirectPage:undefined,
    templates:result.templates.map(localize),highlights:[],
    partial:!photos||!ranking||Boolean(catalog.partial)};
@@ -104,7 +106,7 @@ function createDirectory(client,admin) {
   if(!ids.length||ids.length*LANGUAGES.length>50000)throw Error('Invalid template sitemap size');
   return ids;
  },60000);
- return {list,sitemap};
+ return {list,sitemap,tier};
 }
 
 function install(app,client,admin,origin){

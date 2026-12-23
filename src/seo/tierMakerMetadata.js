@@ -1,4 +1,5 @@
 // Both the server and Helmet use the source record, never an unsaved editor title.
+const {koreanPresetTitle}=require('./koreanPresetTitle');
 const copy = require('./tierMakerSeoCopy.json');
 const {templateFallback, templateTitle, worldcupTitle} = require('../utils/contentTitle');
 const {categoryGroups} = require('../utils/tierSourcePage');
@@ -23,10 +24,13 @@ function tierMakerMetadata(cup, lang) {
     const examples = names.length ? ' 대표 후보는 ' + names.join(', ') + (count > names.length ? ' 등' : '') + '입니다.' : '';
     const unit = /^(?:최애\s*)?(?:여자|남자)?\s*아이돌$/.test(topic) ? '명을' : '개를';
     const pool = count ? '후보 ' + count.toLocaleString('ko-KR') + unit : '후보를';
-    const heading = /티어표 만들기$/.test(topic) ? topic : topic + ' 티어표 만들기';
+    // A qualifier after the game label (a year or edition) belongs in the title.
+    const qualified=cup.is_tier_preset && /티어표.+/.test(topic);
+    const heading = qualified ? topic : topic + ' 티어표 만들기';
+    const subject = qualified ? topic.split('티어표')[0].trim() : topic;
     return {
-      title: heading + ' | 원픽게임',
-      description: topic + ' 티어표에서 ' + pool + ' 원하는 등급에 배치하고 나만의 순위를 공유해 보세요.' + examples,
+      title: (cup.is_tier_preset?koreanPresetTitle(heading):heading) + ' | 원픽게임',
+      description: subject + ' 티어표에서 ' + pool + ' 원하는 등급에 배치하고 나만의 순위를 공유해 보세요.' + examples,
     };
   }
   // Localized maker phrases can be prefixes, not just suffixes.

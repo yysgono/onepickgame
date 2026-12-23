@@ -121,7 +121,7 @@ export function useDirectory(kind,lang,category,page,enabled){
   if(current.error){setData({...current,error:false});return;}
   if(reveal||current.hasNext)setVisible(shown+batch);
  }
- return {kind,lang,category,page,sort,choose,loading:!current||filling,error:current?.error,
+ return {kind,lang,category,page,pages:current?.pages,sort,choose,loading:!current||filling,error:current?.error,
   templates:list.slice(0,shown),loaded:list,highlights,hasNext:current?.hasNext,
   more,reveal,nextPage,retry:()=>retry(x=>x+1)};
 }
@@ -177,5 +177,13 @@ export function TemplateDirectory({d}){
    {(reveal&&!hasNext)||sort!=='popular'?(reveal||hasNext)&&<button type="button" disabled={loading} onClick={d.more}>{moreText}</button>:
     hasNext&&<Link rel="next" to={link(d.nextPage)} aria-disabled={!!loading} onClick={d.more}>{moreText}</Link>}
   </div>
+  {sort==='popular'&&d.pages>1&&d.pages<=100&&<details className="opg-pages">
+    <summary>{words[kind]} · <bdi>1–{d.pages}</bdi></summary>
+    <nav aria-label={words[kind]}>
+      {Array.from({length:d.pages},(_,i)=>i+1).map(n=>n===page
+       ? <span key={n} aria-current="page">{n}</span>
+       : <Link key={n} to={link(n)}>{n}</Link>)}
+    </nav>
+  </details>}
  </div>;
 }

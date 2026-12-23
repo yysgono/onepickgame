@@ -68,7 +68,7 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
    .replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i, root => root + body)
    .replace('</body>', () => bootstrap + linksBootstrap + '</body>');
 }
-module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate){app.use(async(req,res,next)=>{
+module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,tierCatalog){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'');
  const match=path.match(/^\/?([a-z]{2})\/(mytop9\/templates|tier-list\/create)\/([^/]+)\/?$/);
  const isTier=req.query?.seo==='tier-preset'||match?.[2]==='tier-list/create';
@@ -96,9 +96,9 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate){
    return res.type('html').send(renderTierMakerHtml(await loadSeoTemplate(origin),origin,lang,false,metadata));
   }
   if(!isTier&&!hasTemplateMedia(cup.data.data))return res.status(404).send('Not found');
-  const source={...cup.data,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
+  const source={...cup.data,top_nine_recommended:settings.data?.enabled===true,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
   const kind=isTier?'tier':'nine';
-  const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(isTier ? supabase : publicClient,source,kind,lang).catch(()=>null)]);
+  const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(isTier ? supabase : publicClient,source,kind,lang,tierCatalog).catch(()=>null)]);
   if (!isTier && groups?.category) source.template_category = groups.category;
   return res.type('html').send(renderTemplateHtml(shell,origin,lang,source,kind,groups));
  }catch{return res.status(503).send('Please try again');}

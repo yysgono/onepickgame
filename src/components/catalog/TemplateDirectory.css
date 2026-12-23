@@ -86,3 +86,10 @@
     text-underline-offset: 3px;
   }
 }
+
+.opg-catalog .opg-pages{margin:12px auto;max-width:640px;color:var(--brand)}
+.opg-pages summary{cursor:pointer;font-weight:700;padding:10px}
+.opg-pages nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+.opg-pages nav>*{display:grid;place-items:center;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:8px;color:inherit;font-weight:700;text-decoration:none}
+.opg-pages nav a:hover{background:var(--tint)}
+.opg-pages nav [aria-current]{background:var(--brand);color:white}

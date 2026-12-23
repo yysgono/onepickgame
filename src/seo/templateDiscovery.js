@@ -25,7 +25,15 @@ function title(row,kind,lang){
  return kind==='nine'?recommendationTitle(text,lang):text;
 }
 function homeLinks(rows,kind,lang){return (rows||[]).filter(r=>UUID.test(String(r.id))).slice(0,48).map(r=>({href:`/${lang}/${kind==='tier'?'tier-list/create':'mytop9/templates'}/${r.id}`,label:title(r,kind,lang),image:media(r.tier_preset_thumbnail_url||r.thumbnail)})).filter(r=>r.label);}
-async function load(client,cup,kind,lang){
+// Begin after this preset in the public directory, then prefer its own category.
+// Rotating the start avoids always linking to the first few administrator picks.
+function relatedTiers(rows,cup){
+ const valid=rows.filter(row=>UUID.test(String(row.id)));
+ const start=valid.findIndex(row=>row.id===cup.id)+1;
+ const others=valid.slice(start).concat(valid.slice(0,start)).filter(row=>row.id!==cup.id);
+ return others.sort((a,b)=>Number(b.category===cup.category)-Number(a.category===cup.category)).slice(0,12);
+}
+async function load(client,cup,kind,lang,tierCatalog){
  const c=COPY[lang]||COPY.en,id=String(cup?.id||'');if(!UUID.test(id))return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
  const execute=query=>query.abortSignal?query.abortSignal(controller.signal):query;
@@ -37,6 +45,7 @@ async function load(client,cup,kind,lang){
  const popular=q=>q.order('view_count',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(12);
  try{
   const presets = kind === 'nine' ? loadCatalog(client) :
+    tierCatalog ? tierCatalog().catch(()=>[]) :
     read(client.from('worldcup_tier_preset_cards')
       .select('id,title,title_translations,tier_preset_title_translations,tier_preset_thumbnail_url,category')
       .neq('id',id).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(30));
@@ -56,7 +65,7 @@ async function load(client,cup,kind,lang){
   ]);
   let works=matchingWorks;
   const related = kind === 'nine' ? relatedTemplates(templates, cup) :
-    templates.filter(r=>String(r.id)!==id&&UUID.test(String(r.id))).sort((a,b)=>Number(b.category===cup.category)-Number(a.category===cup.category)).slice(0,12);
+    relatedTiers(templates,cup);
   const category = kind === 'nine' ? templates.assigned.get(id) || templateCategory(cup) : '';
   const ids=related.map(r=>r.id);
   const [previews,thumbs]=await Promise.all([
@@ -112,4 +121,4 @@ function render(groups,kind,lang,origin=''){
  return '<section class="template-discovery" aria-label="'+e(c.title)+'">'+actions+preset+list(c[kind+'Works'],groups.works)+list(c.related,groups.templates)+'</section>';
 
 }
-module.exports={load,render,tierAction,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};
+module.exports={relatedTiers,load,render,tierAction,title,homeLinks,COPY,loadSourcePreview:sharedCards.loadSourcePreview};

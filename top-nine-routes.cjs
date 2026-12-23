@@ -58,6 +58,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const list = presets.map(row => '<li><a href="' + escape(base + 'mytop9/templates/' + row.id) +
     '">' + escape(templatePageTitle(row, lang)) + '</a></li>').join('');
   const hot=presets.filter(row=>row.featured).map(r=>'<li><a href="'+escape(base+'mytop9/templates/'+r.id)+'">'+escape(r.title)+'</a></li>').join('');
+  const pageMenu = require('./src/seo/templatePages.js')(links.directory,labels[lang].nine,n=>path(lang,n),escape);
   const previous = page > 1 ? '<a rel="prev" href="' + path(lang, page - 1) + '">' + escape(copy.back) + '</a>' : '';
   const next = hasNext ? '<a rel="next" href="' + path(lang, page + 1) + '">' + escape(copy.more) + '</a>' : '';
   const works = publicBoards.map(row => '<li><a href="' + escape(base + 'mytop9/' + row.id) +
@@ -66,7 +67,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const body = '<main style="max-width:1100px;margin:32px auto;padding:24px">' + example + '<h1>' + escape(heading) +
     '</h1><p>' + escape(intro) + '</p>' + downloads + '<nav>' + categories + '</nav>' +
     (hot ? '<section><h2>'+escape(labels[lang].hotNine)+'</h2><ul>'+hot+'</ul></section>' : '') +
-    (list ? '<section><h2>' + escape(links.directory ? labels[lang].nine : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav></section>' : '') +
+    (list ? '<section><h2>' + escape(links.directory ? labels[lang].nine : copy.templates) + '</h2><ul>' + list + '</ul><nav>' + previous + ' ' + next + '</nav>' + pageMenu + '</section>' : '') +
     (works ? '<section><h2>' + escape(searchCopy[lang].community) + '</h2><ul>' + works + '</ul></section>' : '') +
     '</main>' + discoverySeo.block(recent, lang, 'recent-nine-views') +
     (page === 1 && category === 'all' ? renderGameGuide(lang,'nine') : '');

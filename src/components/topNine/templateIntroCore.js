@@ -40,11 +40,16 @@ function templatePageTitle(cup, lang, kind = 'nine') {
   return templateTitle(cup, kind, lang) || (kind === 'tier' ? 'Tier List' : 'My Top 9');
 }
 
+const {koreanPresetTitle}=require('../../seo/koreanPresetTitle.js');
 const {idolAlias} = require('./templateCatalog.js');
 function templateHeading(cup,lang) {
   const title=templatePageTitle(cup,lang);
   const alias=lang==='ko' && idolAlias(title);
-  if (!alias) return title;
+  if (!alias) {
+    if (lang!=='ko'||!cup?.top_nine_recommended) return title;
+    const label=koreanPresetTitle(title);
+    return label.includes('구절판') ? label : label+' · 구절판';
+  }
   const topic=alias==='여돌'?'여자 아이돌':'남자 아이돌';
   const canPickNine=Array.isArray(cup.data) && cup.data.slice(0,2048).filter(hasCandidateMedia).length>=9;
   return '최애 '+alias+' 구절판 만들기 – '+topic+(canPickNine?' 9명 고르기':'');

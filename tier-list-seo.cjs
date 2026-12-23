@@ -89,6 +89,7 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
       const words=labels[lang], ui=navCopy[lang];
       const categories=Object.entries(COPY[lang].categories).filter(([key])=>key==='all'||Object.hasOwn(categoryGroups,key))
         .map(([key,name])=>'<a href="'+pathFor(key,1)+'">'+escape(name)+'</a>').join(' ');
+      const pageMenu=require('./src/seo/templatePages.js')(initial,words.tier,n=>pathFor(category,n),escape);
       const pager=(page>1?'<a rel="prev" href="'+pathFor(category,page-1)+'">'+escape(ui.back)+'</a> ':'')+
         (initial?.hasNext?'<a rel="next" href="'+pathFor(category,page+1)+'">'+escape(ui.more)+'</a>':'');
       function section(title,items,attrs=''){
@@ -97,7 +98,7 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
       }
       const presetSection=meta.indexable?'<nav>'+categories+'</nav>'+
         section(words.hotTier,discovery.homeLinks(initial?.templates.filter(row=>row.featured)||[],'tier',lang))+
-        section(words.tier,presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>':'';
+        section(words.tier,presetLinks,listAttributes('presets'))+'<nav>'+pager+'</nav>'+pageMenu:'';
       const bootstrap=initial?'<script type="application/json" id="opg-template-data">'+safeJson(initial)+'</script>':'';
       const alternates = meta.indexable ? LANGS.map(language => `<link data-rh="true" rel="alternate" hreflang="${language}" href="${escape(`${origin}/${language}/${meta.slug}`)}">`).join('')
         + `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escape(`${origin}/${DEFAULT_LANGUAGE}/${meta.slug}`)}">` : '';
