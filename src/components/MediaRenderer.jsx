@@ -33,7 +33,7 @@ const VIDEO_EXTENSIONS = [
 /**
  * YouTube URL에서 영상 ID를 추출합니다.
  */
-function getYoutubeId(url) {
+export function getYoutubeId(url) {
   if (!url || typeof url !== "string") {
     return null;
   }

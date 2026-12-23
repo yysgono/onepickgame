@@ -37,7 +37,7 @@ import {
 
 
 
-import MediaRenderer from "./MediaRenderer";
+import MediaRenderer, { getYoutubeId } from "./MediaRenderer";
 
 import ResurrectionPage from "./ResurrectionPage";
 
@@ -639,25 +639,55 @@ function BackArrowButton({
 
 // 유튜브 링크 여부 체크
 
-function isYoutubeUrl(url) {
-  if (!url) {
-    return false;
-  }
+const watchLabels = {
+  ko: "YouTube에서 보기", en: "Watch on YouTube", ja: "YouTubeで見る",
+  zh: "在 YouTube 观看", es: "Ver en YouTube", fr: "Voir sur YouTube",
+  vi: "Xem trên YouTube", de: "Auf YouTube ansehen", ru: "Смотреть на YouTube",
+  id: "Tonton di YouTube", pt: "Ver no YouTube", hi: "YouTube पर देखें",
+  tr: "YouTube’da izle", th: "ดูบน YouTube", ar: "مشاهدة على YouTube",
+  bn: "YouTube-এ দেখুন", it: "Guarda su YouTube", pl: "Obejrzyj na YouTube",
+  nl: "Bekijk op YouTube", cs: "Přehrát na YouTube",
+};
 
+function youtubeWatchUrl(url, id) {
+  if (!id || !/^[\w-]{11}$/.test(id)) return null;
+  const watch = new URL("https://www.youtube.com/watch");
+  watch.searchParams.set("v", id);
+  const params = new URLSearchParams(url.split("?")[1]?.split("#")[0]);
+  const time = params.get("start") || params.get("t");
+  if (time && /^(?:\d{1,8}|(?=\d)(?:\d{1,4}h)?(?:\d{1,5}m)?(?:\d{1,8}s)?)$/.test(time)) {
+    watch.searchParams.set("t", time);
+  }
+  return watch.href;
+}
+
+function WatchLink({ href, lang, name, mobile }) {
+  const label = watchLabels[lang] || watchLabels.en;
   return (
-    /youtu\.be\/([^/?&]+)/.test(url) ||
-    /youtube\.com.*[?&]v=([^&]+)/.test(
-      url
-    ) ||
-    /youtube\.com\/embed\/([^/?&]+)/.test(
-      url
-    )
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={name ? label + " · " + name : label}
+      onClick={event => event.stopPropagation()}
+      style={{
+        display: "flex", alignItems: "center", justifyContent: "center",
+        width: "100%", boxSizing: "border-box", flexShrink: 0, minHeight: 44,
+        padding: "6px 5px", gap: 5, background: "#fff5f5", color: "#ad1221",
+        borderBottom: "1px solid #f1dada", fontSize: mobile ? 13 : 16,
+        fontWeight: 800, lineHeight: 1.25, textAlign: "center", zIndex: 2,
+        textDecoration: "none", outlineOffset: -3, overflowWrap: "anywhere",
+      }}
+    >
+      <span>{label}</span><span aria-hidden="true">↗</span>
+    </a>
   );
 }
 
 // CandidateBox
 
 function CandidateBox({
+  lang,
 
   c,
 
@@ -761,11 +791,8 @@ function CandidateBox({
 
 
 
-  const isYoutube =
-
-    c?.image &&
-
-    isYoutubeUrl(c.image);
+  const isYoutube = getYoutubeId(c?.image);
+  const watchUrl = youtubeWatchUrl(c?.image, isYoutube);
 
 
 
@@ -1122,6 +1149,9 @@ function CandidateBox({
         )}
 
       </div>
+      {watchUrl && (
+        <WatchLink href={watchUrl} lang={lang} name={c.name} mobile={isMobile} />
+      )}
 
 
 
@@ -4589,6 +4619,7 @@ useEffect(() => {
           >
 
 <CandidateBox
+  lang={matchLanguage}
 
   key={
 
@@ -4649,6 +4680,7 @@ useEffect(() => {
 />
 {c1 && c2 && <img className="worldcup-match-vs" src="/images/match-vs-brush.webp" alt="" draggable={false} width={1176} height={1004} />}
 <CandidateBox
+  lang={matchLanguage}
   key={
     c2?.id ||
 
