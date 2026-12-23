@@ -4,7 +4,7 @@ import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
 import TierCardPreview from './tierList/TierCardPreview';
-import {tierPresetSearchFilter, tierSearchFilter} from '../utils/tierSearchFilter';
+import {tierPresetSearchFilter, normalizeTierSearch} from '../utils/tierSearchFilter';
 import updatedLabels from '../locales/tierCardUpdatedLabels.json';
 import {withTierCardDates} from '../utils/tierCardDates';
 import "./tierPresetCards.css";
@@ -448,7 +448,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:searchKeyword,category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -459,7 +459,7 @@ function TierListPage({
       if (live) { setPresetError(error.message); setPresetHasMore(false); }
     }).finally(() => { if (live) setTierPresetLoaded(true); });
     return () => { live = false; };
-  }, [category, presetPage, mineOnly, searchKeyword, presetSearchFilter, presetRetry]);
+  }, [category, presetPage, mineOnly, presetSearchFilter, presetRetry]);
 
   const listMetadata = listSeo.getListSeo('tier-list',lang,location.search);
   const pageNumber = listMetadata.page || 1;
@@ -617,7 +617,7 @@ function TierListPage({
             from +
             PAGE_SIZE;
 
-          const cleanSearch = normalizeTags([collectionKeyword])[0] || "";
+          const cleanSearch = normalizeTierSearch(normalizeTags([collectionKeyword])[0]);
           const source = cleanSearch
             ? supabase.rpc('title_ranked_tiers', {p_term:cleanSearch, p_sort:sort}, {get:true})
             : supabase.from('tier_list_home_cards');
@@ -650,11 +650,6 @@ function TierListPage({
                 "category",
                 category
               );
-          }
-
-          if (cleanSearch) {
-            const filter = await tierSearchFilter(supabase, cleanSearch);
-            if (filter) query = query.or(filter);
           }
 
           if (!cleanSearch &&

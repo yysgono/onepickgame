@@ -76,13 +76,14 @@ const QUIZ_HOME_FIELDS = 'id,title,title_translations,original_language,category
 let formatsAvailable = true;
 async function readQuizCards(build, showFormat, contentLanguage, homeOnly, ranked) {
   const withFormat = showFormat && formatsAvailable;
-  const compact = homeOnly && QUIZ_LANGUAGES.some(item => item.code === contentLanguage);
+  const compact = !ranked && homeOnly && QUIZ_LANGUAGES.some(item => item.code === contentLanguage);
   const cardFields = compact
     ? QUIZ_HOME_FIELDS + ',home_description:description_translations->>' + contentLanguage
     : QUIZ_CARD_FIELDS;
+  const projectedFields = ranked ? cardFields + ',deleted_at' : cardFields;
   const fields = withFormat
-    ? cardFields + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
-    : cardFields;
+    ? projectedFields + ',choice_sample:quiz_questions(question_type),text_sample:quiz_questions(question_type)'
+    : projectedFields;
   let query = build((ranked ? supabase.rpc('title_ranked_quizzes', ranked, {get:true}) : supabase.from('quizzes')).select(fields));
   if (withFormat) {
     query = query.eq('choice_sample.question_type', 'multiple_choice').limit(1, { referencedTable: 'choice_sample' })

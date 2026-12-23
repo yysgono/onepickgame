@@ -2,7 +2,7 @@ const languages=['en','ko','ja','zh','es','fr','vi','de','ru','id','pt','hi','tr
 function compactTierSearch(term) {
  return term.replace(/[\s\u200B\uFEFF]+/g,'');
 }
-function normalizeTierSearch(term) {
+export function normalizeTierSearch(term) {
  return String(term||'').normalize('NFC').replace(/[%_,()"\\]/g,' ').trim();
 }
 
