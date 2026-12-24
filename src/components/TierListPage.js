@@ -4,6 +4,7 @@ import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
 import TierCardPreview from './tierList/TierCardPreview';
+import {tierLookup} from '../utils/tierSearchAliases';
 import {tierPresetSearchFilter, normalizeTierSearch} from '../utils/tierSearchFilter';
 import updatedLabels from '../locales/tierCardUpdatedLabels.json';
 import {withTierCardDates} from '../utils/tierCardDates';
@@ -448,7 +449,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:normalizeTierSearch(searchKeyword),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:tierLookup(normalizeTierSearch(searchKeyword)),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -617,7 +618,7 @@ function TierListPage({
             from +
             PAGE_SIZE;
 
-          const cleanSearch = normalizeTierSearch(normalizeTags([collectionKeyword])[0]);
+          const cleanSearch = tierLookup(normalizeTierSearch(normalizeTags([collectionKeyword])[0]));
           const source = cleanSearch
             ? supabase.rpc('title_ranked_tiers', {p_term:cleanSearch, p_sort:sort}, {get:true})
             : supabase.from('tier_list_home_cards');

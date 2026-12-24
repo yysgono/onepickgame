@@ -23,14 +23,14 @@ test('published translation IDs are unique and reciprocal', async () => {
   const seen = new Set();
   for (const group of groups) {
     const articles = Object.entries(group).map(([language,id]) => ({id, language, slug: language+'-'+id}));
-    const db = { from: () => ({select: () => ({in: async (field,ids) => ({data: articles.filter(a => ids.includes(a.id))})})}) };
+    const db = { from: () => ({select: () => ({or: async filter => ({data:articles.filter(a=>filter.includes(String(a.id)))}),in: async (field,ids) => ({data: articles.filter(a => ids.includes(a.id))})})}) };
     for (const article of articles) {
       assert(langs.includes(article.language) && !seen.has(article.id));
       seen.add(article.id);
       assert.deepEqual(await seo.translations(db,article), Object.fromEntries(articles.map(a => [a.language,a.slug])));
     }
   }
-  const sameSlug = {from: () => ({select: () => ({eq: async () => ({data:[
+  const sameSlug = {from: () => ({select: () => ({in: async () => ({data:[
     {language:'ko',slug:'original'}, {language:'fr',slug:'other'}, {language:'en',slug:'original'}
   ]})})})};
   assert.deepEqual(await seo.translations(sameSlug,{id:99999,language:'ko',slug:'original'}),{ko:'original',en:'original'});
@@ -105,4 +105,37 @@ test('Express outputs real links, stable canonical, translated articles and full
   assert.equal(arabic.documentElement.dir,'rtl');
   assert.equal(arabic.querySelector('link[hreflang=en]').href,origin+'/en/blog/en-guide');
   await request('seo=blog-post&lang=ar&slug=en-guide',404);
+});
+
+test('all 20 suffixes link reciprocally, ignoring unrelated and unpublished variants',async()=>{
+  const rows=langs.map((language,i)=>({id:60000+i,language,slug:'top9-valorant-agents-'+language}));
+  const query={select(){return this},eq(){return this},maybeSingle:async()=>({data:rows[0]}),
+    in:async(field,keys)=>{
+      assert.equal(field,'slug');
+      return {data:rows.filter(x=>keys.includes(x.slug)).concat({id:99991,language:'fr',slug:'top9-valorant-agents-es'})};
+    }};
+  const db={from:()=>query};
+  for (const row of rows){
+    const map=await seo.translations(db,row);
+    assert.deepEqual(map,Object.fromEntries(rows.map(r=>[r.language,r.slug])));
+    assert.equal(seo.postPaths(map).ja,'blog/top9-valorant-agents-ja');
+  }
+  const removed=rows.pop();
+  const first=rows[0];
+  assert.deepEqual(await seo.translationTarget(db,first.language,first.slug,removed.language),{slug:removed.slug,published:false});
+  assert.deepEqual(await seo.translationTarget(db,first.language,first.slug,rows[1].language),{slug:rows[1].slug,published:true});
+  assert.equal(seo.translatedSlug('post-ab12', 'ko','en'),'post-ab12');
+});
+
+test('a translation added to a partial legacy group links back to the original',async()=>{
+  const group=groups.find(g=>g.ko && !g.en);
+  const post={id:group.ko,language:'ko',slug:'a-legacy-article'};
+  const rows=[post];
+  const db={from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:post}),or:async()=>({data:rows})})};
+  const target=await seo.translationTarget(db,'ko',post.slug,'en');
+  assert.equal(target.published,false);
+  const english={language:'en',slug:target.slug,id:85001};
+  rows.push(english);
+  assert.equal((await seo.translations(db,post)).en,target.slug);
+  assert.equal((await seo.translations(db,english)).ko,post.slug);
 });

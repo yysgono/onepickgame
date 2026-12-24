@@ -310,10 +310,11 @@ export default function Header({
     setShowProfile(false);
   }
 
-  function changeLanguageAndKeepPath(
+  const languageRequest = useRef(0);
+  async function changeLanguageAndKeepPath(
     lng
   ) {
-    rememberHeaderLanguage(lng);
+    const request = ++languageRequest.current;
     const { pathname, search, hash } = location;
     let newPath = sitePaths.localizedPath(pathname, lng);
     // Blog translations can use different slugs. Only follow a published
@@ -329,8 +330,20 @@ export default function Header({
         if (here.pathname === pathname.replace(/\/$/, "") && target.origin === here.origin &&
             target.pathname.startsWith(`/${lng}/blog/`)) newPath = target.pathname;
       }
+      // A fast switch can precede the asynchronous Helmet update.
+      if (newPath === `/${lng}/blog`) {
+        const before = window.location.href;
+        try {
+          const {default: blogSeo} = await import('../seo/blogSeo');
+          const [,language,,slug] = pathname.split('/');
+          const target = await blogSeo.translationTarget(supabase,language,decodeURIComponent(slug),lng);
+          if (target.published) newPath = `/${lng}/blog/${encodeURIComponent(target.slug)}`;
+        } catch { /* Keep the local archive fallback. */ }
+        if (request !== languageRequest.current || before !== window.location.href) return;
+      }
     }
 
+    rememberHeaderLanguage(lng);
     try {
       const quizPathMatch = pathname.match(/^\/[a-z]{2}\/quiz\/([^/?#]+)\/?$/i);
       if (quizPathMatch) {

@@ -69,6 +69,6 @@ async function archive(page) {
   assert(quiz.includes('<div className="home-intro-column">'));
   assert(quiz.includes('textOverflow: "ellipsis"'));
   const params=require('../src/seo/listSeo').getListSeo('quiz','ko');
-  assert(params.indexable && params.description.includes('사진 속 아이돌'));
+  assert(params.indexable && params.description.includes('사진 속 인물'));
   console.log('PASS: blog pagination and load more, localized canonical and hreflang, article schema, two quiz activity columns and introduction');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -130,3 +130,17 @@ test('whole words outrank embedded title hits and popular candidate hits before 
   const found = (await f.run('야구','ko','worldcup')).concat(await f.run('야구','ko','worldcup','5'));
   assert.deepEqual(found.map(row => row.label), names.slice(0,6).reverse().concat(names.slice(6)));
 });
+
+test('tier query aliases find the published preset and result without changing their titles',async()=>{
+  const {tierLookup}=require('../src/utils/tierSearchAliases');
+  const id='f36ba254-140f-4153-b551-e0df5c90674d';
+  const f=fixture({worldcup:[{...cup,id,tier_preset_title_translations:{en:'JAV Actresses Tier List Maker',ja:'AV女優Tier表メーカー'}}],
+    tier:[{id:'t',source_worldcup_id:id,title:'Favorite list',tier_labels:{}}]});
+  for (const q of ['adult star tier list','av女優 tier','jav tier list','av女優 ティア表']){
+    assert.equal(tierLookup(q),'AV女優');
+    const found=await f.run(q,'en','tier');
+    assert(found.some(x=>x.href==='/en/tier-list/create/'+id));
+    assert(found.some(x=>x.href==='/en/tier-list/t'));
+  }
+  assert.equal(tierLookup('Java tier list'),'Java tier list');
+});

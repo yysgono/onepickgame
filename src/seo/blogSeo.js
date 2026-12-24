@@ -6,7 +6,10 @@ const PAGE_SIZE = 12;
 // Only known translations with different slugs. Publication order alone cannot
 // establish that articles are the same. Recheck IDs and languages on each read.
 const byId = new Map();
+const byExtension = new Map();
+const extensionSlug = group => "article-translation-" + Math.min(...Object.values(group));
 for (const group of groups) {
+  byExtension.set(extensionSlug(group),group);
   for (const id of Object.values(group)) byId.set(String(id), group);
 }
 
@@ -46,26 +49,59 @@ function descriptionFor(post) {
   return (space > 120 ? lead.slice(0, space) : lead).trimEnd() + '…';
 }
 
-async function translations(db, post) {
+// A suffix identifies a translation only when it matches the stored language.
+// A shared slug also works for posts created through the editor.
+function articleBase(slug, lang) {
+  return slug.length > 3 && slug.endsWith('-' + lang) ? slug.slice(0,-3) : slug;
+}
+function translatedSlug(slug, lang, target) {
+  const base = articleBase(slug,lang);
+  return base === slug ? slug : base + '-' + target;
+}
+async function translations(db, post, strict = false) {
   const lang = post.language;
   const candidate = byId.get(String(post.id));
-  const group = candidate && String(candidate[lang]) === String(post.id) ? candidate : null;
+  const group = candidate && String(candidate[lang]) === String(post.id) ? candidate : byExtension.get(post.slug);
   const result = { [lang]: post.slug };
   try {
     const query = db.from('blog_posts').select('id, language, slug');
+    const base = articleBase(post.slug,lang);
+    const candidates = [base, ...sitePaths.LANGUAGES.map(code => base + '-' + code)];
+    // Keep custom slugs containing PostgREST delimiters out of the IN filter.
+    const automatic = /^[a-z0-9_-]{1,180}$/i.test(base);
     const { data, error } = await (group
-      ? query.in('id', Object.values(group))
-      : query.eq('slug', post.slug));
+      ? Object.keys(group).length === sitePaths.LANGUAGES.length
+        ? query.in('id', Object.values(group))
+        : query.or('id.in.(' + Object.values(group).join(',') + '),slug.eq.' + extensionSlug(group))
+      : automatic ? query.in('slug', candidates) : query.eq('slug',post.slug));
     if (error) throw error;
     for (const row of data || []) {
-      if (!sitePaths.LANGUAGES.includes(row.language) || !row.slug || row.language === lang) continue;
-      if (group ? String(group[row.language]) !== String(row.id) : row.slug !== post.slug) continue;
-      result[row.language] = row.slug;
+      const code = row.language;
+      if (!sitePaths.LANGUAGES.includes(code) || !row.slug || code === lang) continue;
+      if (group) {
+        if (group[code] ? String(group[code]) !== String(row.id) : row.slug !== extensionSlug(group)) continue;
+      } else {
+        if (byId.has(String(row.id))) continue;
+        if (automatic ? articleBase(row.slug,code) !== base : row.slug !== post.slug) continue;
+        if (result[code] && row.slug !== post.slug) continue;
+      }
+      result[code] = row.slug;
     }
   } catch (error) {
+    if (strict) throw error;
     console.warn('Blog translation links unavailable', error.message);
   }
   return result;
+}
+async function translationTarget(db, language, slug, target) {
+  const {data,error} = await db.from('blog_posts').select('id, language, slug')
+    .eq('language',language).eq('slug',slug).maybeSingle();
+  if (error) throw error;
+  if (!data) throw Error('Blog post not found');
+  const existing = (await translations(db,data,true))[target];
+  if (existing) return {slug:existing, published:true};
+  const group = byId.get(String(data.id));
+  return {slug:group ? extensionSlug(group) : translatedSlug(slug,language,target), published:false};
 }
 function postPaths(slugs) {
   return Object.fromEntries(Object.entries(slugs).map(([code, slug]) => [code, 'blog/' + encodeURIComponent(slug)]));
@@ -103,4 +139,4 @@ function postData(origin, post) {
   };
 }
 
-module.exports = { PAGE_SIZE, pageNumber, listSlug, collection, descriptionFor, translations, postPaths, listData, postData };
+module.exports = { PAGE_SIZE, pageNumber, listSlug, collection, descriptionFor, translations, translatedSlug, translationTarget, postPaths, listData, postData };
