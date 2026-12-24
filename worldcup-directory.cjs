@@ -1,3 +1,4 @@
+const {showCup} = require('./src/seo/homeExposure');
 const collections = require('./worldcup-collections.json');
 const { CATEGORY_KEYS } = require('./src/seo/categorySeo.js');
 const { worldcupTitle } = require('./src/utils/contentTitle.js');
@@ -143,7 +144,7 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
     }
     const key = topic ? 'collection:' + topic : preview ? 'preview' : sort + ':' + page;
     const {total, items, recent, last24h, rising} = await pages(key, () => loadPage(page, sort, preview, topic));
-    const translate = (rows = []) => rows.map(({source, ...row}) => ({
+    const translate = (rows = []) => rows.filter(row => !preview || showCup(row.source)).map(({source, ...row}) => ({
       ...row, title: worldcupTitle(source, lang)
     })).filter(row => row.title);
     return {lang, page, preview, sort, total, items:translate(items),

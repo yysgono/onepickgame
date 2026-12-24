@@ -1,3 +1,4 @@
+const {showCup} = require('./src/seo/homeExposure');
 const worldcupMetadataRules = require('./src/seo/worldcupMetadata.js');
 const platformHome = require('./src/seo/platformHome.js');
 const { directoryView, directorySeo, directorySlug, hasDirectoryFilters } = require('./src/seo/worldcupDirectory.js');
@@ -993,7 +994,7 @@ async function loadPlatformHome(lang, options = {}) {
         new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })])
     ]);
     return {...home, ninePicks, popularSearches: rankings?.all || [],
-      recentGames: links.map(({href, label}) => ({href, label}))};
+      recentGames: links.filter(showCup).map(({href, label}) => ({href, label}))};
   } finally {
     clearTimeout(timer);
     clearTimeout(picksTimer);

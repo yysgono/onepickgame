@@ -1,3 +1,4 @@
+const {showWork} = require('./src/seo/homeExposure');
 const {boardImage}=require('./src/components/topNine/boardImage');
 const {LANGUAGES}=require('./src/seo/sitePaths');
 const {templateTitle}=require('./src/utils/contentTitle');
@@ -60,7 +61,7 @@ function createDirectory(client,admin) {
    if(!uuid.test(r.id)||r.enabled===false||r.deleted_at||r.is_public===false||r.unlisted||
     (r.visibility&&r.visibility!=='public')||seen.has(r.id))return false;
    seen.add(r.id);
-   return !/19금|야동|성인용|(?:^|[\s(])AV\s*배우/i.test(templateTitle(r,'nine','ko'));
+   return showWork(r,[r.id]) && showWork({title:templateTitle(r,'nine','ko')});
   }).sort((a,b)=>(a.sort_order??Infinity)-(b.sort_order??Infinity)).slice(0,6);
   if(!picks.length)return [];
   const custom=await rows(client.from('top_nine_thumbnails').select('source_worldcup_id,image_url')

@@ -1,3 +1,4 @@
+const {showWork} = require('./src/seo/homeExposure');
 const {LANGUAGES} = require('./src/seo/sitePaths');
 const {enrichWorkTitles, workTitle} = require('./src/utils/contentTitle');
 const {makeCache} = require('./content-discovery.cjs');
@@ -16,7 +17,9 @@ module.exports = function installQuizCharts(app, client) {
         for (const row of await enrichWorkTitles(client, data, lang)) {
           const list = result[row.chart];
           if (!Array.isArray(list) || list.length >= 5 || !(row.score > 0)) continue;
-          list.push({id:row.id, title:workTitle(row, lang), image:row.thumbnail_url, score:Number(row.score)});
+          const title = workTitle(row, lang);
+          if (!showWork({...row, label:title}, row.source_worldcup_ids || [])) continue;
+          list.push({id:row.id, title, image:row.thumbnail_url, score:Number(row.score)});
         }
         return result;
       });

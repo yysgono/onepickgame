@@ -1,3 +1,4 @@
+const {adultText} = require('./homeExposure');
 const copy = require('./homeSearchCopy.json');
 const INITIAL_TERMS = 7;
 const RANKING_LIMIT = 14;
@@ -25,7 +26,7 @@ function popularTerms(rows, lang, limit = RANKING_LIMIT) {
   for (const row of rows) {
     if (!row || (row.language && row.language !== lang)) continue;
     const name = searchTerm(typeof row === 'string' ? row : row.query ?? row.keyword ?? row.search_query ?? row.search_term ?? row.term);
-    if (!name) continue;
+    if (!name || adultText(name)) continue;
     const count = row.search_count ?? row.count ?? row.total_count ?? row.cnt ?? row.total;
     // Only use known public topics if the ranking omits counts.
     const key = name.toLowerCase();
@@ -47,7 +48,7 @@ function searchSuggestions(lang, popular = [], siteWide = [], limit = RANKING_LI
   const words = copy[lang];
   const terms = [];
   const seen = new Set();
-  const ranked = Boolean(popular?.length);
+  const ranked = popular?.some(word => !adultText(word)) || false;
 
   // Only the first list has ranks for this page. Fill spare slots without
   // counting site-wide suggestions or editorial picks as local search hits.
@@ -55,7 +56,7 @@ function searchSuggestions(lang, popular = [], siteWide = [], limit = RANKING_LI
     for (const word of list || []) {
       if (terms.length === limit) break;
       const key = word.normalize('NFKC').trim().toLowerCase();
-      if (!key || seen.has(key)) continue;
+      if (!key || adultText(key) || seen.has(key)) continue;
       seen.add(key);
       const suggested = ranked && list !== popular;
       terms.push({
