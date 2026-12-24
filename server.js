@@ -983,20 +983,24 @@ app.get('/api/game-searches', async (req, res) => {
 async function loadPlatformHome(lang, options = {}) {
   const cards = loadHomeCards(lang, options);
   if (!homePublicClient || options.kind || options.offset) return cards;
-  // Reuse the public latest-games cache. This optional rail must not hold up a cold home.
-  let timer, picksTimer, featureTimer;
+  // Start optional text links alongside the cards. Their shared deadline
+  // starts now, not after slower card or thumbnail requests finish.
+  let timer, picksTimer;
   try {
-    const recent = discoverySeo.optional(contentDiscovery.latestWorldcups(lang));
-    const budget = new Promise(resolve => { featureTimer = setTimeout(() => resolve([]), 350); });
-    const featured = Promise.all(['worldcup','quiz'].map(kind =>
-      Promise.race([discoverySeo.optional(contentDiscovery.homePicks(kind, lang)), budget])));
-    const [home, rankings, links, ninePicks, [worldcup,quiz]] = await Promise.all([
+    const budget = new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); });
+    const optionalLists = [
+      discoverySeo.optional(contentDiscovery.latestWorldcups(lang)),
+      discoverySeo.optional(contentDiscovery.homePicks('worldcup', lang)),
+      discoverySeo.optional(contentDiscovery.homePicks('quiz', lang))
+    ];
+    const [home, rankings, ninePicks] = await Promise.all([
       cards, loadGameSearches(lang, 500).catch(() => null),
-      Promise.race([recent, new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); })]),
       Promise.race([templateDirectory.homeNine(lang,true).catch(() => null),
-        new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })]),
-      featured
+        new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })])
     ]);
+    // When both are settled, race takes the first item. Keep any list that
+    // arrived while waiting for the cards, without extending the deadline.
+    const [links, worldcup, quiz] = await Promise.all(optionalLists.map(job => Promise.race([job, budget])));
     return {...home, ninePicks: ninePicks?.slice(0,6) ?? null,
       featuredLinks: {worldcup, quiz, nine:(ninePicks || []).slice(6).map(({href,label})=>({href,label}))},
       popularSearches: rankings?.all || [],
@@ -1004,7 +1008,6 @@ async function loadPlatformHome(lang, options = {}) {
   } finally {
     clearTimeout(timer);
     clearTimeout(picksTimer);
-    clearTimeout(featureTimer);
   }
 }
 // Optional presentation files must not prevent the function from starting.
