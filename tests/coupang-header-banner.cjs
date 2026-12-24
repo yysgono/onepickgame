@@ -3,7 +3,10 @@ const {visitorCountry:handler}=require('../affiliate-country.cjs');
 for(const [header,expected] of [['KR','KR'],['US','US'],['JP','JP'],[undefined,null],['korea',null],[['KR','US'],null]]){
  const headers={};let data;handler({headers:{'x-vercel-ip-country':header}},{setHeader:(k,v)=>headers[k]=v,json:value=>data=value});assert.equal(data.country,expected);assert.equal(headers['Cache-Control'],'private, no-store');
 }
-const routing=JSON.parse(fs.readFileSync('vercel.json'));assert.equal(routing.routes[0].src,'/api/visitor-country/?$');assert.equal(routing.routes[0].dest,'/server.js');
+const routing=JSON.parse(fs.readFileSync('vercel.json'));for(const path of ['/api/visitor-country','/api/visitor-country/']){
+ const route=routing.routes.find(r=>r.src && !r.continue && new RegExp('^'+r.src).test(path));
+ assert.equal(route?.dest,'/server.js');
+}
 const dom=new JSDOM('<div id="root"></div>',{url:'https://www.onepickgame.com/en/mytop9'});
 Object.assign(global,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
 const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');let listener,mobile=false,fetches=0;
@@ -12,6 +15,25 @@ function load(country){
  window.sessionStorage.clear(); // Each fixture represents a different visitor.
  const code=babel.transformSync(fs.readFileSync('src/ads/CoupangHeaderBanner.js','utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}],'@babel/preset-react'],configFile:false,babelrc:false}).code;
  const m={exports:{}};new Function('require','module','exports',code)(key=>key==='react'?React:key==='./amazonBannerCopy.json'?require('../src/ads/amazonBannerCopy.json'):{},m,m.exports);global.fetch=async()=>{fetches++;return{ok:true,json:async()=>({country})}};return m.exports;
+}
+// Execute only our bootstrap, without fetching the external SDK.
+for(const mobileSize of [false,true]){
+ const html=load('KR').bannerDocument(mobileSize);
+ const ad=new JSDOM(html,{runScripts:'outside-only'});
+ const bootstrap=ad.window.document.scripts[1].textContent;
+ for(const sdk of [undefined,null,{}, {G:42}]){
+  if(sdk===undefined)delete ad.window.PartnersCoupang;
+  else ad.window.PartnersCoupang=sdk;
+  assert.doesNotThrow(()=>ad.window.eval(bootstrap));
+ }
+ const calls=[];
+ ad.window.PartnersCoupang={G:function(options){calls.push(options);}};
+ ad.window.eval(bootstrap);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].width,mobileSize?'320':'728');
+ assert.equal(calls[0].height,mobileSize?'100':'90');
+ assert.equal(calls[0].trackingCode,'AF6207831');
+ ad.window.close();
 }
 (async()=>{
  const root=createRoot(document.getElementById('root'));

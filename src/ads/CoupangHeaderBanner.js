@@ -29,7 +29,9 @@ export function bannerDocument(mobile){
  const width=mobile?320:728,height=mobile?100:90;
  // Only the supplied account and the single active viewport size are loaded.
  const options={id:920431,template:'carousel',trackingCode:'AF6207831',width:String(width),height:String(height),tsource:''};
- return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>html,body{margin:0;padding:0;width:'+width+'px;height:'+height+'px;overflow:hidden}</style></head><body><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G('+JSON.stringify(options)+');</script></body></html>';
+ // A blocked script still allows the next inline script to run.
+ const init='if (window.PartnersCoupang && typeof PartnersCoupang.G === "function") { new PartnersCoupang.G('+JSON.stringify(options)+'); }';
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>html,body{margin:0;padding:0;width:'+width+'px;height:'+height+'px;overflow:hidden}</style></head><body><script src="https://ads-partners.coupang.com/g.js"></script><script>'+init+'</script></body></html>';
 }
 export default function CoupangHeaderBanner({lang='en'}={}){
  const text=amazonCopy[lang]||amazonCopy.en;
