@@ -5,98 +5,136 @@
     "대표 후보: {names}."
   ],
   "en": [
-    "Choose your favorite in {title}.",
-    "Compare {n} candidates and pick the ultimate winner.",
-    "Featured candidates: {names}."
+    "{title}.",
+    "Pick one of two in each matchup to find your favorite among {n} entries.",
+    "In the lineup: {names}.",
+    "Which of the {n} entries will make your final? Pick a winner in each matchup.",
+    "Choose your winner from {n} entries, then see how your pick compares with everyone else’s."
   ],
   "ja": [
-    "{title}でお気に入りを選びましょう。",
-    "全{n}候補を比較して最終優勝者を決めるトーナメントです。",
-    "主な候補：{names}。"
+    "{title}。",
+    "全{n}候補から、二択で好きなほうを選んでいこう。",
+    "{names}などが登場！",
+    "全{n}候補の中から決勝に残るのは？対決ごとに推しを選ぼう。",
+    "全{n}候補から自分の一番を決めて、みんなの結果と比べよう。"
   ],
   "zh": [
-    "在{title}中选出你的最爱。",
-    "比较{n}个候选，选出最终冠军。",
-    "代表候选：{names}。"
+    "{title}。",
+    "共有{n}个选项，每轮二选一，选出你的最爱。",
+    "其中包括{names}。",
+    "{n}个选项中，谁能进入决赛？每轮由你决定。",
+    "从{n}个选项中选出冠军，看看大家的选择和你一样吗？"
   ],
   "es": [
-    "Elige tu favorito en {title}.",
-    "Compara {n} candidatos y elige al ganador final.",
-    "Candidatos destacados: {names}."
+    "{title}.",
+    "Elige entre dos opciones en cada duelo hasta encontrar tu favorita entre las {n}.",
+    "Entre las opciones están {names}.",
+    "¿Qué opciones de las {n} llegarán a tu final? Tú decides quién pasa de ronda.",
+    "Elige tu favorita entre {n} opciones y compara tu elección con la de los demás."
   ],
   "fr": [
-    "Choisissez votre favori dans {title}.",
-    "Comparez {n} candidats et désignez le vainqueur final.",
-    "Candidats présentés : {names}."
+    "{title}.",
+    "À chaque duel, choisissez entre deux des {n} propositions pour désigner votre coup de cœur.",
+    "Au programme : {names}.",
+    "Parmi les {n} choix, lesquels iront en finale ? À vous de trancher à chaque duel.",
+    "Faites votre choix parmi {n} propositions et comparez votre résultat à celui des autres joueurs."
   ],
   "vi": [
-    "Chọn mục yêu thích trong {title}.",
-    "So sánh {n} ứng viên và chọn người chiến thắng cuối cùng.",
-    "Ứng viên tiêu biểu: {names}."
+    "{title}.",
+    "Mỗi lượt, chọn một trong hai để tìm ra lựa chọn bạn thích nhất trong số {n} cái tên.",
+    "Có cả {names}.",
+    "Trong số {n} cái tên, ai sẽ vào chung kết? Bạn quyết định sau mỗi lượt đấu.",
+    "Chọn ra vị trí số một trong số {n} lựa chọn rồi so sánh kết quả với mọi người."
   ],
   "de": [
-    "Wähle deinen Favoriten in {title}.",
-    "Vergleiche {n} Kandidaten und bestimme den endgültigen Sieger.",
-    "Ausgewählte Kandidaten: {names}."
+    "{title}.",
+    "Wähle in jedem Duell einen von zwei Favoriten aus. Insgesamt stehen {n} zur Wahl.",
+    "Mit dabei sind {names}.",
+    "{n} stehen zur Wahl. Wer schafft es ins Finale? Du entscheidest jedes Duell.",
+    "Bestimme aus {n} Möglichkeiten deine Nummer eins und vergleiche deine Wahl mit anderen."
   ],
   "ru": [
-    "Выберите своего фаворита в {title}.",
-    "Сравните {n} кандидатов и определите победителя.",
-    "Среди кандидатов: {names}."
+    "{title}.",
+    "Всего вариантов: {n}. В каждом раунде выбирайте один из двух, пока не останется победитель.",
+    "В числе вариантов — {names}.",
+    "Кто выйдет в финал? На старте — {n}. Исход каждой дуэли решаете вы.",
+    "Вариантов на выбор: {n}. Определите своего фаворита и сравните результат с выбором других игроков."
   ],
   "id": [
-    "Pilih favoritmu di {title}.",
-    "Bandingkan {n} kandidat dan tentukan pemenang akhir.",
-    "Kandidat pilihan: {names}."
+    "{title}.",
+    "Ada {n} pilihan. Pilih satu dari dua di setiap ronde sampai tersisa satu pemenang.",
+    "Di antaranya ada {names}.",
+    "Dari {n} pilihan, mana yang akan masuk final? Kamu yang menentukan pemenang tiap duel.",
+    "Tentukan favoritmu dari {n} pilihan dan bandingkan hasilnya dengan pemain lain."
   ],
   "pt": [
-    "Escolha seu favorito em {title}.",
-    "Compare {n} candidatos e escolha o vencedor final.",
-    "Candidatos em destaque: {names}."
+    "{title}.",
+    "Escolha entre duas opções a cada rodada até encontrar sua favorita entre as {n}.",
+    "Entre as opções estão {names}.",
+    "Quais das {n} opções vão chegar à final? Você decide cada duelo.",
+    "Escolha sua favorita entre {n} opções e compare o resultado com o dos outros jogadores."
   ],
   "hi": [
-    "{title} में अपना पसंदीदा चुनें।",
-    "{n} उम्मीदवारों की तुलना करें और अंतिम विजेता चुनें।",
-    "प्रमुख उम्मीदवार: {names}।"
+    "{title}।",
+    "कुल {n} विकल्प हैं। हर दौर में दो में से एक चुनकर अपना पसंदीदा तय करें।",
+    "इनमें {names} भी शामिल हैं।",
+    "{n} विकल्पों में से कौन फ़ाइनल तक पहुँचेगा? हर मुकाबले का फ़ैसला आप करें।",
+    "{n} विकल्पों में से अपनी पहली पसंद चुनें और देखें कि बाकी खिलाड़ियों ने क्या चुना।"
   ],
   "tr": [
-    "{title} oyununda favorini seç.",
-    "{n} adayı karşılaştır ve final kazananını belirle.",
-    "Öne çıkan adaylar: {names}."
+    "{title}.",
+    "Her turda iki seçenekten birini seçerek {n} seçenek arasından favorini bul.",
+    "Seçenekler arasında {names} de var.",
+    "{n} seçenek arasından hangileri finale kalacak? Her eşleşmede kararı sen ver.",
+    "{n} seçenek arasından birincini belirle ve sonucunu diğer oyuncularla karşılaştır."
   ],
   "th": [
-    "เลือกตัวเลือกที่คุณชอบใน {title}",
-    "เปรียบเทียบผู้เข้าร่วม {n} รายและเลือกผู้ชนะสุดท้าย",
-    "ผู้เข้าร่วมตัวอย่าง: {names}"
+    "{title}",
+    "เลือก 1 จาก 2 ในแต่ละรอบเพื่อหาที่หนึ่งในใจจากทั้งหมด {n} ตัวเลือก",
+    "มีทั้ง {names} และอีกมากมาย",
+    "จาก {n} ตัวเลือก คู่ไหนจะได้เข้าชิง? คุณเป็นคนตัดสินทุกคู่",
+    "เลือกอันดับหนึ่งจาก {n} ตัวเลือก แล้วดูว่าคนอื่นเลือกเหมือนคุณไหม"
   ],
   "ar": [
-    "اختر المفضل لديك في {title}.",
-    "قارن بين {n} مرشحًا واختر الفائز النهائي.",
-    "من بين المرشحين: {names}."
+    "{title}.",
+    "أمامك {n} من الخيارات. اختر واحدًا من اثنين في كل مواجهة حتى تحدد الفائز.",
+    "من بينها {names}.",
+    "أيّ الخيارات سيصل إلى النهائي؟ عددها {n} وأنت تحسم كل مواجهة.",
+    "حدّد اختيارك المفضّل من بين {n} من الخيارات وقارنه باختيارات الآخرين."
   ],
   "bn": [
-    "{title}-এ আপনার পছন্দের প্রার্থী বেছে নিন।",
-    "{n} জন প্রার্থীর তুলনা করে চূড়ান্ত বিজয়ী নির্বাচন করুন।",
-    "উল্লেখযোগ্য প্রার্থী: {names}।"
+    "{title}।",
+    "মোট {n}টি বিকল্প থেকে প্রতি রাউন্ডে দুটির মধ্যে একটি বেছে নিয়ে আপনার সেরা পছন্দটি খুঁজে নিন।",
+    "এর মধ্যে রয়েছে {names}।",
+    "{n}টি বিকল্পের মধ্যে কোন দুটি ফাইনালে যাবে? প্রতিটি ম্যাচের সিদ্ধান্ত আপনার।",
+    "{n}টি বিকল্প থেকে আপনার সেরা পছন্দটি বেছে নিয়ে অন্যদের সঙ্গে মিলিয়ে দেখুন।"
   ],
   "it": [
-    "Scegli il tuo preferito in {title}.",
-    "Confronta i candidati {n} e scegli il vincitore finale.",
-    "Candidati in evidenza: {names}."
+    "{title}.",
+    "Scegli tra due opzioni a ogni sfida fino a trovare la tua preferita tra le {n} in gara.",
+    "In gara ci sono anche {names}.",
+    "Quali delle {n} opzioni arriveranno in finale? Decidi tu chi passa il turno.",
+    "Scegli la tua preferita tra {n} opzioni e confronta il risultato con quello degli altri."
   ],
   "pl": [
-    "Wybierz swój ulubiony w {title}.",
-    "Porównaj kandydatów {n} i wybierz ostatecznego zwycięzcę.",
-    "Wybrani kandydaci: {names}."
+    "{title}.",
+    "Liczba opcji: {n}. W każdej parze wskaż jedną, aż wyłonisz zwycięzcę.",
+    "Wśród propozycji są m.in. {names}.",
+    "Do wyboru masz {n} propozycji. Które trafią do finału? Ty decydujesz w każdym pojedynku.",
+    "Wybierz swój numer jeden spośród {n} propozycji i porównaj wynik z innymi."
   ],
   "nl": [
-    "Kies je favoriet in {title}.",
-    "Vergelijk {n} kandidaten en kies de ultieme winnaar.",
-    "Aanbevolen kandidaten: {names}."
+    "{title}.",
+    "Kies in elk duel een van de twee en vind je favoriet uit {n} opties.",
+    "Onder meer {names} doen mee.",
+    "Welke van de {n} opties halen de finale? Jij beslist wie er doorgaat.",
+    "Kies je nummer één uit {n} opties en vergelijk je keuze met die van andere spelers."
   ],
   "cs": [
-    "Vyberte si své oblíbené v {title}.",
-    "Porovnejte {n} kandidáty a vyberte si konečného vítěze.",
-    "Nejlepší kandidáti: {names}."
+    "{title}.",
+    "Počet možností: {n}. V každém kole vyber jednu ze dvou, dokud nezbude vítěz.",
+    "Ve výběru najdeš například {names}.",
+    "Které z {n} možností se dostanou do finále? O každém duelu rozhoduješ ty.",
+    "Vyber si z {n} možností svého favorita a porovnej výsledek s ostatními."
   ]
 }

@@ -105,13 +105,36 @@ function translationMap(value) {
  if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return {}; } }
  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
+// Keep image attributions visible even when the English introduction is generated.
+const englishCredits = {
+  'c4eafcd1-9b8c-4a7d-8f45-d18966343096': 'Twemoji © Twitter and other contributors · https://github.com/twitter/twemoji · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/',
+  '97968181-02a4-4c16-97bd-84b16c84cfba': 'Photo credits and licenses https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/object/public/candidates/credits/land-97968181.txt',
+};
+function generatedIntro(cup, lang, title, count, names) {
+  const copy = introCopy[lang] || introCopy.en;
+  // Stable across SSR, hydration, refreshes and changes to the leading candidates.
+  const seed = String(cup.id || title).split('').reduce((n, c) => (31*n+c.charCodeAt(0)) >>> 0, 0);
+  const variant = count >= 4 && copy.length >= 5 ? [1,3,4][seed % 3] : 1;
+  let prompt = copy[variant];
+  if (lang === 'en' && count >= 2) {
+    const topic = entryTopic(cup.category, title, cup.title);
+    if (topic === 'song') prompt = 'Pick a track in each matchup to find your favorite out of {n} songs.';
+    if (topic === 'food') prompt = 'Which would you rather try? Choose between pairs until one of the {n} options wins.';
+    if (topic === 'character') prompt = 'Pick your favorite from {n} characters, one matchup at a time.';
+  }
+  const head = /[.!?…。！？؟।]$/u.test(title) ? copy[0].replace(/\{title\}[.。।]$/u, '{title}') : copy[0];
+  return [head.replace('{title}', () => title), count ? prompt.replace('{n}', String(count)) : '',
+    names.length ? copy[2].replace('{names}', () => names.join(', ')) : ''].filter(Boolean).join(' ');
+}
 function worldcupDescription(cup = {}, language = 'en', view = 'entry', leaders = []) {
  cup = cup || {};
  const lang = String(language || 'en').toLowerCase().split(/[-_]/)[0];
  const original = String(cup.original_language || '').toLowerCase().split(/[-_]/)[0];
  const descriptions = translationMap(cup.description_translations);
+ // A legacy row without a language may have Korean-only prose alongside an English title.
+ const useOriginal = !original && !(lang === 'en' && cup.id === '1cad2f3f-d3a8-42cc-89e4-05703c8b9d88');
  const entryDescriptions = lang === original ? [cup.description, descriptions[lang], cup.desc]
-  : !original ? [descriptions[lang], cup.description, cup.desc] : [descriptions[lang]];
+  : useOriginal ? [descriptions[lang], cup.description, cup.desc] : [descriptions[lang]];
  const saved = view === 'result'
   ? resultSavedDescription(cup,lang,original,descriptions)
   : entryDescriptions.map(cleanText).find(Boolean) || '';
@@ -134,15 +157,14 @@ function worldcupDescription(cup = {}, language = 'en', view = 'entry', leaders 
   if ([...names, name].join(', ').length > 160) continue;
   names.push(name);
  }
- if (view === 'result') {
-  return names.length
-   ? (resultCopy[lang] || resultCopy.en).resultDescription
-    .replace(/\{(title|names)\}/g, (_, field) => field === 'title' ? title : names.join(', '))
-   : title + ' · ' + (viewCopy[lang] || viewCopy.en).result;
- }
- const copy = introCopy[lang] || introCopy.en;
- const intro = /[.!?…。！？]$/u.test(title) ? copy[0].replace(/\{title\}\.$/, '{title}') : copy[0];
- return [intro.replace('{title}', () => title), candidates.length ? copy[1].replace('{n}', String(candidates.length)) : '', names.length ? copy[2].replace('{names}', () => names.join(', ')) : ''].filter(Boolean).join(' ');
+ const credits = lang === 'en' && Object.hasOwn(englishCredits, cup.id) ? englishCredits[cup.id] : '';
+ const text = view === 'result'
+   ? (names.length
+      ? (resultCopy[lang] || resultCopy.en).resultDescription
+        .replace(/\{(title|names)\}/g, (_, field) => field === 'title' ? title : names.join(', '))
+      : title + ' · ' + (viewCopy[lang] || viewCopy.en).result)
+   : generatedIntro(cup, lang, title, candidates.length, names);
+ return credits ? text + '\n' + credits : text;
 }
 
 function previewImage(value) {

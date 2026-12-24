@@ -9,6 +9,7 @@ import MatchCommunityBox from "./MatchCommunityBox";
 import AdsenseSide from "./AdsenseSide";
 import { pushRecentWorldcup } from "../utils";
 import Seo from "../seo/Seo";
+import { worldcupDescription } from "../seo/worldcupMetadata";
 
 function useViewport() {
   const [vw, setVw] = React.useState(
@@ -54,8 +55,9 @@ export default function MatchPage({ worldcupList = [] }) {
     cup?.title ||
     "";
 
-  const translatedDescription =
-    cup?.description_translations?.[lang] ||
+  const translatedDescription = lang === 'en' && cup
+    ? worldcupDescription(cup, lang)
+    : cup?.description_translations?.[lang] ||
     cup?.description_translations?.en ||
     cup?.description ||
     cup?.desc ||
