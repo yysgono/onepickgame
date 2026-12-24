@@ -23,7 +23,10 @@ export function youtubeWatchUrl(url, id) {
 }
 
 export default function WatchLink({ href, lang, name, mobile }) {
-  const label = watchLabels[lang] || watchLabels.en;
+  const youtubeLabel = watchLabels[lang] || watchLabels.en;
+  const label = href?.startsWith("https://www.tiktok.com/")
+    ? (lang === "tr" ? "TikTok’ta izle" : youtubeLabel.replace("YouTube", "TikTok"))
+    : youtubeLabel;
   return (
     <a
       href={href}
