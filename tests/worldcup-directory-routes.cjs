@@ -27,6 +27,7 @@ test('server and API expose only the requested listing, with canonical links and
       counts++;
       return Response.json(cups.map(({id},i) => ({cup_id:id, play_count:i})));
     }
+    if (table === 'get_worldcup_home_charts') return Response.json({last24h:[{cup_id:cups[6].id,plays:8}],rising:[{cup_id:cups[4].id,recent:5,previous:2}]});
     if (table !== 'worldcups') return Response.json([]);
     const ids = u.searchParams.get('id');
     return Response.json(cups.filter(cup=>!ids || ids.includes(cup.id))
@@ -40,7 +41,7 @@ test('server and API expose only the requested listing, with canonical links and
   const route = base+'/server.js?seo=worldcup-home&lang=ko';
   const api = base+'/api/worldcup-directory?lang=ko';
   const slug = '/ko/ideal-type-world-cup';
-  for (const [query,length,first] of [['',6,79],['&page=1',36,79],['&page=2',36,43],
+  for (const [query,length,first] of [['',5,79],['&page=1',36,79],['&page=2',36,43],
       ['&page=1&sort=latest',36,0],['&page=2&sort=latest',36,36],['&page=3',8,7]]) {
     const latest = query.includes('latest');
     const url = 'https://www.onepickgame.com'+slug+query.replace(/^&/,'?');
@@ -62,6 +63,9 @@ test('server and API expose only the requested listing, with canonical links and
       if (latest) assert.match(d.querySelector('a[rel=next]').href,/&sort=latest$/);
     } else {
       assert.equal(d.querySelector('.cup-directory-all').getAttribute('href'),slug+'?page=1');
+      assert.equal(d.querySelector('.cup-activity-last24h bdi').textContent,'8회');
+      assert.equal(d.querySelector('.cup-activity-rising bdi').textContent,'+3회');
+      assert(!d.querySelector('.cup-random'));
       assert(!d.querySelector('.cup-directory-pager,.cup-directory-sort'));
     }
     const data = JSON.parse(d.getElementById('worldcup-directory-data').textContent);

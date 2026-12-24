@@ -5,6 +5,7 @@ const labels = require('./worldcupDirectoryCopy.json');
 
 const PAGE_SIZE = 36;
 const POPULAR_SIZE = 10;
+const PREVIEW_SIZE = 5;
 
 function directoryPage(value) {
   const page = parseCategoryPage(value);
@@ -55,4 +56,4 @@ function directorySeo(lang, page, sort = 'popular', params) {
   };
 }
 
-module.exports = { PAGE_SIZE, POPULAR_SIZE, directoryPage, directoryView, hasDirectoryFilters, directorySlug, directorySeo };
+module.exports = { PREVIEW_SIZE, PAGE_SIZE, POPULAR_SIZE, directoryPage, directoryView, hasDirectoryFilters, directorySlug, directorySeo };

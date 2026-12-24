@@ -1,7 +1,7 @@
 const collections = require('./worldcup-collections.json');
 const { CATEGORY_KEYS } = require('./src/seo/categorySeo.js');
 const { worldcupTitle } = require('./src/utils/contentTitle.js');
-const { PAGE_SIZE, POPULAR_SIZE } = require('./src/seo/worldcupDirectory.js');
+const { PAGE_SIZE, POPULAR_SIZE, PREVIEW_SIZE } = require('./src/seo/worldcupDirectory.js');
 
 const mediaRoot = require('./src/utils/publicSupabaseConfig.js').url + '/storage/v1/object/public/';
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -89,27 +89,30 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
     });
   }
 
-  async function weekly() {
-    const {data, error} = await client.rpc('get_worldcup_weekly_risers')
+  async function charts() {
+    const {data, error} = await client.rpc('get_worldcup_home_charts')
       .abortSignal(AbortSignal.timeout(1200));
-    return error ? [] : data || [];
+    if (error || !Array.isArray(data?.rising)) throw Error('CHARTS_UNAVAILABLE');
+    return {rising:data.rising, last24h:Array.isArray(data.last24h) ? data.last24h : undefined};
   }
 
   async function loadPage(page, sort, preview, topic) {
     const deadline = AbortSignal.timeout(8500);
-    const [orders, counts] = await Promise.all([
-      snapshot(), preview ? weekly().catch(() => []) : []
+    const [orders, activity] = await Promise.all([
+      snapshot(), preview ? charts().catch(() => ({})) : {}
     ]);
     const ranked = topic ? orders.popular.filter(row => collections[topic].includes(row.id)) : orders[sort];
     const start = (page - 1) * PAGE_SIZE;
-    const slice = ranked.slice(start, start + (preview ? POPULAR_SIZE : PAGE_SIZE));
+    const slice = ranked.slice(start, start + (preview ? PREVIEW_SIZE : PAGE_SIZE));
     const total = ranked.length;
     if (!slice.length) return {total, items: []};
     const recent = preview ? orders.latest.slice(0,5) : [];
-    const rising = counts.map(({cup_id, recent, previous}) => ({
+    const last24h = activity.last24h?.filter(row => UUID.test(row.cup_id) && Number(row.plays) > 0)
+      .slice(0,PREVIEW_SIZE).map(row => ({id:row.cup_id,plays:Number(row.plays)}));
+    const rising = (activity.rising || []).map(({cup_id, recent, previous}) => ({
       id:cup_id, delta:Number(recent) - Number(previous)
     })).filter(row => row.delta > 0 && UUID.test(row.id)).slice(0,5);
-    const ids = [...new Set([...slice, ...recent, ...rising].map(row => row.id))];
+    const ids = [...new Set([...slice, ...recent, ...(last24h || []), ...rising].map(row => row.id))];
     const topIds = slice.slice(0, topic ? PAGE_SIZE : POPULAR_SIZE).map(row => row.id);
     const [titles, winners] = await Promise.all([
       read('worldcup', 'id,title,title_translations,original_language',
@@ -123,7 +126,7 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
       ...row, source: byId.get(row.id)
     }));
     return {total, items:attach(slice).map(row => ({...row, ...winners.get(row.id)})),
-      recent:attach(recent), rising:attach(rising)};
+      recent:attach(recent), last24h:last24h && attach(last24h), rising:attach(rising)};
   }
 
   async function directory(lang, page, {sort = 'popular', preview = false, topic} = {}) {
@@ -133,13 +136,13 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
       throw Error('INVALID_DIRECTORY_VIEW');
     }
     const key = topic ? 'collection:' + topic : preview ? 'preview' : sort + ':' + page;
-    const {total, items, recent, rising} = await pages(key, () => loadPage(page, sort, preview, topic));
+    const {total, items, recent, last24h, rising} = await pages(key, () => loadPage(page, sort, preview, topic));
     const translate = (rows = []) => rows.map(({source, ...row}) => ({
       ...row, title: worldcupTitle(source, lang)
     })).filter(row => row.title);
     return {lang, page, preview, sort, total, items:translate(items),
       ...(topic ? {topic} : {}),
-      ...(preview ? {recent:translate(recent), rising:translate(rising)} : {})};
+      ...(preview ? {recent:translate(recent), rising:translate(rising), ...(last24h && {last24h:translate(last24h)})} : {})};
   }
 
   directory.random = async () => {

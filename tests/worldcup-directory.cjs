@@ -24,8 +24,8 @@ function fixture() {
         ? [{cup_id:id(555), top_stats:[{candidate_id:id(123),win_count:8}]}]
         : [{cup_id:id(555),candidate_id:id(123),name:'Winner'}];
       return {
-        select(fields) { assert.doesNotMatch(fields, /user_id|guest_id|image/); return this; },
-        in(field, ids) { assert(ids.length <= 6); return this; },
+        select(fields) { assert.doesNotMatch(fields.replace("image_urls",""), /user_id|guest_id|image/); return this; },
+        in(field, ids) { assert(ids.length <= 10); return this; },
         gt(){return this;}, order(){return this;}, limit(){return this;},
         abortSignal(){return {data:rows};}
       };
@@ -111,13 +111,13 @@ test('all public games are reachable once. Page URLs, localized links and sitema
 test('preview, pages and languages share rankings. No latest page is prefetched', async () => {
   const {load, sizes, metrics} = fixture();
   const main = await load('ko',1,{preview:true});
-  assert.equal(main.items.length,6);
+  assert.equal(main.items.length,5);
   assert.equal(main.total,556);
-  assert.deepEqual(sizes,[6]);
+  assert.deepEqual(sizes,[10]);
   assert.deepEqual(metrics(),{reads:2,counts:1});
   const first = await load('ko',1);
-  assert.deepEqual(first.items.slice(0,6),main.items);
-  assert.deepEqual(sizes,[6,36]);
+  assert.deepEqual(first.items.slice(0,5),main.items);
+  assert.deepEqual(sizes,[10,36]);
   const latest = await load('ko',1,{sort:'latest'});
   assert.equal(latest.items[0].id, id(0));
   assert.equal(latest.items[0].plays, 0);
@@ -127,7 +127,7 @@ test('preview, pages and languages share rankings. No latest page is prefetched'
   await load('en',1,{sort:'latest'});
   await load('en',1,{preview:true});
   await load('ko',1);
-  assert.deepEqual(sizes,[6,36,36]);
+  assert.deepEqual(sizes,[10,36,36]);
   assert.deepEqual(metrics(),{reads:4,counts:1});
   const second = await load('ko',2,{sort:'latest'});
   assert.equal(second.items[0].id,id(36));

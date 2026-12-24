@@ -22,7 +22,7 @@ const WorldcupCategoryNav = require('./src/components/WorldcupCategoryNav');
 const HOME_SHELL_COPY = require('./src/seo/homeShellCopy.json');
 const PLATFORM_COPY = require('./src/seo/platformHomeCopy.json');
 const TOP_NINE_COPY = require('./src/components/topNine/copy.json');
-function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular', recent, rising} = {}) {
+function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.length, css = '', preview = page === 1, sort = 'popular', recent, last24h, rising} = {}) {
   const categories = renderToStaticMarkup(createElement(WorldcupCategoryNav, {lang, preview}));
   const ui = HOME_SHELL_COPY[lang] || HOME_SHELL_COPY.en;
   const paths = [`/${lang}/ideal-type-world-cup`, `/${lang}/quiz`, `/${lang}/tier-list`, `/${lang}/random-pick`, `/${lang}/mytop9`];
@@ -33,7 +33,7 @@ function renderHomeBody(rows, lang, copy, latest = '', {page = 1, total = rows.l
   const items = rows.filter(row => /^[0-9a-f-]{36}$/i.test(row.id))
     .map(row => ({...row, title: worldcupTitle(row, lang)})).filter(row => row.title);
   const links = renderToStaticMarkup(createElement(WorldcupDirectory, {
-    directory: {items, lang, page, total, preview, sort, recent, rising}
+    directory: {items, lang, page, total, preview, sort, recent, last24h, rising}
   }));
   return `<div id="seo-content" class="home-shell" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
 <style>

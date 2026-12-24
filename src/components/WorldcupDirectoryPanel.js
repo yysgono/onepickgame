@@ -2,7 +2,7 @@ import React, { memo, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorldcupDirectory from './WorldcupDirectory';
 import copy from '../seo/platformHomeCopy.json';
-import { POPULAR_SIZE, PAGE_SIZE } from '../seo/worldcupDirectory';
+import { PREVIEW_SIZE, PAGE_SIZE } from '../seo/worldcupDirectory';
 import './WorldcupDirectory.css';
 
 // Avoid another request on first render and on a quick return to a sort
@@ -16,7 +16,7 @@ function keep(key, data) {
 function matches(data, lang, page, preview, sort, topic) {
   return data?.lang === lang && data.page === page && data.preview === preview &&
     data.sort === sort && data.topic === topic && Array.isArray(data.items) && data.items.length > 0 &&
-    data.items.length <= (preview ? POPULAR_SIZE : PAGE_SIZE);
+    data.items.length <= (preview ? PREVIEW_SIZE : PAGE_SIZE);
 }
 function cachedDirectory(key) {
   const cached = pages.get(key);

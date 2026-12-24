@@ -1300,7 +1300,7 @@ ${safeJson(jsonLd)}
 let seoBody;
 if (isWorldcupHome) {
   seoBody = renderHomeBody(directory?.items || [], lang, seo, '',
-    {page, preview, sort, recent:directory?.recent, rising:directory?.rising, total: directory?.total || 0, css: directoryCss});
+    {page, preview, sort, recent:directory?.recent, last24h:directory?.last24h, rising:directory?.rising, total: directory?.total || 0, css: directoryCss});
   if (!unavailable) {
     html = html.replace('</body>', () => '<script type="application/json" id="worldcup-directory-data">' +
       safeJson(directory) + '</script></body>');

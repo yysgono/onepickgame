@@ -1,7 +1,7 @@
 // Server and browser use the same anchors, including the complete pager.
 const { createElement: el } = require('react');
 const { categoryLinks, pagination, topicLinks, getCategorySeo } = require('../seo/categorySeo');
-const { PAGE_SIZE, POPULAR_SIZE, directorySlug } = require('../seo/worldcupDirectory');
+const { PAGE_SIZE, POPULAR_SIZE, PREVIEW_SIZE, directorySlug } = require('../seo/worldcupDirectory');
 const labels = require('../seo/worldcupDirectoryCopy.json');
 const home = require('../seo/worldcupHomeCopy.json');
 const shell = require('../seo/homeShellCopy.json');
@@ -21,7 +21,7 @@ function WorldcupDirectory({directory, Link}) {
   const {all, popular, latest, viewAll, wins} = labels[lang];
   const category = new Map(categoryLinks(lang).map(row => [row.key, row.label]));
   const format = new Intl.NumberFormat(lang);
-  const {topic, recent = [], rising = []} = directory;
+  const {topic, recent = [], last24h, rising = []} = directory;
   const hub = hubCopy[lang];
   const collection = topic && getCategorySeo(lang,topic);
   const title = preview ? shell[lang].popular : collection ? collection.label : all;
@@ -35,24 +35,24 @@ function WorldcupDirectory({directory, Link}) {
     ...topicLinks(lang).map(row => row.slug === topic
       ? el('span', {key:row.slug,'aria-current':'page'}, row.label)
       : link(row.href,{key:row.slug},row.label)));
-  const random = el('form', {className:'cup-random', action:'/api/worldcup-random', method:'get'},
-    el('input', {type:'hidden', name:'lang', value:lang}),
-    el('button', {type:'submit', 'aria-label':hub.random, title:hub.random},
-      icon('M3 6h2c5 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5M14 9.5C16 6 17 6 19 6h2m-3-3 3 3-3 3'),
-      el('span', null, lang === 'ko' ? '랜덤 시작' : hub.random)));
   const activity = (key, label, list) => {
     const trending = key === 'rising';
-    if (!list.length) return null;
+    const daily = key === 'last24h';
+    const ranked = daily || trending;
+    if (!list || (!daily && !list.length)) return null;
     return el('section', {className:'cup-activity cup-activity-' + key, 'data-discovery':key},
       el('div', {className:'cup-chart-heading'},
-        el('h2', null, trending && icon('M3 17l6-6 4 4 8-9m-7 0h7v7'), label),
+        el('h2', null, trending && icon('M3 17l6-6 4 4 8-9m-7 0h7v7'), label,
+          daily && el('span', {className:'cup-top-count'}, ' TOP ' + format.format(PREVIEW_SIZE))),
+        daily && el('span', {className:'cup-change-note'}, hub.last24hNote),
         trending && lang === 'ko' && el('span', {className:'cup-change-note',
           title:'최근 7일 완주 횟수에서 직전 7일 완주 횟수를 뺀 값이에요.'}, '직전 7일 대비 완주 증가량')),
-      el('ul', null, list.map(({id, title, delta}, i) =>
+      !list.length ? el('p', {className:'cup-last24h-empty'}, hub.last24hEmpty) :
+      el('ul', null, list.map(({id, title, delta, plays}, i) =>
         el('li', {key:id}, el('a', {href:'/' + lang + '/select-round/' + id, title},
-          trending && el('span', {className:'cup-chart-rank'}, format.format(i+1)),
+          ranked && el('span', {className:'cup-chart-rank'}, format.format(i+1)),
           el('span', {className:'cup-activity-title'}, title),
-          trending && el('bdi', {dir:'ltr'}, '+' + format.format(delta) + (lang === 'ko' ? '회' : '')))))));
+          ranked && el('bdi', {dir:'ltr'}, (daily ? format.format(plays) : '+' + format.format(delta)) + (lang === 'ko' ? '회' : '')))))));
   };
   const heading = collection
     ? el('div', {className:'cup-directory-intro'},
@@ -60,8 +60,8 @@ function WorldcupDirectory({directory, Link}) {
         el('p', null, collection.description))
     : preview
     ? el('div', {className:'cup-chart-heading'},
-        el('h2', null, title, ' ', el('span', {className:'cup-top-count'}, 'TOP ' + format.format(items.length))),
-        el('div', {className:'cup-chart-actions'}, random,
+        el('h2', null, title, ' ', el('span', {className:'cup-top-count'}, 'TOP ' + format.format(Math.min(items.length,PREVIEW_SIZE)))),
+        el('div', {className:'cup-chart-actions'},
           el('a', {href:path(1), className:'cup-directory-all', 'aria-label':viewAll.replace('{count}', number)},
             lang === 'ko' ? '전체 ' + number + '개' : viewAll.replace('{count}', number),
             el('span', {'aria-hidden':true}, arrow))))
@@ -71,7 +71,7 @@ function WorldcupDirectory({directory, Link}) {
           ...[['popular',popular],['latest',latest]].map(([value,label]) =>
             sort === value ? el('span', {key:value,'aria-current':'true'}, label)
               : link(path(1,value),{key:value},label))));
-  const rows = preview ? items.slice(0,POPULAR_SIZE) : items;
+  const rows = preview ? items.slice(0,PREVIEW_SIZE) : items;
   const games = rows.map(({id, title, plays, category:key, leader, image}, index) => {
     const top = sort === 'popular' && page === 1 && index < POPULAR_SIZE;
     const count = leader && (lang === 'ko' ? format.format(leader.wins) + '회\u00a0우승' : wins + ' ' + format.format(leader.wins));
@@ -113,6 +113,7 @@ function WorldcupDirectory({directory, Link}) {
     preview ? el('div', {className:'cup-charts'},
       el('div', {className:'cup-popular-chart'}, heading,
         el('ul', {className:'cup-chart-list'}, games)),
+      activity('last24h', hub.last24h, last24h),
       activity('rising', hub.rising, rising))
       : el('div', null, heading, el('ul', {className:'home-shell-list'}, games)),
     preview && activity('latest-worldcups', recentLabel[lang], recent),

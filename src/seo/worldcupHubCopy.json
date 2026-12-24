@@ -8,7 +8,10 @@
     "anime-characters": "Anime characters",
     "game-characters": "Video game characters",
     "vtubers": "VTubers",
-    "cheerleaders": "Cheerleaders"
+    "cheerleaders": "Cheerleaders",
+    "last24h": "Popular in the last 24 hours",
+    "last24hNote": "Ranked by completions",
+    "last24hEmpty": "No completions in the last 24 hours."
   },
   "ko": {
     "random": "랜덤 월드컵 시작하기",
@@ -19,7 +22,10 @@
     "anime-characters": "애니 캐릭터",
     "game-characters": "게임 캐릭터",
     "vtubers": "버튜버",
-    "cheerleaders": "치어리더"
+    "cheerleaders": "치어리더",
+    "last24h": "최근 24시간 인기 월드컵",
+    "last24hNote": "완주 횟수 기준",
+    "last24hEmpty": "최근 24시간 동안 완주 기록이 없어요."
   },
   "ja": {
     "random": "ランダムで遊ぶ",
@@ -30,7 +36,10 @@
     "anime-characters": "アニメキャラ",
     "game-characters": "ゲームキャラ",
     "vtubers": "VTuber",
-    "cheerleaders": "チアリーダー"
+    "cheerleaders": "チアリーダー",
+    "last24h": "直近24時間の人気ランキング",
+    "last24hNote": "完走回数順",
+    "last24hEmpty": "直近24時間の完走記録はありません。"
   },
   "zh": {
     "random": "随机玩一局",
@@ -41,7 +50,10 @@
     "anime-characters": "动漫角色",
     "game-characters": "游戏角色",
     "vtubers": "虚拟主播",
-    "cheerleaders": "啦啦队员"
+    "cheerleaders": "啦啦队员",
+    "last24h": "过去24小时热门榜",
+    "last24hNote": "按完成次数排名",
+    "last24hEmpty": "过去24小时暂无完成记录。"
   },
   "es": {
     "random": "Jugar al azar",
@@ -52,7 +64,10 @@
     "anime-characters": "Personajes de anime",
     "game-characters": "Personajes de videojuegos",
     "vtubers": "VTubers",
-    "cheerleaders": "Animadoras"
+    "cheerleaders": "Animadoras",
+    "last24h": "Favoritos de las últimas 24 h",
+    "last24hNote": "Por partidas completadas",
+    "last24hEmpty": "Sin partidas completadas en las últimas 24 h."
   },
   "fr": {
     "random": "Jouer au hasard",
@@ -63,7 +78,10 @@
     "anime-characters": "Personnages d’anime",
     "game-characters": "Personnages de jeux vidéo",
     "vtubers": "VTubers",
-    "cheerleaders": "Cheerleaders"
+    "cheerleaders": "Cheerleaders",
+    "last24h": "Les plus joués en 24 h",
+    "last24hNote": "Par parties terminées",
+    "last24hEmpty": "Aucune partie terminée ces dernières 24 h."
   },
   "vi": {
     "random": "Chơi ngẫu nhiên",
@@ -74,7 +92,10 @@
     "anime-characters": "Nhân vật anime",
     "game-characters": "Nhân vật game",
     "vtubers": "VTuber",
-    "cheerleaders": "Hoạt náo viên"
+    "cheerleaders": "Hoạt náo viên",
+    "last24h": "Phổ biến trong 24 giờ qua",
+    "last24hNote": "Theo số lượt hoàn thành",
+    "last24hEmpty": "Chưa có lượt hoàn thành trong 24 giờ qua."
   },
   "de": {
     "random": "Zufälliges Spiel",
@@ -85,7 +106,10 @@
     "anime-characters": "Anime-Figuren",
     "game-characters": "Videospielcharaktere",
     "vtubers": "VTuber",
-    "cheerleaders": "Cheerleader"
+    "cheerleaders": "Cheerleader",
+    "last24h": "Beliebt in den letzten 24 Stunden",
+    "last24hNote": "Nach abgeschlossenen Spielen",
+    "last24hEmpty": "Keine abgeschlossenen Spiele in den letzten 24 Stunden."
   },
   "ru": {
     "random": "Случайная игра",
@@ -96,7 +120,10 @@
     "anime-characters": "Герои аниме",
     "game-characters": "Персонажи видеоигр",
     "vtubers": "Витуберы",
-    "cheerleaders": "Чирлидеры"
+    "cheerleaders": "Чирлидеры",
+    "last24h": "Популярное за 24 часа",
+    "last24hNote": "По числу завершённых игр",
+    "last24hEmpty": "За последние 24 часа нет завершённых игр."
   },
   "id": {
     "random": "Main acak",
@@ -107,7 +134,10 @@
     "anime-characters": "Karakter anime",
     "game-characters": "Karakter gim",
     "vtubers": "VTuber",
-    "cheerleaders": "Pemandu sorak"
+    "cheerleaders": "Pemandu sorak",
+    "last24h": "Populer dalam 24 jam terakhir",
+    "last24hNote": "Berdasarkan jumlah permainan selesai",
+    "last24hEmpty": "Belum ada permainan yang selesai dalam 24 jam terakhir."
   },
   "pt": {
     "random": "Jogar aleatoriamente",
@@ -118,7 +148,10 @@
     "anime-characters": "Personagens de anime",
     "game-characters": "Personagens de jogos",
     "vtubers": "VTubers",
-    "cheerleaders": "Líderes de torcida"
+    "cheerleaders": "Líderes de torcida",
+    "last24h": "Populares nas últimas 24 h",
+    "last24hNote": "Por partidas concluídas",
+    "last24hEmpty": "Nenhuma partida concluída nas últimas 24 h."
   },
   "hi": {
     "random": "कोई भी गेम खेलें",
@@ -129,7 +162,10 @@
     "anime-characters": "ऐनिमे किरदार",
     "game-characters": "वीडियो गेम के किरदार",
     "vtubers": "वीट्यूबर",
-    "cheerleaders": "चीयरलीडर"
+    "cheerleaders": "चीयरलीडर",
+    "last24h": "पिछले 24 घंटे में लोकप्रिय",
+    "last24hNote": "पूरे किए गए खेलों की संख्या के अनुसार",
+    "last24hEmpty": "पिछले 24 घंटे में कोई खेल पूरा नहीं हुआ।"
   },
   "tr": {
     "random": "Rastgele oyna",
@@ -140,7 +176,10 @@
     "anime-characters": "Anime karakterleri",
     "game-characters": "Oyun karakterleri",
     "vtubers": "VTuber’lar",
-    "cheerleaders": "Amigolar"
+    "cheerleaders": "Amigolar",
+    "last24h": "Son 24 saatin en popülerleri",
+    "last24hNote": "Tamamlanan oyun sayısına göre",
+    "last24hEmpty": "Son 24 saatte tamamlanan oyun yok."
   },
   "th": {
     "random": "สุ่มเกม",
@@ -151,7 +190,10 @@
     "anime-characters": "ตัวละครอนิเมะ",
     "game-characters": "ตัวละครเกม",
     "vtubers": "วีทูบเบอร์",
-    "cheerleaders": "เชียร์ลีดเดอร์"
+    "cheerleaders": "เชียร์ลีดเดอร์",
+    "last24h": "ยอดนิยมใน 24 ชั่วโมงที่ผ่านมา",
+    "last24hNote": "เรียงตามจำนวนครั้งที่เล่นจบ",
+    "last24hEmpty": "ไม่มีเกมที่เล่นจบใน 24 ชั่วโมงที่ผ่านมา"
   },
   "ar": {
     "random": "لعبة عشوائية",
@@ -162,7 +204,10 @@
     "anime-characters": "شخصيات الأنمي",
     "game-characters": "شخصيات الألعاب",
     "vtubers": "اليوتيوبرز الافتراضيون",
-    "cheerleaders": "المشجعات"
+    "cheerleaders": "المشجعات",
+    "last24h": "الأكثر شعبية خلال آخر 24 ساعة",
+    "last24hNote": "حسب عدد مرات إكمال اللعب",
+    "last24hEmpty": "لم تكتمل أي لعبة خلال آخر 24 ساعة."
   },
   "bn": {
     "random": "এলোমেলোভাবে খেলুন",
@@ -173,7 +218,10 @@
     "anime-characters": "অ্যানিমে চরিত্র",
     "game-characters": "ভিডিও গেমের চরিত্র",
     "vtubers": "ভিটিউবার",
-    "cheerleaders": "চিয়ারলিডার"
+    "cheerleaders": "চিয়ারলিডার",
+    "last24h": "গত ২৪ ঘণ্টায় জনপ্রিয়",
+    "last24hNote": "সম্পন্ন খেলার সংখ্যা অনুযায়ী",
+    "last24hEmpty": "গত ২৪ ঘণ্টায় কোনো খেলা শেষ হয়নি।"
   },
   "it": {
     "random": "Gioca a caso",
@@ -184,7 +232,10 @@
     "anime-characters": "Personaggi degli anime",
     "game-characters": "Personaggi dei videogiochi",
     "vtubers": "VTuber",
-    "cheerleaders": "Cheerleader"
+    "cheerleaders": "Cheerleader",
+    "last24h": "Popolari nelle ultime 24 ore",
+    "last24hNote": "Per partite completate",
+    "last24hEmpty": "Nessuna partita completata nelle ultime 24 ore."
   },
   "pl": {
     "random": "Losuj grę",
@@ -195,7 +246,10 @@
     "anime-characters": "Postacie z anime",
     "game-characters": "Postacie z gier",
     "vtubers": "VTuberzy",
-    "cheerleaders": "Cheerleaderki"
+    "cheerleaders": "Cheerleaderki",
+    "last24h": "Popularne w ostatnich 24 godz.",
+    "last24hNote": "Według liczby ukończonych gier",
+    "last24hEmpty": "Brak ukończonych gier w ostatnich 24 godzinach."
   },
   "nl": {
     "random": "Willekeurig spelen",
@@ -206,7 +260,10 @@
     "anime-characters": "Animepersonages",
     "game-characters": "Gamepersonages",
     "vtubers": "VTubers",
-    "cheerleaders": "Cheerleaders"
+    "cheerleaders": "Cheerleaders",
+    "last24h": "Populair in de afgelopen 24 uur",
+    "last24hNote": "Op aantal voltooide spellen",
+    "last24hEmpty": "Geen voltooide spellen in de afgelopen 24 uur."
   },
   "cs": {
     "random": "Náhodná hra",
@@ -217,6 +274,9 @@
     "anime-characters": "Postavy z anime",
     "game-characters": "Postavy z videoher",
     "vtubers": "VTubery",
-    "cheerleaders": "Roztleskávačky"
+    "cheerleaders": "Roztleskávačky",
+    "last24h": "Oblíbené za posledních 24 hodin",
+    "last24hNote": "Podle počtu dokončených her",
+    "last24hEmpty": "Za posledních 24 hodin nebyla dokončena žádná hra."
   }
 }

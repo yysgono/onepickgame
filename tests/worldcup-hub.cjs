@@ -30,10 +30,13 @@ test('distinct localized topics use the existing food listing once', () => {
       }
     }
   }
-  for (const file of ['siteHomeCopy','worldcupHomeCopy']) {
-    assert.ok(require('../src/seo/' + file + '.json').ko.description.length <= 80);
-  }
 });
+
+for (const file of ['siteHomeCopy','worldcupHomeCopy']) {
+  test(file + ' Korean description fits 80 characters', () => {
+    assert.ok(require("../src/seo/" + file + ".json").ko.description.length <= 80);
+  });
+}
 
 function fixture({offline = false} = {}) {
   const rows = [...new Set(Object.values(topics).flat())].map((id, i) => ({
@@ -45,8 +48,8 @@ function fixture({offline = false} = {}) {
   const client = {
     rpc(name) {
       if (offline) throw Error('timeout');
-      assert.equal(name,'get_worldcup_weekly_risers');
-      return {abortSignal: () => ({data:[{cup_id:rows[2].id,recent:12,previous:3}]})};
+      assert.equal(name,'get_worldcup_home_charts');
+      return {abortSignal: () => ({data:{last24h:[{cup_id:rows[8].id,plays:8}],rising:[{cup_id:rows[2].id,recent:12,previous:3}]}})};
     },
     from() { throw Error('preview temporarily unavailable'); }
   };
@@ -74,9 +77,11 @@ test('public lists reuse one ranking and localize the compact preview without le
   const {directory, rows, calls} = fixture();
   const ko = await directory('ko',1,{preview:true});
   const en = await directory('en',1,{preview:true});
-  assert.equal(ko.items.length,10);
+  assert.equal(ko.items.length,5);
   assert.equal(ko.items[0].title,rows[0].title);
   assert.equal(en.items[0].title,'Cup 0');
+  assert.equal(en.last24h[0].title,'Cup 8');
+  assert.equal(ko.last24h[0].plays,8);
   assert.equal(ko.rising[0].delta,9);
   assert.equal(ko.recent[0].id,rows.at(-1).id);
   assert.equal(ko.recent.length,5);
@@ -94,7 +99,7 @@ test('public lists reuse one ranking and localize the compact preview without le
 test('optional ranking failure keeps the hub usable and random entry rechecks visibility',async () => {
   const {directory,rows,hide} = fixture({offline:true});
   const ko = await directory('ko',1,{preview:true});
-  assert.equal(ko.items.length,10);
+  assert.equal(ko.items.length,5);
   assert.deepEqual(ko.rising,[]);
   const id = await directory.random();
   assert.ok(rows.some(row=>row.id===id));
@@ -110,4 +115,28 @@ test('mobile protections apply to interaction routes without suppressing results
     assert.ok(!isInteractive('/ko/'+tail));
   }
   assert.ok(hideHeaderBanner('/ko/ideal-type-world-cup'));
+});
+
+test('all locales show popular, 24-hour completions and weekly growth in order', () => {
+  const {JSDOM} = require('jsdom');
+  const {createElement} = require('react');
+  const {renderToStaticMarkup} = require('react-dom/server');
+  const Directory = require('../src/components/WorldcupDirectory');
+  const copy = require('../src/seo/worldcupHubCopy.json');
+  const items = Array.from({length:10}, (_,i) => ({id:String(i), title:'Game '+i, plays:10-i, category:'game'}));
+  for (const lang of LANGUAGES) {
+    const render = last24h => new JSDOM(renderToStaticMarkup(createElement(Directory, {
+      directory:{items, page:1, total:100, preview:true, lang, last24h, rising:[{...items[9],delta:2}]}
+    }))).window.document;
+    const d = render(items.slice(5));
+    assert.deepEqual([...d.querySelectorAll('.cup-charts > *')].map(x=>x.className),
+      ['cup-popular-chart','cup-activity cup-activity-last24h','cup-activity cup-activity-rising']);
+    assert.equal(d.querySelectorAll('.cup-chart-list li').length,5);
+    assert.equal(d.querySelectorAll('.cup-activity-last24h li').length,5);
+    assert.equal(d.querySelector('.cup-activity-last24h a').getAttribute('href'),'/'+lang+'/select-round/5');
+    assert.ok(d.querySelector('.cup-activity-last24h h2').textContent.includes(copy[lang].last24h));
+    assert.equal(d.querySelector('.cup-activity-last24h .cup-change-note').textContent,copy[lang].last24hNote);
+    assert.equal(render([]).querySelector('.cup-last24h-empty').textContent,copy[lang].last24hEmpty);
+    assert(!d.querySelector('[action="/api/worldcup-random"]'));
+  }
 });
