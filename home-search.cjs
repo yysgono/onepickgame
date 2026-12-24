@@ -47,6 +47,9 @@ function score(text, query) {
   const specificity = flat === query.compact ? 4 : flat.startsWith(query.compact) ? 3 :
     flat.includes(query.compact) ? 2 : Number(query.words.every(word => flat.includes(word)));
   if (!specificity) return 0;
+  // Keep joined names (One Piece => onepiece), but don't invent a Latin
+  // keyword from the tail and start of unrelated words (Sepak Bola => kbo).
+  if (query.joined && !text.includes(query.term) && !query.joined.test(text)) return 0;
   return 10 * Math.max(1, gameTitleRank(text, query.term)) + specificity;
 }
 
@@ -83,7 +86,7 @@ function matchTitle(index, lang, query) {
   for (const entry of new Set([current, english, ...index.variants])) {
     if (!entry) continue;
     const rank = score(entry.text, query);
-    if (rank && (!best || rankTier(rank) > rankTier(best.rank))) best = {label: entry.label, rank};
+    if (rank && (!best || rankTier(rank) > rankTier(best.rank))) best = {label: current?.label || entry.label, rank, local: entry === current};
     if (rankTier(rank) === 2) break;
   }
   return best;
@@ -96,6 +99,9 @@ function count(value) {
 
 function searchTitles(rows, lang, term, kind, candidateIds) {
   const query = {term, compact: term.replace(/ /g, ''), words: term.split(' ')};
+  if (/^[a-z0-9]+$/.test(term)) {
+    query.joined = new RegExp('(?:^|[^a-z0-9])' + [...term].join(' ?'));
+  }
   const groups = new Map();
   const templateViews = {tier: new Map(), nine: new Map()};
   const links = hrefs(lang);
@@ -122,10 +128,8 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
         code => titles.worldcupTitle(record, code), record.title, null, null);
       const hit = matchTitle(sourceIndex, lang, query);
       const aliases = type === 'nine' && nineAliases.get(record.id);
-      const code = hit
-        ? [lang, ...LANGUAGES].find(key => sourceIndex.byLanguage.get(key)?.label === hit.label) || lang
-        : aliases && Object.keys(aliases).find(key => aliases[key] === query.compact);
-      const entry = code && (index.byLanguage.get(code) || index.byLanguage.get(lang));
+      const alias = aliases && Object.values(aliases).includes(query.compact);
+      const entry = (hit || alias) && (index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0]);
       if (entry) match = {label: entry.label, rank: 0};
     }
     if (!match && (type === 'worldcup' || template) && candidateIds.has(record.id)) {
@@ -212,7 +216,7 @@ async function rankPage(group, offset, loadPlayCounts) {
       row.popularity = count(plays.get(row.media.sourceId || row.media.mode));
     }
   }
-  group.rows.sort((a, b) => rankTier(b.rank) - rankTier(a.rank) || b.popularity - a.popularity || b.rank - a.rank ||
+  group.rows.sort((a, b) => rankTier(b.rank) - rankTier(a.rank) || Number(!!b.local) - Number(!!a.local) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
   group.rows = group.rows.slice(offset, offset + pageSize);
   return complete;
