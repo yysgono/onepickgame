@@ -118,6 +118,7 @@ worldcupFirst.install(app, homePublicClient);
 require("./community-seo-routes.cjs")(app, supabase, SITE_URL);
 
 require("./quiz-seo.cjs")(app, supabase, SITE_URL, { discovery: contentDiscovery, publicClient: homePublicClient });
+require("./quiz-home-charts.cjs")(app, homePublicClient);
 
 const supabaseAdmin =
   SUPABASE_SERVICE_ROLE_KEY

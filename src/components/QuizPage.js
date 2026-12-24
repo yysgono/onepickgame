@@ -11,7 +11,8 @@ import useClickTargetDebug from "../hooks/useClickTargetDebug";
 import { quizCardSummary } from "./quizCardSummary";
 import { QuizTopicNav } from "./QuizTopics";
 import QuizCategorySections from "./QuizCategorySections";
-import { FeaturedQuizzes, QuizPreview } from "./QuizPreview";
+import QuizHomeCharts from "./QuizHomeCharts";
+import { QuizPreview } from "./QuizPreview";
 import "./QuizBrowse.css";
 import useQuizPages from "../hooks/useQuizPages";
 import listSeo from "../seo/listSeo";
@@ -783,30 +784,6 @@ export default function QuizPage({ user = null, listingAd = null }) {
     </aside>
   );
 
-  const featuredTitle =
-
-
-
-    lang === "ko"
-
-
-
-      ? "추천 퀴즈"
-
-
-
-      : c.featured;
-
-
-
-
-
-
-
-
-
-
-
   const searchLabel = category === 'all' ? c.search : (c[category] || c.other) + ' · ' + c.search;
   const shortcuts = ['all', ...contentCategories.QUIZ_HOME_CATEGORIES];
   const categoryNav = React.useRef(null);
@@ -1042,7 +1019,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
           </nav>
         )}
         {showCategoryOverview && <QuizTopicNav lang={lang} />}
-        {showCategoryOverview && <FeaturedQuizzes key={contentLanguage} lang={contentLanguage} copy={c} title={featuredTitle}/>}
+        {showCategoryOverview && <QuizHomeCharts key={contentLanguage} lang={contentLanguage} empty={c.empty}/>}
         {listingAd}
 
         {showCategoryOverview ? (

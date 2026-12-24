@@ -3,7 +3,7 @@ import contentCategories from "../utils/contentCategories";
 import QuizCard from './QuizCard';
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {getQuizPage, getFeaturedQuizzes, getRecentCreatedQuizCards} from '../utils/supabaseQuizApi';
+import {getQuizPage, getQuizHomeCharts, getRecentCreatedQuizCards} from '../utils/supabaseQuizApi';
 import {createQuizListPager} from '../utils/quizListPager';
 import COPY from './quizCategoryHomeCopy.json';
 import './QuizCategorySections.css';
@@ -15,7 +15,7 @@ function columnCount(viewport, width = viewport - 44) {
 // The mounted components consume these same in-flight requests via getCachedQuizList.
 export function warmQuizHome(contentLanguage, viewport) {
   const requests = [
-    getFeaturedQuizzes({ contentLanguage, limit: 5 }),
+    getQuizHomeCharts(contentLanguage),
     getQuizPage({ pageSize: columnCount(viewport), category: CATEGORIES[0], contentLanguage, sort: 'popular', homeOnly: true }),
   ];
   if (viewport >= 800) requests.push(getRecentCreatedQuizCards({ contentLanguage, category: 'all' }));

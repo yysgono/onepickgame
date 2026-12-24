@@ -188,6 +188,14 @@ export async function getRecentCreatedQuizCards({ contentLanguage = "", category
   });
 }
 
+export function getQuizHomeCharts(lang) {
+  return getCachedQuizList('charts:' + lang, async () => {
+    const response = await fetch('/api/quiz-home-charts?lang=' + encodeURIComponent(lang));
+    if (!response.ok) throw Error('QUIZ_CHARTS_UNAVAILABLE');
+    return response.json();
+  });
+}
+
 export async function getFeaturedQuizzes({
   contentLanguage = "",
   limit = 8,

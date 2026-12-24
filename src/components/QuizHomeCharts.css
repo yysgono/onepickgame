@@ -1,0 +1,44 @@
+.quiz-charts {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px;
+  max-width:1840px; margin:12px auto 28px; color:#192536;
+}
+.quiz-charts section { min-width:0; position:relative; }
+.quiz-charts section + section::before {
+  content:""; position:absolute; inset-block:0; inset-inline-start:-16px; width:1px; background:#dde3ea;
+}
+.quiz-charts header {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  min-height:76px; padding:8px 0; border-bottom:2px solid #263449; text-align:center;
+}
+.quiz-charts h2 { font-size:clamp(19px,1.45vw,26px); margin:0 0 4px; line-height:1.35; overflow-wrap:anywhere; }
+.quiz-charts h2 bdi { font-size:.88em; color:#bf2635; white-space:nowrap; }
+.quiz-charts small, .quiz-charts p { color:#57657a; font-size:14px; text-align:center; }
+.quiz-charts ol { display:grid; margin:0; padding:0; list-style:none; }
+.quiz-charts li { border-bottom:1px solid #e3e8ee; min-width:0; }
+.quiz-charts a {
+  display:flex; align-items:center; gap:10px; min-height:66px; height:100%; padding:8px 4px;
+  box-sizing:border-box; font-size:clamp(15px,1.1vw,19px); text-decoration:none; color:inherit; text-align:start;
+}
+.quiz-charts a:is(:hover,:focus-visible) { background:#fff4f4; color:#ac1b2b; }
+.quiz-charts a span { flex:none; width:20px; text-align:center; color:#657389; font-weight:800; }
+.quiz-charts img { flex:none; width:32px; height:32px; border-radius:7px; object-fit:cover; object-position:center 30%; }
+.quiz-charts strong {
+  flex:1; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; overflow-wrap:anywhere; line-height:1.4;
+}
+.quiz-charts a bdi { padding:4px 7px; border-radius:7px; color:#aa2536; background:#fff0f1; font-weight:750; white-space:nowrap; }
+.quiz-charts [data-chart="last24h"] a bdi { color:#2458a4; background:#edf4ff; }
+.quiz-charts [data-chart="rising"] a bdi { color:#06674f; background:#e8f7f0; }
+@media (min-width:1100px) {
+  @supports (grid-template-rows:subgrid) {
+    .quiz-charts { grid-template-rows:auto repeat(5,1fr); row-gap:0; }
+    .quiz-charts section { display:grid; grid-row:1 / -1; grid-template-rows:subgrid; }
+    .quiz-charts ol,.quiz-charts p { grid-row:2 / -1; grid-template-rows:subgrid; }
+  }
+}
+@media (max-width:1099px) {
+  .quiz-charts { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .quiz-charts section + section::before { display:none; }
+  .quiz-charts a { min-height:50px; gap:7px; }
+  .quiz-charts header { min-height:54px; }
+}

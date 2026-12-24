@@ -1,0 +1,104 @@
+{
+  "ko": {
+    "popular": "인기 퀴즈",
+    "plays": "누적 플레이 횟수",
+    "growth": "직전 7일 대비 완주 증가량",
+    "daily": "최근 24시간 인기 퀴즈",
+    "rising": "이번 주 급상승 퀴즈"
+  },
+  "en": {
+    "popular": "Popular quizzes",
+    "plays": "All-time plays",
+    "growth": "More completions than the previous 7 days"
+  },
+  "ja": {
+    "popular": "人気クイズ",
+    "plays": "累計プレイ回数",
+    "growth": "前の7日間と比べた完走回数の増加"
+  },
+  "zh": {
+    "popular": "热门测验",
+    "plays": "累计游玩次数",
+    "growth": "相比前7天的完成次数增量"
+  },
+  "es": {
+    "popular": "Quizzes populares",
+    "plays": "Partidas totales",
+    "growth": "Aumento de partidas completadas frente a los 7 días anteriores"
+  },
+  "fr": {
+    "popular": "Quiz populaires",
+    "plays": "Total des parties",
+    "growth": "Hausse des parties terminées par rapport aux 7 jours précédents"
+  },
+  "vi": {
+    "popular": "Đố vui phổ biến",
+    "plays": "Tổng lượt chơi",
+    "growth": "Số lượt hoàn thành tăng so với 7 ngày trước đó"
+  },
+  "de": {
+    "popular": "Beliebte Quizspiele",
+    "plays": "Spiele insgesamt",
+    "growth": "Mehr Abschlüsse als in den 7 Tagen davor"
+  },
+  "ru": {
+    "popular": "Популярные викторины",
+    "plays": "Всего игр",
+    "growth": "Прирост завершённых игр по сравнению с предыдущими 7 днями"
+  },
+  "id": {
+    "popular": "Kuis populer",
+    "plays": "Total permainan",
+    "growth": "Kenaikan jumlah permainan selesai dibanding 7 hari sebelumnya"
+  },
+  "pt": {
+    "popular": "Quizzes populares",
+    "plays": "Total de partidas",
+    "growth": "Aumento nas partidas concluídas em relação aos 7 dias anteriores"
+  },
+  "hi": {
+    "popular": "लोकप्रिय क्विज़",
+    "plays": "कुल बार खेले गए",
+    "growth": "पिछले 7 दिनों की तुलना में पूरे किए गए खेलों में बढ़ोतरी"
+  },
+  "tr": {
+    "popular": "Popüler testler",
+    "plays": "Toplam oynanma",
+    "growth": "Önceki 7 güne göre tamamlanan testlerdeki artış"
+  },
+  "th": {
+    "popular": "ควิซยอดนิยม",
+    "plays": "จำนวนครั้งที่เล่นทั้งหมด",
+    "growth": "จำนวนครั้งที่เล่นจบเพิ่มขึ้นเทียบกับ 7 วันก่อนหน้า"
+  },
+  "ar": {
+    "popular": "الاختبارات الأكثر شعبية",
+    "plays": "إجمالي مرات اللعب",
+    "growth": "الزيادة في مرات الإكمال مقارنة بالأيام السبعة السابقة"
+  },
+  "bn": {
+    "popular": "জনপ্রিয় কুইজ",
+    "plays": "মোট খেলার সংখ্যা",
+    "growth": "আগের ৭ দিনের তুলনায় সম্পন্ন খেলার সংখ্যা বৃদ্ধি"
+  },
+  "it": {
+    "popular": "Quiz popolari",
+    "plays": "Partite totali",
+    "growth": "Aumento delle partite completate rispetto ai 7 giorni precedenti"
+  },
+  "pl": {
+    "popular": "Popularne quizy",
+    "plays": "Łączna liczba rozgrywek",
+    "growth": "Wzrost liczby ukończonych gier względem poprzednich 7 dni"
+  },
+  "nl": {
+    "popular": "Populaire quizzen",
+    "plays": "Totaal aantal keer gespeeld",
+    "growth": "Meer voltooide spellen dan in de voorgaande 7 dagen"
+  },
+  "cs": {
+    "popular": "Oblíbené kvízy",
+    "plays": "Celkový počet her",
+    "growth": "Nárůst počtu dokončených her oproti předchozím 7 dnům"
+  }
+}
