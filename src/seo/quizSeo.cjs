@@ -26,7 +26,7 @@ function localized(map, fallback, lang) {
 }
 function socialImage(value, origin = SITE_URL) {
   const fallback = `${origin}/ogimg.png`;
-  if (!value) return fallback;
+  if (!value || !String(value).trim()) return fallback;
   try {
     const url = new URL(String(value), origin);
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return fallback;
@@ -44,6 +44,11 @@ function getQuizSeo(language, quiz, origin = SITE_URL) {
   const requested = normalizeLanguage(language);
   const lang = LANGS.includes(requested) ? requested : DEFAULT_QUIZ_LANGUAGE;
   const copy = COPY[lang];
+  // Fetching questions for a localized description must not replace the cover.
+  const cover = socialImage(quiz?.thumbnail_url, origin);
+  const image = cover === socialImage(null, origin)
+    ? socialImage(quiz?.seo_image_url, origin)
+    : cover;
   const name = quiz ? plainText(contentTitle.workTitle(quiz, lang)) || copy.name : copy.name;
   const slug = quiz ? `quiz/${encodeURIComponent(quiz.id)}` : 'quiz';
   return {
@@ -51,7 +56,7 @@ function getQuizSeo(language, quiz, origin = SITE_URL) {
     heading: quiz ? name : copy.heading || copy.name,
     title: quiz ? `${name} | ${lang === 'ko' ? '원픽게임' : 'OnePickGame'}` : copy.title,
     description: quiz ? contentDescription.quizDescription(quiz, quiz.seo_questions, lang) || `${name} · ${copy.description}` : copy.description,
-    image: socialImage(quiz?.seo_image_url || quiz?.thumbnail_url, origin),
+    image,
     canonical: `${origin}/${lang}/${slug}`,
     languages: quiz ? quizLanguages(quiz) : LANGS,
     locale: OG_LOCALES[lang],
