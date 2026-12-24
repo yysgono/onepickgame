@@ -642,6 +642,13 @@ function BackArrowButton({
 
 // CandidateBox
 
+function externalVideoUrl(value) {
+  if (typeof value !== "string") return null;
+  return /^https:\/\/www\.(?:youtube\.com\/watch\?v=[\w-]{11}|tiktok\.com\/@[\w.-]+\/video\/\d{15,22})$/.test(value)
+    ? value
+    : null;
+}
+
 function CandidateBox({
   lang,
 
@@ -748,7 +755,7 @@ function CandidateBox({
 
 
   const isYoutube = getYoutubeId(c?.image);
-  const watchUrl = youtubeWatchUrl(c?.image, isYoutube);
+  const watchUrl = youtubeWatchUrl(c?.image, isYoutube) || externalVideoUrl(c?.videoSourceUrl);
 
 
 
