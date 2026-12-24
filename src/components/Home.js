@@ -249,6 +249,8 @@ const AdsenseMid = () => {
 
 
 
+const WRAPPED_PAGE_SIZE = 8;
+
 function Home({
 
   worldcupList: suppliedWorldcupList,
@@ -488,7 +490,7 @@ if (focusParam === "search") {
 
 
 
-  const [otherVisibleCount, setOtherVisibleCount] = useState(8);
+  const [wrappedVisibleCount, setWrappedVisibleCount] = useState(WRAPPED_PAGE_SIZE);
 
   const [rowVisibleCounts, setRowVisibleCounts] = useState({});
 
@@ -850,13 +852,14 @@ const creatorFilter =
 
 
 
+const rankedSearch = remoteHome && Boolean(normalizeSearchQuery(search));
 const homePages = useWorldcupHomePages({
   enabled: remoteHome,
   search: normalizeSearchQuery(search),
   searchScope: JSON.stringify([lang, user?.id, Boolean(isAdmin)]),
   creator: creatorFilter || "",
   sorts: categorySorts,
-  pageSize: initialPageCount,
+  pageSize: rankedSearch ? WRAPPED_PAGE_SIZE : initialPageCount,
   includeDeferred: showMoreCategories > 0 || Boolean(search.trim()) || Boolean(creatorFilter),
   includeActivity: !search.trim() && !creatorFilter,
 });
@@ -864,7 +867,7 @@ const showDirectory = remoteHome && !search.trim() && !creatorFilter;
 const worldcupList = remoteHome ? homePages.cups : suppliedWorldcupList;
 useEffect(() => {
   setRowVisibleCounts({});
-  setOtherVisibleCount(8);
+  setWrappedVisibleCount(WRAPPED_PAGE_SIZE);
 }, [search, creatorFilter, categorySorts]);
 
 const filtered = Array.isArray(worldcupList)
@@ -990,12 +993,14 @@ const getRowVisibleCount = (rowKey) => {
 
 
 
+// Ranked search replaces all categories, so it can share the wrapped row limit.
+const wrapsCards = key => key === "search" || key === "etc";
 const loadMoreRow = async (rowKey, totalCount) => {
-  const current = rowKey === "etc" ? otherVisibleCount : getRowVisibleCount(rowKey);
-  const next = Math.min(current + (rowKey === "etc" ? 8 : getInitialRowCount()), totalCount);
+  const current = wrapsCards(rowKey) ? wrappedVisibleCount : getRowVisibleCount(rowKey);
+  const next = Math.min(current + (wrapsCards(rowKey) ? WRAPPED_PAGE_SIZE : getInitialRowCount()), totalCount);
   if (next <= current) return true;
   if (remoteHome && !await homePages.loadMore(rowKey, next)) return false;
-  if (rowKey === "etc") setOtherVisibleCount(next);
+  if (wrapsCards(rowKey)) setWrappedVisibleCount(next);
   else setRowVisibleCounts(prev => ({ ...prev, [rowKey]: next }));
   return true;
 };
@@ -2632,7 +2637,7 @@ fontWeight: 900,
 
 {/* 왼쪽 화살표 */}
 
-{rowKey !== "etc" && categoryScrollState[rowKey]?.canScrollLeft && (
+{!wrapsCards(rowKey) && categoryScrollState[rowKey]?.canScrollLeft && (
 
   <button
 
@@ -2730,7 +2735,7 @@ fontWeight: 900,
 
 
 
-    if (el && rowKey !== "etc") {
+    if (el && !wrapsCards(rowKey)) {
 
       requestAnimationFrame(() => {
 
@@ -2744,7 +2749,7 @@ fontWeight: 900,
 
 onScroll={(e) => {
 
-  if (rowKey === "etc") {
+  if (wrapsCards(rowKey)) {
 
     return;
 
@@ -2794,13 +2799,13 @@ onScroll={(e) => {
 
 
 
-    flexWrap: rowKey === "etc" ? "wrap" : "nowrap",
+    flexWrap: wrapsCards(rowKey) ? "wrap" : "nowrap",
 
 
 
 justifyContent:
 
-  rowKey === "etc"
+  wrapsCards(rowKey)
 
     ? "center"
 
@@ -2824,7 +2829,7 @@ justifyContent:
 
 
 
-    overflowX: rowKey === "etc" ? "hidden" : "auto",
+    overflowX: wrapsCards(rowKey) ? "hidden" : "auto",
 
     overflowY: "hidden",
 
@@ -2850,9 +2855,9 @@ justifyContent:
 
 >
 
-{(rowKey === "etc"
+{(wrapsCards(rowKey)
 
-  ? cups.slice(0, otherVisibleCount)
+  ? cups.slice(0, wrappedVisibleCount)
 
   : cups.slice(
 
@@ -2890,7 +2895,7 @@ justifyContent:
 
 
 
-{rowKey === "etc" && otherVisibleCount < totalCount && (
+{wrapsCards(rowKey) && wrappedVisibleCount < totalCount && (
 
   <div
 
@@ -2914,7 +2919,7 @@ justifyContent:
 
       onClick={() =>
 
-        loadMoreRow("etc", totalCount)
+        loadMoreRow(rowKey, totalCount)
 
       }
 
@@ -2960,7 +2965,7 @@ justifyContent:
 
      {/* 오른쪽 화살표 */}
 
-{(
+{rowKey !== "search" && (
 
   getRowVisibleCount(rowKey) < totalCount ||
 
@@ -3064,7 +3069,6 @@ justifyContent:
 
 
 
-const rankedSearch = remoteHome && Boolean(normalizeSearchQuery(search));
 const categorySections = rankedSearch ? [{
   key: 'search', label: searchResultLabels[lang] || searchResultLabels.en,
   cups: homePages.rows.search?.items || [],
@@ -3113,13 +3117,13 @@ useEffect(() => {
 
       const visible =
 
-        section.key === "etc"
+        wrapsCards(section.key)
 
           ? section.cups.slice(
 
               0,
 
-              otherVisibleCount
+              wrappedVisibleCount
 
             )
 
@@ -3204,7 +3208,7 @@ useEffect(() => {
   vw,
   rowVisibleCounts,
 
-  otherVisibleCount,
+  wrappedVisibleCount,
 
   search,
 
