@@ -315,6 +315,12 @@
 }
 .cup-win-count svg { width:16px; height:16px; flex:none; }
 :is(.cup-activity-last24h,.cup-activity-rising) a { grid-template-columns:24px minmax(0,1fr) auto; }
+.cup-activity-game { display:flex; align-items:center; min-width:0; gap:8px; }
+.cup-activity-game img {
+  flex:none; width:32px; height:32px; border-radius:7px;
+  object-fit:cover; object-position:center 25%; background:#f1f5f9;
+}
+.cup-activity-game .cup-activity-title { min-width:0; }
 :is(.cup-activity-last24h,.cup-activity-rising) bdi {
   line-height:1.5; padding:3px 8px; color:#06674f; background:#e8f7f0;
   border-radius:7px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums;

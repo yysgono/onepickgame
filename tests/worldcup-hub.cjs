@@ -123,7 +123,7 @@ test('all locales show popular, 24-hour completions and weekly growth in order',
   const {renderToStaticMarkup} = require('react-dom/server');
   const Directory = require('../src/components/WorldcupDirectory');
   const copy = require('../src/seo/worldcupHubCopy.json');
-  const items = Array.from({length:10}, (_,i) => ({id:String(i), title:'Game '+i, plays:10-i, category:'game'}));
+  const items = Array.from({length:10}, (_,i) => ({id:String(i), title:'Game '+i, plays:10-i, category:'game', image:i===6 ? undefined : '/cover-'+i+'.webp'}));
   for (const lang of LANGUAGES) {
     const render = last24h => new JSDOM(renderToStaticMarkup(createElement(Directory, {
       directory:{items, page:1, total:100, preview:true, lang, last24h, rising:[{...items[9],delta:2}]}
@@ -133,6 +133,9 @@ test('all locales show popular, 24-hour completions and weekly growth in order',
       ['cup-popular-chart','cup-activity cup-activity-last24h','cup-activity cup-activity-rising']);
     assert.equal(d.querySelectorAll('.cup-chart-list li').length,5);
     assert.equal(d.querySelectorAll('.cup-activity-last24h li').length,5);
+    assert.equal(d.querySelectorAll('.cup-activity-last24h img').length,4);
+    assert.equal(d.querySelector('.cup-activity-rising img').getAttribute('src'),'/cover-9.webp');
+    assert.equal(d.querySelector('.cup-activity-last24h img').getAttribute('loading'),'lazy');
     assert.equal(d.querySelector('.cup-activity-last24h a').getAttribute('href'),'/'+lang+'/select-round/5');
     assert.ok(d.querySelector('.cup-activity-last24h h2').textContent.includes(copy[lang].last24h));
     assert.equal(d.querySelector('.cup-activity-last24h .cup-change-note').textContent,copy[lang].last24hNote);

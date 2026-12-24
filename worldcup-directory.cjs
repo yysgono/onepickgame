@@ -21,7 +21,7 @@ function orderedCups(rows, plays) {
 
 // Use the already computed card leaders. Only look up names for those candidates,
 // never load the games' candidate arrays or an individual participant's identity.
-async function loadLeaders(client, ids) {
+async function loadLeaders(client, ids, leaderIds) {
   const signal = AbortSignal.timeout(1200);
   const {data, error} = await client.from('worldcup_card_previews')
     .select('cup_id,top_stats,image_urls').in('cup_id', ids).abortSignal(signal);
@@ -35,7 +35,7 @@ async function loadLeaders(client, ids) {
       result.set(row.cup_id, {image});
     }
     const winner = row.top_stats?.[0];
-    if (UUID.test(winner?.candidate_id) && Number(winner.win_count) > 0) {
+    if (leaderIds.has(row.cup_id) && UUID.test(winner?.candidate_id) && Number(winner.win_count) > 0) {
       winners.set(row.cup_id, winner);
     }
   }
@@ -114,19 +114,25 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
     })).filter(row => row.delta > 0 && UUID.test(row.id)).slice(0,5);
     const ids = [...new Set([...slice, ...recent, ...(last24h || []), ...rising].map(row => row.id))];
     const topIds = slice.slice(0, topic ? PAGE_SIZE : POPULAR_SIZE).map(row => row.id);
+    // Include both charts in the same cover read. Only popular rows need winner names.
+    const coverIds = [...new Set([...topIds, ...(last24h || []).map(row => row.id), ...rising.map(row => row.id)])];
     const [titles, winners] = await Promise.all([
       read('worldcup', 'id,title,title_translations,original_language',
         query => query.in('id', ids).limit(ids.length), deadline),
       page === 1 && sort === 'popular'
-        ? leaders(topIds.join(','), () => loadLeaders(client, topIds)).catch(() => new Map())
+        ? leaders(topIds.length + ':' + coverIds.join(','), () => loadLeaders(client, coverIds, new Set(topIds))).catch(() => new Map())
         : new Map()
     ]);
     const byId = new Map(titles.map(row => [row.id, row]));
     const attach = rows => rows.filter(row => byId.has(row.id)).map(row => ({
       ...row, source: byId.get(row.id)
     }));
+    const withCovers = rows => attach(rows).map(row => {
+      const image = winners.get(row.id)?.image;
+      return image ? {...row, image} : row;
+    });
     return {total, items:attach(slice).map(row => ({...row, ...winners.get(row.id)})),
-      recent:attach(recent), last24h:last24h && attach(last24h), rising:attach(rising)};
+      recent:attach(recent), last24h:last24h && withCovers(last24h), rising:withCovers(rising)};
   }
 
   async function directory(lang, page, {sort = 'popular', preview = false, topic} = {}) {

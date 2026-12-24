@@ -19,6 +19,8 @@ test('server and API expose only the requested listing, with canonical links and
   require.cache[require.resolve('../seo-template.cjs')] = {exports:{loadSeoTemplate:async()=>shell}};
   const request = global.fetch;
   let counts = 0;
+  const covers = [];
+  const image = i => require('../src/utils/publicSupabaseConfig').url + '/storage/v1/object/public/test/' + i + '.webp';
   global.fetch = async input => {
     const u = new URL(String(input));
     assert.equal(u.hostname,'test.invalid');
@@ -28,6 +30,13 @@ test('server and API expose only the requested listing, with canonical links and
       return Response.json(cups.map(({id},i) => ({cup_id:id, play_count:i})));
     }
     if (table === 'get_worldcup_home_charts') return Response.json({last24h:[{cup_id:cups[6].id,plays:8}],rising:[{cup_id:cups[4].id,recent:5,previous:2}]});
+    if (table === 'worldcup_card_previews') {
+      const ids = u.searchParams.get('cup_id');
+      covers.push(ids);
+      return Response.json([6,4,79].filter(i => ids.includes(cups[i].id)).map(i => ({
+        cup_id:cups[i].id, image_urls:[image(i)]
+      })));
+    }
     if (table !== 'worldcups') return Response.json([]);
     const ids = u.searchParams.get('id');
     return Response.json(cups.filter(cup=>!ids || ids.includes(cup.id))
@@ -66,6 +75,11 @@ test('server and API expose only the requested listing, with canonical links and
       assert.equal(d.querySelector('.cup-activity-last24h bdi').textContent,'8회');
       assert.equal(d.querySelector('.cup-activity-rising bdi').textContent,'+3회');
       assert(!d.querySelector('.cup-random'));
+      assert.equal(covers.length,1);
+      assert.equal(d.querySelector('.cup-chart-list img').src,image(79));
+      assert.equal(d.querySelector('.cup-activity-last24h img').src,image(6));
+      assert.equal(d.querySelector('.cup-activity-rising img').src,image(4));
+      assert(!d.querySelector('.cup-activity-latest-worldcups img'));
       assert(!d.querySelector('.cup-directory-pager,.cup-directory-sort'));
     }
     const data = JSON.parse(d.getElementById('worldcup-directory-data').textContent);

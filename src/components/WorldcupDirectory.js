@@ -48,10 +48,14 @@ function WorldcupDirectory({directory, Link}) {
         trending && lang === 'ko' && el('span', {className:'cup-change-note',
           title:'최근 7일 완주 횟수에서 직전 7일 완주 횟수를 뺀 값이에요.'}, '직전 7일 대비 완주 증가량')),
       !list.length ? el('p', {className:'cup-last24h-empty'}, hub.last24hEmpty) :
-      el('ul', null, list.map(({id, title, delta, plays}, i) =>
+      el('ul', null, list.map(({id, title, delta, plays, image}, i) =>
         el('li', {key:id}, el('a', {href:'/' + lang + '/select-round/' + id, title},
           ranked && el('span', {className:'cup-chart-rank'}, format.format(i+1)),
-          el('span', {className:'cup-activity-title'}, title),
+          ranked ? el('span', {className:'cup-activity-game'},
+            image && el('img', {key:image, src:image, alt:'', width:32, height:32, loading:'lazy', decoding:'async',
+              onError:event => { event.currentTarget.hidden = true; }}),
+            el('span', {className:'cup-activity-title'}, title))
+            : el('span', {className:'cup-activity-title'}, title),
           ranked && el('bdi', {dir:'ltr'}, (daily ? format.format(plays) : '+' + format.format(delta)) + (lang === 'ko' ? '회' : '')))))));
   };
   const heading = collection
