@@ -222,3 +222,26 @@
  .onepick-header--platform .header-language-label{font-size:14px}
  .onepick-header--platform .onepick-header-user>a,.onepick-header--platform .onepick-profile-menu{width:100%}
 }
+
+/* Keep the navigation row stable when the final font arrives. */
+@media(max-width:600px){
+  .onepick-header-modes {min-height:82px}
+  /* Allow two lines of translated sign-in text in the language row.
+     Keep the height flexible for larger accessibility fonts. */
+  .onepick-header--platform .onepick-header-user .onepick-login-link {
+    min-height:48px; padding:5px 8px; line-height:1.25; gap:6px; text-align:center;
+  }
+  .onepick-header:not(.onepick-header--platform) .header-language-control {min-height:49px}
+}
+/* The public home HTML has the brand, but account and community controls
+   mount in React. Reserve their rows only while the server header is visible. */
+@media(max-width:600px) and (scripting:enabled){
+  #seo-content > .onepick-header--platform .onepick-header-main:after {
+    content:""; grid-row:2; height:48px; margin-bottom:14px; border-radius:9px;
+    background:linear-gradient(to right,#f5f2ff calc(50% - 6px),transparent 0 calc(50% + 6px),#eff1f6 0);
+  }
+  #seo-content > .onepick-header--platform:after {
+    content:""; display:block; height:51px; border-top:1px solid #e1e5ed;
+    background:repeating-linear-gradient(to right,transparent 0 3%,#eff1f6 3% 17%,transparent 17% 20%) center / 100% 12px no-repeat;
+  }
+}

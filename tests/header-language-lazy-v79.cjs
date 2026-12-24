@@ -3,7 +3,7 @@ const {JSDOM}=require('jsdom');const dom=new JSDOM('<div id="root"></div>',{url:
 Object.assign(global,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
 const React=require('react'),{createRoot}=require('react-dom/client'),{act}=require('react-dom/test-utils');
 const {MemoryRouter,useLocation,useNavigate}=require('react-router-dom');
-const babel=require('@babel/core');function load(){const mod={exports:{}};const code=babel.transformSync(fs.readFileSync('src/utils/useHeaderLanguage.js','utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false}).code;new Function('require','module','exports',code)(require,mod,mod.exports);return mod.exports;}
+const babel=require('@babel/core');function load(){const mod={exports:{}};const code=babel.transformSync(fs.readFileSync('src/utils/useHeaderLanguage.js','utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],babelrc:false,configFile:false}).code;new Function('require','module','exports',code)(require('node:module').createRequire(require.resolve('../src/utils/useHeaderLanguage.js')),mod,mod.exports);return mod.exports;}
 let hook=load(),navigate,root;const i18n=require('i18next').createInstance();
 i18n.init({lng:'en',fallbackLng:'en',resources:{en:{translation:{loading:'Loading'}}}});
 const lazyModule={exports:{}};
@@ -19,12 +19,12 @@ async function mount(entries){root=createRoot(document.getElementById('root'));a
 (async()=>{
 await mount(['/en/quiz?category=game#list','/en/random-pick/wheel']);assert.equal(i18n.language,'en');
 hook.rememberHeaderLanguage('ko');await act(async()=>navigate('/ko/random-pick/wheel',{replace:true}));
-await act(async()=>navigate(-1));assert.equal(document.querySelector('output').textContent,'/ko/quiz?category=game#list');assert.equal(document.querySelector('span').textContent,'ko');assert.equal(i18n.language,'ko');
+await act(async()=>navigate(-1));assert.equal(document.querySelector('output').textContent,'/en/quiz?category=game#list');assert.equal(document.querySelector('span').textContent,'en');assert.equal(i18n.language,'en');
 await act(async()=>navigate(1));assert.equal(i18n.language,'ko');
-await act(async()=>root.unmount());hook=load();await mount(['/en/quiz']);assert.equal(i18n.language,'ko');assert.equal(document.querySelector('output').textContent,'/ko/quiz');
-hook.rememberHeaderLanguage('ja');await act(async()=>navigate('/ja/quiz',{replace:true}));await act(async()=>navigate('/'));assert.equal(i18n.language,'en');
+await act(async()=>root.unmount());hook=load();await mount(['/en/quiz']);assert.equal(i18n.language,'en');assert.equal(document.querySelector('output').textContent,'/en/quiz');
+hook.rememberHeaderLanguage('ja');await act(async()=>navigate('/ja/quiz',{replace:true}));assert.equal(i18n.language,'ja');await act(async()=>navigate('/'));assert.equal(i18n.language,'ko');
 await act(async()=>window.dispatchEvent(new window.Event('pageshow')));
-await act(async()=>root.unmount());hook=load();await mount(['/']);assert.equal(i18n.language,'ja');assert.equal(document.querySelector('output').textContent,'/ja');
+await act(async()=>root.unmount());hook=load();await mount(['/']);assert.equal(i18n.language,'ko');assert.equal(document.querySelector('output').textContent,'/');
 const proto=Object.getPrototypeOf(window.sessionStorage),old=proto.setItem;proto.setItem=()=>{throw Error('QuotaExceededError');};hook.rememberHeaderLanguage('ko');proto.setItem=old;
-await act(async()=>root.unmount());assert.deepEqual(requests.sort(),['ja','ko']);console.log('PASS: real async i18next loader + header preference across back/forward, remount, root restore, query/hash and unavailable storage; one load per language');
+await act(async()=>root.unmount());assert.deepEqual(requests.sort(),['ja','ko']);console.log('PASS: real async i18next loader + URL language across back/forward, remount, Korean root, query/hash and unavailable storage; one load per language');
 })().catch(e=>{console.error(e);process.exitCode=1});

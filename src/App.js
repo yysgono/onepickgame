@@ -521,6 +521,12 @@ function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup, TemplatePage = TopNine
     const currentLang = sitePaths.languageInPath(location.pathname)
       || (location.pathname === "/" ? sitePaths.DEFAULT_LANGUAGE : sitePaths.language(i18n.language));
 
+    // Helmet may defer its head update. Apply direction before the first
+    // frame on client-side navigations and pages without a localized shell.
+    React.useLayoutEffect(() => {
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+    }, [currentLang]);
+
     // 첫 문서는 자동 광고에 맡기고, 경로 이동 후 공개 목록에만 한 자리를 보완한다.
     const [landingPath, setLandingPath] = useState(location.pathname);
     useEffect(() => {

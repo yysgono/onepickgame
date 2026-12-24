@@ -42,7 +42,10 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
    assert(links.includes('/mytop9/templates/'+id));
   }
   const r=await original(`${base}/?seo=worldcup&lang=${lang}&id=${id}`),html=await r.text(),d=new JSDOM(html).window.document;
-  assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelector('#seo-content').style.color,'rgb(32, 37, 52)');
+  assert.equal(r.status,200,html.slice(0,120));assert.equal(d.querySelectorAll('h1').length,1);
+  const preview=d.querySelector('main#seo-content.op-round[data-static]');
+  assert(preview && preview.querySelector('h1') && preview.querySelector('.op-desc'));
+  assert.equal(d.defaultView.getComputedStyle(preview).color,'rgb(34, 30, 59)');
   assert.equal(d.querySelector('.page-language-links'),null);
   assert.deepEqual([...d.querySelectorAll('.worldcup-top-three bdi')].map(item=>item.textContent),
     ['Player 3','Player 2','Player 1']);
@@ -51,7 +54,9 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
   assert.deepEqual(new Set(languageLinks.map(link=>link.hreflang)),new Set(langs));
   for(const link of languageLinks)assert.equal(link.href,`https://www.onepickgame.com/${link.hreflang}/select-round/${id}`);
   assert.equal(d.querySelector('.worldcup-entry-count').textContent,require('../src/seo/detailCopy.json')[lang][7].replace('{n}',new Intl.NumberFormat(lang).format(259)));
-  const links=[...d.querySelectorAll('.worldcup-entry-links a')];assert.equal(links.length,2);assert.equal(links[0].href,`https://www.onepickgame.com/${lang}/result/${id}`);assert.equal(links[1].href,`https://www.onepickgame.com/${lang}/category/sports`);
+  assert.deepEqual([...d.querySelectorAll('.worldcup-entry-links a')].map(a=>a.href),[
+    origin+'/'+lang+'/result/'+id, origin+'/'+lang+'/category/sports', origin+'/'+lang+'/ideal-type-world-cup',
+  ]);
   const creation=[...d.querySelectorAll('.worldcup-creation-links a')];
   assert.deepEqual(creation.map(link=>link.href),[`https://www.onepickgame.com/${lang}/tier-list/create/${id}?from=source-candidates`,`https://www.onepickgame.com/${lang}/mytop9/templates/${id}`]);
   assert.equal(d.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/select-round/${id}`);assert.equal(d.querySelectorAll('meta[name=robots]').length,1);assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));assert(!html.includes('Other loading markup'));assert(d.querySelector('script[src="/static/js/app.js"]'));assert.equal(d.querySelector('#seo-content img'),null);assert(html.includes('&lt;img'));
@@ -76,7 +81,16 @@ const server=app.listen(0,'127.0.0.1',async()=>{try{
    dom.window.close();
  }
  const {generateLanguageSitemap}=await import('../scripts/generate-sitemap.mjs');
- for(const lang of langs){const xml=generateLanguageSitemap(lang,[cup],[]);assert(xml.includes(`/${lang}/result/${id}`));assert(xml.includes(`/${lang}/select-round/${id}`));assert(!xml.includes(`/${lang}/stats/`));}
+ const live=await original(base+'/server.js?seo=worldcup-sitemap');
+ assert.equal(live.status,200);
+ const entries=await live.text();
+ for(const lang of langs){
+  const xml=generateLanguageSitemap(lang,[cup]);
+  assert(xml.includes(`/${lang}/result/${id}`));
+  assert(entries.includes(`/${lang}/select-round/${id}`));
+  assert(!xml.includes(`/${lang}/select-round/${id}`));
+  assert(!xml.includes(`/${lang}/stats/`));
+ }
  const info=require('../src/seo/worldcupEntryInfo.cjs');assert(info.renderWorldcupEntryInfo({...cup,category:'anime_manga'},'ko','https://www.onepickgame.com').includes('/ko/category/anime-manga'));assert(!info.renderWorldcupEntryInfo({...cup,category:'javascript:alert(1)'},'ko','https://www.onepickgame.com').includes('href="javascript:'));
  console.log('PASS: 20-language server entry HTML, live candidate count, result/category links, readable text, canonical and scripts preserved, safe escaping, varied root loader and canonical sitemap entries.');
  }catch(error){console.error(error);process.exitCode=1;}finally{server.close();global.fetch=original;}});

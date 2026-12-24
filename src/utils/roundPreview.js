@@ -23,6 +23,15 @@ const cup = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88">' +
   '<path fill="#ffdb77" d="M108 29h24q0 23-12 23t-12-23Z"/>' +
   '<path stroke="#ffb938" stroke-width="2.5" d="M71 11v8m-4-4h8m96 52v7m-3.5-3.5h7"/></g></svg>';
 
+// Decorative only. No links or duplicate headings while the mobile header mounts.
+const mobileHeader = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 302" preserveAspectRatio="none">' +
+  '<g fill="#eff1f6"><circle cx="113" cy="29" r="19"/><rect x="142" y="21" width="150" height="16" rx="8"/>' +
+  '<rect x="12" y="58" width="366" height="49" rx="9" fill="#f5f2ff"/><rect x="12" y="115" width="366" height="44" rx="9"/>' +
+  '<path fill="#fff1e6" d="M0 167h78v82H0z"/>' +
+  '<path stroke="#e1e5ed" d="M0 167h390M0 249h390M0 301h390"/>' +
+  '<path stroke="#e8ebf2" stroke-width="12" stroke-linecap="round" stroke-dasharray="42 36" d="M18 226h360M18 275h360"/>' +
+  [39,117,195,273,351].map(x => '<circle cx="'+x+'" cy="193" r="12"/>').join('') + '</g></svg>';
+
 const roundCss = `
 #root .op-round {
   box-sizing:border-box; width:100%; max-width:1060px; margin:0 auto;
@@ -84,6 +93,32 @@ const roundCss = `
 @media(max-width:699px) {
   #root .main-content-outer .op-round .op-card {border:0; border-radius:0; padding:82px 12px 24px}
   #root .main-content-outer .op-round h1 {font-size:25px; padding:12px 0 8px}
+}
+/* Match the mounted header and round panel. Keep the same geometry even
+   if the 10s fallback switches back to the static candidate list. */
+@media(max-width:600px) and (scripting:enabled){
+  #root #seo-content.op-round {
+    --op-mobile-header:302px;
+    padding:0 0 24px;
+  }
+  #root #seo-content.op-round:before {
+    content:""; display:block; height:var(--op-mobile-header);
+    background:center / 100% 100% no-repeat url("data:image/svg+xml,${encodeURIComponent(mobileHeader)}");
+  }
+  #root #seo-content.op-round .op-card,
+  #root .main-content-outer .op-round .op-card {
+    padding:16px 12px 24px; border:1px solid transparent; border-radius:0;
+  }
+  #root #seo-content.op-round .op-card:before,
+  #root .main-content-outer .op-round .op-card:before {display:block; height:50px; margin:0 auto 16px}
+  #root #seo-content.op-round .op-more {padding:0 12px}
+  #root #seo-content.op-round[data-static] .op-status {display:block; visibility:hidden}
+  #root #seo-content.op-round h1,
+  #root .main-content-outer .op-round h1 {
+    font:900 25px/1.18 'Pretendard','Noto Sans','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;
+    padding:12px 0 20px; border-bottom:2px solid #ded8ef; letter-spacing:-1.2px;
+    word-break:break-all; text-wrap:wrap; white-space:pre-line;
+  }
 }
 @media(prefers-reduced-motion:reduce){
   #root .op-round .op-track:after {animation:none;margin:auto}
