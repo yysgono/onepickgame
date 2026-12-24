@@ -71,3 +71,24 @@ test('source metadata lookup preserves ordering and degrades to saved titles on 
   assert.deepEqual(await titles.enrichWorkTitles(failed,[row]),[row]);
   assert.deepEqual(await titles.enrichWorkTitles(failed,[{title:'Old',source_worldcup_ids:'broken'}]),[{title:'Old',source_worldcup_ids:'broken'}]);
 });
+
+test('legacy publisher boards use the configured translation only for the verified title and source',()=>{
+  const legacy=[
+    ['5b07442b-cd0e-467d-80c6-e5b1d5c2d37a','1b29fad9-57c6-4124-ae96-7ee22f7677a6','여자 아나운서 최애 구절판 - admin',false],
+    ['f6d5e8b0-ea2e-4f9c-84a7-9b3e0db7fed9','16c905bf-852c-470e-b711-f7bfa0110011','기상캐스터 최애 구절판 - admin',true],
+  ];
+  for(const [id,source,title,custom] of legacy){
+    const board={id,title,source_worldcup_ids:[source],title_is_custom:custom};
+    const labels=Object.fromEntries(langs.map(l=>[l,'Localized '+l]));
+    const sources=[{id:source,top_nine_title_translations:labels}];
+    for(const lang of langs){
+      const expected=lang==='ko'?title:labels[lang]+' - admin';
+      assert.equal(boards.localizedBoardTitle(board,sources,lang),expected);
+      assert.equal(boards.localizedBoardTitle({id,title,sourceIds:[source],titleIsCustom:custom},sources,lang),expected);
+    }
+    assert.equal(boards.localizedBoardTitle({...board,title:'My own title'},sources,'en'),'My own title');
+    assert.equal(boards.localizedBoardTitle({...board,id:'other',title_is_custom:true},sources,'en'),title);
+    assert.equal(boards.localizedBoardTitle({...board,source_worldcup_ids:['other']},sources,'en'),title);
+    assert.equal(boards.localizedBoardTitle(board,[],'en'),title);
+  }
+});

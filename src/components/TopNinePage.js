@@ -531,8 +531,8 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const templateGuide=useMemo(()=>templateChoiceGuide(templateSource,lang),[templateSource,lang]);
  const categoryLink=templateCategoryLink(templateSource,lang);
  const showNames=stage==='preview'?(previewNames??names):names;
- const displayTitle=localizedBoardTitle({title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
- const publicDescription=boardDescription({title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
+ const displayTitle=localizedBoardTitle({id:publicId,title,sourceIds,titleIsCustom},publicBoard?.titleSources,lang);
+ const publicDescription=boardDescription({id:publicId,title,slots,sourceIds,titleIsCustom,titleSources:publicBoard?.titleSources,authorNickname:publicBoard?.authorNickname},lang);
  const changedSinceSave=savedBoard.current!==JSON.stringify({slots,title,titleIsCustom,names,design,showRanks,sourceIds,category});
  const ready=count>0&&slots.every(c=>!c||frames[c.src]?.frame);
  const list = listText(lang, activeCategory, page, templates);

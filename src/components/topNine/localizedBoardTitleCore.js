@@ -3,8 +3,26 @@ function translations(value) {
  if(typeof value==='string'){try{return JSON.parse(value)||{};}catch{return {};}}
  return value&&typeof value==='object'?value:{};
 }
+// Two older publisher boards predate the current template wording/flags.
+// Only localize the verified originals. An edit or a different source opts out.
+const legacyTitles = new Map([
+ ['5b07442b-cd0e-467d-80c6-e5b1d5c2d37a', ['1b29fad9-57c6-4124-ae96-7ee22f7677a6','여자 아나운서 최애 구절판 - admin']],
+ ['f6d5e8b0-ea2e-4f9c-84a7-9b3e0db7fed9', ['16c905bf-852c-470e-b711-f7bfa0110011','기상캐스터 최애 구절판 - admin']],
+]);
+function legacySource(board) {
+ const entry=legacyTitles.get(board.id);
+ const ids=board.source_worldcup_ids||board.sourceIds||[];
+ return entry && board.title===entry[1] && ids.length===1 && ids[0]===entry[0] ? entry[0] : null;
+}
 function localizedBoardTitle(board,sources,lang) {
  const saved=String(board.title||'');
+ const legacy=legacySource(board);
+ if(legacy){
+  if(lang==='ko')return saved;
+  const source=sources?.find(item=>item.id===legacy);
+  const label=translations(source?.top_nine_title_translations)[lang];
+  return typeof label==='string' && label.trim() ? label.trim()+saved.slice(saved.lastIndexOf(' - ')) : saved;
+ }
  if(board.title_is_custom===true||board.titleIsCustom===true)return saved;
  for(const id of board.source_worldcup_ids||board.sourceIds||[]){
   const source=(sources||[]).find(item=>String(item.id)===String(id));if(!source)continue;
@@ -20,4 +38,4 @@ function localizedBoardTitle(board,sources,lang) {
  }
  return saved;
 }
-module.exports={localizedBoardTitle};
+module.exports={localizedBoardTitle,legacySource};

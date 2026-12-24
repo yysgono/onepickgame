@@ -1,3 +1,4 @@
+const {legacySource} = require('./src/components/topNine/localizedBoardTitleCore');
 const searchTiming = require('./home-search-timing.cjs');
 const { inlineQuizThumbnail } = require('./src/utils/inlineQuizThumbnail.js');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
@@ -220,7 +221,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       const ordered = ids.map(id=>byId.get(id)).filter(Boolean);
       // Cache the source metadata once for the group, never a language-specific
       // title. Only generated titles need a lookup, and custom entries are kept.
-      const generated = ordered.filter(row=>row.title_is_custom!==true && Array.isArray(row.source_worldcup_ids));
+      const generated = ordered.filter(row=>Array.isArray(row.source_worldcup_ids) && (row.title_is_custom!==true || legacySource(row)));
       const titleSources = await loadBoardTitleSources(client,generated,AbortSignal.timeout(1800));
       return ordered.map(row=>({...row,titleSources}));
     }).then(rows=>rows.flatMap(row=>{
