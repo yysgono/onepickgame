@@ -1,4 +1,4 @@
-const {isTierAlias} = require('./src/utils/tierSearchAliases');
+const {tierAliasSource} = require('./src/utils/tierSearchAliases');
 const searchTiming = require('./home-search-timing.cjs');
 const { createHash } = require('node:crypto');
 const { MODES, hrefs } = require('./src/seo/platformModes');
@@ -112,7 +112,7 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
       type !== 'random' && type !== 'worldcup' && !template ? rows.worldcup : null,
       type === 'nine' ? rows.templates : null);
     let match = matchTitle(index, lang, query);
-    if (!match && type === 'tier' && media.sourceId === 'f36ba254-140f-4153-b551-e0df5c90674d' && isTierAlias(term)) {
+    if (!match && type === 'tier' && media.sourceId && media.sourceId === tierAliasSource(term)) {
       const entry = index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0];
       if (entry) match = {label: entry.label, rank: 0};
     }

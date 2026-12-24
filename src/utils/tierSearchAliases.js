@@ -3,7 +3,7 @@ const aliases = new Set(['adultstartierlist','av女優tier','javtierlist','av女
 function isTierAlias(term) {
   return aliases.has(String(term || '').normalize('NFKC').toLowerCase().replace(/\s+/g,''));
 }
-function tierLookup(term) {
-  return isTierAlias(term) ? 'AV女優' : term;
+function tierAliasSource(term) {
+  return isTierAlias(term) ? 'f36ba254-140f-4153-b551-e0df5c90674d' : null;
 }
-module.exports = {isTierAlias,tierLookup};
+module.exports = {tierAliasSource};

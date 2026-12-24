@@ -132,15 +132,29 @@ test('whole words outrank embedded title hits and popular candidate hits before 
 });
 
 test('tier query aliases find the published preset and result without changing their titles',async()=>{
-  const {tierLookup}=require('../src/utils/tierSearchAliases');
+  const {tierAliasSource}=require('../src/utils/tierSearchAliases');
   const id='f36ba254-140f-4153-b551-e0df5c90674d';
   const f=fixture({worldcup:[{...cup,id,tier_preset_title_translations:{en:'JAV Actresses Tier List Maker',ja:'AV女優Tier表メーカー'}}],
     tier:[{id:'t',source_worldcup_id:id,title:'Favorite list',tier_labels:{}}]});
   for (const q of ['adult star tier list','av女優 tier','jav tier list','av女優 ティア表']){
-    assert.equal(tierLookup(q),'AV女優');
+    assert.equal(tierAliasSource(q),id);
     const found=await f.run(q,'en','tier');
     assert(found.some(x=>x.href==='/en/tier-list/create/'+id));
     assert(found.some(x=>x.href==='/en/tier-list/t'));
   }
-  assert.equal(tierLookup('Java tier list'),'Java tier list');
+  assert.equal(tierAliasSource('Java tier list'),null);
+});
+
+test('tier preset RPC keeps its internal deletion filter and ordinary lists keep theirs',async()=>{
+  const {loadTierSourcePage}=require('../src/utils/tierSourcePage');
+  const calls=[];
+  const query={
+    select(){return this},order(){return this},range(){return {data:[]}},
+    eq(k,v){calls.push([k,v]);return this},is(k,v){calls.push([k,v]);return this},or(){return this}
+  };
+  const client={rpc(name){calls.push(name);return query},from(table){calls.push(table);return query}};
+  await loadTierSourcePage(client,{filter:'test',term:'롤'});
+  await loadTierSourcePage(client,{filter:'test'});
+  await loadTierSourcePage(client,{filter:'test',term:'av女優 ティア表'});
+  assert.deepEqual(calls,['title_ranked_tier_sources','worldcups',['deleted_at',null],'worldcup_tier_preset_cards',['id','f36ba254-140f-4153-b551-e0df5c90674d']]);
 });

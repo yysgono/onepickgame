@@ -1,3 +1,4 @@
+const {tierAliasSource}=require('./tierSearchAliases');
 const sharedCards=require('./sharedWorldcupCards.js');
 const categoryGroups={
  game:['game'],animation:['anime_manga','animation'],entertainment:['person','korea','music','entertainment'],
@@ -5,11 +6,15 @@ const categoryGroups={
 };
 async function loadTierSourcePage(client,{filter='',term='',category='all',offset=0,pageSize=30}={}){
  // Empty searches retain the curated presets; typing searches every public World Cup.
- let query=filter
-  ?(term ? client.rpc('title_ranked_tier_sources',{p_term:term},{get:true}) : client.from('worldcups')).select('id,title,title_translations,category,tier_preset_title_translations').is('deleted_at',null)
+ const alias=filter && tierAliasSource(term);
+ // The ranked RPC excludes deleted rows internally. Its public projection
+ // does not expose deleted_at for a second PostgREST filter.
+ let query=filter && !alias
+  ?(term ? client.rpc('title_ranked_tier_sources',{p_term:term},{get:true}) : client.from('worldcups')).select('id,title,title_translations,category,tier_preset_title_translations')
   :client.from('worldcup_tier_preset_cards').select('id,title,title_translations,category,tier_preset_order,tier_preset_title_translations,tier_preset_thumbnail_url');
+ if(alias)query=query.eq('id',alias);
  if(category!=='all')query=query.in('category',categoryGroups[category]||[category]);
- if(filter && !term)query=query.or(filter);
+ if(filter && !term)query=query.is('deleted_at',null).or(filter);
  if(!filter)query=query.order('tier_preset_order',{ascending:true,nullsFirst:false});
  const {data,error}=await (filter && term ? query : query.order('id',{ascending:true})).range(offset,offset+pageSize);
  if(error)throw error;
