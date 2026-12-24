@@ -282,6 +282,7 @@ export default function QuizDetailPage() {
 
   const gameMetric = useRef(null);
   const timerRef = useRef(null);
+  const questionCountHeading = useRef(null);
 
   const isQuizMobile = quizViewportWidth < 700;
 
@@ -755,6 +756,19 @@ export default function QuizDetailPage() {
 
   }
 
+  function returnToSetup() {
+    setPreviousResult({
+      records, sessionQuestions, questionCount, timerSeconds,
+      playerRevealMode, playFormat, attemptToken,
+    });
+    setPhase("setup");
+    requestAnimationFrame(() => {
+      const heading = questionCountHeading.current;
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "center" });
+    });
+  }
+
   function retryWrong() {
 
     const wrong = records.filter((x) => !x.correct).map((x) => x.question);
@@ -1062,7 +1076,7 @@ export default function QuizDetailPage() {
 
             <div style={{ ...cardStyle, maxWidth: 820, margin: "0 auto 20px", padding: 26 }}>
 
-              <div style={sectionTitle}>{c.questionCount}</div>
+              <div ref={questionCountHeading} tabIndex={-1} style={sectionTitle}>{c.questionCount}</div>
 
               <div style={buttonRow}>
 
@@ -1434,7 +1448,7 @@ export default function QuizDetailPage() {
 
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, margin: "18px auto 0", maxWidth: 1040 }}>
 
-                <button type="button" onClick={() => start()} style={{ ...resultPrimaryButton, ...resultActionLayout }}>{c.retry}</button>
+                <button type="button" onClick={returnToSetup} style={{ ...resultPrimaryButton, ...resultActionLayout }}>{c.retry}</button>
 
                 <button type="button" disabled={!records.some((x) => !x.correct)} onClick={retryWrong} style={{ ...resultSecondaryButton, ...resultActionLayout }}>{c.retryWrong}</button>
 
