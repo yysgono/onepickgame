@@ -16,7 +16,7 @@ export default function AdGuard({ isAdmin = false }) {
     // 개인정보/약관/제안하기
     /^\/[a-z]{2}\/(?:privacy-policy|terms-of-service|suggestions)(?:\/|$)/i,
     // 공지 목록/상세
-    /^\/[a-z]{2}\/notice(?:\/.*)?$/i,
+    /^\/[a-z]{2}\/notices?(?:\/.*)?$/i,
     // 관리자 대시보드/통계 (하위 경로 포함)
     /^\/[a-z]{2}\/admin(?:\/.*)?$/i,
     /^\/[a-z]{2}\/admin-stats(?:\/.*)?$/i,
@@ -39,11 +39,15 @@ export default function AdGuard({ isAdmin = false }) {
         iframe[id^="google_ads_iframe_"],
         iframe[src*="googleads"],
         #google_image_div,
+        /* Auto ads can leave the sized wrapper behind when the frame is hidden. */
+        [id^="aswift_"][id$="_host"],
+        iframe[id^="aswift_"],
         /* data-* 기반 수동 슬롯도 차단 */
         div[data-ad-client],
         div[data-ad-slot] {
           display: none !important;
           visibility: hidden !important;
+          pointer-events: none !important;
           width: 0 !important;
           height: 0 !important;
           min-width: 0 !important;

@@ -7,16 +7,26 @@ const errors=[],console=new VirtualConsole();console.on('jsdomError',error=>{if(
 class LocalBuild extends ResourceLoader{fetch(url){const pathname=new URL(url).pathname;if(pathname.startsWith('/static/')){const file=path.join(build,pathname);if(fs.existsSync(file))return Promise.resolve(fs.readFileSync(file));}return null;}}
 const delay=()=>new Promise(resolve=>setTimeout(resolve,40));
 (async()=>{
- let detailLoads=0;
+ let detailLoads=0, saved;
+ const created='c3333333-3333-4333-8333-333333333333';
  const dom=new JSDOM(fs.readFileSync(path.join(build,'index.html'),'utf8'),{url:`https://www.onepickgame.com/${lang}/tier-list`,runScripts:'dangerously',resources:new LocalBuild(),pretendToBeVisual:true,virtualConsole:console,beforeParse(window){
-  window.fetch=async(input)=>{
+  Object.defineProperty(window,'crypto',{value:require('node:crypto').webcrypto,configurable:true});
+  window.fetch=async(input,init)=>{
    const url=new URL(String(input),'https://www.onepickgame.com');let data=[];
-   if(url.pathname.endsWith('/rpc/get_tier_source_catalogue'))data=rows;
+   if(url.pathname.endsWith('/rpc/create_guest_tier_list')){
+     saved=JSON.parse(init.body);
+     data=created;
+   }else if(url.pathname.endsWith('/tier_lists') && saved){
+     data={id:created,title:saved.p_title,guest_nickname:'Guest',tier_labels:saved.p_tier_labels,tiers:saved.p_tiers,candidates:saved.p_candidates,created_at:'2026-11-16T00:00:00Z'};
+   }else if(url.pathname.endsWith('/rpc/get_tier_source_catalogue'))data=rows;
    else if(url.pathname.endsWith('/worldcups')&&url.searchParams.get('select')==='id,title,title_translations,data'){
     detailLoads++;const second=url.searchParams.get('id')==='eq.'+id2;data={id:second?id2:id,title:second?'Source two':'Source one',data:second?[{id:1,name:'Second candidate',image:'https://example.com/second.jpg'}]:Array.from({length:50},(_,i)=>({id:i,name:'First candidate '+i,image:'https://example.com/first-'+i+'.jpg'}))};
    }
    return new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
   };
+  window.alert=()=>{};window.confirm=()=>true;
+  window.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};
+  window.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open')};
   window.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});window.scrollTo=()=>{};window.structuredClone=structuredClone;window.TextEncoder=TextEncoder;window.TextDecoder=TextDecoder;
   window.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};window.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
  }});
@@ -33,13 +43,45 @@ const delay=()=>new Promise(resolve=>setTimeout(resolve,40));
   document.querySelector('.tier-recommended-selection-actions button').click();await wait(()=>!document.querySelector('.tier-recommended-import button').disabled);
   assert(document.querySelector('.tier-recommended-import button').textContent.includes('(50)'));document.querySelector('.tier-recommended-import button').click();await wait(()=>!document.querySelector('.tier-recommended-dialog')&&document.querySelector('.tier-editor-candidate-pool').textContent.includes('First candidate'));
   assert.equal(document.querySelector('#tier-original-title').value,'My saved title');
-  let poolBefore=document.querySelector('.tier-editor-candidate-pool');assert.equal(poolBefore.querySelectorAll('.tier-candidate-name-text').length,24);
-  const moreButton=[...poolBefore.querySelectorAll('button')].find(node=>/more|더/i.test(node.textContent));assert(moreButton);moreButton.click();await wait(()=>document.querySelector('.tier-editor-candidate-pool').querySelectorAll('.tier-candidate-name-text').length===48);
+  const pool=document.querySelector('.tier-editor-candidate-pool');
+  const size=()=>pool.querySelectorAll('.tier-candidate-name-text').length;
+  async function showMore(count) {
+    const more=pool.querySelector(':scope > div:last-child > button');
+    assert(more);
+    more.click();await wait(()=>size()===count);
+  }
+  assert.equal(size(),16);
+  await showMore(32);
   document.querySelector('.tier-editor-recommended').click();await wait(()=>document.querySelectorAll('.tier-recommended-titles button').length===2);
   document.querySelectorAll('.tier-recommended-titles button')[1].click();await wait(()=>document.querySelectorAll('.tier-recommended-candidates input').length===1);document.querySelector('.tier-recommended-candidates input').click();await wait(()=>!document.querySelector('.tier-recommended-import button').disabled);document.querySelector('.tier-recommended-import button').click();await wait(()=>!document.querySelector('.tier-recommended-dialog'));
-  for(const count of [48,51]){const poolNow=document.querySelector('.tier-editor-candidate-pool');const more=[...poolNow.querySelectorAll('button')].find(node=>/more|더/i.test(node.textContent));assert(more);more.click();await wait(()=>document.querySelector('.tier-editor-candidate-pool').querySelectorAll('.tier-candidate-name-text').length===count);}
-  assert(document.querySelector('.tier-editor-candidate-pool').textContent.includes('Second candidate'));
-  const pool=document.querySelector('.tier-editor-candidate-pool');assert(pool.textContent.includes('First candidate'));assert.equal(document.querySelector('#tier-original-title').value,'My saved title');assert.equal(detailLoads,2);
-  process.stdout.write('PASS: built '+lang+' tier home opens title-only worldcup list next to upload, defers image loading, imports checked candidates, renders 24 then 48 with load more, and keeps previous candidates and title.\n');
+  // Adding another source resets the visible page, not the imported list.
+  assert.equal(size(),16);
+  for(const count of [32,48,51]) await showMore(count);
+  assert(pool.textContent.includes('Second candidate') && pool.textContent.includes('First candidate'));
+  assert.equal(title.value,'My saved title');assert.equal(detailLoads,2);
+  const w=dom.window;
+  const transfer={types:['text/plain'],files:[],setData(){}};
+  function drag(el,type){
+    const event=new w.Event(type,{bubbles:true,cancelable:true});
+    Object.defineProperty(event,'dataTransfer',{value:transfer});
+    el.dispatchEvent(event);
+  }
+  drag(pool.querySelector('[draggable=true]'),'dragstart');
+  drag(document.querySelector('.tier-editor-row'),'drop');
+  await wait(()=>document.querySelector('.tier-editor-row [draggable=true]'));
+  document.querySelector('.tier-editor-publish').click();
+  await wait(()=>document.querySelector('dialog[open] form'));
+  const form=document.querySelector('dialog[open] form');
+  for(const [type,value] of [['text','Guest'],['password','password123']]){
+    const input=form.querySelector('input[type='+type+']');
+    setValue.call(input,value);input.dispatchEvent(new w.Event('input',{bubbles:true}));
+  }
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await wait(()=>w.location.pathname.endsWith('/tier-list/'+created));
+  assert.equal(saved.p_candidates.length,51);
+  assert.equal(new Set(saved.p_candidates.map(item=>item.name)).size,51);
+  assert(saved.p_title.includes('My saved title'));
+  assert(saved.p_candidates.some(item=>item.name==='Second candidate'));
+  process.stdout.write('PASS: '+lang+' imports both sources, pages 16/32/48/51, saves 51 candidates and title.\n');
  }finally{dom.window.close();}
 })().catch(error=>{process.stderr.write(String(error.stack)+'\n');process.exitCode=1});
