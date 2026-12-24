@@ -91,3 +91,13 @@ test('server output uses local navigation, play counts, page numbers and stable 
     complete(next.querySelector('.cup-directory').textContent);
   }
 });
+
+test('default HTML uses the Korean home description for search and sharing', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../public/index.html'), 'utf8');
+  const doc = new JSDOM(html).window.document;
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    const tags = doc.querySelectorAll(selector);
+    assert.equal(tags.length, 1, selector);
+    assert.equal(tags[0].content, site.ko.description, selector);
+  }
+});

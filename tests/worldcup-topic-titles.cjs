@@ -10,19 +10,22 @@ const copy = require('../src/seo/platformHomeCopy.json');
 const labels = require('../src/seo/worldcupTopicLabels.json');
 const home = require('../src/seo/siteHomeCopy.json');
 
-test('public names stay consistent across the main page, menu and game hub', () => {
+test('localized search titles and shorter menu labels match their respective pages', () => {
   for (const [lang, label] of Object.entries({
     en:'Ideal Type World Cup', ja:'理想型ワールドカップ', zh:'理想型世界杯',
     id:'World Cup Tipe Ideal', th:'Ideal Type World Cup'
   })) {
-    assert(home[lang].title.startsWith(label));
+    // Localized search phrases may differ from the short navigation label.
+    const searchTerm = {id:'Piala Dunia Tipe Ideal', th:'เกมเลือก 1 ใน 2'}[lang] || label;
+    assert(home[lang].title.startsWith(searchTerm));
     assert.equal(copy[lang].titles[0], label);
-    assert.equal(directorySeo(lang).heading, label);
-    assert(directorySeo(lang).title.startsWith(label));
+    assert.equal(directorySeo(lang).heading, lang === 'id' ? searchTerm : label);
+    assert(directorySeo(lang).title.startsWith(searchTerm));
+    if (lang === 'th') assert(directorySeo(lang).title.includes(label));
     assert(directorySeo(lang, 1).title.includes(label));
   }
   assert.equal(home.ko.title.endsWith('| 원픽게임'),true);
-  assert.equal(directorySeo('ko').title,'이상형 월드컵 사이트 | 원픽게임');
+  assert.equal(directorySeo('ko').title,'이상형 월드컵 만들기 | 원픽게임');
 });
 
 test('categories and saved title evidence select a topic without rewriting the creator’s text', () => {
@@ -88,7 +91,7 @@ test('Traditional Chinese instructions use the existing Chinese hub without new 
     const guide = d.querySelector('.cup-directory details[lang="zh-Hant"]');
     assert.equal(Boolean(guide),lang==='zh');
     if(guide) assert.match(guide.textContent,/理想型世界盃.*二選一/);
-    assert.equal(d.querySelectorAll('.cup-directory-card').length,6);
+    assert.equal(d.querySelectorAll('.cup-directory-card').length,5);
     assert.equal(d.querySelector('.cup-directory-all').getAttribute('href'),'/'+lang+'/ideal-type-world-cup?page=1');
     assert.equal(d.querySelectorAll('a[href*="zh-Hant"]').length,0);
     dom.window.close();
