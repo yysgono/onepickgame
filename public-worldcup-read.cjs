@@ -4,20 +4,29 @@
 const pendingByClient = new WeakMap();
 const resultFields = 'id,title,title_translations,description,description_translations,original_language,data';
 
+const entryFields = resultFields + ',category,is_tier_preset,tier_preset_title_translations';
+
 function readPublicCup(client, id) {
+  return read(client, id, resultFields);
+}
+function readEntryCup(client, id) {
+  return read(client, id, entryFields);
+}
+function read(client, id, fields) {
   let pending = pendingByClient.get(client);
   if (!pending) {
     pending = new Map();
     pendingByClient.set(client, pending);
   }
-  const key = String(id).toLowerCase();
+  const normalized = String(id).toLowerCase();
+  const key = fields + ':' + normalized;
   if (pending.has(key)) return pending.get(key);
   const request = Promise.resolve().then(() => client.from('worldcups')
-    .select(resultFields)
-    .eq('id', key).is('deleted_at', null).maybeSingle()
+    .select(fields)
+    .eq('id', normalized).is('deleted_at', null).maybeSingle()
   ).finally(() => pending.delete(key));
   pending.set(key, request);
   return request;
 }
 
-module.exports = { readPublicCup };
+module.exports = { readPublicCup, readEntryCup };

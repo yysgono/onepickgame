@@ -1390,16 +1390,31 @@ function App({ initialTemplatePage }) {
   }, []);
 
   const fetchOneWorldcup = useCallback(async (id) => {
-    const [cup, related] = await Promise.all([
-      getWorldcupGame(id),
-      fetchWorldcupRelatedCards(id).catch(error => { console.warn("Related games could not be loaded", error); return []; }),
-    ]);
-    setRelatedWorldcupsById(previous => ({ ...previous, [id]: related }));
+    const gameJob = getWorldcupGame(id);
+    const relatedJob = fetchWorldcupRelatedCards(id).catch(error => {
+      console.warn("Related games could not be loaded", error);
+      return [];
+    });
+    const cup = await gameJob;
+    // The round picker can open as soon as the game itself is available.
+    setRelatedWorldcupsById(previous => ({ ...previous, [id]: [] }));
     setWorldcupList(previous => {
       const games = new Map(previous.map(item => [String(item.id), item]));
       games.set(String(id), cup);
-      related.forEach(item => { if (!games.has(String(item.id)) || games.get(String(item.id))._homeCardOnly) games.set(String(item.id), item); });
       return [...games.values()];
+    });
+    relatedJob.then(related => {
+      setRelatedWorldcupsById(previous => ({ ...previous, [id]: related }));
+      if (!related.length) return;
+      setWorldcupList(previous => {
+        const games = new Map(previous.map(item => [String(item.id), item]));
+        if (games.get(String(id)) !== cup) return previous;
+        related.forEach(item => {
+          const key = String(item.id);
+          if (!games.has(key) || games.get(key)._homeCardOnly) games.set(key, item);
+        });
+        return [...games.values()];
+      });
     });
     return cup;
   }, []);

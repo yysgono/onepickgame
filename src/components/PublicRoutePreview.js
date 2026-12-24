@@ -3,6 +3,7 @@ import { roundCss, roundLabel } from '../utils/roundPreview';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Seo from '../seo/Seo';
+import viewLabels from '../seo/worldcupViewSeoCopy.json';
 import { previewFor } from '../utils/initialRoutePreview';
 
 export function CategoryPreviewLinks() {
@@ -11,6 +12,26 @@ export function CategoryPreviewLinks() {
   return <ul style={{ lineHeight: 1.8, overflowWrap: 'anywhere' }}>
     {preview.links.map(({href, text}) => <li key={href}><a href={href}>{text}</a></li>)}
   </ul>;
+}
+
+// Only a canonical, indexable server page can supply these public details.
+export function GamePreviewLinks({ preview }) {
+  if (!preview) return null;
+  const { lang, slug } = preview.seo;
+  const [kind, id] = slug.split('/');
+  const entry = kind === 'select-round';
+  if (!entry && kind !== 'result') return null;
+  const labels = viewLabels[lang];
+  return <div className="op-more" style={{ overflowWrap: 'anywhere', lineHeight: 1.65, paddingInline: 12 }}>
+    {entry && preview.candidates.length > 0 && <p>
+      <strong>{labels.candidates}</strong>{' · '}
+      {preview.candidates.slice(0, 6).map((name, i) =>
+        <React.Fragment key={i}>{i > 0 && ' · '}<bdi>{name}</bdi></React.Fragment>)}
+    </p>}
+    <a href={'/' + lang + (entry ? '/result/' : '/select-round/') + id}>
+      {entry ? labels.result : labels.start}
+    </a>
+  </div>;
 }
 
 export default function PublicRoutePreview({ children }) {
@@ -26,7 +47,7 @@ export default function PublicRoutePreview({ children }) {
     const isResult = game[1] === 'result';
     return <>
       {preview && <Seo {...preview.seo} />}
-      <WorldcupLoading isResult={isResult} lang={preview?.seo.lang || location.pathname.split('/')[1]}
+      <WorldcupLoading preview={preview} isResult={isResult} lang={preview?.seo.lang || location.pathname.split('/')[1]}
         heading={preview?.heading} description={preview?.seo.description} loading={loading} />
     </>;
   }
@@ -43,7 +64,7 @@ export default function PublicRoutePreview({ children }) {
   </main>;
 }
 
-export function WorldcupLoading({ isResult, lang, heading, description, loading }) {
+export function WorldcupLoading({ preview, isResult, lang, heading, description, loading }) {
   if (!isResult) {
     return <main className="op-round" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <style>{roundCss}</style>
@@ -54,6 +75,7 @@ export function WorldcupLoading({ isResult, lang, heading, description, loading 
         </div>
         {description && <p className="op-desc">{description}</p>}
       </article>
+      <GamePreviewLinks preview={preview} />
     </main>;
   }
   return <main lang={lang} dir={lang === 'ar' ? 'rtl' : undefined}
@@ -66,6 +88,7 @@ export function WorldcupLoading({ isResult, lang, heading, description, loading 
       </h1>
     }
     <div role="status" style={{ color: '#5542b8', padding: '16px 0' }}>{loading}</div>
+    <GamePreviewLinks preview={preview} />
     <div aria-hidden="true" style={{ maxWidth: 850, margin: '0 auto' }}>
       {[0, 1, 2, 3, 4].map(row =>
         <div key={row} style={{ height: 64, marginBottom: 10, borderRadius: 10, background: '#f5f6fa' }} />

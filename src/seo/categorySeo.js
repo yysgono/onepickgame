@@ -107,6 +107,14 @@ const CATEGORY_KEYS = {
 const navigation = require('./categoryNavigation.json');
 const CATEGORY_PAGE_SIZE = 12;
 const hub = require('./worldcupHubCopy.json');
+const categoryIntroductions = {
+ game: '롤 프로게이머부터 쿠키런 킹덤의 쿠키, 동물의 숲 주민까지 만나 보세요. 좋아하는 게임의 이상형 월드컵을 골라 내 최애와 다른 플레이어들의 우승 후보를 비교해 보세요.',
+ person: '가수와 스포츠 스타 등 다양한 인물의 이상형 월드컵을 모았어요. 관심 있는 주제를 고르고 매 대결에서 마음에 드는 한 사람을 남겨 보세요.',
+ travel: '여행 / 장소 이상형 월드컵에서 이번 주말에 갈 곳을 골라 보세요. 국내 여행지와 등산 코스, 데이트 장소를 두 곳씩 비교하며 가장 가고 싶은 곳을 찾아보세요.',
+ brands: '브랜드 / 제품 이상형 월드컵에서 시계와 패션, 자동차, 향수 중 관심 있는 분야를 골라 보세요. 내가 고른 브랜드가 다른 사람들에게도 인기 있는지 순위를 확인할 수 있어요.',
+ sports: 'F1 드라이버와 축구 선수, 농구 스타까지 종목별 스포츠 이상형 월드컵을 모았어요. 응원하는 선수를 우승까지 올리고 전체 참가자들의 선택과 비교해 보세요.',
+ korea: '여돌과 남돌, K-POP 그룹과 한국 배우 중 내 최애는 누구인가요? K-셀럽 이상형 월드컵에서 한 명씩 고르거나 그룹끼리 대결해 보세요.'
+};
 const collectionDescriptions = {
  'female-idols': '여돌 직캠과 엔딩 요정, 레전드 움짤을 한곳에 모았어요. 무대마다 달라지는 매력을 비교하고 최애를 뽑아 보세요.',
  'male-idols': '3세대부터 5세대까지 세대별 보이그룹을 비교하거나 멤버 한 명씩 대결해 내 최애 남돌을 골라 보세요.',
@@ -187,7 +195,7 @@ function getCategorySeo(lang, slug, page = 1) {
  const template = copy.topics?.[key] ? copy.topics[key] + " | OnePickGame" : copy.title;
  const title = template.replace(/\{category\}/g,label);
  return {key,label:heading,title:page > 1 ? title.replace(/(\s*\|[^|]+)?$/, match => ' · '+page+match) : title,
-  description:(page > 1 ? page+' · ' : '') + copy.description.replace(/\{category\}/g,label),
+  description:(page > 1 ? page+' · ' : '') + (lang === 'ko' && categoryIntroductions[key] || copy.description.replace(/\{category\}/g,label)),
   slug:categorySlug(slug,page)};
 }
 module.exports = {COLLECTION_SLUGS, isCollection, topicLinks, CATEGORY_SEO_COPY, CATEGORY_KEYS, CATEGORY_PAGE_SIZE, getCategorySeo,

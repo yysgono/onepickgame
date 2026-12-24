@@ -69,37 +69,33 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
   const listCache = discoverySeo.makeCache(Date.now, 32, 60000, rows => rows.length > 0, 300000);
   const templateLoader = options.loadTemplate || (() => loadSeoTemplate(origin));
 
-  async function sitemap(req, res) {
-
-    try {
-
-      const urls = new Set(LANGS.map(l => origin + '/' + l + '/quiz'));
-
-      for (const l of LANGS) for (const key of Object.keys(topics[l].types)) urls.add(origin + '/' + l + '/quiz/topic/' + key);
-      for (let from = 0; ; from += 1000) {
-
-        const { data, error } = await db.from('quizzes')
-
-          .select('id,original_language,content_languages').is("deleted_at", null).eq('is_published', true)
-
-          .order('id').range(from, from + 999);
-
-        if (error) throw error;
-
-        for (const q of data || []) if (UUID.test(q.id)) {
-
-          for (const l of quizLanguages(q)) urls.add(origin + '/' + l + '/quiz/' + q.id);
-
-        }
-
-        if (urls.size > 50000) throw new Error('Quiz sitemap exceeds 50000 URLs; split before publishing');
-
-        if (!data || data.length < 1000) break;
-
+  const sitemapCache = discoverySeo.makeCache(Date.now, 1, 60000);
+  async function buildQuizMap() {
+    const urls = new Map(LANGS.map(l => [origin + '/' + l + '/quiz', '']));
+    for (const l of LANGS) for (const key of Object.keys(topics[l].types)) {
+      urls.set(origin + '/' + l + '/quiz/topic/' + key, '');
+    }
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from('quizzes')
+        .select('id,original_language,content_languages,updated_at,created_at')
+        .is('deleted_at', null).eq('is_published', true)
+        .order('id').range(from, from + 999);
+      if (error || !Array.isArray(data)) throw error || Error('Invalid quiz sitemap rows');
+      for (const q of data) if (UUID.test(q.id)) {
+        const time = [q.updated_at, q.created_at].map(value => Date.parse(value || ''))
+          .find(value => Number.isFinite(value) && value <= Date.now());
+        const lastmod = time === undefined ? '' : '<lastmod>' + new Date(time).toISOString() + '</lastmod>';
+        for (const l of quizLanguages(q)) urls.set(origin + '/' + l + '/quiz/' + q.id, lastmod);
       }
-
-      const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + [...urls].map(u => '<url><loc>' + esc(u) + '</loc></url>').join('') + '</urlset>';
-
+      if (urls.size > 50000) throw new Error('Quiz sitemap exceeds 50000 URLs; split before publishing');
+      if (data.length < 1000) break;
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      [...urls].map(([url,date]) => '<url><loc>' + esc(url) + '</loc>' + date + '</url>').join('') + '</urlset>';
+  }
+  async function sitemap(req, res) {
+    try {
+      const xml = await sitemapCache('published', buildQuizMap);
       res.set('Cache-Control', PUBLIC_CACHE).type('application/xml').send(xml);
 
     } catch (error) {
@@ -282,7 +278,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
       const visibleHeading = detail ? seo.name : (seo.heading || seo.name);
 
       const sections = detail && options.discovery && indexable
-        ? await options.discovery.current('quiz',id).then(row => row ? options.discovery.quizSections(row,lang) : null).catch(() => null)
+        ? await options.discovery.quizSections(data,lang).catch(() => null)
         : null;
       const body = '<main><h1>' + esc(visibleHeading) + '</h1><p>' + esc(seo.description) + '</p>' + (detail ? '<img src="' + esc(seo.image) + '" alt="' + esc(seo.name) + '" style="max-width:100%;height:auto;">' : '') + links + categories +
         (categories && listMeta.category === 'all' ? topicLinks(lang) : '') +

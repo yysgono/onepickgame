@@ -43,4 +43,23 @@ function homeLinks(group, lang, recent = [], ninePicks) {
   }
   return {heading: recentCopy[lang] || recentCopy.en, links};
 }
-module.exports = { homeLinks, MODES, hrefs, VERSION, LIMIT, empty, featuredTemplates };
+const pickHeadings = {
+  ko:'추천', en:'Featured', ja:'おすすめ', zh:'精选', es:'Destacados', fr:'Notre sélection',
+  vi:'Đề xuất', de:'Empfehlungen', ru:'Рекомендуем', id:'Rekomendasi', pt:'Destaques',
+  hi:'सुझाव', tr:'Önerilenler', th:'แนะนำ', ar:'مختارات', bn:'সুপারিশ', it:'In evidenza',
+  pl:'Polecane', nl:'Aanbevolen', cs:'Doporučujeme'
+};
+function extraLinks(group,lang,data) {
+  const section = {worldcup:'select-round', quiz:'quiz', nine:'mytop9/templates'}[group.kind];
+  const rows = data?.featuredLinks?.[group.kind];
+  if (!section || !Array.isArray(rows)) return [];
+  const prefix = '/'+lang+'/'+section+'/';
+  const shown = new Set([...group.rows,...(data.recentGames || []),...(data.ninePicks || [])].map(row=>row.href));
+  return rows.filter(row=>{
+    if (!row?.label || typeof row.href !== 'string' || !row.href.startsWith(prefix) || shown.has(row.href) ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(row.href.slice(prefix.length))) return false;
+    shown.add(row.href);
+    return true;
+  }).slice(0,4);
+}
+module.exports = { extraLinks, pickHeadings, homeLinks, MODES, hrefs, VERSION, LIMIT, empty, featuredTemplates };

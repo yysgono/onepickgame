@@ -2310,7 +2310,7 @@ const smallButtonStyle = {
 
 
 
-      {!filtered && categoryPages.loading && cups.length === 0 && <CategoryPreviewLinks />}
+      {!filtered && (categoryPages.loading || categoryPages.error) && cups.length === 0 && <CategoryPreviewLinks />}
       {categoryPages.loading && cups.length === 0 && (
         <div className="worldcup-category-loading" role="status">
           <span className="worldcup-category-spinner" aria-hidden="true" />

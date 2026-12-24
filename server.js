@@ -984,20 +984,27 @@ async function loadPlatformHome(lang, options = {}) {
   const cards = loadHomeCards(lang, options);
   if (!homePublicClient || options.kind || options.offset) return cards;
   // Reuse the public latest-games cache. This optional rail must not hold up a cold home.
-  let timer, picksTimer;
+  let timer, picksTimer, featureTimer;
   try {
     const recent = discoverySeo.optional(contentDiscovery.latestWorldcups(lang));
-    const [home, rankings, links, ninePicks] = await Promise.all([
+    const budget = new Promise(resolve => { featureTimer = setTimeout(() => resolve([]), 350); });
+    const featured = Promise.all(['worldcup','quiz'].map(kind =>
+      Promise.race([discoverySeo.optional(contentDiscovery.homePicks(kind, lang)), budget])));
+    const [home, rankings, links, ninePicks, [worldcup,quiz]] = await Promise.all([
       cards, loadGameSearches(lang, 500).catch(() => null),
       Promise.race([recent, new Promise(resolve => { timer = setTimeout(() => resolve([]), 350); })]),
-      Promise.race([templateDirectory.homeNine(lang).catch(() => null),
-        new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })])
+      Promise.race([templateDirectory.homeNine(lang,true).catch(() => null),
+        new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })]),
+      featured
     ]);
-    return {...home, ninePicks, popularSearches: rankings?.all || [],
+    return {...home, ninePicks: ninePicks?.slice(0,6) ?? null,
+      featuredLinks: {worldcup, quiz, nine:(ninePicks || []).slice(6).map(({href,label})=>({href,label}))},
+      popularSearches: rankings?.all || [],
       recentGames: links.filter(showCup).map(({href, label}) => ({href, label}))};
   } finally {
     clearTimeout(timer);
     clearTimeout(picksTimer);
+    clearTimeout(featureTimer);
   }
 }
 // Optional presentation files must not prevent the function from starting.
@@ -1636,12 +1643,7 @@ app.use(async (req, res, next) => {
     const {
       data: worldcup,
       error,
-    } = await supabase
-      .from("worldcups")
-      .select("*")
-      .eq("id", id)
-      .is("deleted_at", null)
-      .maybeSingle();
+    } = await require('./public-worldcup-read.cjs').readEntryCup(supabase, id);
 
     if (error) {
       throw error;
@@ -1762,7 +1764,10 @@ app.use(async (req, res, next) => {
 
     const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
     const candidates = worldcupMetadataRules.candidatesOf(worldcup);
-    const snapshot = await pageReads.stats(supabase, worldcup);
+    const [snapshot, { latestWorldcups, links: sourceQuiz }] = await Promise.all([
+      pageReads.stats(supabase, worldcup),
+      contentDiscovery.worldcupSections(lang, id),
+    ]);
     const rows = snapshot.rows || [];
 
     const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
@@ -1992,7 +1997,6 @@ ${safeJson(jsonLd)}
 `
         : "";
 
-    const { latestWorldcups, links: sourceQuiz } = await contentDiscovery.worldcupSections(lang, id);
     const { roundCss, roundLabel } = require('./src/utils/roundPreview');
     const seoBody = `
 <style>${roundCss}</style>

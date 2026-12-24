@@ -60,13 +60,13 @@ test('actual Express routes keep old links, add new links and restrict discovery
   return {doc,res,links:[...doc.querySelectorAll('[data-discovery=related] a, [data-discovery=latest] a')].map(a=>a.getAttribute('href')),latestWorldcups:[...doc.querySelectorAll('[data-discovery=latest-worldcups] a')].map(a=>a.getAttribute('href'))};
  }
  const list=await call('seo=worldcup-home&lang=ko');
- assert(list.doc.querySelector('.home-shell-list a[href="/ko/select-round/'+older+'"]'));
+ assert(list.doc.querySelector('.cup-popular-chart .cup-chart-list a[href="/ko/select-round/'+older+'"]'));
  assert(list.latestWorldcups.includes('/ko/select-round/'+newlyPublished));
  assert.equal(list.doc.querySelector('[data-discovery=latest-worldcups] h2').textContent,'최근 만들어진 월드컵');
  assert.equal(list.doc.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');
- assert.equal(list.doc.title,'이상형 월드컵 사이트 | 원픽게임');
+ assert.equal(list.doc.title,'이상형 월드컵 만들기 | 원픽게임');
  const categories=[...list.doc.querySelectorAll('.worldcup-categories a')];
- assert.equal(new Set(categories.map(a=>a.href)).size,12);
+ assert.deepEqual(categories.map(a=>a.href).sort(), require('../src/seo/categorySeo').hubFooterLinks('ko').map(x=>x.href).sort());
  assert(categories.some(a=>a.href==='/ko/category/animals-plants'));
  const quizList=await call('seo=quiz-list&lang=ko');
  assert.deepEqual(quizList.links,[]);
@@ -87,7 +87,9 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert.deepEqual([...cup.doc.querySelectorAll('.worldcup-creation-links a')].map(link=>new URL(link.href).pathname+new URL(link.href).search),[
   '/ko/tier-list/create/'+newlyPublished+'?from=source-candidates',
  ]);
+ const beforeDetail=requests.length;
  const quiz=await call('seo=quiz-detail&lang=ko&id='+relatedQuiz);
+ assert.equal(requests.slice(beforeDetail).filter(r=>r.table==='quizzes' && r.where.includes('id=eq.'+relatedQuiz)).length,1);
  assert.equal(quiz.doc.querySelectorAll('[data-discovery=quiz-topic]').length,1);
  assert(quiz.doc.querySelector('[data-discovery=quiz-topic] a[href="/ko/select-round/'+newlyPublished+'"]'));
  const played=quiz.doc.querySelector('[data-discovery=recent-quizzes]');
@@ -153,7 +155,7 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert.equal(blogReads.length,1);
  assert.equal(blogReads[0].authorization,'Bearer test-anon');
  assert.equal(blogReads[0].selected,'id,language,slug');
- const sitemapReads=requests.filter(item=>item.selected==='id,created_at'||item.selected?.startsWith('id,created_at,updated_at,original_language'));
+ const sitemapReads=requests.filter(item=>(item.table==='top_nine_public_boards'&&item.selected==='id,created_at')||(item.table==='tier_lists'&&item.selected==='id,created_at,updated_at'));
  assert.equal(sitemapReads.length,2);
  assert(sitemapReads.every(item=>item.authorization==='Bearer test-anon'));
 

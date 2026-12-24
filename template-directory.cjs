@@ -62,15 +62,15 @@ function createDirectory(client,admin) {
     (r.visibility&&r.visibility!=='public')||seen.has(r.id))return false;
    seen.add(r.id);
    return showWork(r,[r.id]) && showWork({title:templateTitle(r,'nine','ko')});
-  }).sort((a,b)=>(a.sort_order??Infinity)-(b.sort_order??Infinity)).slice(0,6);
+  }).sort((a,b)=>(a.sort_order??Infinity)-(b.sort_order??Infinity)).slice(0,10);
   if(!picks.length)return [];
   const custom=await rows(client.from('top_nine_thumbnails').select('source_worldcup_id,image_url')
-    .in('source_worldcup_id',picks.map(r=>r.id))).catch(()=>[]);
+    .in('source_worldcup_id',picks.slice(0,6).map(r=>r.id))).catch(()=>[]);
   const byId=new Map(custom.map(r=>[r.source_worldcup_id,r.image_url]));
   return picks.map(r=>({row:r,image:boardImage([byId.get(r.id),r.thumbnail].map(url=>({src:originalStorageImageUrl(url)})))||''}));
  },120000);
- async function homeNine(lang){
-  return (await homeRows()).map(({row,image})=>({
+ async function homeNine(lang, includeTextLinks=false){
+  return (await homeRows()).slice(0,includeTextLinks?10:6).map(({row,image})=>({
    href:'/'+lang+'/mytop9/templates/'+row.id,
    label:recommendationTitle(templateTitle(row,'nine',lang),lang),image
   })).filter(link=>link.label);

@@ -27,7 +27,7 @@ const KINDS = {
 };
 const SITEMAPS = {
   worldcup: { file: 'sitemap-worldcups.xml', seo: 'worldcup-sitemap', fields: 'id,created_at,updated_at' },
-  tier: { file: 'sitemap-tier-lists.xml', seo: 'tier-list-sitemap', fields: 'id,created_at,updated_at,original_language,title_translations,description_translations,tier_labels' },
+  tier: { file: 'sitemap-tier-lists.xml', seo: 'tier-list-sitemap', fields: 'id,created_at,updated_at' },
   nine: { file: 'sitemap-top-nine.xml', seo: 'top-nine-sitemap', fields: 'id,created_at' },
   blog: { file: 'sitemaps/sitemap-blog.xml', seo: 'blog-sitemap', aliases: ['/api/sitemap-blog'], table: 'blog_posts', fields: 'id,language,slug' },
 };
@@ -177,6 +177,30 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       if (kind === 'quiz') q = q.or('content_languages.cs.{'+lang+'},original_language.eq.'+lang);
       return newest(q, 10);
     })).then(rows => rows.map(row => link(kind,row,lang)).filter(Boolean).slice(0,6));
+  }
+  // Share only public text across locales. Never reuse a translated list
+  // in a different language or link to a quiz without playable questions.
+  const picks = makeCache(now, 2, 300000);
+  async function homePicks(kind, lang) {
+    if (!['worldcup','quiz'].includes(kind) || !LANGUAGE.has(lang)) return [];
+    const quiz = kind === 'quiz';
+    const rows = await picks(kind, () => read(kind,
+      'id,title,title_translations,original_language' + (quiz ? ',content_languages,source_worldcup_ids' : ''),
+      q => {
+        q = q.eq('is_featured', true);
+        if (quiz) q = q.gt('question_count', 0);
+        return q.order('featured_order', {ascending:true, nullsFirst:false}).order('id').limit(12);
+      }, AbortSignal.timeout(1500)));
+    const {showWork, showCup} = require('./src/seo/homeExposure');
+    const titles = require('./src/utils/contentTitle');
+    return rows.flatMap(row => {
+      if (quiz) {
+        const ids = Array.isArray(row.source_worldcup_ids) ? row.source_worldcup_ids : [];
+        if (!quizLanguages(row).includes(lang) || !showWork(row,ids)) return [];
+      } else if (!showCup(row)) return [];
+      const label = titles.translatedTitle(row,lang);
+      return label ? [{href:'/'+lang+'/'+KINDS[kind].path+'/'+row.id, label}] : [];
+    });
   }
   async function latestWorldcups(lang, currentId = '') {
     const links = await latest('worldcup', lang);
@@ -547,7 +571,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   const directory = require('./worldcup-directory.cjs').createDirectory({
     client, read, loadPlayCounts, makeCache, now
   });
-  return {latest,latestWorldcups,worldcupCategory,directory,latestTierLists,recentTierLists,recentTopNine,quizSections,worldcupSections,related,current,sitemap,search};
+  return {homePicks,latest,latestWorldcups,worldcupCategory,directory,latestTierLists,recentTierLists,recentTopNine,quizSections,worldcupSections,related,current,sitemap,search};
 }
 function xmlSitemapWriter() {
   const seen = new Set(), items = [];

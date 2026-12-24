@@ -67,6 +67,13 @@ function Card({row,group,index,copy,lang}){
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }
+function MorePicks({group,lang,data}) {
+ const links=home.extraLinks(group,lang,data);
+ if(!links.length)return null;
+ return <div className="platform-extra"><strong>{home.pickHeadings[lang]}</strong>
+  {links.map(row=><Link key={row.href} rel="nosublink" to={row.href}><bdi>{row.label}</bdi></Link>)}
+ </div>;
+}
 function FeaturedLinks({group, lang, recent, ninePicks}) {
  const {heading, links, preview} = home.homeLinks(group, lang, recent, ninePicks);
  if (!links.length) return null;
@@ -194,6 +201,7 @@ export default function PlatformHome({language,listingAd=null}){
    {group.kind!=='worldcup' && <FeaturedLinks ninePicks={current?.data?.ninePicks} group={group} lang={lang} recent={current?.data?.recentGames}/>}
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {group.kind==='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
+   <MorePicks group={group} lang={lang} data={current?.data}/>
    {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
   </section>
   </React.Fragment>)}
