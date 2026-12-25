@@ -234,15 +234,32 @@ export async function getQuiz(id) {
 }
 
 export async function getQuizQuestions(quizId) {
-  const { data, error } = await supabase
-    .from("quiz_questions")
-    .select(
-      "id,quiz_id,question_type,question_text,question_translations,image_url,audio_url,options,options_translations,correct_index,answers,answer_match_options,explanation,explanation_translations,source_worldcup_id,source_candidate_id,auto_choices,sort_order"
-    )
-    .eq("quiz_id", quizId)
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  return data || [];
+  // PostgREST can cap a response below the requested range. Advance by rows received.
+  const rows = [];
+  const pageSize = 1000;
+  let total;
+  do {
+    const { data, count, error } = await supabase
+      .from("quiz_questions")
+      .select(
+        "id,quiz_id,question_type,question_text,question_translations,image_url,audio_url,options,options_translations,correct_index,answers,answer_match_options,explanation,explanation_translations,source_worldcup_id,source_candidate_id,auto_choices,sort_order",
+        rows.length === 0 ? { count: "exact" } : {}
+      )
+      .eq("quiz_id", quizId)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true })
+      .range(rows.length, rows.length + pageSize - 1);
+    if (error) throw error;
+    if (total === undefined) total = count;
+    if (!Array.isArray(data) || !Number.isInteger(total) || (!data.length && rows.length < total)) {
+      throw new Error("Incomplete quiz question page");
+    }
+    rows.push(...data);
+  } while (rows.length < total);
+  if (rows.length !== total || new Set(rows.map(row => row.id)).size !== total) {
+    throw new Error("Quiz questions changed while loading");
+  }
+  return rows;
 }
 
 export async function isQuizAdmin() {
