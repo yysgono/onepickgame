@@ -34,6 +34,7 @@ import imageCompression from "browser-image-compression";
 
 
 
+import { sourceError, videoSourceProps } from "./VideoSourceField";
 import CandidateInput from "./CandidateInput";
 
 import COLORS from "../styles/theme";
@@ -2065,6 +2066,7 @@ const [
           ? draft.candidates
 
               .map((candidate) => ({
+                videoSourceUrl: candidate?.videoSourceUrl || "",
 
                 id:
 
@@ -2096,7 +2098,7 @@ const [
 
                 (candidate) =>
 
-                  candidate.name ||
+                  candidate.name || candidate.videoSourceUrl ||
 
                   candidate.image
 
@@ -2212,7 +2214,7 @@ const [
 
                 (candidate) =>
 
-                  candidate.name ||
+                  candidate.name || candidate.videoSourceUrl ||
 
                   candidate.image
 
@@ -2320,7 +2322,7 @@ const [
 
           ).trim() ||
 
-          candidate?.file instanceof File
+          candidate?.file instanceof File || Boolean(candidate?.videoSourceUrl)
 
       );
 
@@ -2369,6 +2371,7 @@ const [
             candidates:
 
               candidates.map((candidate) => ({
+                videoSourceUrl: candidate?.videoSourceUrl || "",
 
                 id:
 
@@ -3440,7 +3443,12 @@ if (!image && !video) {
 
 
 
-  const list = candidates
+  const videoError = sourceError(candidates, i18n.language);
+if (videoError) {
+  setError(videoError);
+  return;
+}
+const list = candidates
 
   .map((candidate) => ({
 
@@ -3502,7 +3510,7 @@ if (!image && !video) {
 
       hasImage ||
 
-      hasFile
+      hasFile || Boolean(candidate.videoSourceUrl?.trim())
 
     );
 
@@ -4063,6 +4071,7 @@ for (
             name: candidate.name,
 
             image: imageUrl,
+            ...videoSourceProps(candidate),
 
             image_reused: !candidate.file && Boolean(candidate.image),
 
