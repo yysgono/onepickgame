@@ -1,4 +1,5 @@
 import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
+import VideoSourceField from "./VideoSourceField";
 import Mp4Media from "./Mp4Media";
 import { isGifFile, GIF_MAX_INPUT_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
 import React, {
@@ -934,6 +935,13 @@ function CandidateInput({
         {t("delete") ||
           "Delete"}
       </button>
+      <VideoSourceField
+        lang={i18n.language}
+        disabled={disabled}
+        youtube={Boolean(youtubeThumb)}
+        value={value.videoSourceUrl}
+        onChange={videoSourceUrl => onChange({ ...value, videoSourceUrl })}
+      />
     </div>
   );
 }
