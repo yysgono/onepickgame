@@ -507,7 +507,7 @@ function StatsPageWrapper() {
   }
 
 function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup, TemplatePage = TopNineTemplatePage }) {
-  const { fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList } = useContext(AppShellContext);
+  const { fetchWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList } = useContext(AppShellContext);
 
     const navigate =
       useNavigate();
@@ -793,9 +793,6 @@ function handleMakeWorldcup() {
                     }
                     isAdmin={
                       isAdmin
-                    }
-                    fixedWorldcups={
-                      fixedWorldcups
                     }
                   />
                 </>
@@ -1351,12 +1348,6 @@ function App({ initialTemplatePage }) {
   const [nicknameLoading, setNicknameLoading] =
     useState(false);
 
-  const [fixedWorldcupIds, setFixedWorldcupIds] =
-    useState([]);
-
-  const [fixedWorldcups, setFixedWorldcups] =
-    useState([]);
-
   /* ===================================================
      로그인 사용자 + 프로필 확인
   =================================================== */
@@ -1477,87 +1468,6 @@ function App({ initialTemplatePage }) {
   =================================================== */
 
   // Data is requested by WorldcupRouteDataLoader only when the active route needs it.
-
-  /* ===================================================
-     운영자 PICK ID 로딩
-  =================================================== */
-
-  useEffect(() => {
-    async function fetchFixedWorldcups() {
-      try {
-        const {
-          data,
-          error,
-        } = await supabase
-          .from("fixed_worldcups")
-          .select("worldcup_id")
-          .order("id", {
-            ascending: true,
-          });
-
-        if (error) {
-          console.error(
-            "운영자 PICK 조회 실패:",
-            error
-          );
-
-          setFixedWorldcupIds([]);
-          return;
-        }
-
-        if (Array.isArray(data)) {
-          setFixedWorldcupIds(
-            data.map((d) =>
-              String(d.worldcup_id)
-            )
-          );
-        } else {
-          setFixedWorldcupIds([]);
-        }
-      } catch (error) {
-        console.error(
-          "운영자 PICK 조회 오류:",
-          error
-        );
-
-        setFixedWorldcupIds([]);
-      }
-    }
-
-    fetchFixedWorldcups();
-  }, []);
-
-  /* ===================================================
-     운영자 PICK 실제 월드컵 데이터 구성
-  =================================================== */
-
-  useEffect(() => {
-    if (
-      !worldcupList.length ||
-      !fixedWorldcupIds.length
-    ) {
-      setFixedWorldcups([]);
-      return;
-    }
-
-    const fixeds =
-      fixedWorldcupIds
-        .map((id) =>
-          worldcupList.find(
-            (cup) =>
-              String(cup.id) ===
-              String(id)
-          )
-        )
-        .filter(Boolean);
-
-    setFixedWorldcups(fixeds);
-  }, [
-    worldcupList,
-    fixedWorldcupIds,
-  ]);
-
- 
 
   /* ===================================================
      언어 변경
@@ -1688,7 +1598,7 @@ function App({ initialTemplatePage }) {
   =================================================== */
 
   return (
-    <AppShellContext.Provider value={{ fetchWorldcups, fixedWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><Router><AdExclusionProvider>
+    <AppShellContext.Provider value={{ fetchWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><Router><AdExclusionProvider>
     <div
       className="app-main-wrapper"
       style={{
