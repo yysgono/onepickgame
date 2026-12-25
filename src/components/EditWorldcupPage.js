@@ -1,3 +1,4 @@
+import VideoSourceField, { sourceError, videoSourceProps } from "./VideoSourceField";
 import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
 import Mp4Media from "./Mp4Media";
 import { isGifFile, prepareGifFile, GIF_MAX_INPUT_BYTES, GIF_MAX_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
@@ -1094,7 +1095,8 @@ let nextData =
 
 try {
 
-  const rawDraft =
+  const originalLinks = new Map(nextData.map(row => [row.id, row.videoSourceUrl]));
+    const rawDraft =
 
     sessionStorage.getItem(editDraftKey);
 
@@ -1143,6 +1145,7 @@ try {
         Array.isArray(draft.data)
 
           ? draft.data.map((candidate) => ({
+              videoSourceUrl: candidate?.videoSourceUrl ?? originalLinks.get(candidate?.id) ?? "",
 
               id:
 
@@ -1261,6 +1264,7 @@ editDraftReadyRef.current = true;
             data:
 
               data.map((candidate) => ({
+                videoSourceUrl: candidate?.videoSourceUrl || "",
 
                 id:
 
@@ -2024,6 +2028,11 @@ if (!category) {
 
 }
 
+const videoError = sourceError(data, i18n.language);
+if (videoError) {
+  setError(videoError);
+  return;
+}
 const activeData = data
 
   .map((item) => ({
@@ -2048,7 +2057,7 @@ const activeData = data
 
       item.image ||
 
-      item.file instanceof File
+      Boolean(item.videoSourceUrl?.trim()) || item.file instanceof File
 
   );
 
@@ -2192,6 +2201,7 @@ if (activeData.length < 2) {
           name: item.name.trim(),
 
           image: imageUrl,
+          ...videoSourceProps(item),
 
           image_reused: (() => {
             const original = originalCup.data?.find(candidate => candidate.id === item.id);
@@ -3585,7 +3595,7 @@ style={{
 
                 boxShadow: "0 4px 16px rgba(25,32,52,0.07)",
 
-                flexWrap: mobile ? "wrap" : "nowrap",
+                flexWrap: "wrap",
 
               }}
 
@@ -3834,6 +3844,13 @@ style={{
                 {t("delete") || "삭제"}
 
               </button>
+              <VideoSourceField
+                lang={i18n.language}
+                disabled={loading}
+                youtube={Boolean(youtubeThumb)}
+                value={item.videoSourceUrl}
+                onChange={url => handleCandidateChange(index, "videoSourceUrl", url)}
+              />
 
             </div>
 
