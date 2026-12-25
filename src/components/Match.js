@@ -755,7 +755,7 @@ function CandidateBox({
 
 
   const isYoutube = getYoutubeId(c?.image);
-  const watchUrl = youtubeWatchUrl(c?.image, isYoutube) || externalVideoUrl(c?.videoSourceUrl);
+  const watchUrl = externalVideoUrl(c?.videoSourceUrl) || youtubeWatchUrl(c?.image, isYoutube);
 
 
 
