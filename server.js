@@ -99,6 +99,10 @@ const supabase = createClient(
 );
 
 const discoverySeo = require('./content-discovery.cjs');
+// Coalesce only overlapping public tier metadata reads within this worker.
+// Never retain a completed result, missing row, or error across requests.
+const pendingTierNickname = discoverySeo.makeCache(Date.now, 0, 0, () => false);
+const pendingTierSource = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const pageReads = pageProtection.publicReads(discoverySeo.makeCache, require('./worldcup-public-stats.cjs').loadPublicStats);
 // Public discovery must use the anon key so it cannot bypass row visibility.
 const homePublicClient = SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -1468,14 +1472,20 @@ app.use(async (req, res, next) => {
     let authorNickname = "";
     if (tierList.user_id) {
       try {
-        const { data: profile, error: profileError } = await supabase.from("profiles")
-          .select("nickname").eq("id", tierList.user_id).maybeSingle();
+        const { data: profile, error: profileError } = await pendingTierNickname(
+          tierList.user_id, () => supabase.from("profiles")
+            .select("nickname").eq("id", tierList.user_id).maybeSingle()
+        );
         if (!profileError) authorNickname = profile?.nickname || "";
       } catch { /* A missing public nickname must not make a tier list unavailable. */ }
     }
     if(tierList.source_worldcup_id){
       try{
-        const source=await supabase.from('worldcups').select('id,title,title_translations,original_language,tier_preset_title_translations').eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle();
+        const source = await pendingTierSource(tierList.source_worldcup_id, () =>
+          supabase.from('worldcups')
+            .select('id,title,title_translations,original_language,tier_preset_title_translations')
+            .eq('id',tierList.source_worldcup_id).is('deleted_at',null).maybeSingle()
+        );
         if(!source.error)tierList._sourcePreset=source.data;
       }catch{}
     }
