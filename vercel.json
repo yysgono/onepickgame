@@ -6,6 +6,7 @@
       "use": "@vercel/node",
       "config": {
         "includeFiles": [
+          "public/sitemap.xml",
           "src/components/PlatformHome.css",
           "src/components/WorldcupDirectory.css",
           "src/components/tierList/TierCardPreview.css",
@@ -214,6 +215,18 @@
     {
       "src": "/sitemap-worldcups[.]xml$",
       "dest": "/server.js?seo=worldcup-sitemap"
+    },
+    {
+      "src": "/(sitemap|sitemap_index-v2)[.]xml$",
+      "dest": "/server.js?seo=sitemap-index"
+    },
+    {
+      "src": "/sitemap-tier-lists-([0-9]+)[.]xml$",
+      "dest": "/server.js?seo=tier-list-sitemap&part=$1"
+    },
+    {
+      "src": "/sitemap-top-nine-([0-9]+)[.]xml$",
+      "dest": "/server.js?seo=top-nine-sitemap&part=$1"
     },
     {
       "src": "/sitemap-tier-lists[.]xml$",

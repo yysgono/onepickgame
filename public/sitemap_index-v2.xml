@@ -71,10 +71,37 @@
     <loc>https://www.onepickgame.com/sitemap-tier-templates.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.onepickgame.com/sitemap-tier-lists.xml</loc>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists-1.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.onepickgame.com/sitemap-top-nine.xml</loc>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists-2.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists-3.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists-4.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-tier-lists-5.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-1.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-2.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-3.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-4.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-5.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.onepickgame.com/sitemap-top-nine-6.xml</loc>
   </sitemap>
   <sitemap>
     <loc>https://www.onepickgame.com/sitemap-top-nine-templates.xml</loc>

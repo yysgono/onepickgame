@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import contentCategories from "../src/utils/contentCategories.js";
 import sitePaths from "../src/seo/sitePaths.js";
+import sitemapIndex from "../sitemap-index.cjs";
 import categorySeo from "../src/seo/categorySeo.js";
 import directory from "../src/seo/worldcupDirectory.js";
 import topNineCategoryLabels from "../src/components/topNine/categoryLabels.json" with { type: "json" };
@@ -349,46 +350,23 @@ export function generateBlogSitemap(blogPosts = []) {
 // sitemap index 생성
 // ======================================================
 
-export function generateSitemapIndex() {
-  let xml =
-    `<?xml version="1.0" encoding="UTF-8"?>\n`;
+export function generateSitemapIndex(counts) {
+  if (!counts) return fs.readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  return sitemapIndex.render(BASE_URL, counts);
+}
 
-  xml +=
-    `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-
-  for (const lang of [sitePaths.DEFAULT_LANGUAGE, ...LANGS.filter(code => code !== sitePaths.DEFAULT_LANGUAGE)]) {
-    xml += `
-  <sitemap>
-    <loc>${BASE_URL}/sitemaps/sitemap-${lang}-v2.xml</loc>
-  </sitemap>`;
+async function snapshotIndex() {
+  // Keep a flat static fallback for both submissions. The live routes recount
+  // public results without waiting for a new build.
+  const counts = await Promise.all([
+    sitemapIndex.resultCount(getSupabase(), 'tier'),
+    sitemapIndex.resultCount(getSupabase(), 'nine'),
+  ]).catch(() => null);
+  if (!counts) {
+    console.warn('Result counts unavailable, keeping the last flat sitemap index.');
+    return generateSitemapIndex();
   }
-
-  xml += `
-  <sitemap>
-    <loc>${BASE_URL}/sitemap-quizzes.xml</loc>
-  </sitemap>`;
-
-  xml += `
-  <sitemap>
-    <loc>${BASE_URL}/sitemap-worldcups.xml</loc>
-  </sitemap>`;
-
-  for (const sitemap of ['sitemap-tier-templates.xml', 'sitemap-tier-lists.xml', 'sitemap-top-nine.xml', 'sitemap-top-nine-templates.xml']) {
-    xml += `
-  <sitemap>
-    <loc>${BASE_URL}/${sitemap}</loc>
-  </sitemap>`;
-  }
-
-  // 네이버/검색엔진이 안정적으로 읽을 수 있도록 정적 블로그 sitemap을 광고한다.
-  xml += `
-  <sitemap>
-    <loc>${BASE_URL}/sitemaps/sitemap-blog.xml</loc>
-  </sitemap>`;
-
-  xml += `\n</sitemapindex>\n`;
-
-  return xml;
+  return generateSitemapIndex({ tier: counts[0], nine: counts[1] });
 }
 
 // ======================================================
@@ -475,7 +453,7 @@ async function generateSitemaps() {
 
     // sitemap index 생성
     const indexXml =
-      generateSitemapIndex();
+      await snapshotIndex();
 
     const indexPath =
       path.resolve(

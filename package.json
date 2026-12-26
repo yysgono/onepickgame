@@ -27,7 +27,7 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "build": "npm run test:core && node scripts/build-translation-assets.cjs && npm run build:rich-text && node scripts/generate-sitemap.mjs && react-scripts build && node scripts/copy-seo-shell.cjs",
     "build:rich-text": "node scripts/bundle-rich-text-sanitizer.cjs",
-    "test:core": "node tests/random-pick-core.cjs && node tests/worldcup-round-progress.cjs && node tests/worldcup-public-stats-route.cjs && node tests/activity-language-writes.cjs && node --test tests/tier-list-save.cjs tests/public-read-cache.cjs tests/home-search-cache.cjs",
+    "test:core": "node tests/random-pick-core.cjs && node tests/worldcup-round-progress.cjs && node tests/worldcup-public-stats-route.cjs && node tests/activity-language-writes.cjs && node --test tests/tier-list-save.cjs tests/public-read-cache.cjs tests/home-search-cache.cjs tests/result-sitemaps.cjs",
     "test:images": "node tests/stats-image-source-v103.cjs && node tests/stats-images-ui-v103.cjs"
   },
   "browserslist": {

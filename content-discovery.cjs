@@ -1,5 +1,7 @@
 const {legacySource} = require('./src/components/topNine/localizedBoardTitleCore');
 const searchTiming = require('./home-search-timing.cjs');
+const sitemapIndex = require('./sitemap-index.cjs');
+const { RESULT_MAPS, RESULTS_PER_FILE } = sitemapIndex;
 const { inlineQuizThumbnail } = require('./src/utils/inlineQuizThumbnail.js');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 const sharedCards = require('./src/utils/sharedWorldcupCards.js');
@@ -22,8 +24,8 @@ const LANGUAGE = new Set(Object.keys(COPY));
 const KINDS = {
   worldcup: { table: 'worldcups', path: 'select-round', visibility: true },
   quiz: { table: 'quizzes', path: 'quiz', fields: 'original_language,content_languages,source_worldcup_ids', source: 'source_worldcup_ids' },
-  tier: { table: 'tier_lists', path: 'tier-list', fields: 'original_language,tier_labels,source_worldcup_id', source: 'source_worldcup_id', visibility: true },
-  nine: { table: 'top_nine_public_boards', path: 'mytop9', fields: 'source_worldcup_ids', source: 'source_worldcup_ids' },
+  tier: { table: RESULT_MAPS.tier.table, path: 'tier-list', fields: 'original_language,tier_labels,source_worldcup_id', source: 'source_worldcup_id', visibility: true },
+  nine: { table: RESULT_MAPS.nine.table, path: 'mytop9', fields: 'source_worldcup_ids', source: 'source_worldcup_ids' },
 };
 const SITEMAPS = {
   worldcup: { file: 'sitemap-worldcups.xml', seo: 'worldcup-sitemap', fields: 'id,created_at,updated_at' },
@@ -331,6 +333,33 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     return {links, relatedQuizzes, recentQuizzes:recent.filter(item=>!seen.has(item.href))};
   }
   const current = (kind,id) => cache('current:'+kind+':'+id, () => read(kind, fields(kind), q => q.eq('id',id).limit(1))).then(rows => rows[0]);
+  // Share count reads across both root URLs and the old per-game submissions.
+  // Only counts, never result URLs, may be reused briefly on DB failure.
+  const countCache = makeCache(now, 2, 60000, () => true, 1800000);
+  const partCache = makeCache(now, 4, 60000, xml => Boolean(xml));
+  const countResults = kind => countCache(kind, () => sitemapIndex.resultCount(client, kind));
+
+  async function resultPart(origin, kind, part) {
+    if (typeof part !== 'string' || !/^[1-9][0-9]{0,4}$/.test(part) || Number(part) > sitemapIndex.INDEX_LIMIT) return null;
+    const offset = (Number(part) - 1) * RESULTS_PER_FILE;
+    return partCache(JSON.stringify([origin,kind,offset]), async () => {
+      // A newly created result goes at the end. UUID breaks timestamp ties.
+      // Use the same public filters and minimal projection as the unsplit feed.
+      const rows = await readRows(kind, SITEMAPS[kind].fields, q => q
+        .order('created_at', { ascending: true }).order('id', { ascending: true })
+        .range(offset, offset + RESULTS_PER_FILE - 1), AbortSignal.timeout(6000))
+        .catch(error => {
+          if (error.code === 'PGRST103') return []; // Page beyond the last row.
+          throw error;
+        });
+      const visible = rows.filter(isPublicRow);
+      if (!visible.length) return null;
+      const xml = sitemapWriter(origin, kind);
+      visible.forEach(xml.add);
+      return xml.finish();
+    });
+  }
+
   // One XML snapshot per kind/origin, shared across concurrent requests in
   // this instance. The CDN serves most repeats without executing a function.
   const sitemapCache = new Map();
@@ -354,8 +383,16 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       after = next;
     }
   }
-  async function sitemap(origin, kind = 'worldcup') {
+  async function sitemap(origin, kind = 'worldcup', part) {
+    if (kind === 'index') {
+      const [tier, nine] = await Promise.all([countResults('tier'), countResults('nine')]);
+      return sitemapIndex.render(origin, {tier, nine});
+    }
     if (!Object.hasOwn(SITEMAPS, kind)) throw Error('Unknown sitemap');
+    if (Object.hasOwn(RESULT_MAPS, kind)) {
+      if (part !== undefined) return resultPart(origin, kind, part);
+      return sitemapIndex.render(origin, { [kind]: await countResults(kind) }, kind);
+    }
     const key = JSON.stringify([origin,kind]);
     let entry = sitemapCache.get(key);
     if (!entry) {
@@ -669,15 +706,26 @@ function install(app, discovery, origin) {
       res.status(503).json({error: 'SEARCH_UNAVAILABLE'});
     }
   });
-  async function serve(kind,res) {
+  async function serve(kind,res,part) {
     try {
-      const xml = await discovery.sitemap(origin,kind);
+      const xml = await discovery.sitemap(origin,kind,part);
+      if (xml === null) return res.set('Cache-Control','no-store').status(404).send('Sitemap not found');
       return res.set('Cache-Control',SITEMAP_CACHE_HEADERS).type('application/xml').send(xml);
     } catch {
+      // A failed count must not hide the other sitemap families from crawlers.
+      if (kind === 'index') {
+        const snapshot = require('node:path').join(__dirname, 'public', 'sitemap.xml');
+        const xml = await require('node:fs/promises').readFile(snapshot, 'utf8').catch(() => '');
+        if (xml) return res.set('Cache-Control','no-store').type('application/xml').send(xml);
+      }
       return res.set('Cache-Control','no-store').status(503).type('text/plain').send('Sitemap temporarily unavailable');
     }
   }
-  const routeKinds = new Map();
+  const routeKinds = new Map([['sitemap-index', 'index']]);
+  app.get(['/sitemap.xml','/sitemap_index-v2.xml'], (_req,res) => serve('index',res));
+  for (const [kind, {stem}] of Object.entries(RESULT_MAPS)) {
+    app.get(new RegExp('^/' + stem + '-([0-9]+)[.]xml$'), (req,res) => serve(kind,res,req.params[0]));
+  }
   for (const [kind, {file, seo, aliases = []}] of Object.entries(SITEMAPS)) {
     app.get(['/' + file, ...aliases], (_req,res) => serve(kind,res));
     routeKinds.set(seo, kind);
@@ -713,7 +761,8 @@ function install(app, discovery, origin) {
   });
   app.use((req,res,next) => {
     const kind = routeKinds.get(req.query?.seo);
-    return kind && ['GET','HEAD'].includes(req.method) ? serve(kind,res) : next();
+    if (!kind || !['GET','HEAD'].includes(req.method)) return next();
+    return serve(kind,res,req.query.part);
   });
 }
 module.exports = { createDiscovery, renderWorldcupSitemap, block, optional, install, makeCache };
