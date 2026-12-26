@@ -11,13 +11,15 @@ const MODES = [
   { kind: 'random', copyIndex: 4, headerKey: 'random-pick', headerIcon: 'dice', slug: 'random-pick', icon: '🎲' },
 ];
 const translations = require('./platformHomeCopy.json');
-const COPY = Object.fromEntries(Object.entries(translations).map(([lang, text]) => {
-  const copy = {...text};
+const COPY = {};
+Object.keys(translations).forEach(lang => {
+  const text = translations[lang];
+  const copy = Object.assign({}, text);
   for (const field of ['titles', 'descriptions', 'summaries', 'descriptionLines']) {
     copy[field] = MODES.map(mode => text[field][mode.copyIndex]);
   }
-  return [lang, copy];
-}));
+  COPY[lang] = copy;
+});
 function hrefs(lang) { return MODES.map(mode => mode.kind === 'worldcup' ? paths.worldcupHome(lang) : '/' + lang + '/' + mode.slug); }
 const VERSION = 6, LIMIT = 5;
 function empty(lang) {

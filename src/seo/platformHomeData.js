@@ -11,7 +11,7 @@ function ordered(value, lang) {
   if (valid(value, lang)) return value;
   if (!Array.isArray(value?.groups) || value.groups.length !== KINDS.length) return null;
   const groups = KINDS.map(kind => value.groups.find(group => group?.kind === kind));
-  const result = {...value, groups};
+  const result = Object.assign({}, value, {groups});
   return valid(result, lang) ? result : null;
 }
 const empty = home.empty;
