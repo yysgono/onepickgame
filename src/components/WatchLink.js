@@ -38,7 +38,7 @@ export default function WatchLink({ href, lang, name, mobile }) {
         display: "flex", alignItems: "center", justifyContent: "center",
         width: "100%", boxSizing: "border-box", flexShrink: 0, minHeight: 44,
         padding: "6px 5px", gap: 5, background: "#fff5f5", color: "#ad1221",
-        borderBottom: "1px solid #f1dada", fontSize: mobile ? 13 : 16,
+        borderBlock: "2px solid #cf5260", fontSize: mobile ? 13 : 16,
         fontWeight: 800, lineHeight: 1.25, textAlign: "center", zIndex: 2,
         textDecoration: "none", outlineOffset: -3, overflowWrap: "anywhere",
       }}
