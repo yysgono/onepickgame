@@ -621,107 +621,45 @@ function TierListPage({
           const term = normalizeTierSearch(normalizeTags([collectionKeyword])[0]);
           const aliasSource = tierAliasSource(term);
           const cleanSearch = aliasSource ? '' : term;
-          const source = cleanSearch
-            ? supabase.rpc('title_ranked_tiers', {p_term:cleanSearch, p_sort:sort}, {get:true})
-            : supabase.from('tier_list_home_cards');
-          let query = source
-       .select(
-  "id, user_id, guest_nickname, title, title_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates, tier_preview_counts"
-);
-
-
-          if (aliasSource) query = query.eq('source_worldcup_id',aliasSource);
-          if (tagFilter) query = query.contains("tier_labels", {_tags: [tagFilter]});
-
-          if (mineOnly && currentUserId) {
-            query = query.eq("user_id", currentUserId);
-          }
-
-          if (sourceWorldcupFilter) {
-            query = query.eq("source_worldcup_id", sourceWorldcupFilter);
-          } else if (presetNameFilter) {
-            query = query.eq(
-              "tier_labels->>_sourcePresetName",
-              presetNameFilter
-            );
-          }
-
-          if (
-            category !== "all"
-          ) {
-            query =
-              query.eq(
-                "category",
-                category
-              );
-          }
-
-          if (!cleanSearch &&
-            sort === "popular"
-          ) {
-            query =
-              query
-                .order(
-                  "like_count",
-                  {
-                    ascending:
-                      false,
-                  }
-                )
-                .order(
-                  "view_count",
-                  {
-                    ascending:
-                      false,
-                  }
-                )
-                .order(
-                  "created_at",
-                  {
-                    ascending:
-                      false,
-                  }
-                );
-          } else if (!cleanSearch &&
-            sort ===
-            "mostCreated"
-          ) {
-            query =
-              query
-                .order(
-                  "clone_count",
-                  {
-                    ascending:
-                      false,
-                  }
-                )
-                .order(
-                  "created_at",
-                  {
-                    ascending:
-                      false,
-                  }
-                );
-          } else if (!cleanSearch) {
-            query =
-              query.order(
-                "created_at",
-                {
-                  ascending:
-                    false,
-                }
-              );
+          const fields = "id, user_id, guest_nickname, title, title_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates, tier_preview_counts";
+          let query;
+          if (cleanSearch) {
+            // The RPC filters and ranks IDs first, then builds only PAGE_SIZE + 1 previews.
+            // POST keeps absent UUID filters as SQL null rather than the string "null".
+            query = supabase.rpc('tier_search_page_v1', {
+              p_term: cleanSearch,
+              p_sort: sort,
+              p_start: from,
+              p_category: category === "all" ? null : category,
+              p_owner: mineOnly ? currentUserId : null,
+              p_source: sourceWorldcupFilter || null,
+              p_preset: sourceWorldcupFilter ? null : presetNameFilter || null,
+              p_tag: tagFilter || null,
+            }).select(fields);
+          } else {
+            query = supabase.from("tier_list_home_cards").select(fields);
+            if (aliasSource) query = query.eq("source_worldcup_id", aliasSource);
+            if (tagFilter) query = query.contains("tier_labels", {_tags: [tagFilter]});
+            if (mineOnly && currentUserId) query = query.eq("user_id", currentUserId);
+            if (sourceWorldcupFilter) {
+              query = query.eq("source_worldcup_id", sourceWorldcupFilter);
+            } else if (presetNameFilter) {
+              query = query.eq("tier_labels->>_sourcePresetName", presetNameFilter);
+            }
+            if (category !== "all") query = query.eq("category", category);
+            if (sort === "popular") {
+              query = query.order("like_count", {ascending:false}).order("view_count", {ascending:false});
+            } else if (sort === "mostCreated") {
+              query = query.order("clone_count", {ascending:false});
+            }
+            query = query.order("created_at", {ascending:false}).order("id", {ascending:true}).range(from, to);
           }
 
           const requestKey = JSON.stringify([listKey, nextPage]);
           const rows = await getCachedTierListRows(
             requestKey,
             async () => {
-              const { data, error } =
-                await (cleanSearch ? query : query.order("id", { ascending: true })).range(
-                  from,
-                  to
-                );
+              const { data, error } = await query;
 
               if (error) {
                 throw error;

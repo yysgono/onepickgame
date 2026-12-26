@@ -164,13 +164,23 @@ export async function deleteOldWinnerLogAndStats(cup_id) {
 
 // The database expands untouched candidates to preserve total_games.
 export async function saveWorldcupResult(cupId, winnerId, language, stats) {
-  const {guest_id} = await getUserOrGuestId();
+  const {user_id, guest_id} = await getUserOrGuestId();
   const played = stats.filter(s => s.match_count || s.match_wins || s.win_count)
     .map(s => ({id: s.candidate_id, w: s.match_wins, m: s.match_count}));
-  const {data, error} = await supabase.rpc("save_worldcup_result_v1", {
+  const args = {
     p_cup_id: cupId, p_winner_id: winnerId, p_guest_id: guest_id,
     p_language: currentActivityLanguage(language), p_stats: played,
-  });
+  };
+  // A statement timeout rolls the transaction back. Never replay a write
+  // after a network error or an unknown response, or under a different account.
+  let {data, error} = await supabase.rpc("save_worldcup_result_v1", args);
+  if (error?.code === '57014' && /statement timeout/i.test(error.message || '')) {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const current = await getUserOrGuestId();
+    if (current.user_id === user_id && current.guest_id === guest_id) {
+      ({data, error} = await supabase.rpc("save_worldcup_result_v1", args));
+    }
+  }
   if (error) throw error;
   if (!Number.isInteger(data) || data < 1) throw Error('Result not confirmed');
 }

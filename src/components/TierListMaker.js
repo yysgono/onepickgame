@@ -1491,19 +1491,21 @@ useEffect(() => {
     const draggedItemRef =
   useRef(null);
 
-  // Fetch lightweight preset metadata independently: the app's home cards can
-  // omit custom titles or contain an older cached World Cup title.
+  const isBuilderMode = embedded || Boolean(id) || localOnlyMode || Boolean(cloneTierListId) || Boolean(editTierListId);
+  // Only the source selector uses the catalogue. The image picker loads its own
+  // shared catalogue, and a direct template already reads its full source row.
   const [presetMetadata, setPresetMetadata] = useState([]);
   useEffect(() => {
-    // The embedded blank editor has no source selector; load the catalog only
-    // when this user actually opens the recommended image picker.
-    if (embedded && !recommendedOpen) return;
+    if (isBuilderMode) {
+      setPresetMetadata(previous => previous.length ? [] : previous);
+      return;
+    }
     let live = true;
     loadTierSourceCatalogue()
       .then(data => { if (live) setPresetMetadata(data); })
       .catch(error => { console.warn("티어표 프리셋 목록 조회 실패:", error); });
     return () => { live = false; };
-  }, [embedded,recommendedOpen]);
+  }, [isBuilderMode]);
   const templateWorldcups = useMemo(() => {
     const map = new Map(worldcupList.map(cup => [String(cup.id), cup]));
     presetMetadata.forEach(cup => map.set(String(cup.id), {
@@ -1668,7 +1670,8 @@ const list = keyword
       return;
     }
 
-    if (selectedCupFromList && selectedCupFromList._homeCardOnly !== true && Array.isArray(selectedCupFromList.data)) {
+    if (selectedCupFromList && selectedCupFromList._homeCardOnly !== true && Array.isArray(selectedCupFromList.data) &&
+        selectedCupFromList.is_tier_preset !== undefined && selectedCupFromList.tier_preset_title_translations !== undefined) {
       setSelectedCupFromDb(null);
       setSelectedCupLoading(false);
       setSelectedCupResolved(true);
@@ -2059,12 +2062,7 @@ const list = keyword
   }, [isMobile, searchKeyword, selectedCup?.id]);
 
 
- const isBuilderMode =
-  embedded ||
-  Boolean(id) ||
-  localOnlyMode ||
-  Boolean(cloneTierListId) ||
-  Boolean(editTierListId);
+
 
 
   const activeTierRows = useMemo(() => visibleTierRows(tierLabels, tierItems), [tierLabels, tierItems]);
