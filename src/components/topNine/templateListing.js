@@ -39,7 +39,7 @@ function listText(lang, category, page, templates) {
   if (lang === 'ko' && category === 'all' && page === 1) {
     return {
       title, intro,
-      searchTitle: '최애 구절판 취향표 만들기',
+      searchTitle: '최애 이상형 구절판 만들기 – 나만의 취향표',
       image: '/ui/top9-example-v2.jpg',
       frameLabel: '구절판 빈 틀 다운로드',
       frames: [
