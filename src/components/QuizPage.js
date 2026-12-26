@@ -1,3 +1,4 @@
+import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import "../styles/homeResponsive.css";
 import PublicListLinks from './PublicListLinks';
@@ -415,7 +416,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
   const showCategoryOverview = !mineOnly && category === "all" && !debounced;
   const quizPages = useQuizPages({
     enabled: (!mineOnly || Boolean(user?.id)) && !showCategoryOverview,
-    search: debounced, category, sort, contentLanguage,
+    search: searchLabel(debounced, lang), category, sort, contentLanguage,
     ownerId: mineOnly ? user?.id || "" : "",
   });
   const { rows, loading, error } = quizPages;

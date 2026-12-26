@@ -1,3 +1,4 @@
+const {searchLabel} = require('./src/seo/homeSearchTerms');
 const {tierAliasSource} = require('./src/utils/tierSearchAliases');
 const searchTiming = require('./home-search-timing.cjs');
 const { createHash } = require('node:crypto');
@@ -283,7 +284,7 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
       worldcup: ['worldcup'], quiz: ['worldcup', 'quiz'], tier: ['worldcup', 'tier'],
       nine: ['worldcup', 'templates', 'nine'], random: []
     }[kind];
-    const term = normalize(q);
+    const term = normalize(searchLabel(q, lang));
     const digest = createHash('sha256').update(term, 'utf16le').digest('hex');
     const searches = types.map(catalogue);
     if (lookupNames && ['', 'worldcup', 'tier', 'nine'].includes(kind) &&

@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {searchSuggestions} from '../seo/homeSearchTerms';
+import {rankingKey, searchSuggestions} from '../seo/homeSearchTerms';
 import {recordSearch} from '../utils/recordSearch';
 import './GameSearchTerms.css';
 
@@ -50,13 +50,13 @@ export default function GameSearchTerms({lang, game, value, onSelect}) {
   const {label, terms} = local?.length
     ? searchSuggestions(lang, local, lists.all)
     : searchSuggestions(lang, lists?.all);
-  const selected = value.trim().toLowerCase();
+  const selected = rankingKey(value, lang);
   return (
     <div className="game-search-terms" data-game={game} data-nosnippet="true" role="group" aria-label={label}>
       <strong>{label}</strong>
       <div className="game-search-chips">
         {terms.map(({word, marker, title}) => {
-          const pressed = selected === word.toLowerCase();
+          const pressed = selected === rankingKey(word, lang);
           return (
             <button key={word} type="button" title={title} aria-label={title} aria-pressed={pressed}
               onClick={() => onSelect(pressed ? '' : word)}>

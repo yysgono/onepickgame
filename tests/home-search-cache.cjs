@@ -251,3 +251,37 @@ test('sharing per-record title work preserves custom, translated and legacy name
     }
   }
 });
+
+test('Korean spacing variants share one rank, chip and lookup without collapsing other languages', async () => {
+  const {popularTerms, searchSuggestions, homeSuggestions, rankingKey, searchLabel} = require('../src/seo/homeSearchTerms');
+  const {LANGUAGES} = require('../src/seo/sitePaths');
+  const rows = [
+    {query:'롤', search_count:14},
+    {query:'여자', search_count:10},
+    {query:'나는솔로', search_count:6},
+    {query:'나는 솔로', search_count:5},
+    {query:'야 한', search_count:5},
+    {query:'솔로', search_count:2}
+  ];
+  assert.deepEqual(popularTerms(rows, 'ko'), ['롤','나는 솔로','여자']);
+  assert.deepEqual(popularTerms(rows, 'ko', 2), ['롤','나는 솔로']);
+  const chips = searchSuggestions('ko', ['나는솔로','블루 아카이브'], ['나는 솔로','블루아카이브','롤']);
+  assert.deepEqual(chips.terms.slice(0,3).map(t=>[t.word,t.marker]), [['나는 솔로','1'],['블루 아카이브','2'],['롤','★']]);
+  assert.equal(chips.terms.length,14);
+  const home = homeSuggestions('ko', ['나는 솔로','나는솔로','쿠키런 킹덤','쿠키런킹덤']);
+  assert.equal(home.terms.length,20);
+  assert.equal(new Set(home.terms.map(t=>rankingKey(t.word,'ko'))).size,20);
+  assert.equal(searchLabel('나는  솔로', 'ko'), '나는 솔로');
+  assert.equal(searchLabel('나는솔로 23기', 'ko'), '나는솔로 23기');
+  assert.notEqual(rankingKey('A B','ko'),rankingKey('AB','ko'));
+  assert.notEqual(rankingKey('나는 솔로','ko'),rankingKey('나는 솔로 2','ko'));
+  assert.equal(LANGUAGES.length,20);
+  for (const lang of LANGUAGES.filter(l=>l !== 'ko')) {
+    assert.equal(searchLabel('나는솔로',lang),'나는솔로');
+    assert.deepEqual(popularTerms(rows.slice(2,4),lang), ['나는솔로','나는 솔로']);
+    assert.deepEqual(homeSuggestions(lang,['A B','AB']).terms.slice(0,2).map(t=>t.word), ['A B','AB']);
+  }
+  const state = fixture();
+  assert.deepEqual(await state.search('나는솔로'), await state.search('나는 솔로'));
+  assert.equal(state.names, 1);
+});

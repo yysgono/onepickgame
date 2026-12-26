@@ -1,5 +1,6 @@
 import {TemplateDirectory, Highlights, useDirectory} from './catalog/TemplateDirectory';
 import labels from './catalog/labels.json';
+import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import PublicListLinks from './PublicListLinks';
 import tierSourcePages from '../utils/tierSourcePage';
@@ -386,7 +387,9 @@ function TierListPage({
   ] = useState(false);
 
   const [presetPage, setPresetPage] = useState(0);
-  const presetSearchFilter = tierPresetSearchFilter(searchKeyword);
+  const presetLookup = searchLabel(searchKeyword, lang);
+  const collectionLookup = searchLabel(collectionKeyword, lang);
+  const presetSearchFilter = tierPresetSearchFilter(presetLookup);
   const [presetHasMore, setPresetHasMore] = useState(false);
   const [presetError, setPresetError] = useState("");
   const [presetRetry, setPresetRetry] = useState(0);
@@ -449,7 +452,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:normalizeTierSearch(searchKeyword),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:normalizeTierSearch(presetLookup),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -460,7 +463,7 @@ function TierListPage({
       if (live) { setPresetError(error.message); setPresetHasMore(false); }
     }).finally(() => { if (live) setTierPresetLoaded(true); });
     return () => { live = false; };
-  }, [category, presetPage, mineOnly, searchKeyword, presetSearchFilter, presetRetry]);
+  }, [category, presetPage, mineOnly, presetLookup, presetSearchFilter, presetRetry]);
 
   const listMetadata = listSeo.getListSeo('tier-list',lang,location.search);
   const pageNumber = listMetadata.page || 1;
@@ -575,7 +578,7 @@ function TierListPage({
         const requestSeq = ++tierListRequestSeqRef.current;
         const listKey = JSON.stringify({
           category,
-          collectionKeyword,
+          collectionKeyword: collectionLookup,
           sort,
           mineOnly,
           currentUserId: currentUserId || "",
@@ -618,7 +621,7 @@ function TierListPage({
             from +
             PAGE_SIZE;
 
-          const term = normalizeTierSearch(normalizeTags([collectionKeyword])[0]);
+          const term = normalizeTierSearch(normalizeTags([collectionLookup])[0]);
           const aliasSource = tierAliasSource(term);
           const cleanSearch = aliasSource ? '' : term;
           const fields = "id, user_id, guest_nickname, title, title_translations, source_worldcup_id, category, thumbnail_url, candidate_count, has_one_pick, view_count, like_count, comment_count, clone_count, created_at, tier_labels, tiers, candidates, tier_preview_counts";
@@ -727,7 +730,7 @@ function TierListPage({
       },
       [
         category,
-        collectionKeyword,
+        collectionLookup,
         sort,
         mineOnly,
         authChecked,

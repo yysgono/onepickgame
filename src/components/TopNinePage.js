@@ -1,3 +1,4 @@
+import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import {isPublicStorageImage} from '../utils/originalStorageImageUrl';
 import {HomeGuide} from './HomeGuide';
@@ -169,7 +170,10 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const requestedCategory=normalizeCategory(new URLSearchParams(location.search).get('category'));
  const activeCategory=Object.prototype.hasOwnProperty.call(categoryLabels.en,requestedCategory)?requestedCategory:'all';
  const page = pageNumber(new URLSearchParams(location.search).get('page')) || 1;
- const fetchCategorySources=useCallback((term,offset,options)=>activeCategory==='all'?searchSources(term,offset,options):categorySourcePage(activeCategory,term,offset,options),[activeCategory]);
+ const fetchCategorySources=useCallback((term,offset,options)=>{
+   const lookup=searchLabel(term,lang);
+   return activeCategory==='all'?searchSources(lookup,offset,options):categorySourcePage(activeCategory,lookup,offset,options);
+ },[activeCategory,lang]);
  const registration=registrationCopy[lang]||registrationCopy.en;
  const [titleIsCustom,setTitleIsCustom]=useState(publicBoard?.titleIsCustom===true);
  const [uploadGate,setUploadGate]=useState(false),[authSaving,setAuthSaving]=useState(false),[authSaveError,setAuthSaveError]=useState(false);
@@ -702,7 +706,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
  {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
  </>}
- {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={sourceSearch.term} hideCategoryNav/>}
+ {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={searchLabel(sourceSearch.term,lang)} hideCategoryNav/>}
  {page===1&&activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
  {page===1&&activeCategory==='all'&&!searched&&<HomeGuide lang={lang} kind="nine"/>}
  </>}

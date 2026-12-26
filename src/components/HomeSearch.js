@@ -1,7 +1,7 @@
 import { homeSearchResponse } from '../utils/homeSearchResponse';
 import { countAction } from '../utils/gameMetrics';
 import { recordSearch } from '../utils/recordSearch';
-import { homeSuggestions } from '../seo/homeSearchTerms';
+import { homeSuggestions, rankingKey } from '../seo/homeSearchTerms';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
@@ -153,6 +153,7 @@ export default function HomeSearch({lang, popular}) {
   const params = new URLSearchParams(location.search);
   const term = (params.get('q') || '').slice(0, 100).trim();
   const copy = searchCopy[lang];
+  const selected = word => lang === 'ko' ? rankingKey(word, lang) === rankingKey(term, lang) : word === term;
   const [draft, setDraft] = useState(term);
   useEffect(() => setDraft(term), [term]);
 
@@ -197,8 +198,8 @@ export default function HomeSearch({lang, popular}) {
       <strong>{suggestions.label}</strong>
       <div id="home-search-topics">
         {visible.map(({word, marker, title}) =>
-          <button type="button" key={word} title={title} aria-label={title} data-marker={marker} aria-pressed={word === term}
-            onClick={() => { setDraft(word); if (word !== term) change(word); }}>
+          <button type="button" key={word} title={title} aria-label={title} data-marker={marker} aria-pressed={selected(word)}
+            onClick={() => { if (!selected(word)) { setDraft(word); change(word); } else setDraft(term); }}>
             <bdi>{word}</bdi>
           </button>
         )}

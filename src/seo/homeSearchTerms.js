@@ -21,6 +21,18 @@ function searchTerm(value) {
   return term;
 }
 
+// Keys are for ranking, deduplication and the per-browser cooldown only.
+// Do not strip spaces from arbitrary queries before running a search.
+function rankingKey(value, lang) {
+  const key = value.trim().toLowerCase();
+  return lang === 'ko' && /[가-힣]/.test(key) ? key.replace(/\s+/g, '') : key;
+}
+
+// Use the same lookup for both spellings of this show. Leave free text intact.
+function searchLabel(value, lang) {
+  return lang === 'ko' && rankingKey(value, lang) === '나는솔로' ? '나는 솔로' : value;
+}
+
 function popularTerms(rows, lang, limit = RANKING_LIMIT) {
   const terms = new Map();
   for (const row of rows) {
@@ -29,11 +41,12 @@ function popularTerms(rows, lang, limit = RANKING_LIMIT) {
     if (!name || adultText(name)) continue;
     const count = row.search_count ?? row.count ?? row.total_count ?? row.cnt ?? row.total;
     // Only use known public topics if the ranking omits counts.
-    const key = name.toLowerCase();
-    const topic = copy[lang].topics.find(word => word.toLowerCase() === key);
+    const key = rankingKey(name, lang);
+    if (lang === 'ko' && adultText(key)) continue;
+    const topic = copy[lang].topics.find(word => rankingKey(word, lang) === key);
     if (count == null && !topic) continue;
     if (count != null && (!Number.isFinite(Number(count)) || Number(count) < 3)) continue;
-    const current = terms.get(key) || {name: topic || name, count: 0};
+    const current = terms.get(key) || {name: searchLabel(topic || name, lang), count: 0};
     current.count += Number(count ?? 0);
     terms.set(key, current);
   }
@@ -53,10 +66,12 @@ function searchSuggestions(lang, popular = [], siteWide = [], limit = RANKING_LI
   // Only the first list has ranks for this page. Fill spare slots without
   // counting site-wide suggestions or editorial picks as local search hits.
   for (const list of [popular, siteWide, words.topics]) {
-    for (const word of list || []) {
+    for (const raw of list || []) {
       if (terms.length === limit) break;
-      const key = word.normalize('NFKC').trim().toLowerCase();
-      if (!key || adultText(key) || seen.has(key)) continue;
+      const word = searchLabel(raw, lang);
+      const normalized = word.normalize('NFKC');
+      const key = rankingKey(normalized, lang);
+      if (!key || adultText(normalized) || (lang === 'ko' && adultText(key)) || seen.has(key)) continue;
       seen.add(key);
       const suggested = ranked && list !== popular;
       terms.push({
@@ -73,4 +88,4 @@ function homeSuggestions(lang, popular) {
   return searchSuggestions(lang, popular, [], HOME_LIMIT);
 }
 
-module.exports = {INITIAL_TERMS, HOME_LIMIT, homeSuggestions, searchTerm, popularTerms, searchSuggestions};
+module.exports = {INITIAL_TERMS, HOME_LIMIT, homeSuggestions, rankingKey, searchLabel, searchTerm, popularTerms, searchSuggestions};

@@ -1,5 +1,6 @@
 import searchResultLabels from '../seo/searchResultLabels.json';
 import recentWorldcups from "../seo/recentWorldcupsCopy.json";
+import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import worldcupCardContent from '../seo/worldcupCardContent';
 import { homeCardLayout } from '../utils/worldcupHomeApi';
@@ -852,10 +853,11 @@ const creatorFilter =
 
 
 
-const rankedSearch = remoteHome && Boolean(normalizeSearchQuery(search));
+const lookupTerm = searchLabel(normalizeSearchQuery(search), lang);
+const rankedSearch = remoteHome && Boolean(lookupTerm);
 const homePages = useWorldcupHomePages({
   enabled: remoteHome,
-  search: normalizeSearchQuery(search),
+  search: lookupTerm,
   searchScope: JSON.stringify([lang, user?.id, Boolean(isAdmin)]),
   creator: creatorFilter || "",
   sorts: categorySorts,
@@ -900,13 +902,7 @@ const filtered = Array.isArray(worldcupList)
 
       }
 
-const keyword =
-
-  normalizeSearchQuery(search);
-
-
-
-  return cupMatchesSearch(cup, keyword, lang);
+      return cupMatchesSearch(cup, lookupTerm, lang);
 
 })
 
