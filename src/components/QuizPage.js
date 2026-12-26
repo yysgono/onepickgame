@@ -785,7 +785,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
     </aside>
   );
 
-  const searchLabel = category === 'all' ? c.search : (c[category] || c.other) + ' · ' + c.search;
+  const searchPlaceholder = category === 'all' ? c.search : (c[category] || c.other) + ' · ' + c.search;
   const shortcuts = ['all', ...contentCategories.QUIZ_HOME_CATEGORIES];
   const categoryNav = React.useRef(null);
 
@@ -989,8 +989,8 @@ export default function QuizPage({ user = null, listingAd = null }) {
                     noteSearch(event.target.value);
                     setSearch(event.target.value);
                   }}
-                  aria-label={searchLabel}
-                  placeholder={searchLabel}
+                  aria-label={searchPlaceholder}
+                  placeholder={searchPlaceholder}
                 />
               </div>
               <ContentLanguageSelect />
