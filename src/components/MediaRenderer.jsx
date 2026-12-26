@@ -864,3 +864,47 @@ onError={
 export default MediaRenderer;
 
 
+
+// Only player errors from this frame should replace playback with its thumbnail.
+export function YoutubeWithFallback({ url, ...props }) {
+  const [blocked, setBlocked] = useState(false);
+  const box = useRef(null);
+  const origin = "https://www.youtube.com";
+
+  useEffect(() => {
+    if (blocked) return undefined;
+    function receive(event) {
+      if (event.origin !== origin) return;
+      const frame = box.current?.querySelector("iframe");
+      if (!frame || event.source !== frame.contentWindow) return;
+      let message = event.data;
+      if (typeof message === "string") {
+        try { message = JSON.parse(message); } catch { return; }
+      }
+      if (message?.event === "onError" ||
+          (message?.event === "infoDelivery" && Number(message.info?.errorCode) > 0)) {
+        setBlocked(true);
+      }
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [blocked]);
+
+  function listen(event) {
+    const frame = event.target;
+    if (frame.tagName !== "IFRAME" || !frame.contentWindow) return;
+    frame.contentWindow.postMessage(JSON.stringify({ event: "listening" }), origin);
+    frame.contentWindow.postMessage(JSON.stringify({
+      event: "command", func: "addEventListener", args: ["onError"]
+    }), origin);
+  }
+
+  return (
+    <div ref={box} onLoadCapture={listen}
+      onErrorCapture={e => { if (e.target.tagName === "IFRAME") setBlocked(true); }}
+      style={{ width: "100%", height: "100%", minWidth: 0 }}>
+      <MediaRenderer {...props} url={url} playable={!blocked} />
+    </div>
+  );
+}
+
