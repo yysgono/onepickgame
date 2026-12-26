@@ -2,13 +2,22 @@ const labels = require('../components/catalog/labels.json');
 const paths = require('./sitePaths');
 const recentCopy = require('./recentWorldcupsCopy.json');
 const searchCopy = require('./homeSearchCopy.json');
+// The locale files have stable slots. Only this list controls display order.
 const MODES = [
-  { kind: 'worldcup', headerKey: 'worldcup', slug: 'ideal-type-world-cup', icon: '🏆' },
-  { kind: 'quiz', headerKey: 'quiz', slug: 'quiz', icon: '❓' },
-  { kind: 'tier', headerKey: 'tier-list', slug: 'tier-list', icon: '📊' },
-  { kind: 'nine', headerKey: 'top-nine', slug: 'mytop9', icon: '▦' },
-  { kind: 'random', headerKey: 'random-pick', slug: 'random-pick', icon: '🎲' },
+  { kind: 'worldcup', copyIndex: 0, headerKey: 'worldcup', headerIcon: 'trophy', slug: 'ideal-type-world-cup', icon: '🏆' },
+  { kind: 'nine', copyIndex: 3, headerKey: 'top-nine', headerIcon: 'grid', slug: 'mytop9', icon: '▦' },
+  { kind: 'tier', copyIndex: 2, headerKey: 'tier-list', headerIcon: 'chart', slug: 'tier-list', icon: '📊' },
+  { kind: 'quiz', copyIndex: 1, headerKey: 'quiz', headerIcon: 'question', slug: 'quiz', icon: '❓' },
+  { kind: 'random', copyIndex: 4, headerKey: 'random-pick', headerIcon: 'dice', slug: 'random-pick', icon: '🎲' },
 ];
+const translations = require('./platformHomeCopy.json');
+const COPY = Object.fromEntries(Object.entries(translations).map(([lang, text]) => {
+  const copy = {...text};
+  for (const field of ['titles', 'descriptions', 'summaries', 'descriptionLines']) {
+    copy[field] = MODES.map(mode => text[field][mode.copyIndex]);
+  }
+  return [lang, copy];
+}));
 function hrefs(lang) { return MODES.map(mode => mode.kind === 'worldcup' ? paths.worldcupHome(lang) : '/' + lang + '/' + mode.slug); }
 const VERSION = 6, LIMIT = 5;
 function empty(lang) {
@@ -62,4 +71,4 @@ function extraLinks(group,lang,data) {
     return true;
   }).slice(0,4);
 }
-module.exports = { extraLinks, pickHeadings, homeLinks, MODES, hrefs, VERSION, LIMIT, empty, featuredTemplates };
+module.exports = { extraLinks, pickHeadings, homeLinks, MODES, COPY, hrefs, VERSION, LIMIT, empty, featuredTemplates };

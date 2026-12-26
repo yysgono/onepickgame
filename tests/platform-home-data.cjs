@@ -9,6 +9,10 @@ const fixture = require('./platform-home-fixtures.cjs');
   const readPublic = async () => { calls++; return data; };
   const never = async () => { throw Error('Unexpected API request'); };
   assert.deepEqual(await request.load({ lang: 'ko', initial: data, fetch: never, readPublic }), data);
+  const previous = {...data, groups: [0,3,2,1,4].map(i=>data.groups[i])};
+  assert.deepEqual(await request.load({lang:'ko',initial:previous,fetch:never,readPublic}),data);
+  assert.deepEqual(await request.load({lang:'ko',fetch:async()=>Response.json(previous),readPublic}),JSON.parse(JSON.stringify(data)));
+  assert.equal(request.ordered({...data,groups:data.groups.map(()=>data.groups[0])},'ko'),null);
   assert.equal(calls, 0);
   for (const fetcher of [
     async () => new Response('{"error":"Not Found"}', { status: 404 }),
@@ -46,8 +50,8 @@ const fixture = require('./platform-home-fixtures.cjs');
     assert(home.render(request.empty(lang), lang).includes(copy.failed));
   }
   const failures = new Set(['quizzes']), client = fixture.client(failures), cached = home.makeLoader(client);
-  assert((await cached('ko')).groups[1].unavailable);
-  failures.clear(); assert((await cached('ko')).groups[1].unavailable);
-  assert.equal((await cached('ko', { refresh: true })).groups[1].unavailable, false);
+  assert((await cached('ko')).groups[3].unavailable);
+  failures.clear(); assert((await cached('ko')).groups[3].unavailable);
+  assert.equal((await cached('ko', { refresh: true })).groups[3].unavailable, false);
   console.log('PASS: missing API/CRA HTML/503/network failure/timeout recover through public reads; partial SSR preserves good sections; cancellation and genuine failures stay safe; retry refreshes failure cache; 20-language error/empty distinction.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

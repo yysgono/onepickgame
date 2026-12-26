@@ -90,8 +90,11 @@ function Results({ lang, term, close, submitted, cache }) {
     return () => controller.abort();
   }, [lang, term, request, submitted, cache]);
 
-  // Reserve the other desktop columns so the first links stay under the cursor.
-  const placeholders = primaryOnly && loading && !mobile ? modes.MODES.length - groups.length : 0;
+  // World Cups and quizzes can arrive first. Reserve their actual desktop
+  // positions until the other catalogues settle, then omit missing modes.
+  const reserve = primaryOnly && loading && !mobile;
+  const slots = modes.MODES.map(mode => groups.find(group => group.kind === mode.kind))
+    .filter(group => reserve || group);
   return <section className="home-search-results" aria-busy={loading}>
     <header>
       <h2>{copy.results} · <bdi>{term}</bdi></h2>
@@ -103,8 +106,9 @@ function Results({ lang, term, close, submitted, cache }) {
         <button type="button" onClick={() => setRequest(failed ? {...request} : {})}>{home.retry}</button>
       </> : !groups.length && copy.empty}
     </div>
-    <div className="home-search-grid" data-groups={groups.length + placeholders}>
-      {groups.map(group => {
+    <div className="home-search-grid" data-groups={slots.length}>
+      {slots.map((group, index) => {
+        if (!group) return <span key={'pending-' + index} aria-hidden="true" />;
         const offset = group.offset ?? group.rows.length;
         const collapsed = mobile && groups.length > 1 && !expanded[group.kind]
           && group.rows.length > MOBILE_PREVIEW_COUNT;
@@ -135,8 +139,6 @@ function Results({ lang, term, close, submitted, cache }) {
           {!collapsed && more}
         </div>;
       })}
-      {Array.from({length: placeholders}, (_, index) =>
-        <span key={'pending-' + index} aria-hidden="true" />)}
     </div>
   </section>;
 }

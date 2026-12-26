@@ -4,7 +4,6 @@ import platformModes from "../seo/platformModes";
 import CoupangHeaderBanner from '../ads/CoupangHeaderBanner';
 import ContentHomeLink from "./ContentHomeLink";
 import TopNineIcon from "./TopNineIcon";
-import homeCopy from "../seo/platformHomeCopy.json";
 import NaverAccountLink from "./NaverAccountLink";
 import {getCommunityUi} from './communityUi';
 import headerCommunityCopy from "./headerCommunityCopy.json";
@@ -635,14 +634,11 @@ export default function Header({
     (modePath === 'tier-list' && headerSearchParams.get('mine') === '1') ||
     (modePath === 'quiz' && headerSearchParams.get('mine') === '1');
   const activeMode = personalPage ? '' : ['mytop9','top-nine'].includes(modePath) ? 'top-nine' : modePath === 'random-pick' ? 'random-pick' : modePath.startsWith('tier-list') ? 'tier-list' : modePath.startsWith('quiz') ? 'quiz' : ['ideal-type-world-cup','category','select-round','match','result','worldcup-maker','edit-worldcup','stats'].some(key => modePath === key || (key && modePath.startsWith(key))) ? 'worldcup' : '';
-  const modeTitles = (homeCopy[currentLang] || homeCopy.en).titles;
-  const headerModes = [
-    {key:'worldcup',icon:'trophy',label:modeTitles[0],path:sitePaths.worldcupHome(currentLang)},
-    {key:'quiz',icon:'question',label:modeTitles[1],path:`/${currentLang}/quiz`},
-    {key:'tier-list',icon:'chart',label:modeTitles[2],path:`/${currentLang}/tier-list`},
-    {key:'random-pick',icon:'dice',label:modeTitles[4],path:`/${currentLang}/random-pick`},
-    {key:'top-nine',icon:'grid',label:modeTitles[3],path:`/${currentLang}/mytop9`},
-  ].sort((a,b)=>platformModes.MODES.findIndex(mode=>mode.headerKey===a.key)-platformModes.MODES.findIndex(mode=>mode.headerKey===b.key));
+  const modeTitles = (platformModes.COPY[currentLang] || platformModes.COPY.en).titles;
+  const modeLinks = platformModes.hrefs(currentLang);
+  const headerModes = platformModes.MODES.map((mode, index) => ({
+    key: mode.headerKey, icon: mode.headerIcon, label: modeTitles[index], path: modeLinks[index]
+  }));
   useEffect(() => {
     document.querySelectorAll('.onepick-header details[open]').forEach(el => el.removeAttribute('open'));
   }, [location.pathname, location.search]);

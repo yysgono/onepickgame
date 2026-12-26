@@ -2,7 +2,6 @@ const {showCup, showWork} = require('./homeExposure');
 const { inlineQuizThumbnail } = require('../utils/inlineQuizThumbnail.js');
 const {homeSuggestions} = require('./homeSearchTerms');
 // Public home cards and bounded pages, shared by the server and the anonymous browser reader.
-const COPY = require('./platformHomeCopy.json');
 const SEARCH_COPY = require('./homeSearchCopy.json');
 const SITE_HOME_COPY = require('./siteHomeCopy.json');
 const PATHS = require('./sitePaths.js');
@@ -16,7 +15,7 @@ const languageCopy = require('../components/communityUiCopy.json');
 const sharedCards = require('../utils/sharedWorldcupCards.js');
 const { localizedBoardTitle } = require('../components/topNine/localizedBoardTitleCore.js');
 const randomCopy = require('../components/randomPick/randomPickCopy.json');
-const { VERSION, LIMIT, empty, featuredTemplates } = modeConfig;
+const { COPY, VERSION, LIMIT, empty, featuredTemplates } = modeConfig;
 const LANGUAGES = require('../utils/siteLanguages.json');
 const RANDOM_MODES = ['wheel','lotto','pinball','ladder','boxes','cards','order','dice','teams'];
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;

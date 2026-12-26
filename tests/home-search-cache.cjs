@@ -175,7 +175,7 @@ test('first five are clickable before works arrive, rankings and more agree in 2
     await pending;
     const final = frames.at(-1);
     assert.equal(final.complete,true);
-    assert.ok(final.groups.some(g=>g.kind==='tier'));
+    assert.deepEqual(final.groups.map(g=>g.kind),['worldcup','tier','quiz','random']);
     assert.equal(counts,1);
     for (const group of primary.groups) {
       assert.deepEqual(group.rows.map(r=>r.href),final.groups.find(g=>g.kind===group.kind).rows.map(r=>r.href));
@@ -284,4 +284,20 @@ test('Korean spacing variants share one rank, chip and lookup without collapsing
   const state = fixture();
   assert.deepEqual(await state.search('나는솔로'), await state.search('나는 솔로'));
   assert.equal(state.names, 1);
+});
+
+test('a candidate-only cup stays in the first column, with title matches first inside each column', async () => {
+  const handler = createSearch(async kind => ({
+    rows: ({
+      worldcup: [{id:'a',title:'게임',is_tier_preset:true}],
+      templates: [{id:'a',top_nine_title_translations:{ko:'게임 구절판'}}],
+      tier: [{id:'t',title:'래퍼 티어표'}],
+      quiz: [{id:'q',title:'래퍼 퀴즈',content_languages:['ko']}]
+    })[kind] || [], next:null
+  }), makeCache(Date.now), async () => () => ({}), async () => new Map(), async () => new Set(['a']), makeCache);
+  const result = await handler({query:{lang:'ko',q:'래퍼'}}, {setHeader(){},json(value){return value;}});
+  assert.deepEqual(result.groups.map(g=>g.kind),['worldcup','nine','tier','quiz']);
+  assert.deepEqual(result.groups.map(g=>g.label),['이상형 월드컵','최애 구절판','티어표','퀴즈 맞히기']);
+  assert.deepEqual(result.groups.map(g=>g.href),['/ko/ideal-type-world-cup','/ko/mytop9','/ko/tier-list','/ko/quiz']);
+  assert.deepEqual(result.groups[2].rows.map(r=>r.href),['/ko/tier-list/t','/ko/tier-list/create/a']);
 });

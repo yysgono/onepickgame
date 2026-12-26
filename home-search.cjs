@@ -2,9 +2,8 @@ const {searchLabel} = require('./src/seo/homeSearchTerms');
 const {tierAliasSource} = require('./src/utils/tierSearchAliases');
 const searchTiming = require('./home-search-timing.cjs');
 const { createHash } = require('node:crypto');
-const { MODES, hrefs } = require('./src/seo/platformModes');
+const { MODES, hrefs, COPY: copy } = require('./src/seo/platformModes');
 const { LANGUAGES } = require('./src/seo/sitePaths');
-const copy = require('./src/seo/platformHomeCopy.json');
 const random = require('./src/components/randomPick/randomPickCopy.json');
 const randomTopics = require('./src/components/randomPick/recommendationPages.json');
 const randomLabels = require('./src/components/randomPick/homeRecommendationLabels.json');
@@ -213,9 +212,8 @@ function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false)
       result.push({...group, total});
     }
   }
-  // A mode with title hits appears before modes matched only by source or candidate.
-  const bestRank = group => group.rows.reduce((best, row) => Math.max(best, rankTier(row.rank)), -1);
-  return result.sort((a, b) => bestRank(b) - bestRank(a));
+  // Keep the shared mode order. rankPage ranks the hits within each mode.
+  return result;
 }
 
 async function rankPage(group, offset, loadPlayCounts) {
