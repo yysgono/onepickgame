@@ -8,31 +8,38 @@ async function homeSearchResponse(params, signal, cache, onTitles) {
     typeof ReadableStream === 'function' && typeof Response === 'function' &&
     'body' in Response.prototype;
   const response = await fetch('/api/home-search?' + key, {
-    signal, headers: stream ? {Accept: 'application/x-ndjson'} : {}
+    signal, headers: stream ? {Accept: 'application/x-ndjson', 'X-OnePick-Stages': '1'} : {}
   });
   if (!response.ok) throw Error('SEARCH_FAILED');
   let data;
   if (response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '', displayed = false;
-    // Exactly one ranked preview followed by the complete response.
+    let buffer = '';
+    // Older deployments emit a single titles record. Every final record has
+    // a boolean "complete", even when some media or a catalogue failed.
+    function consume(line) {
+      if (!line.trim()) return;
+      if (data) throw Error('EXTRA_SEARCH_RECORD');
+      const item = JSON.parse(line);
+      if (!Array.isArray(item.groups)) throw Error('INVALID_RESULTS');
+      if (typeof item.complete === 'boolean') data = item;
+      else if (!signal.aborted) onTitles(item);
+    }
     try {
       while (!signal.aborted) {
         const {done, value} = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, {stream: true});
-        if (displayed) continue;
-        const end = buffer.indexOf('\n');
-        if (end < 0) continue;
-        const titles = JSON.parse(buffer.slice(0, end));
-        if (!Array.isArray(titles.groups)) throw Error('INVALID_RESULTS');
-        if (!signal.aborted) onTitles(titles);
-        buffer = buffer.slice(end + 1);
-        displayed = true;
+        let end;
+        while (!signal.aborted && (end = buffer.indexOf('\n')) >= 0) {
+          consume(buffer.slice(0, end));
+          buffer = buffer.slice(end + 1);
+        }
       }
-      if (!displayed || signal.aborted) throw Error('INCOMPLETE_SEARCH');
-      data = JSON.parse(buffer + decoder.decode());
+      if (signal.aborted) throw Error('INCOMPLETE_SEARCH');
+      consume(buffer + decoder.decode());
+      if (!data) throw Error('INCOMPLETE_SEARCH');
     } finally {
       reader.releaseLock();
     }

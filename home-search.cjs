@@ -9,7 +9,7 @@ const randomTopics = require('./src/components/randomPick/recommendationPages.js
 const randomLabels = require('./src/components/randomPick/homeRecommendationLabels.json');
 const titles = require('./src/utils/contentTitle');
 const { quizLanguages } = require('./src/seo/quizLanguages');
-const { localizedTierCardTitle } = require('./src/seo/tierCardTitles');
+const { tierTitleResolver } = require('./src/seo/tierCardTitles');
 const { localizedBoardTitle } = require('./src/components/topNine/localizedBoardTitleCore');
 
 // Verified public creation pages that are not promoted in the preset catalogue.
@@ -38,7 +38,8 @@ const fields = {
   templates: 'id,top_nine_title_translations'
 };
 const pageSize = 5;
-const cataloguePageSize = 500;
+const cataloguePageSize = 1000;
+const middleId = '80000000-0000-0000-0000-000000000000';
 
 const {gameTitleRank, normalizeTitle: normalize} = require('./src/utils/gameTitleRank');
 
@@ -85,6 +86,7 @@ function matchTitle(index, lang, query) {
   let best;
   for (const entry of new Set([current, english, ...index.variants])) {
     if (!entry) continue;
+    if (query.words.length === 1 && !entry.text.includes(query.term[0])) continue;
     const rank = score(entry.text, query);
     if (rank && (!best || rankTier(rank) > rankTier(best.rank))) best = {label: current?.label || entry.label, rank, local: entry === current};
     if (rankTier(rank) === 2) break;
@@ -97,15 +99,17 @@ function count(value) {
   return Number.isFinite(number) && number > 0 ? number : 0;
 }
 
-function searchTitles(rows, lang, term, kind, candidateIds) {
+function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false) {
   const query = {term, compact: term.replace(/ /g, ''), words: term.split(' ')};
   if (/^[a-z0-9]+$/.test(term)) {
     query.joined = new RegExp('(?:^|[^a-z0-9])' + [...term].join(' ?'));
   }
+  const aliasSource = tierAliasSource(term);
   const groups = new Map();
   const templateViews = {tier: new Map(), nine: new Map()};
   const links = hrefs(lang);
   MODES.forEach(({kind: name}, index) => {
+    if (primaryOnly && name !== 'worldcup' && name !== 'quiz') return;
     if (!kind || kind === name) {
       groups.set(name, {kind: name, href: links[index], label: copy[lang].titles[index], rows: []});
     }
@@ -118,7 +122,7 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
       type !== 'random' && type !== 'worldcup' && !template ? rows.worldcup : null,
       type === 'nine' ? rows.templates : null);
     let match = matchTitle(index, lang, query);
-    if (!match && type === 'tier' && media.sourceId && media.sourceId === tierAliasSource(term)) {
+    if (!match && type === 'tier' && media.sourceId && media.sourceId === aliasSource) {
       const entry = index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0];
       if (entry) match = {label: entry.label, rank: 0};
     }
@@ -145,6 +149,7 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
     const source = { ...cup, top_nine_title_translations: templates.get(cup.id) };
     sources.set(cup.id, source);
     add('worldcup', 'select-round/' + cup.id, cup, code => titles.worldcupTitle(cup, code), {sourceId:cup.id});
+    if (primaryOnly) continue;
     if (cup.is_tier_preset) {
       add('tier', 'tier-list/create/' + cup.id, cup, code => titles.templateTitle(source, 'tier', code), {sourceId:cup.id}, {template:true});
     }
@@ -168,7 +173,11 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
     const source = sources.get(row.source_worldcup_id || titles.translationMap(row.tier_labels)._sourceWorldcupId);
     const views = count(row.view_count);
     if (source) templateViews.tier.set(source.id, (templateViews.tier.get(source.id) || 0) + views);
-    add('tier', 'tier-list/' + row.id, row, code => localizedTierCardTitle(row, source ? [source] : [], code),
+    let resolve;
+    add('tier', 'tier-list/' + row.id, row, code => {
+      if (!resolve) resolve = tierTitleResolver(row, source ? [source] : []);
+      return resolve(code);
+    },
       {id: row.id, sourceId: source?.id}, {popularity: views});
   }
   for (const row of rows.nine) {
@@ -177,7 +186,8 @@ function searchTitles(rows, lang, term, kind, candidateIds) {
     for (const cup of new Set(cups)) {
       templateViews.nine.set(cup.id, (templateViews.nine.get(cup.id) || 0) + views);
     }
-    add('nine', 'mytop9/' + row.id, row, code => localizedBoardTitle(row, cups, code),
+    let prefixes;
+    add('nine', 'mytop9/' + row.id, row, code => localizedBoardTitle(row, cups, code, prefixes ||= new Map()),
       {id: row.id, sourceId: cups[0]?.id}, {popularity: views});
   }
   for (const mode of Object.keys(random[lang].modes)) {
@@ -222,7 +232,7 @@ async function rankPage(group, offset, loadPlayCounts) {
   return complete;
 }
 
-function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, makeCache, now = Date.now) {
+function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, makeCache, now = Date.now, {splitWorks = false} = {}) {
   // Public data only, per discovery client. Never persist raw search strings.
   const direct = (_, load) => load();
   const names = makeCache ? makeCache(now, 96, 20000) : direct;
@@ -240,15 +250,24 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
   function catalogue(type) {
     return cache('home-search:' + type, async () => {
       const signal = AbortSignal.timeout(6500);
-      const rows = [];
-      let after = null;
-      for (;;) {
-        const page = await readPage(type, fields[type], after, cataloguePageSize, signal);
-        rows.push(...page.rows);
-        if (!page.next) return rows;
-        if (after && page.next <= after) throw Error('INVALID_SEARCH_PAGE');
-        after = page.next;
+      async function range(interval) {
+        const rows = [];
+        let after = null;
+        for (;;) {
+          const page = await readPage(type, fields[type], after, cataloguePageSize, signal, interval);
+          rows.push(...page.rows);
+          if (!page.next) return rows;
+          if (after && page.next <= after) throw Error('INVALID_SEARCH_PAGE');
+          after = page.next;
+        }
       }
+      // Independent, non-overlapping UUID ranges preserve the old cursor order
+      // even when new work is published during a fetch. Cache only both halves.
+      if (splitWorks && (type === 'tier' || type === 'nine')) {
+        const parts = await Promise.all([range({max: middleId}), range({min: middleId})]);
+        return parts.flat();
+      }
+      return range();
     });
   }
   return async function search(req, res) {
@@ -271,25 +290,53 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
         Array.from(term).length >= 2 && /[\p{L}\p{N}]/u.test(term)) {
       searches.push(names(digest, () => lookupNames(term)));
     }
+    const progressive = !kind && req.headers?.accept === 'application/x-ndjson';
+    const stages = progressive && req.headers['x-onepick-stages'] === '1';
+    let streamed = false, ready = false, primary;
+    const counts = new Map();
+    function plays(type) {
+      if (!counts.has(type)) counts.set(type, loadPlayCounts(type));
+      return counts.get(type);
+    }
+    function sendTitles(groups, primaryOnly = false) {
+      if (res.destroyed || !groups.some(group => group.rows.length)) return;
+      const titles = groups.map(group => ({
+        ...group, rows: group.rows.map(({href, label, template}) => ({href, label, template}))
+      }));
+      if (!streamed) {
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+        searchTiming.report(res, false);
+      }
+      streamed = true;
+      res.write(JSON.stringify({groups: titles, partial: false, pending: true, primaryOnly}) + '\n');
+    }
+    // A cold public works catalogue can take longer than World Cups and quizzes.
+    // Reuse the same reads and ranking. Never send an incomplete tier/board ranking.
+    if (stages) {
+      const read = type => searches[types.indexOf(type)];
+      primary = Promise.all([read('worldcup'), read('quiz'), searches[types.length]])
+        .then(async ([worldcup, quiz, ids]) => {
+          // Skip speculative ranking when all five catalogues hit memory.
+          await Promise.resolve();
+          if (ready || res.destroyed) return;
+          const first = searchTitles({worldcup, quiz, tier: [], nine: [], templates: []},
+            lang, term, '', ids || new Set(), true);
+          await Promise.all(first.map(group => rankPage(group, 0, plays)));
+          sendTitles(first, true);
+        }).catch(() => { /* The authoritative response below reports any missing source. */ });
+    }
     const responses = await Promise.allSettled(searches);
+    ready = true;
+    // If early ranking has started, let it flush before indexing the larger
+    // catalogues. Both paths await the same play-count promise.
+    if (primary) await primary;
     const rows = {worldcup: [], quiz: [], tier: [], nine: [], templates: []};
     types.forEach((type, i) => { rows[type] = responses[i].value || []; });
     const partial = responses.some(item => item.status === 'rejected');
-    // Only the first page of opted-in clients can stream. Keep the cached
-    // value and legacy JSON response independent of the transport.
-    const progressive = !kind && req.headers?.accept === 'application/x-ndjson';
-    let streamed = false;
     const build = async () => {
       const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
-      const ranked = await Promise.all(groups.map(group => rankPage(group, Number(offset), loadPlayCounts)));
-      if (progressive && !partial && !res.destroyed && groups.some(g => g.rows.length)) {
-        const titles = groups.map(group => ({
-          ...group, rows: group.rows.map(({href, label, template}) => ({href, label, template}))
-        }));
-        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-        streamed = true;
-        res.write(JSON.stringify({groups: titles, partial: false}) + '\n');
-      }
+      const ranked = await Promise.all(groups.map(group => rankPage(group, Number(offset), plays)));
+      if (progressive && !partial) sendTitles(groups);
       const media = await previews(groups);
       for (const group of groups) {
         group.rows = group.rows.map(({href, label, template, media: ref}) => ({
@@ -308,6 +355,7 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
     }
     if (progressive) {
       const result = {groups: page.groups, partial, complete: !partial && page.complete};
+      if (!streamed) searchTiming.report(res, result.complete);
       return streamed ? res.end(JSON.stringify(result) + '\n') : res.json(result);
     }
     searchTiming.report(res, !partial && page.complete);

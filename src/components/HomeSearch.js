@@ -34,6 +34,7 @@ function Results({ lang, term, close, submitted, cache }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [partial, setPartial] = useState(false);
+  const [primaryOnly, setPrimaryOnly] = useState(false);
   const [request, setRequest] = useState({});
   const [mobile, setMobile] = useState(false);
   const [expanded, setExpanded] = useState({});
@@ -60,7 +61,7 @@ function Results({ lang, term, close, submitted, cache }) {
       if (controller.signal.aborted) return;
       if (!Array.isArray(data.groups)) throw Error('INVALID_RESULTS');
       if (!request.kind) {
-        if (!recorded.current && !data.partial) {
+        if (!recorded.current && !data.partial && !data.pending) {
           recorded.current = true;
           countAction(data.groups.length ? 'search_hit' : 'search_empty');
           if (submitted.current === term && data.groups.some(group => group.rows.length)) {
@@ -68,6 +69,7 @@ function Results({ lang, term, close, submitted, cache }) {
           }
           submitted.current = '';
         }
+        setPrimaryOnly(Boolean(data.primaryOnly));
         setGroups(data.groups);
         setPartial(data.partial);
         return;
@@ -88,6 +90,8 @@ function Results({ lang, term, close, submitted, cache }) {
     return () => controller.abort();
   }, [lang, term, request, submitted, cache]);
 
+  // Reserve the other desktop columns so the first links stay under the cursor.
+  const placeholders = primaryOnly && loading && !mobile ? modes.MODES.length - groups.length : 0;
   return <section className="home-search-results" aria-busy={loading}>
     <header>
       <h2>{copy.results} · <bdi>{term}</bdi></h2>
@@ -99,7 +103,7 @@ function Results({ lang, term, close, submitted, cache }) {
         <button type="button" onClick={() => setRequest(failed ? {...request} : {})}>{home.retry}</button>
       </> : !groups.length && copy.empty}
     </div>
-    <div className="home-search-grid" data-groups={groups.length}>
+    <div className="home-search-grid" data-groups={groups.length + placeholders}>
       {groups.map(group => {
         const offset = group.offset ?? group.rows.length;
         const collapsed = mobile && groups.length > 1 && !expanded[group.kind]
@@ -131,6 +135,8 @@ function Results({ lang, term, close, submitted, cache }) {
           {!collapsed && more}
         </div>;
       })}
+      {Array.from({length: placeholders}, (_, index) =>
+        <span key={'pending-' + index} aria-hidden="true" />)}
     </div>
   </section>;
 }

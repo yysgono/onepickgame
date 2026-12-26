@@ -478,7 +478,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   // Search needs IDs and translated titles, not thumbnails or category assignments.
   async function enabledTemplateTitles(signal) {
     const rows = [];
-    const size = 500;
+    const size = 1000;
     let after;
     for (;;) {
       let query = client.from('top_nine_templates').select('source_worldcup_id,title_translations')
@@ -500,25 +500,19 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     }
   }
   const searchCounters = {quiz: 'play_count', tier: 'view_count', nine: 'view_count'};
-  const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal) => {
+  const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal, interval) => {
     const page = query => {
+      if (interval?.min) query = query.gte('id', interval.min);
+      if (interval?.max) query = query.lt('id', interval.max);
       query = query.order('id', {ascending: true}).limit(limit);
       return after ? query.gt('id', after) : query;
     };
     let rows;
     if (kind === 'templates') {
-      const query = page(client.from('top_nine_category_cards').select(select));
-      const [{data, error}, enabled] = await Promise.all([
-        query.abortSignal(signal), after ? [] : enabledTemplateTitles(signal)
-      ]);
-      if (error || !Array.isArray(data)) throw Error('TEMPLATE_SEARCH_UNAVAILABLE');
-      // Some older presets have no category card. Keep the pagination cursor
-      // tied to the view, and add only public preset titles to the search index.
-      const cards = new Map(data.filter(isPublicRow).map(row => [row.id, row]));
-      for (const row of enabled) {
-        if (!cards.has(row.id)) cards.set(row.id, {id: row.id, top_nine_title_translations: row.top_nine_title_translations});
-      }
-      return {rows: [...cards.values()], next: data.length === limit ? data[data.length - 1].id : null};
+      // The category view is a subset of enabled templates. The search joins
+      // them to visible World Cups, including presets without a category.
+      const enabled = await enabledTemplateTitles(signal);
+      return {rows: enabled.filter(isPublicRow), next: null};
     } else if (searchCounters[kind]) {
       const column = searchCounters[kind];
       try {
@@ -539,7 +533,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       .abortSignal(AbortSignal.timeout(1800));
     if (error || !Array.isArray(data)) throw Error('CANDIDATE_SEARCH_UNAVAILABLE');
     return new Set(data.map(row => row.cup_id));
-  }, makeCache, now);
+  }, makeCache, now, {splitWorks:true});
 
   // Keep the title index shared across languages. Never transfer full candidate
   // arrays for category HTML. The browser uses get_worldcup_home_rows for cards.

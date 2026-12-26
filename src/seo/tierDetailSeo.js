@@ -52,11 +52,10 @@ function recoverTierPresetTitleTranslations(tier, source) {
   if (original) delete restored[original];
   return Object.assign(restored, saved);
 }
-function getTierListTitle(tier, language, fallback = 'Tier List') {
+function getTierListTitle(tier, language, fallback = 'Tier List', translations = getTierTitleTranslations(tier)) {
   const lang = normalizeLanguage(language);
   const meta = metadata(tier);
   const original = normalizeLanguage(meta._originalLanguage || tier?.original_language);
-  const translations = getTierTitleTranslations(tier);
   if (lang === original) return text(tier?.title) || text(translations[lang]) || fallback;
   return text(translations[lang]) || text(tier?.title) || text(translations.en) || fallback;
 }

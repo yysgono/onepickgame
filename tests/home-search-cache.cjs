@@ -134,3 +134,120 @@ test('split UTF-8, cache isolation, abort, incomplete and legacy responses', asy
   assert.equal((await homeSearchResponse(params,new AbortController().signal,cache)).partial,true);
   assert.equal(cache.size,2);
 });
+
+const {LANGUAGES} = require('../src/seo/sitePaths');
+const {tierTitleResolver, localizedTierCardTitle} = require('../src/seo/tierCardTitles');
+const {localizedBoardTitle} = require('../src/components/topNine/localizedBoardTitleCore');
+
+test('first five are clickable before works arrive, rankings and more agree in 20 locales', async () => {
+  const localized = base => Object.fromEntries(LANGUAGES.map(lang => [lang, base + ' ' + lang]));
+  const cups = Array.from({length:8}, (_,i) => ({
+    id:String(i), title:i ? '롤 게임 '+i : '브롤스타즈', original_language:'ko',
+    title_translations:localized(i ? '롤 게임 '+i : '브롤스타즈')
+  }));
+  const quizzes = cups.map(c => ({...c, content_languages:LANGUAGES}));
+  for (const lang of LANGUAGES) {
+    const gate = Promise.withResolvers(), first = Promise.withResolvers();
+    let counts = 0;
+    const handler = createSearch(async kind => {
+      if (kind === 'tier') await gate.promise;
+      const rows = {worldcup:cups, quiz:quizzes, tier:[{id:'t',title:'롤 티어표'}]}[kind] || [];
+      return {rows, next:null};
+    }, makeCache(Date.now), async () => () => ({image:'preview'}), async () => {
+      counts++;
+      return new Map([['0',9999],['7',10]]);
+    }, async () => new Set(), makeCache);
+    const frames = [];
+    const req = {query:{lang,q:'롤'},headers:{accept:'application/x-ndjson','x-onepick-stages':'1'}};
+    const response = {
+      setHeader(){}, write(line){frames.push(JSON.parse(line));first.resolve();},
+      end(line){frames.push(JSON.parse(line));},json(value){return value;}
+    };
+    const pending = handler(req,response);
+    await first.promise;
+    assert.equal(frames.length,1);
+    const primary = frames[0];
+    assert.equal(primary.pending,true);
+    assert.deepEqual(primary.groups.map(g=>g.kind),['worldcup','quiz']);
+    assert.ok(primary.groups.every(g=>g.rows.length===5 && g.total===8));
+    assert.equal(primary.groups[0].rows[0].href,'/'+lang+'/select-round/7');
+    gate.resolve();
+    await pending;
+    const final = frames.at(-1);
+    assert.equal(final.complete,true);
+    assert.ok(final.groups.some(g=>g.kind==='tier'));
+    assert.equal(counts,1);
+    for (const group of primary.groups) {
+      assert.deepEqual(group.rows.map(r=>r.href),final.groups.find(g=>g.kind===group.kind).rows.map(r=>r.href));
+    }
+    const next=await handler({query:{lang,q:'롤',kind:'worldcup',offset:'5'}},response);
+    const rows=primary.groups[0].rows.concat(next.groups[0].rows);
+    assert.equal(new Set(rows.map(r=>r.href)).size,8);
+    assert.equal(rows.at(-1).href,'/'+lang+'/select-round/0');
+  }
+});
+
+test('split ranges use independent cursors, preserve order and never cache a failed half',async()=>{
+  const mid='80000000-0000-0000-0000-000000000000';
+  let failed=true, calls=0;
+  const handler=createSearch(async (type, fields, after, size, signal, interval)=>{
+    if(type!=='tier')return {rows:[],next:null};
+    calls++;
+    assert.equal(size,1000);
+    if(interval.min && failed)throw Error('unavailable');
+    const key=interval.min?'b':'a';
+    if(after)assert.equal(after,key+'0');
+    assert.deepEqual(interval,interval.min?{min:mid}:{max:mid});
+    const id=key+(after?'1':'0');
+    return {rows:[{id,title:'롤'}],next:after?null:id};
+  },makeCache(Date.now),async()=>()=>({}),async()=>new Map(),null,makeCache,Date.now,{splitWorks:true});
+  const get=()=>handler({query:{lang:'ko',q:'롤',kind:'tier'}},{setHeader(){},json:v=>v});
+  const p=await get();
+  assert.equal(p.partial,true);
+  assert.deepEqual(p.groups,[]);
+  failed=false;
+  const recovered=await get();
+  assert.equal(recovered.partial,false);
+  assert.deepEqual(recovered.groups[0].rows.map(r=>r.href.split('/').pop()),['a0','a1','b0','b1']);
+  const before=calls;
+  assert.deepEqual(await get(),recovered);
+  assert.equal(calls,before);
+});
+
+test('staged transport consumes coalesced frames and only caches final complete results',async t=>{
+  const params=new URLSearchParams({lang:'ko',q:'롤'}), cache=new Map();
+  const group={kind:'quiz',rows:[{label:'롤 퀴즈'}]};
+  const early={pending:true,partial:false,groups:[group]};
+  const titles={...early,groups:[group,{kind:'tier',rows:[]}]};
+  const finished={...titles,pending:false,complete:true};
+  const partial={...finished,partial:true,complete:false};
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    assert.equal(opts.headers['X-OnePick-Stages'],'1');
+    const body=[early,titles,++calls===1?partial:finished].map(x=>JSON.stringify(x)).join('\n')+'\n';
+    return new Response(body,{headers:{'Content-Type':'application/x-ndjson'}});
+  });
+  const read=async()=>{
+    const shown=[];
+    const result=await homeSearchResponse(params,new AbortController().signal,cache,v=>shown.push(v));
+    assert.deepEqual(shown,[early,titles]);return result;
+  };
+  assert.deepEqual(await read(),partial);
+  assert.equal(cache.size,0);
+  assert.deepEqual(await read(),finished);
+  assert.deepEqual(await homeSearchResponse(params,new AbortController().signal,cache),finished);
+  assert.equal(calls,2);
+});
+
+test('sharing per-record title work preserves custom, translated and legacy names',()=>{
+  const source={id:'cup',title:'롤',title_translations:{en:'League'},top_nine_title_translations:{ko:'롤 구절판',en:'League Grid'},tier_preset_title_translations:{en:'League Tier'}};
+  for(const title of ['롤 - A','롤 구절판 취향표 - B','직접 작성한 제목']){
+    const work={title,source_worldcup_id:'cup',source_worldcup_ids:['cup'],original_language:'ko',
+      title_translations:{ja:'テスト'},tier_labels:{_titleTranslations:{ja:'旧',it:'Prova'}}};
+    const resolve=tierTitleResolver(work,[source]), prefixes=new Map();
+    for(const lang of LANGUAGES){
+      assert.equal(resolve(lang),localizedTierCardTitle(work,[source],lang));
+      assert.equal(localizedBoardTitle(work,[source],lang,prefixes),localizedBoardTitle(work,[source],lang));
+    }
+  }
+});

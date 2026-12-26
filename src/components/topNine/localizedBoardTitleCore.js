@@ -14,7 +14,9 @@ function legacySource(board) {
  const ids=board.source_worldcup_ids||board.sourceIds||[];
  return entry && board.title===entry[1] && ids.length===1 && ids[0]===entry[0] ? entry[0] : null;
 }
-function localizedBoardTitle(board,sources,lang) {
+// Multi-language search passes a per-board Map. The matching prefix depends
+// on the saved title and source, not the requested language.
+function localizedBoardTitle(board,sources,lang,prefixes) {
  const saved=String(board.title||'');
  const legacy=legacySource(board);
  if(legacy){
@@ -30,11 +32,13 @@ function localizedBoardTitle(board,sources,lang) {
   const rawTarget=String(own[lang]||'').trim()||require('../../utils/contentTitle.js').translatedTitle(source,lang);
   if(!rawTarget)continue;
   const target=rawTarget;
-  const variants=Object.values(own).concat(Object.values(original),[source.title]).filter(value=>typeof value==='string'&&value.trim()).flatMap(value=>{const text=value.trim();return [text,text.replace(/구절판(?! 취향표)/g,'구절판 취향표'),text.replace(/구절판 취향표/g,'구절판')];}).sort((a,b)=>b.length-a.length);
-  for(const base of variants){
-   if(saved===base)return target;
-   if(saved.startsWith(base+' - '))return target+saved.slice(base.length);
+  let base=prefixes?.get(source);
+  if(!prefixes?.has(source)){
+   const variants=Object.values(own).concat(Object.values(original),[source.title]).filter(value=>typeof value==='string'&&value.trim()).flatMap(value=>{const text=value.trim();return [text,text.replace(/구절판(?! 취향표)/g,'구절판 취향표'),text.replace(/구절판 취향표/g,'구절판')];}).sort((a,b)=>b.length-a.length);
+   base=variants.find(value=>saved===value||saved.startsWith(value+' - '));
+   prefixes?.set(source,base);
   }
+  if(base)return target+saved.slice(base.length);
  }
  return saved;
 }

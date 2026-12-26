@@ -1,4 +1,4 @@
-// Only explicit JSON measurements get a request-local counter. Shared cache fills
+// Explicit measurements time the first response (first titles for streams). Cache fills
 // belong to the request that starts the read, including when others await it.
 const {AsyncLocalStorage} = require('node:async_hooks');
 // Ephemeral identifier distinguishes in-memory caches without exposing host details.
@@ -6,7 +6,7 @@ const worker = require('node:crypto').randomUUID().slice(0, 12);
 const measurements = new AsyncLocalStorage();
 
 function measure(req, run) {
-  if (req.headers?.['x-onepick-measure'] !== '1' || req.headers.accept === 'application/x-ndjson') return run();
+  if (req.headers?.['x-onepick-measure'] !== '1') return run();
   return measurements.run({start: performance.now(), reads: 0, ok: 0, templateReads: 0}, run);
 }
 
