@@ -2,6 +2,7 @@ import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import WorldcupReportButton from './sharing/WorldcupReportButton';
 import SocialShareButtons from './sharing/SocialShareButtons';
 import worldcupFlowCopy from "./worldcup/worldcupFlowCopy.json";
+import voteCopy from "../locales/verifiedVotes.json";
 import statsTableLabels from "../locales/statsTableLabels.json";
 import { statsPageWithSelected } from "../utils/statsPageWithSelected";
 import StatsCandidateName from "./StatsCandidateName";
@@ -810,7 +811,15 @@ setStatsLoadedCupId(String(selectedCup.id));
 
 const rankedStats = useMemo(() => {
 
-  return stats
+  // Use the same ballot set for the podium, selected candidate and table.
+  const source = userOnly ? normalizeStats(stats.map(row => ({
+    ...row,
+    win_count: row.user_win_count,
+    match_wins: row.user_match_wins,
+    match_count: row.user_match_count,
+    total_games: row.user_total_games,
+  }))) : stats;
+  return source
 
     .map((row, i) => ({
 
@@ -866,7 +875,7 @@ const rankedStats = useMemo(() => {
 
     }));
 
-}, [stats]);
+}, [stats, userOnly]);
 
   /* ===== 검색/정렬/멤버 필터 ===== */
 
@@ -883,50 +892,6 @@ const rankedStats = useMemo(() => {
     )
 
   : rankedStats.slice();
-
-
-
-    if (userOnly) {
-
-      result = result.map((row) => ({
-
-        ...row,
-
-        win_count: row.user_win_count || 0,
-
-        match_wins: row.user_match_wins || 0,
-
-        match_count: row.user_match_count || 0,
-
-        total_games: row.user_total_games || 0,
-
-        win_rate_num:
-
-          (row.user_total_games || 0)
-
-            ? (row.user_win_count || 0) / (row.user_total_games || 0)
-
-            : 0,
-
-        match_win_rate_num:
-
-          (row.user_match_count || 0)
-
-            ? (row.user_match_wins || 0) / (row.user_match_count || 0)
-
-            : 0,
-
-        _display: {
-
-          winRateAll: percent(row.user_win_count || 0, row.user_total_games || 0, 1),
-
-          matchRateAll: percent(row.user_match_wins || 0, row.user_match_count || 0),
-
-        },
-
-      }));
-
-    }
 
 
 
@@ -1046,8 +1011,6 @@ if (sortKey === "win_count") {
 
   search,
 
-  userOnly,
-
   sortKey,
 
   sortDesc,
@@ -1081,7 +1044,7 @@ if (sortKey === "win_count") {
 
 const top3 = useMemo(() => {
 
-  return rankedStats.slice(0, 3).map((r) => ({
+  return (userOnly && !rankedStats.some(r => r.total_games) ? [] : rankedStats.slice(0, 3)).map((r) => ({
 
     ...r,
 
@@ -1103,7 +1066,7 @@ const top3 = useMemo(() => {
 
   }));
 
-}, [rankedStats]);
+}, [rankedStats, userOnly]);
 
 
 
@@ -1569,6 +1532,10 @@ const top3 = useMemo(() => {
       </div>
 
 
+
+      {userOnly && <p role="status" style={{margin:"0 auto 14px",maxWidth:600,textAlign:"center",fontSize:14,lineHeight:1.5,overflowWrap:"anywhere"}}>
+        {(voteCopy[normalizedLang] || voteCopy.en).rule}
+      </p>}
 
       {/* 기간 필터 */}
 

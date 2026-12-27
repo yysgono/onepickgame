@@ -39,7 +39,7 @@ import Footer from "./components/Footer";
 import SEOManager from "./seo/SEOManager";
 import AdGuard from "./ads/AdGuard";
 import AdSense from "./ads/AdSense";
-import { AdExclusionProvider, useMobileViewport } from "./ads/AdExclusionProvider";
+import { AdExclusionProvider, useAffiliateAdsAllowed, useMobileViewport } from "./ads/AdExclusionProvider";
 import { isBoardResult } from "./ads/mobilePolicy";
 import CoupangHeaderBanner from "./ads/CoupangHeaderBanner";
 
@@ -223,7 +223,6 @@ function ScrollToTopOnRouteChange() {
   }, [
     location.pathname,
     location.search,
-    location.hash,
   ]);
 
   return null;
@@ -533,6 +532,7 @@ function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup, TemplatePage = TopNine
       if (landingPath && location.pathname !== landingPath) setLandingPath(null);
     }, [landingPath, location.pathname]);
     const mobileViewport = useMobileViewport();
+    const affiliateAllowed = useAffiliateAdsAllowed();
   const listingAd = landingPath || isAdmin || nicknameLoading ? null : (
       <AdSense slot="3294216783" format="horizontal" responsive={false} lazy
         className="listing-ad" style={{ width: "100%", minHeight: /^\/[a-z]{2}\/quiz\/?$/.test(location.pathname) ? 1 : (mobileViewport ? 100 : 90), margin: "32px auto" }} />
@@ -695,7 +695,7 @@ function handleMakeWorldcup() {
   }
 />
 <Route path="/:lang/mytop9/templates/:templateId" element={<TemplatePage />}/>
-<Route path="/:lang/mytop9/:id" element={<><PublicBoardPage />{mobileViewport && !isAdmin && <CoupangHeaderBanner lang={currentLang} />}</>} />
+<Route path="/:lang/mytop9/:id" element={<><PublicBoardPage />{mobileViewport && !isAdmin && <CoupangHeaderBanner allowed={affiliateAllowed} lang={currentLang} />}</>} />
 <Route path="/:lang/mytop9" element={<TopNinePage listingAd={listingAd} />} />
 <Route path="/:lang/top-nine" element={<LegacyTopNineRedirect />} />
 <Route path="/:lang/random-pick" element={<RandomPickPage user={user} listingAd={listingAd} />} />
@@ -915,14 +915,7 @@ function handleMakeWorldcup() {
             <Route
               path="/:lang/login"
               element={
-                <LoginBox
-                  setUser={
-                    setUser
-                  }
-                  setNickname={
-                    updateNickname
-                  }
-                />
+                <LoginBox setUser={setUser} />
               }
             />
 
@@ -1598,7 +1591,7 @@ function App({ initialTemplatePage }) {
   =================================================== */
 
   return (
-    <AppShellContext.Provider value={{ fetchWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><Router><AdExclusionProvider>
+    <AppShellContext.Provider value={{ fetchWorldcups, handleBackup, handleLangChange, handleRestore, handleWorldcupDelete, i18n, isAdmin, nickname, nicknameLoading, relatedWorldcupsById, setUser, setWorldcupAllLoaded, setWorldcupList, t, updateNickname, user, worldcupList }}><Router><AdExclusionProvider isAdmin={isAdmin}>
     <div
       className="app-main-wrapper"
       style={{

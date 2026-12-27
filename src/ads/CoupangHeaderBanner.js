@@ -33,7 +33,11 @@ export function bannerDocument(mobile){
  const init='if (window.PartnersCoupang && typeof PartnersCoupang.G === "function") { new PartnersCoupang.G('+JSON.stringify(options)+'); }';
  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>html,body{margin:0;padding:0;width:'+width+'px;height:'+height+'px;overflow:hidden}</style></head><body><script src="https://ads-partners.coupang.com/g.js"></script><script>'+init+'</script></body></html>';
 }
-export default function CoupangHeaderBanner({lang='en'}={}){
+export default function CoupangHeaderBanner({lang='en',allowed=true}={}){
+ if(allowed===null)return <aside className="onepick-affiliate-slot" aria-hidden="true"/>;
+ return allowed?<AffiliateBanner lang={lang}/>:null;
+}
+function AffiliateBanner({lang}){
  const text=amazonCopy[lang]||amazonCopy.en;
  const [country,setCountry]=useState(null);
  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 767px)').matches);

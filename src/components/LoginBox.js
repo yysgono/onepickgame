@@ -71,7 +71,7 @@ const labelStyle = {
 };
 
 
-function LoginBox({ setUser, setNickname }) {
+function LoginBox({ setUser }) {
   const { t, i18n } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -85,7 +85,7 @@ function LoginBox({ setUser, setNickname }) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     setLoading(false);
     if (loginError) {
       if (/invalid login credentials|invalid|잘못된/i.test(loginError.message || "")) {
@@ -97,8 +97,6 @@ function LoginBox({ setUser, setNickname }) {
     }
     if (data?.user) {
       setUser?.(data.user);
-      const { data: profile } = await supabase.from("public_member_names").select("nickname").eq("id", data.user.id).single();
-      setNickname?.(profile?.nickname || "");
     }
     setEmail("");
     setPassword("");

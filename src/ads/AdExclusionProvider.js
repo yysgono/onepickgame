@@ -10,6 +10,7 @@ export function useMobileViewport() {
 }
 
 const AdAccessContext = createContext(true);
+const AffiliateAccessContext = createContext(false);
 let adsScriptWasLoaded = false;
 
 function loadAdSenseScript() {
@@ -49,12 +50,14 @@ function installAdFreeStyles() {
   document.head.appendChild(style);
 }
 
-export function AdExclusionProvider({ children }) {
-  const [adsAllowed, setAdsAllowed] = useState(false);
+export function AdExclusionProvider({ children, isAdmin = false }) {
+  const [adsAllowed, setAdsAllowed] = useState(null);
   const { pathname } = useLocation();
   const [mobile, setMobile] = useState(() =>
     typeof window !== 'undefined' && Boolean(window.matchMedia?.(MOBILE_QUERY).matches));
-  const enabled = adsAllowed && !(mobile && isInteractive(pathname));
+  const authRoute = /^\/(?:auth\/callback|(?:[a-z]{2}\/)?(?:login|signup|find-id|find-pw|reset-password|admin(?:-stats|-suggestions)?))(?:\/|$)/i.test(pathname);
+  const accountAllowsAds = isAdmin || authRoute ? false : adsAllowed;
+  const enabled = accountAllowsAds === true && !(mobile && isInteractive(pathname));
 
   useEffect(() => {
     const viewport = window.matchMedia?.(MOBILE_QUERY);
@@ -73,18 +76,20 @@ export function AdExclusionProvider({ children }) {
     let active = true;
     let requestId = 0;
     let hasChecked = false;
+    let sawAuthEvent = false;
     let checkedUserId = null;
 
     installAdFreeStyles();
 
     const checkUser = async (session) => {
+      if (!active) return;
       const userId = session?.user?.id || null;
       if (hasChecked && userId === checkedUserId) return;
       const currentRequest = ++requestId;
       hasChecked = true;
       checkedUserId = userId;
       document.documentElement.dataset.onepickAdFree = "true";
-      setAdsAllowed(false);
+      setAdsAllowed(null);
 
       let isAdFree = false;
       if (userId) {
@@ -94,9 +99,12 @@ export function AdExclusionProvider({ children }) {
             .select("user_id")
             .eq("user_id", userId)
             .maybeSingle();
-          isAdFree = !error && Boolean(data);
+          if (error) throw error;
+          isAdFree = Boolean(data);
         } catch {
-          isAdFree = false;
+          // Never start a non-removable Auto ads script on an uncertain account.
+          if (active && currentRequest === requestId) { hasChecked = false; setAdsAllowed(false); }
+          return;
         }
       }
 
@@ -110,13 +118,13 @@ export function AdExclusionProvider({ children }) {
       }
     };
 
-    supabase.auth.getSession().then(({ data }) => checkUser(data?.session || null)).catch(() => {
-      if (active) {
-        document.documentElement.dataset.onepickAdFree = "false";
-        setAdsAllowed(true);
-      }
-    });
+    // A stale anonymous getSession must not override a newer SIGNED_IN event.
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!sawAuthEvent && !error) return checkUser(data?.session || null);
+      if (!sawAuthEvent && active) setAdsAllowed(false);
+    }).catch(() => { if (!sawAuthEvent && active) setAdsAllowed(false); });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      sawAuthEvent = true;
       // Avoid making Supabase requests inside the auth state callback.
       queueMicrotask(() => checkUser(session || null));
     });
@@ -128,8 +136,14 @@ export function AdExclusionProvider({ children }) {
   }, []);
 
   return <MobileContext.Provider value={mobile}>
-    <AdAccessContext.Provider value={enabled}>{children}</AdAccessContext.Provider>
+    <AffiliateAccessContext.Provider value={accountAllowsAds}>
+      <AdAccessContext.Provider value={enabled}>{children}</AdAccessContext.Provider>
+    </AffiliateAccessContext.Provider>
   </MobileContext.Provider>;
+}
+
+export function useAffiliateAdsAllowed() {
+  return useContext(AffiliateAccessContext);
 }
 
 export function useAdsAllowed() {

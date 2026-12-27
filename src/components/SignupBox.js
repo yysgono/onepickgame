@@ -6,7 +6,6 @@ import GoogleLoginButton from "./GoogleLoginButton";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { signupUser } from "../utils/supabaseUserApi";
-import { generateRandomNickname } from "../utils/randomNickname";
 import { useTranslation } from "react-i18next";
 
 
@@ -95,11 +94,10 @@ function SignupBox() {
     setSuccess("");
     if (!validate()) return;
     setLoading(true);
-    const nickname = generateRandomNickname();
-    const { error: signupErr } = await signupUser(email, password, nickname);
+    const { error: signupErr } = await signupUser(email, password).catch(() => ({error:{code:"network"}}));
     if (signupErr) {
       if (/already registered|already exists|이미 가입/i.test(signupErr.message || "")) setError(t("auth.signup.alreadyRegistered"));
-      else setError(signupErr.message || t("auth.signup.failed"));
+      else setError(t("auth.signup.failed"));
       setLoading(false);
       return;
     }

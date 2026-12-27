@@ -11,6 +11,12 @@ const EntryLink = React.forwardRef(function EntryLink({to, reloadDocument, ...pr
   const {pathname} = useLocation();
   const target = typeof to === 'string' ? to.split(/[?#]/)[0] : to?.pathname;
   const fresh = mobile && adsAllowed && isInteractive(target) && !isInteractive(pathname) && !props.state;
-  return <Link {...props} to={to} ref={ref} reloadDocument={reloadDocument ?? Boolean(fresh)}/>;
+  // Keep login and the picker free of link-triggered fullscreen interstitials.
+  // A separate login document also discards Auto ads loaded while signed out.
+  const auth = /^\/[a-z]{2}\/(?:login|signup|find-pw|reset-password)\/?$/.test(target);
+  const picker = /^\/[a-z]{2}\/random-pick(?:\/|$)/.test(target);
+  return <Link {...props} to={to} ref={ref}
+    data-google-vignette={auth || picker ? "false" : undefined}
+    reloadDocument={reloadDocument ?? Boolean(fresh || (auth && adsAllowed && !props.state))}/>;
 });
 export default EntryLink;

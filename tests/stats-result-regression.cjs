@@ -7,7 +7,10 @@ const ids=Array.from({length:12},(_,i)=>String(i+1));
 const cup={id:'a1111111-1111-4111-8111-111111111111',title:'Long tournament title',data:ids.map(id=>({id,name:'Current '+id,image:'https://example.test/'+id+'.jpg'}))};
 const rows=[...ids,'deleted'].map((id,i)=>({candidate_id:id,name:'Old '+id,image:'https://example.test/old.jpg',win_count:30-i,total_games:100,match_count:100,match_wins:50}));
 const stub=name=>()=>React.createElement('div',{'data-test':name});const callbacks=[],navigation=[];let fetchCount=0;
+rows[11].user_win_count=1;
+rows[11].user_total_games=1;
 const Page=load('src/components/StatsPage.js',{
+ '../locales/verifiedVotes.json':require('../src/locales/verifiedVotes.json'),
  './worldcup/worldcupFlowCopy.json':require('../src/components/worldcup/worldcupFlowCopy.json'),
  react:React,'react-router-dom':{useParams:()=>({lang:'en'}),useNavigate:()=>url=>navigation.push(url)},'react-i18next':{useTranslation:()=>({t:key=>key})},'../utils':{fetchWinnerStatsFromDB:async()=>{fetchCount++;return rows}},'../utils/supabaseClient':{supabase:{}},'../utils/localization':{getWorldcupTitle:cup=>cup.title},'../utils/statsCache':load('src/utils/statsCache.js'),'../utils/statsPageWithSelected':load('src/utils/statsPageWithSelected.js'),'../utils/worldcupCandidateChanges':load('src/utils/worldcupCandidateChanges.js'),'../locales/statsTableLabels.json':require('../src/locales/statsTableLabels.json'), './StatsCandidateName':({name,image})=>React.createElement('span',{'data-image':image},name),'./templates/WorldcupCreationCards':stub('creation'),'./sharing/WorldcupReportButton':stub('report'),'./sharing/SocialShareButtons':({children,url})=>React.createElement('div',{'data-share':url},children),'./MediaRenderer':stub('media'),'./CommentBox':stub('comment')
 }).default;
@@ -17,6 +20,13 @@ const Page=load('src/components/StatsPage.js',{
  const table=document.querySelector('table');assert.ok(table);assert.equal(table.querySelectorAll('tbody tr').length,11);assert.match(table.textContent,/Championship Rate/);assert.match(table.textContent,/Match Win Rate/);assert.match(table.textContent,/Current 12/);assert.doesNotMatch(table.textContent,/Old |deleted/);assert.equal(table.querySelector('[data-image]').getAttribute('data-image'),'https://example.test/1.jpg');
  assert.deepEqual(callbacks.at(-1),{cupId:cup.id,candidateId:'12',status:'ready',rank:12,winCount:19,winRate:'19.0%',matchRate:'50%'});
  assert.equal(document.querySelector('[data-share]').getAttribute('data-share'),`https://www.onepickgame.com/en/result/${cup.id}`);for(const name of ['creation','report','comment'])assert.ok(document.querySelector(`[data-test="${name}"]`),name);
+ const tab=key=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===key);
+ await act(async()=>Simulate.click(tab('members_only')));
+ assert.equal(callbacks.at(-1).rank,1);assert.equal(callbacks.at(-1).winCount,1);
+ assert.match(document.querySelector('table tbody tr').textContent,/Current 12/);
+ assert.match(document.body.textContent,/verified email/);
+ await act(async()=>Simulate.click(tab('all')));
+ assert.equal(callbacks.at(-1).rank,12);
  const realWindow=global.window;
  try {
   global.window={location:{origin:realWindow.location.origin},addEventListener:realWindow.addEventListener.bind(realWindow),removeEventListener:realWindow.removeEventListener.bind(realWindow)};

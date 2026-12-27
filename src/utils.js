@@ -338,7 +338,7 @@ export async function fetchWinnerStatsFromDB(
     : "all";
 
 
-  const cacheKey = `onepick_winner_stats_v1:${cup_id}:${sinceKey}`;
+  const cacheKey = `onepick_winner_stats_v1:${cup_id}:by-email:${sinceKey}`;
   const cached = readStatsCache(cacheKey);
   if (Array.isArray(cached)) return cached;
   const revision = getStatsRevision(cup_id);

@@ -1,3 +1,26 @@
+import {generateRandomNickname} from './randomNickname';
+
+// Only initialize a missing profile after Auth confirms the direct login.
+// A concurrent tab can win the ID race. Never replace its chosen nickname.
+async function readProfile(client, user, isCurrent) {
+  const read = () => client.from("public_member_names").select("nickname").eq("id", user.id).maybeSingle();
+  let result = await read();
+  if (result.error || result.data || !user.email_confirmed_at ||
+      user.app_metadata?.provider !== 'email') return result;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (!isCurrent()) return result;
+    const nickname = generateRandomNickname();
+    const {error} = await client.from("profiles").insert({
+      id:user.id, uid:user.id, email:user.email, nickname,
+    });
+    if (!error) return {data:{nickname}};
+    if (error.code !== "23505") return {error};
+    result = await read();
+    if (result.error || result.data) return result;
+  }
+  return {error:Error("Could not allocate a nickname")};
+}
+
 // Keep the UI synchronized with the SDK session. DB authorization remains in RLS.
 const AUTH_DEBUG_VERSION = "2026-10-10-v2";
 
@@ -53,8 +76,7 @@ export function subscribeToAuthProfile(client, state) {
     // Supabase requests must run outside the synchronous auth callback.
     profileTimer = setTimeout(async () => {
       try {
-        const { data, error } = await client.from("public_member_names")
-          .select("nickname").eq("id", id).single();
+        const { data, error } = await readProfile(client, user, () => active && currentId === id);
         if (!active || currentId !== id) return;
         if (error) {
           profileId = null;

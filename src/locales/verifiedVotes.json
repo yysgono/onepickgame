@@ -1,0 +1,122 @@
+{
+  "ko": {
+    "rule": "월드컵마다 인증된 이메일 한 개당 마지막 결과 한 건만 반영합니다. 이메일 미인증 결과는 전체 통계에만 포함됩니다.",
+    "verify": "내 계정에 이메일 추가하고 인증하기",
+    "sent": "받은 메일에서 인증 링크를 눌러 주세요.",
+    "error": "인증 메일을 보낼 수 없어요. 이미 등록한 이메일이면 기존 계정으로 로그인해 주세요."
+  },
+  "en": {
+    "rule": "Each World Cup counts the latest result per verified email. Unverified results count only in the overall stats.",
+    "verify": "Add and verify my account email",
+    "sent": "Open the verification link in your inbox.",
+    "error": "We couldn’t send the email. If you already registered this address, sign in with your original account."
+  },
+  "ja": {
+    "rule": "大会ごとに、認証済みメールアドレスにつき最新の結果を1件だけ集計します。未認証の結果は全体の統計にのみ含まれます。",
+    "verify": "アカウントにメールアドレスを追加して認証",
+    "sent": "メール内の認証リンクを開いてください。",
+    "error": "認証メールを送信できませんでした。登録済みのアドレスなら、元のアカウントでログインしてください。"
+  },
+  "zh": {
+    "rule": "每场比赛每个已验证邮箱只计入最近一次结果。未验证的结果仅计入总体统计。",
+    "verify": "添加并验证账号邮箱",
+    "sent": "请打开邮件中的验证链接。",
+    "error": "无法发送验证邮件。如果此邮箱已注册，请使用原账号登录。"
+  },
+  "es": {
+    "rule": "En cada torneo se cuenta el último resultado de cada correo verificado. Los demás solo se incluyen en las estadísticas generales.",
+    "verify": "Añadir y verificar el correo de mi cuenta",
+    "sent": "Abre el enlace de verificación en tu correo.",
+    "error": "No se pudo enviar el correo. Si ya registraste esa dirección, inicia sesión con tu cuenta original."
+  },
+  "fr": {
+    "rule": "Pour chaque tournoi, seul le dernier résultat par adresse e-mail vérifiée compte. Les autres figurent uniquement dans les statistiques générales.",
+    "verify": "Ajouter et vérifier l’adresse e-mail de mon compte",
+    "sent": "Ouvrez le lien de vérification reçu par e-mail.",
+    "error": "Envoi impossible. Si cette adresse est déjà enregistrée, connectez-vous avec le compte d’origine."
+  },
+  "vi": {
+    "rule": "Mỗi giải chỉ tính kết quả mới nhất của mỗi email đã xác minh. Kết quả chưa xác minh chỉ có trong thống kê chung.",
+    "verify": "Thêm và xác minh email cho tài khoản",
+    "sent": "Mở liên kết xác minh trong email.",
+    "error": "Không gửi được email. Nếu đã đăng ký địa chỉ này, hãy đăng nhập bằng tài khoản cũ."
+  },
+  "de": {
+    "rule": "Pro Turnier zählt das letzte Ergebnis je bestätigter E-Mail-Adresse. Unbestätigte Ergebnisse zählen nur in der Gesamtstatistik.",
+    "verify": "E-Mail-Adresse zum Konto hinzufügen und bestätigen",
+    "sent": "Öffne den Bestätigungslink in der E-Mail.",
+    "error": "Versand fehlgeschlagen. Ist die Adresse bereits registriert, melde dich mit deinem ursprünglichen Konto an."
+  },
+  "ru": {
+    "rule": "В каждом турнире учитывается последний результат на каждый подтверждённый адрес электронной почты. Остальные входят только в общую статистику.",
+    "verify": "Добавить и подтвердить почту аккаунта",
+    "sent": "Откройте ссылку подтверждения в письме.",
+    "error": "Не удалось отправить письмо. Если почта уже зарегистрирована, войдите в исходный аккаунт."
+  },
+  "id": {
+    "rule": "Setiap turnamen hanya menghitung hasil terakhir per email terverifikasi. Hasil lainnya hanya masuk statistik keseluruhan.",
+    "verify": "Tambahkan dan verifikasi email akun",
+    "sent": "Buka tautan verifikasi di email Anda.",
+    "error": "Email tidak dapat dikirim. Jika alamat sudah terdaftar, masuk dengan akun asli Anda."
+  },
+  "pt": {
+    "rule": "Cada torneio conta o último resultado por e-mail verificado. Resultados sem verificação entram apenas nas estatísticas gerais.",
+    "verify": "Adicionar e confirmar o e-mail da conta",
+    "sent": "Abra o link de verificação enviado por e-mail.",
+    "error": "Não foi possível enviar o e-mail. Se o endereço já estiver cadastrado, entre com sua conta original."
+  },
+  "hi": {
+    "rule": "हर टूर्नामेंट में हर सत्यापित ईमेल का केवल सबसे हाल का परिणाम गिना जाता है। बाकी परिणाम केवल कुल आँकड़ों में शामिल हैं।",
+    "verify": "खाते में ईमेल जोड़ें और पुष्टि करें",
+    "sent": "अपने ईमेल में सत्यापन लिंक खोलें।",
+    "error": "ईमेल नहीं भेजा जा सका। अगर यह ईमेल पहले से पंजीकृत है, तो अपने पुराने खाते से लॉग इन करें।"
+  },
+  "tr": {
+    "rule": "Her turnuvada doğrulanmış e-posta başına yalnızca son sonuç sayılır. Diğer sonuçlar yalnızca genel istatistiklere girer.",
+    "verify": "Hesabıma e-posta ekle ve doğrula",
+    "sent": "E-postadaki doğrulama bağlantısını açın.",
+    "error": "E-posta gönderilemedi. Adres zaten kayıtlıysa ilk hesabınızla giriş yapın."
+  },
+  "th": {
+    "rule": "แต่ละทัวร์นาเมนต์จะนับผลล่าสุดหนึ่งครั้งต่ออีเมลที่ยืนยันแล้ว ผลที่ยังไม่ยืนยันจะนับเฉพาะในสถิติรวม",
+    "verify": "เพิ่มและยืนยันอีเมลของบัญชี",
+    "sent": "เปิดลิงก์ยืนยันในอีเมลของคุณ",
+    "error": "ส่งอีเมลไม่ได้ หากลงทะเบียนอีเมลนี้แล้ว โปรดเข้าสู่ระบบด้วยบัญชีเดิม"
+  },
+  "ar": {
+    "rule": "تُحتسب في كل بطولة آخر نتيجة فقط لكل بريد إلكتروني موثّق. وتظهر النتائج غير الموثّقة في الإحصاءات العامة فقط.",
+    "verify": "إضافة بريد إلكتروني إلى حسابي وتأكيده",
+    "sent": "افتح رابط التأكيد في بريدك الإلكتروني.",
+    "error": "تعذّر إرسال الرسالة. إذا كان البريد مسجّلاً، فسجّل الدخول بحسابك الأصلي."
+  },
+  "bn": {
+    "rule": "প্রতি টুর্নামেন্টে প্রতিটি যাচাইকৃত ইমেলের শুধু সর্বশেষ ফল গণনা হয়। অন্য ফল কেবল সামগ্রিক পরিসংখ্যানে থাকে।",
+    "verify": "অ্যাকাউন্টে ইমেল যোগ করে যাচাই করুন",
+    "sent": "ইমেলে পাঠানো যাচাইকরণ লিঙ্ক খুলুন।",
+    "error": "ইমেল পাঠানো যায়নি। ঠিকানাটি নিবন্ধিত থাকলে আগের অ্যাকাউন্টে লগ ইন করুন।"
+  },
+  "it": {
+    "rule": "Per ogni torneo conta solo l’ultimo risultato per indirizzo email verificato. Gli altri rientrano solo nelle statistiche generali.",
+    "verify": "Aggiungi e verifica l’email dell’account",
+    "sent": "Apri il link di verifica ricevuto via email.",
+    "error": "Invio non riuscito. Se l’indirizzo è già registrato, accedi con il tuo account originale."
+  },
+  "pl": {
+    "rule": "W każdym turnieju liczy się ostatni wynik dla każdego potwierdzonego adresu e-mail. Pozostałe wyniki są tylko w statystykach ogólnych.",
+    "verify": "Dodaj i potwierdź adres e-mail konta",
+    "sent": "Otwórz link potwierdzający w wiadomości.",
+    "error": "Nie udało się wysłać wiadomości. Jeśli adres jest już zarejestrowany, zaloguj się na pierwotne konto."
+  },
+  "nl": {
+    "rule": "Per toernooi telt alleen het laatste resultaat per geverifieerd e-mailadres. De overige resultaten tellen alleen mee in de algemene statistieken.",
+    "verify": "E-mailadres aan mijn account toevoegen en verifiëren",
+    "sent": "Open de verificatielink in je e-mail.",
+    "error": "Verzenden mislukt. Is dit adres al geregistreerd? Log dan in met je oorspronkelijke account."
+  },
+  "cs": {
+    "rule": "V každém turnaji se počítá jen poslední výsledek za každou ověřenou e-mailovou adresu. Ostatní výsledky jsou jen v celkových statistikách.",
+    "verify": "Přidat a ověřit e-mail účtu",
+    "sent": "Otevřete ověřovací odkaz v e-mailu.",
+    "error": "E-mail se nepodařilo odeslat. Pokud je adresa již registrovaná, přihlaste se původním účtem."
+  }
+}

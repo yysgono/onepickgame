@@ -1,15 +1,17 @@
+import { googleAuthCopy } from "../utils/googleAuthCopy";
 import { requestPasswordReset } from "../utils/passwordRecovery";
 import sitePaths from "../seo/sitePaths";
 import platformModes from "../seo/platformModes";
 import CoupangHeaderBanner from '../ads/CoupangHeaderBanner';
 import ContentHomeLink from "./ContentHomeLink";
 import TopNineIcon from "./TopNineIcon";
+import VoteEmail from "./VoteEmail";
 import NaverAccountLink from "./NaverAccountLink";
 import {getCommunityUi} from './communityUi';
 import headerCommunityCopy from "./headerCommunityCopy.json";
 import useHeaderLanguage, {rememberHeaderLanguage} from "../utils/useHeaderLanguage";
 import Link from '../ads/EntryLink';
-import { useMobileViewport } from '../ads/AdExclusionProvider';
+import { useMobileViewport, useAffiliateAdsAllowed } from '../ads/AdExclusionProvider';
 import { hideHeaderBanner } from '../ads/mobilePolicy';
 import "../registerHeaderTranslations";
 import "./OnePickHeader.css";
@@ -71,6 +73,7 @@ export default function Header({
   const navigate = useNavigate();
   const location = useLocation();
   const mobileViewport = useMobileViewport();
+  const affiliateAllowed = useAffiliateAdsAllowed();
   const currentLang = useHeaderLanguage(i18n);
   const ui=getCommunityUi(currentLang);
   const communityCopy = headerCommunityCopy[currentLang] || headerCommunityCopy.en;
@@ -150,6 +153,10 @@ export default function Header({
     const trimName =
       editNickname.trim();
 
+    if (trimName === nickname) {
+      setShowProfile(false);
+      return;
+    }
     if (!isValidNickname(trimName)) {
       setEditError(
         t("nickname_rule")
@@ -193,8 +200,7 @@ export default function Header({
 
     if (error) {
       setEditError(
-        error.message ||
-          t("nickname_change_fail")
+        error.code === "23505" ? googleAuthCopy(currentLang).nicknameError : t("nickname_change_fail")
       );
 
       return;
@@ -409,6 +415,10 @@ export default function Header({
   };
 
   const modalContentStyle = {
+    maxHeight: "90dvh",
+    overflowY: "auto",
+    boxSizing: "border-box",
+    overflowWrap: "anywhere",
     background:
       "#ffffff",
 
@@ -758,7 +768,7 @@ export default function Header({
         <Link rel="nosublink" to={`/${currentLang}/my-worldcups`} aria-current={personalPage ? 'page' : undefined}>{ui.myContent}</Link>
         <Link rel="nosublink" to={`/${currentLang}/blog`}>{ui.blog}</Link>
       </nav>
-      {activeMode&&!personalPage&&!isAdmin&&!(mobileViewport && hideHeaderBanner(location.pathname))&&<CoupangHeaderBanner lang={currentLang}/>}
+      {activeMode&&!personalPage&&!isAdmin&&!(mobileViewport && hideHeaderBanner(location.pathname))&&<CoupangHeaderBanner allowed={affiliateAllowed} lang={currentLang}/>}
       {isAdmin && <input ref={inputRef} type="file" accept="application/json" hidden onChange={onRestore} />}
 
       {/* 프로필 모달 */}
@@ -892,6 +902,9 @@ export default function Header({
                 </button>
               </div>
 
+              <VoteEmail key={user?.id} user={user} lang={currentLang} label={t("email")}
+                inputStyle={modalInputStyle} buttonStyle={modalGrayButtonStyle} />
+              {user?.identities?.some(i => i.provider === "email") &&
               <button
                 style={
                   modalGrayButtonStyle
@@ -906,7 +919,7 @@ export default function Header({
                 {t(
                   "send_pw_reset"
                 )}
-              </button>
+              </button>}
 
               {profile?.withdrawal_requested_at ? (
                 <button

@@ -12,7 +12,7 @@ export function RecommendationLinks({lang, current}) {
   const labels = homeRecommendationLabels[lang] || homeRecommendationLabels.en;
   return <nav className={current ? 'rp-related-topics' : 'rp-recommendation-links'}>
     {topics.map(([slug, topic]) => slug !== current && (
-      <Link key={slug} to={'/' + lang + '/random-pick/' + slug}>
+      <Link data-google-vignette="false" key={slug} to={'/' + lang + '/random-pick/' + slug}>
         <strong>{labels[topic.index]}</strong>
       </Link>
     ))}
