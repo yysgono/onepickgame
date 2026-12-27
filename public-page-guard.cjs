@@ -55,4 +55,18 @@ function publicReads(makeCache, loadStats, now = Date.now) {
     templates: (tier,id,load) => (tier ? tiers : boards)(id,load)
   };
 }
-module.exports = {guard, publicReads};
+// Instantiate once per public query shape and DB client. Never cache a
+// completed read. Localized fields added by renderers must stay request-local.
+function concurrentDetailRead() {
+  const pending = new Map();
+  return async (req, id, load) => {
+    if (!['GET', 'HEAD'].includes(req.method) || req.headers?.authorization) return load();
+    const key = id.toLowerCase();
+    if (!pending.has(key)) {
+      pending.set(key, Promise.resolve().then(load).finally(() => pending.delete(key)));
+    }
+    const result = await pending.get(key);
+    return result.data ? { ...result, data: { ...result.data } } : result;
+  };
+}
+module.exports = {guard, publicReads, concurrentDetailRead};

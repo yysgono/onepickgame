@@ -27,10 +27,11 @@ const banner=fs.readFileSync(require('node:path').join(__dirname,'../src/ads/Cou
 const countrySource=banner.slice(banner.indexOf('const COUNTRY_CACHE_KEY='),banner.indexOf('export function bannerDocument')).replace('export function visitorCountry','function visitorCountry');
 function storage(){const values=new Map();return {getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};}
 function documentLoad(store,now,country,ok=true){let calls=0;const ctx={window:{sessionStorage:store},Date:{now:()=>now},fetch:async()=>{calls++;return {ok,json:async()=>({country})};}};vm.createContext(ctx);vm.runInContext(countrySource,ctx);return {load:()=>ctx.visitorCountry(),calls:()=>calls};}
-test('country lookup is reused within the tab for five minutes and rechecked after expiration',async()=>{
+test('country lookup is reused within the tab for thirty minutes and rechecked after expiration',async()=>{
  const store=storage(),first=documentLoad(store,1000,'KR');assert.deepEqual(await Promise.all([first.load(),first.load()]),['KR','KR']);assert.equal(first.calls(),1);
  const reload=documentLoad(store,2000,'US');assert.equal(await reload.load(),'KR');assert.equal(reload.calls(),0);
- const expired=documentLoad(store,301000,'US');assert.equal(await expired.load(),'US');assert.equal(expired.calls(),1);
+ const warm=documentLoad(store,1800999,'US');assert.equal(await warm.load(),'KR');assert.equal(warm.calls(),0);
+ const expired=documentLoad(store,1801000,'US');assert.equal(await expired.load(),'US');assert.equal(expired.calls(),1);
 });
 test('invalid and failed country results are never stored; blocked storage does not break lookup',async()=>{
  const store=storage();assert.equal(await documentLoad(store,1000,'invalid').load(),null);assert.equal(await documentLoad(store,2000,'KR',false).load(),null);

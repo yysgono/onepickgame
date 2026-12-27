@@ -67,6 +67,7 @@ function renderBoardHtml(template, origin, lang, board) {
 
 module.exports = function (app, supabase, origin, publicClient = supabase) {
   // A template's public titles cover every locale. Always recheck the board itself.
+  const readPublicBoard = require('./public-page-guard.cjs').concurrentDetailRead();
   const sourceTitles = makeCache(Date.now, 64, 60000, rows => rows.length > 0);
   function boardSources(board) {
     const ids = board.source_worldcup_ids;
@@ -83,9 +84,9 @@ module.exports = function (app, supabase, origin, publicClient = supabase) {
     res.setHeader('Cache-Control', 'no-store');
     if (!Object.hasOwn(COPY, lang) || !uuid.test(id)) return res.status(404).send('Not found');
     try {
-      const { data: publicData, error } = await publicClient.from('top_nine_public_boards')
+      const { data: publicData, error } = await readPublicBoard(req, id, () => publicClient.from('top_nine_public_boards')
         .select('id,title,slots,show_names,show_ranks,author_id,source_worldcup_ids,guest_nickname,category,title_is_custom,design')
-        .eq('id', id).maybeSingle();
+        .eq('id', id).maybeSingle());
       if (error) throw error;
       let board = publicData;
       if (!board) {

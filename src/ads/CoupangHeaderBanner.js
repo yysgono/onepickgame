@@ -3,7 +3,7 @@ import './CoupangHeaderBanner.css';
 import amazonCopy from './amazonBannerCopy.json';
 export const AMAZON_URL='https://www.amazon.com/?tag=onepickgamegl-20';
 const COUNTRY_CACHE_KEY='onepick-visitor-country-v1';
-const COUNTRY_CACHE_TTL=5*60*1000;
+const COUNTRY_CACHE_TTL=30*60*1000;
 const validCountry=value=>typeof value==='string'&&/^[A-Z]{2}$/.test(value);
 function cachedCountry(){
  try{
@@ -16,7 +16,7 @@ let countryRequest;
 export function visitorCountry(){
  if(!countryRequest){
   const cached=cachedCountry();
-  countryRequest=cached?Promise.resolve(cached):fetch('/api/visitor-country',{cache:'no-store',credentials:'same-origin'})
+  countryRequest=cached?Promise.resolve(cached):fetch('/api/visitor-country',{credentials:'omit'})
    .then(response=>response.ok?response.json():null).then(data=>{
     const country=validCountry(data?.country)?data.country:null;
     if(country){try{window.sessionStorage.setItem(COUNTRY_CACHE_KEY,JSON.stringify({country,at:Date.now()}));}catch{}}

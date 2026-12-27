@@ -10,7 +10,7 @@
 ## 국가 판단
 페이지 언어가 아니라 Vercel이 제공하는 x-vercel-ip-country 요청 헤더를 사용합니다. 한국(KR)에서 접속하면 영어 페이지에서도 쿠팡이 나옵니다. 해외 접속자나 국가를 확인할 수 없는 요청에서는 쿠팡 스크립트를 실행하지 않습니다. 브라우저 위치 권한이나 별도 외부 IP 조회 서비스는 사용하지 않습니다. VPN을 사용하면 VPN의 접속 국가로 판단될 수 있습니다.
 
-/api/visitor-country 경로를 추가했습니다. 국가 응답은 private, no-store로 캐시하지 않아 다른 국가의 응답이 공유되지 않게 했습니다. 로컬 개발에서는 Vercel 헤더가 없으므로 기본적으로 배너가 나타나지 않습니다.
+방문 국가 API는 정상 국가 코드만 탭에서 30분간 재사용합니다. Vercel CDN은 x-vercel-ip-country별로 30분간 분리하고 다른 프록시와 브라우저 HTTP 캐시에는 private, no-store를 보냅니다. 국가 미확인 응답에는 CDN 캐시를 허용하지 않습니다.
 
 ## 적용 방법
 압축 파일을 같은 경로에 덮어쓴 뒤 배포하세요. Header.js뿐 아니라 server.js, vercel.json, affiliate-country.cjs, 새 JS/CSS 파일도 함께 적용해야 합니다. SQL은 필요 없습니다.

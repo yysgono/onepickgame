@@ -69,3 +69,24 @@ test('projected RPC keeps identical entry and result rankings in every locale', 
     assert.equal(renderPublicStats(cup,lang,snapshot),renderPublicStats(cup,lang,{...snapshot,rows}));
   }
 });
+
+test('20 locales share only the in-flight public row, with isolated SEO fields', async () => {
+  const { concurrentDetailRead } = require('../public-page-guard.cjs');
+  const read = concurrentDetailRead();
+  const langs = require('../src/utils/siteLanguages.json');
+  assert.equal(langs.length,20);
+  let count = 0;
+  const load = async () => ({ data: { version: ++count } });
+  const get = { method: 'GET' };
+  const rows = await Promise.all(langs.map(([lang]) => read({...get,lang},'ABC',load)));
+  assert.equal(count,1);
+  rows[0].data.seo_questions = [];
+  assert.equal(rows[1].data.seo_questions,undefined);
+  assert.equal((await read(get,'abc',load)).data.version,2);
+  const requests = [get,{method:'HEAD'}, {method:'POST'}, {...get, headers:{authorization:'test'}}];
+  await Promise.all([...requests.map(r => read(r,'abc',load)),read(get,'def',load),concurrentDetailRead()(get,'abc',load)]);
+  assert.equal(count,7);
+  await assert.rejects(read(get,'abc',()=>{throw Error('offline');}),/offline/);
+  assert.equal((await read(get,'abc',()=>({data:null}))).data,null);
+  assert.equal((await read(get,'abc',load)).data.version,8);
+});

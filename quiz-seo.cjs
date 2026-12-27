@@ -66,6 +66,7 @@ html.quiz-booting .quiz-boot-spinner{display:flex;align-items:center;justify-con
 
 module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
+  const readQuizDetail = require('./public-page-guard.cjs').concurrentDetailRead();
   const listCache = discoverySeo.makeCache(Date.now, 32, 60000, rows => rows.length > 0, 300000);
   const templateLoader = options.loadTemplate || (() => loadSeoTemplate(origin));
 
@@ -192,7 +193,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         const query = client.from('quizzes').select(detail ? fields :
           'id,title,title_translations,original_language,source_worldcup_ids').is('deleted_at', null).eq('is_published', true);
         if (detail) {
-          const result = await query.eq('id', id).maybeSingle();
+          const result = await readQuizDetail(req, id, () => query.eq('id', id).maybeSingle());
           if (result.error) throw result.error;
           data = result.data;
         } else {

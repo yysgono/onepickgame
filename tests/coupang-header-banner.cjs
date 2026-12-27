@@ -2,6 +2,8 @@ const assert=require('node:assert/strict'),fs=require('fs'),babel=require('@babe
 const {visitorCountry:handler}=require('../affiliate-country.cjs');
 for(const [header,expected] of [['KR','KR'],['US','US'],['JP','JP'],[undefined,null],['korea',null],[['KR','US'],null]]){
  const headers={};let data;handler({headers:{'x-vercel-ip-country':header}},{setHeader:(k,v)=>headers[k]=v,json:value=>data=value});assert.equal(data.country,expected);assert.equal(headers['Cache-Control'],'private, no-store');
+ assert.equal(headers.Vary,'x-vercel-ip-country');
+ assert.equal(headers['Vercel-CDN-Cache-Control'],expected?'public, s-maxage=1800':undefined);
 }
 const routing=JSON.parse(fs.readFileSync('vercel.json'));for(const path of ['/api/visitor-country','/api/visitor-country/']){
  const route=routing.routes.find(r=>r.src && !r.continue && new RegExp('^'+r.src).test(path));
