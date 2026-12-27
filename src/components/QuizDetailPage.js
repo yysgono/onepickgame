@@ -63,6 +63,30 @@ function localize(map, fallback, lang) {
 
 }
 
+// The answer image belongs to the original question, including when an OX
+// statement names a different character. Only mount it in a visible answer.
+function QuizAnswerImage({ question, review = false }) {
+  const path = question.answer_match_options?.answer_image_path;
+  if (typeof path !== "string" || !/^[\w-]+(?:\/[\w-]+)*\/[\w.-]+\.(?:webp|png|jpe?g)$/i.test(path)) return null;
+  const { data } = supabase.storage.from("candidates").getPublicUrl(path);
+
+  return (
+    <img
+      key={path}
+      src={data.publicUrl}
+      alt=""
+      loading={review ? "lazy" : "eager"}
+      decoding="async"
+      onError={event => { event.currentTarget.hidden = true; }}
+      style={{
+        width: review ? "100%" : "min(38%, 156px)", aspectRatio: "1 / 1",
+        objectFit: "contain", boxSizing: "border-box", background: "#fff",
+        border: "1px solid #d5dde9", borderRadius: 10, marginTop: review ? 8 : 0,
+      }}
+    />
+  );
+}
+
 function shuffle(arr) {
 
   const next = [...arr];
@@ -1362,11 +1386,14 @@ export default function QuizDetailPage() {
 
               <div style={{ marginTop: 16, border: records[records.length - 1].correct ? "1.5px solid #78c99b" : "1.5px solid #e3a5ad", background: records[records.length - 1].correct ? "#f2fbf6" : "#fff6f7", borderRadius: 10, padding: 14 }}>
 
-                <div style={{ fontSize: 19, fontWeight: 950 }}>{records[records.length - 1].correct ? `✅ ${c.correctBang}` : `❌ ${c.incorrect}`}</div>
-
-                <div style={{ marginTop: 6 }}><strong>{c.answerLabel}:</strong> {currentOptions[current.correct_index] || records[records.length - 1].correctAnswer}</div>
-
-                {current.explanation && <div style={{ marginTop: 6, color: "#596579" }}>{localize(current.explanation_translations, current.explanation, lang)}</div>}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+                  <QuizAnswerImage question={current} />
+                  <div style={{ flex: "1 1 130px", minWidth: 0, overflowWrap: "anywhere" }}>
+                    <div style={{ fontSize: 19, fontWeight: 950 }}>{records[records.length - 1].correct ? `✅ ${c.correctBang}` : `❌ ${c.incorrect}`}</div>
+                    <div style={{ marginTop: 6 }}><strong>{c.answerLabel}:</strong> {currentOptions[current.correct_index] || records[records.length - 1].correctAnswer}</div>
+                    {current.explanation && <div style={{ marginTop: 6, color: "#596579" }}>{localize(current.explanation_translations, current.explanation, lang)}</div>}
+                  </div>
+                </div>
 
                 <button type="button" onClick={moveNext} style={{ ...primaryButton, width: "100%", minHeight: 58, marginTop: 14, padding: "15px 20px", fontSize: 20 }}>{index + 1 >= sessionQuestions.length ? c.resultView : c.nextQuestion}</button>
 
@@ -1487,6 +1514,8 @@ export default function QuizDetailPage() {
 
                 const q = record.question;
                 const labels = displayedOptions(q, lang, c.choice);
+                const hasAnswerImage = Boolean(q.answer_match_options?.answer_image_path);
+                const mediaWidth = hasAnswerImage ? "min(120px, 38%)" : "120px";
 
                 return (
 
@@ -1500,16 +1529,17 @@ export default function QuizDetailPage() {
 
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: q.image_url ? "120px 1fr" : "1fr", gap: 14, alignItems: "start" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: q.image_url ? `${mediaWidth} minmax(0, 1fr)` : "1fr", gap: 14, alignItems: "start" }}>
 
                       {q.image_url && (
                         <div>
-                          <MediaRenderer url={q.image_url} alt={localize(q.question_translations, q.question_text, lang) || title || "Quiz question"} playable={false} style={{ width: 120, height: 120, objectFit: "cover", border: "1px solid #d5dde9", borderRadius: 8 }} />
+                          <MediaRenderer url={q.image_url} alt={localize(q.question_translations, q.question_text, lang) || title || "Quiz question"} playable={false} style={{ width: "100%", height: hasAnswerImage ? "auto" : 120, objectFit: hasAnswerImage ? "contain" : "cover", border: "1px solid #d5dde9", boxSizing: "border-box", borderRadius: 8 }} />
                           <ReviewWatchLink url={q.image_url} lang={lang} />
+                          {showAnswersInResult && hasAnswerImage && <QuizAnswerImage question={q} review />}
                         </div>
                       )}
 
-                      <div>
+                      <div style={{ overflowWrap: "anywhere" }}>
 
                         <div style={{ fontWeight: 850, lineHeight: 1.5, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{localize(q.question_translations, q.question_text, lang)}</div>
 

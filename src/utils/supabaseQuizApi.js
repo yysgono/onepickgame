@@ -413,6 +413,7 @@ export async function createQuiz({
       answers: questionType === "short_answer" ? Array.from(new Set([...answers, ...translatedAnswers])) : [],
       answer_match_options: {
         ...(q.ox ? { ox: q.ox } : {}),
+        ...(q.answerImagePath ? { answer_image_path: q.answerImagePath } : {}),
         source_name: String(q.sourceName || "").trim(),
         ignore_case: q.ignoreCase !== false,
         ignore_spaces: Boolean(q.ignoreSpaces),
