@@ -248,7 +248,9 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
   // Share only title metadata and counters across queries and languages.
   function catalogue(type) {
     return cache('home-search:' + type, async () => {
-      const signal = AbortSignal.timeout(6500);
+      // The two four-page tier ranges share one wall clock budget, including
+      // connection setup. Early World Cup and quiz rows still stream first.
+      const signal = AbortSignal.timeout(type === 'tier' && splitWorks ? 8500 : 6500);
       async function range(interval) {
         const rows = [];
         let after = null;

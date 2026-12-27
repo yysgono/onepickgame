@@ -549,7 +549,13 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     }
   }
   const searchCounters = {quiz: 'play_count', tier: 'view_count', nine: 'view_count'};
+  // Only use the invoker view where both old visibility fields are known
+  // to be absent. Other installations retain their original public filters.
+  let compactTier = ['is_public','visibility'].every(field => absentVisibilityColumns.tier?.includes(field));
   const search = require('./home-search.cjs').createSearch(async (kind, select, after, limit, signal, interval) => {
+    // 800 keeps both ~3,000-row ranges at four cursor pages while distributing
+    // the response size more evenly. Do not increase parallel database reads.
+    if (kind === 'tier' && compactTier) limit = Math.min(800, limit);
     const page = query => {
       if (interval?.min) query = query.gte('id', interval.min);
       if (interval?.max) query = query.lt('id', interval.max);
@@ -557,12 +563,25 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       return after ? query.gt('id', after) : query;
     };
     let rows;
+    if (kind === 'tier' && compactTier) {
+      const {data, error} = await page(client.from('home_search_tier_titles_v1')
+        .select(select + ',view_count')).abortSignal(signal);
+      if (error) {
+        // Allow a rolling install without this view. A policy or network
+        // failure must never trigger an alternative read.
+        if (!['42P01','PGRST205'].includes(error.code)) throw error;
+        compactTier = false;
+      } else {
+        if (!Array.isArray(data)) throw Error('Invalid tier title response');
+        rows = data;
+      }
+    }
     if (kind === 'templates') {
       // The category view is a subset of enabled templates. The search joins
       // them to visible World Cups, including presets without a category.
       const enabled = await enabledTemplateTitles(signal);
       return {rows: enabled.filter(isPublicRow), next: null};
-    } else if (searchCounters[kind]) {
+    } else if (!rows && searchCounters[kind]) {
       const column = searchCounters[kind];
       try {
         rows = await readRows(kind, select + ',' + column, page, signal);
@@ -570,7 +589,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
         if (!['42703','PGRST204'].includes(error.code) || !error.message?.includes(column)) throw error;
         rows = await readRows(kind, select, page, signal);
       }
-    } else {
+    } else if (!rows) {
       rows = await readRows(kind, select, page, signal);
     }
     return {
