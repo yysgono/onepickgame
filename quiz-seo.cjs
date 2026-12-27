@@ -66,7 +66,32 @@ html.quiz-booting .quiz-boot-spinner{display:flex;align-items:center;justify-con
 
 module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
-  const readQuizDetail = require('./public-page-guard.cjs').concurrentDetailRead();
+  const { concurrentDetailRead } = require('./public-page-guard.cjs');
+  const readQuizDetail = concurrentDetailRead();
+  const readQuizPreview = concurrentDetailRead();
+
+  // Only share the in-flight, language-independent preview. Description and
+  // thumbnail selection still run separately for each localized page.
+  async function loadQuizPreview(id) {
+    const { data, error } = await db.from('quiz_questions')
+      .select('image_url,question_text,question_translations,question_type,ox_mode:answer_match_options->ox->>mode')
+      .eq('quiz_id', id).order('sort_order', { ascending: true }).limit(20);
+    if (error) throw error;
+
+    const rows = data ? [...data] : [];
+    if (rows.length) {
+      // Sound can occur after the first 20 questions. Never fetch audio bytes.
+      try {
+        const { data: clips } = await db.from('quiz_questions').select('sort_order')
+          .eq('quiz_id', id).not('audio_url', 'is', null).neq('audio_url', '').limit(1);
+        if (clips?.length) rows[0] = { ...rows[0], has_audio: true };
+      } catch (error) {
+        console.warn('Quiz SEO audio check failed:', error.message);
+      }
+    }
+    return { data: { seo_questions: rows } };
+  }
+
   const listCache = discoverySeo.makeCache(Date.now, 32, 60000, rows => rows.length > 0, 300000);
   const templateLoader = options.loadTemplate || (() => loadSeoTemplate(origin));
 
@@ -219,38 +244,19 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       }
 
-      if (detail && (!localized(data.description_translations, data.description, lang) || localized(data.description_translations, data.description, lang).includes(',') || socialImage(data.thumbnail_url, origin) === socialImage("", origin))) {
-
-        // A missing image must not prevent the public quiz page from loading.
-
-        try {
-
-          const { data: images, error: imageError } = await db.from('quiz_questions')
-
-            .select('image_url,question_text,question_translations,question_type,ox_mode:answer_match_options->ox->>mode').eq('quiz_id', id)
-
-            .order('sort_order', { ascending: true }).limit(20);
-
-          if (imageError) throw imageError;
-
-          data.seo_questions = images || [];
-          // Keep base64 audio out of the metadata response.
-          if (images?.length) {
-            const { data: clips } = await db.from('quiz_questions').select('sort_order')
-              .eq('quiz_id',id).not('audio_url','is',null).neq('audio_url','').limit(1);
-            if (clips?.length) images[0].has_audio = true;
+      if (detail) {
+        const description = localized(data.description_translations, data.description, lang);
+        const fallback = socialImage('', origin);
+        if (!description || description.includes(',') || socialImage(data.thumbnail_url, origin) === fallback) {
+          try {
+            const preview = await readQuizPreview(req, id, () => loadQuizPreview(id));
+            data.seo_questions = preview.data.seo_questions;
+            data.seo_image_url = data.seo_questions.map(q => socialImage(q.image_url, origin))
+              .find(image => image !== fallback);
+          } catch (error) {
+            console.warn('Quiz SEO image fallback failed:', error.message);
           }
-
-          data.seo_image_url = (images || []).map(q => socialImage(q.image_url, origin))
-
-            .find(image => image !== socialImage("", origin));
-
-        } catch (error) {
-
-          console.warn('Quiz SEO image fallback failed:', error.message);
-
         }
-
       }
 
       if (detail && data) [data] = await contentTitle.enrichWorkTitles(db, [data]);
