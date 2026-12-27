@@ -723,3 +723,17 @@
   .platform-home .platform-section-worldcup { --duel-height: clamp(116px, 32vw, 144px); }
   .platform-card--worldcup .platform-card-candidates { display: none; }
 }
+
+.platform-home .platform-round-choice {
+  display: grid; min-height: 44px; align-items: center; text-align: center;
+  margin: -4px 8px 4px; color: #664026; font-size: 14px; line-height: 1.35;
+  text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .platform-home .home-search-language-row { grid-template-columns: minmax(0, 1fr); }
+  .onepick-header--platform ~ * .platform-home .home-search-language-row > .content-language-select,
+  body:has(.onepick-header--platform .header-language-control) .platform-home .home-search-language-row > .content-language-select { display: none; }
+}
+@media (min-width: 768px) and (scripting: enabled) {
+  #seo-content .platform-home .home-search-language-row > .platform-locales { display: none; }
+}

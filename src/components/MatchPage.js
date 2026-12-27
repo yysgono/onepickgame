@@ -1,7 +1,8 @@
 import NavigationLink from "./NavigationLink";
 // src/components/MatchPage.js
 import React, { useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { supportsQuickRound } from "../utils/homeRound";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Match from "./Match";
@@ -36,7 +37,8 @@ function useViewport() {
 }
 
 export default function MatchPage({ worldcupList = [] }) {
-  const { id, round } = useParams();
+  const { id, round, lang: routeLanguage } = useParams();
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { isMobile } = useViewport();
@@ -174,6 +176,10 @@ export default function MatchPage({ worldcupList = [] }) {
     );
   }
 
+  // A cached listing can outlive an edit to the candidate pool.
+  if (hash === "#quick" && round === "16" && !supportsQuickRound(cup.data)) {
+    return <Navigate replace to={`/${routeLanguage}/select-round/${id}`} />;
+  }
   const roundLabel = t("round_of", {
     count: selectedCount,
     defaultValue: "Round of {{count}}",

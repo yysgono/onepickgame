@@ -18,6 +18,7 @@ import layout from './topNine/collageLayout';
 import ToolArt from './randomPick/ToolArt';
 import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
+import {quickRound, resetRoundSession} from '../utils/homeRound';
 import createdDate from './platformCreatedDate.json';
 import HomeSearch from './HomeSearch';
 import TopNineIcon from './TopNineIcon';
@@ -62,8 +63,14 @@ function Card({row,group,index,copy,lang,priority}){
  if(group.kind==='quiz')return <QuizCard rel="nosublink" className="platform-card platform-card--quiz" href={row.href} title={row.label} image={row.image} questionCount={row.questionCount} plays={row.plays} copy={quizCopy[lang]||quizCopy.en}/>;
  const content=<>{row.slots || row.tierPreview ? <DeferredPreview row={row} index={index}/> : <div className="platform-card-media"><Preview row={row} index={index} priority={priority}/></div>}<strong title={row.label}><span>{row.label}</span></strong></>;
  if(group.kind==='worldcup'){
+  const quick=quickRound(row,lang);
+  const newGame=event=>{
+   if(quick && !event.defaultPrevented && event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+     resetRoundSession(quick.id,16);
+  };
   const meta=worldcupContent.COPY[lang]||worldcupContent.COPY.en;
-  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {createdDate[lang]||createdDate.en} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href} rel="nosublink">{copy.start}</Link></article>;
+  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {createdDate[lang]||createdDate.en} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={quick?.href || row.href} rel={quick?"nofollow nosublink":"nosublink"} onClick={newGame}>{quick?.start || copy.start}</Link>
+    {quick && <Link className="platform-round-choice" to={row.href} rel="nosublink">{quick.choose}</Link>}</article>;
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }

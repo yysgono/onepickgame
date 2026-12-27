@@ -67,7 +67,7 @@
   outline: 2px solid var(--action);
   outline-offset: 2px;
 }
-.tier-page .tier-query, .tier-page .tier-community-filters { scroll-margin-top: 88px; }
+.tier-page .tier-maker-anchor, .tier-page .tier-query, .tier-page .tier-community-filters { scroll-margin-top: 88px; }
 @media(max-width: 520px) {
   .opg-start.opg-start-nine button, .opg-start.opg-start-tier button {
     font-size: 14px;
@@ -75,17 +75,15 @@
   }
 }
 
-@media (max-width: 700px) {
-  .tier-home-intro .opg-start-tier { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .tier-home-intro .opg-start-tier button:first-child { font-size: 1.125rem; min-height: 48px; }
-  .tier-home-intro .opg-start-tier button:nth-child(2) {
+.tier-home-intro .opg-start-tier { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 8px; }
+  .tier-home-intro .opg-start-tier button:nth-child(3) {
+    grid-column: 1/-1;
     justify-self: center;
     border-color: transparent;
     background: transparent;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-}
 
 .opg-catalog .opg-pages{margin:12px auto;max-width:640px;color:var(--brand)}
 .opg-pages summary{cursor:pointer;font-weight:700;padding:10px}

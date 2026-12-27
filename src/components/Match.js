@@ -2053,11 +2053,10 @@ useEffect(() => {
       setRetryResult(null);
       setError("");
 
-      const languageSwitchAt = Number(
-        sessionStorage.getItem(
-          matchLanguageSwitchKey
-        ) || 0
-      );
+      let languageSwitchAt = 0;
+      try {
+        languageSwitchAt = Number(sessionStorage.getItem(matchLanguageSwitchKey) || 0);
+      } catch { /* No session to restore in storage-restricted browsers. */ }
 
       const shouldRestoreAfterLanguageSwitch =
         languageSwitchAt &&

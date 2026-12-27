@@ -1,3 +1,4 @@
+import {resetRoundSession} from "../utils/homeRound";
 import CreatorBanButton from "./CreatorBanButton";
 import { entryRanking, rankingLabels } from '../utils/worldcupRanking';
 import worldcupMetadata from '../seo/worldcupMetadata';
@@ -659,10 +660,7 @@ textShadow: "none",
   // ======================================================
 
   function handleStart(round) {
-    if(cup?.id){try{
-      sessionStorage.removeItem(`match-state:${cup.id}:${round}`);
-      sessionStorage.removeItem(`match-language-switch:${cup.id}:${round}`);
-    }catch{/* Storage restrictions must not stop a new game. */}}
+    if (cup?.id) resetRoundSession(cup.id, round);
 
 
     if (cup?.id) {

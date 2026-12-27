@@ -937,6 +937,7 @@ const displayTitle =
   const seoDescription = listMetadata.description;
   const seoIndexable = !searchInput.trim() && !collectionInput.trim() && listMetadata.indexable && !mineOnly && !sourceWorldcupFilter && !presetNameFilter && !tagFilter;
   const showPublicLinks = pageNumber===1 && seoIndexable && !searchKeyword && !searchInput.trim() && !collectionKeyword && !collectionInput.trim();
+  const makerStart = useRef(null);
   const templateStart = useRef(null);
   const collectionStart = useRef(null);
   const jumpToSection = ref => {
@@ -987,14 +988,17 @@ maxWidth: isMobile ? 430 : 1780,
   {!mineOnly && pageNumber===1 && !searchInput.trim() && !searchKeyword &&
     <div className="opg-start opg-start-tier">
       <button type="button" onClick={()=>jumpToSection(templateStart)}>{(labels[lang]||labels.en).tier} <span aria-hidden="true">↓</span></button>
+      <button type="button" onClick={()=>jumpToSection(makerStart)}>{lang==="ko"?"직접 만들기":t("tierList.maker.pageTitle")} <span aria-hidden="true">↓</span></button>
       <button type="button" onClick={()=>jumpToSection(collectionStart)}>{collectionTitle} <span aria-hidden="true">↓</span></button>
     </div>}
 </div>
    {!mineOnly && !presetSearchFilter && !sourceWorldcupFilter && !tagFilter && !presetNameFilter && <Highlights d={directory}/>}
 {!mineOnly && pageNumber===1 && (
+  <section ref={makerStart} tabIndex={-1} className="tier-maker-anchor" aria-label={t("tierList.maker.pageTitle")}>
   <Suspense fallback={<div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")} />}>
     <TierListMaker worldcupList={worldcupList} embedded />
   </Suspense>
+  </section>
 )}
 <TierSearchBar
   startRef={templateStart}
