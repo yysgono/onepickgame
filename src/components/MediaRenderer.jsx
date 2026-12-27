@@ -236,6 +236,7 @@ function MediaRenderer({
   onPlay,
   active = true,
   loading = "lazy",
+  fetchPriority,
   decoding = "async",
   deferUntilVisible = false,
   viewportMargin = "240px",
@@ -496,6 +497,7 @@ const handleImageError = () => {
           }}
           draggable={false}
           loading={loading}
+          fetchpriority={fetchPriority}
           decoding={decoding}
           referrerPolicy="no-referrer"
           onError={
@@ -564,6 +566,7 @@ const handleImageError = () => {
               }}
               draggable={false}
               loading={loading}
+              fetchpriority={fetchPriority}
               decoding={decoding}
               referrerPolicy="no-referrer"
               onError={
@@ -818,6 +821,7 @@ const handleImageError = () => {
         }}
         draggable={false}
         loading={loading}
+        fetchpriority={fetchPriority}
         decoding={decoding}
 onError={
   handleImageError
@@ -853,6 +857,7 @@ onError={
       }}
       draggable={false}
   loading={loading}
+  fetchpriority={fetchPriority}
       decoding={decoding}
 onError={
   handleImageError

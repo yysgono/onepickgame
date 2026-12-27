@@ -9,7 +9,7 @@ import cardPreview from '../utils/worldcupCardPreview';
 import {loadRecentContentActivity,formatRecentActivity} from '../utils/recentContentActivity';
 import ContentLanguageSelect from "./ContentLanguageSelect";
 import {localizeExtraUi} from "../utils/newLanguageUi";
-import { useAdsAllowed } from "../ads/AdExclusionProvider";
+import { useAdsAllowed, useAffiliateAdsAllowed } from "../ads/AdExclusionProvider";
 import "../styles/activityPanels.css";
 import "../styles/homeResponsive.css";
 import useClickTargetDebug from "../hooks/useClickTargetDebug";
@@ -202,6 +202,9 @@ const ADSENSE_CLIENT = "ca-pub-2906270915716379";
 
 const AdsenseMid = () => {
   const adsAllowed = useAdsAllowed();
+  // The account check is tri-state. Reserve space while it is pending,
+  // but only the AdSense policy can mount or request an ad.
+  const accountPending = useAffiliateAdsAllowed() === null;
 
   useEffect(() => {
     if (!adsAllowed) return;
@@ -214,30 +217,21 @@ const AdsenseMid = () => {
 
   }, [adsAllowed]);
 
-  if (!adsAllowed) return null;
+  if (!adsAllowed && !accountPending) return null;
 
 
 
   return (
 
-    <div style={{ width: "100%", textAlign: "center", margin: "20px 0" }}>
-
-      <ins
-
+    <div className="home-inline-ad">
+      {adsAllowed && <ins
         className="adsbygoogle"
-
         style={{ display: "block" }}
-
-   data-ad-client={ADSENSE_CLIENT}
-
+        data-ad-client={ADSENSE_CLIENT}
         data-ad-slot="3294216783"
-
         data-ad-format="auto"
-
         data-full-width-responsive="true"
-
-      />
-
+      />}
     </div>
 
   );

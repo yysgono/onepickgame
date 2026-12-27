@@ -668,7 +668,7 @@ function TierListPage({
                 throw error;
               }
 
-              return withTierCardDates(supabase,Array.isArray(data)?data:[]);
+              return Array.isArray(data) ? data : [];
             }
           );
 
@@ -778,6 +778,24 @@ function TierListPage({
     applySearch();
   }
 
+ // Render search results as soon as their previews arrive. Look up timestamps
+ // alongside names and sources, only for visible cards, never for the lookahead.
+ useEffect(()=>{
+   const pending=tierLists.filter(row=>!row.updated_at&&row.created_at);
+   if(!pending.length)return;
+   let live=true;
+   const ids=pending.map(({id,created_at})=>({id,created_at}));
+   getCachedTierListRows('dates:'+JSON.stringify(ids.map(row=>row.id)),()=>withTierCardDates(supabase,ids))
+    .then(dates=>{
+      if(!live)return;
+      const values=new Map(dates.filter(row=>row.updated_at).map(row=>[row.id,row.updated_at]));
+      if(!values.size)return;
+      setTierLists(current=>current.map(row=>
+        !row.updated_at&&values.get(row.id)?{...row,updated_at:values.get(row.id)}:row
+      ));
+    }).catch(()=>{ /* A missing timestamp must not hide usable cards. */ });
+   return()=>{live=false;};
+ },[tierLists]);
  const [sourceTitleMap,setSourceTitleMap]=useState({});
  const sourceTitleIds=JSON.stringify([...new Set(tierLists.map(item=>item.source_worldcup_id).filter(Boolean))].sort());
  useEffect(()=>{
@@ -1259,7 +1277,7 @@ maxWidth: isMobile ? 430 : 1780,
                           {item.clone_count ||
                             0}
                         </span>
-                        <span className="tier-card-updated">{updatedLabels[lang]||updatedLabels.en}: {new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(item.updated_at||item.created_at))}</span>
+                        {item.updated_at&&<span className="tier-card-updated">{updatedLabels[lang]||updatedLabels.en}: {new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(item.updated_at))}</span>}
                       </div>
                     </div>
                   </Link>

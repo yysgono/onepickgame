@@ -235,13 +235,72 @@
 }
 /* The public home HTML has the brand, but account and community controls
    mount in React. Reserve their rows only while the server header is visible. */
-@media(max-width:600px) and (scripting:enabled){
-  #seo-content > .onepick-header--platform .onepick-header-main:after {
-    content:""; grid-row:2; height:48px; margin-bottom:14px; border-radius:9px;
-    background:linear-gradient(to right,#f5f2ff calc(50% - 6px),transparent 0 calc(50% + 6px),#eff1f6 0);
-  }
+@media (scripting: enabled) {
   #seo-content > .onepick-header--platform:after {
-    content:""; display:block; height:51px; border-top:1px solid #e1e5ed;
+    content:""; display:block; height:55px; border-top:1px solid #e1e5ed;
     background:repeating-linear-gradient(to right,transparent 0 3%,#eff1f6 3% 17%,transparent 17% 20%) center / 100% 12px no-repeat;
   }
+}
+
+@media (min-width: 768px) and (max-width: 1000px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { min-height: 147px; }
+}
+@media (min-width: 1001px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { min-height: 122px; }
+}
+@media (min-width: 1201px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { min-height: 128px; }
+}
+
+/* The home already has a game menu. Keep its phone header to one control
+   row and the community links, with matching server placeholders. */
+@media (max-width: 767px) {
+  .onepick-header--platform .onepick-header-main {
+    grid-template-columns: minmax(0, 1fr) clamp(132px, 40vw, 180px) !important;
+    min-height: 58px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .onepick-header--platform .onepick-header-brand-area {
+    justify-content: flex-start;
+    padding: 6px 0 !important;
+  }
+  .onepick-header--platform .onepick-header-brand {
+    font-size: clamp(14px, 4vw, 17px) !important;
+    gap: 5px;
+  }
+  .onepick-header--platform .onepick-header-account {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    padding: 0 !important;
+    gap: 6px !important;
+  }
+  .onepick-header--platform .onepick-header-user { flex: 0 0 44px; }
+  .onepick-header--platform .onepick-header-user :is(.onepick-login-link, summary) {
+    min-height: 44px;
+    padding: 8px;
+  }
+  /* The native select and the account icon retain their accessible names. */
+  .onepick-header--platform .header-language-control { min-height: 44px; padding: 0 3px; }
+  .onepick-header--platform .header-language-control select {
+    width: 100%; max-width: 100%; min-height: 42px; padding: 2px; font-size: 14px;
+  }
+  .onepick-header--platform .header-language-label,
+  .onepick-header--platform .onepick-header-user :is(.onepick-login-link, summary) > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .onepick-header--platform .onepick-community-nav {
+    padding: 0 5px; justify-content: safe center;
+  }
+  .onepick-header--platform .onepick-community-nav > a {
+    font-size: 14px; padding: 8px clamp(7px, 2vw, 12px);
+  }
+}
+@media (max-width: 767px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main:after {
+    content: ""; border-radius: 9px;
+    grid-column: 2; grid-row: 1; height: 44px; margin: 0;
+    background: linear-gradient(to right, #f5f2ff calc(100% - 50px), transparent 0 calc(100% - 44px), #eff1f6 0);
+  }
+  #seo-content > .onepick-header--platform:after { height: 45px; }
 }

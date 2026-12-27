@@ -3,7 +3,8 @@ export const GUEST_LOCAL_LIMIT=50;
 export const isLocalCandidate=item=>item?._source==='local'||(item?._source!=='imported'&&item?.source==='local');
 export function guestPhotoAllowed(file){return !!file&&['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)&&!(/\.(gif|mp4|webm|mov|svg)$/i.test(file.name||''));}
 export function checkGuestPhotos(items){if(items.length>50)throw Error('GUEST_IMAGE_LIMIT');for(const item of items)if(item.file&&!guestPhotoAllowed(item.file))throw Error('GUEST_IMAGE_TYPE');}
-export async function guestPhotoBlob(source,maxBytes){
+export async function guestPhotoBlob(source,maxBytes=150000){
+ maxBytes=Math.min(maxBytes,150000);
  const url=typeof source==='string'?source:URL.createObjectURL(source),image=new Image();
  try{
   await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('GUEST_IMAGE_INVALID'));image.src=url;});

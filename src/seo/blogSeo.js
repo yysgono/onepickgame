@@ -29,6 +29,30 @@ function flatten(html) {
     .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&amp;/g, '&')
     .replace(/\*\*|^\s*#+\s*/g, '').replace(/\s+/g, ' ').trim();
 }
+// Keep the complete first paragraph (and its links) when it already serves as the introduction.
+// Only hide the optional heading summary. Never cut the saved article or SEO description.
+function repeatsLead(description, html) {
+  if (!description || !html) return false;
+  const first = String(html).match(/^\s*<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/i);
+  const normalized = s => flatten(s).normalize('NFC');
+  return Boolean(first && normalized(description) && normalized(description) === normalized(first[1]));
+}
+
+// Only promote first-party, public editorial images to share cards. No tracking URLs or signed links.
+function postImage(origin, html) {
+  const fallback = origin + '/onepick-social.png';
+  const first = String(html || '').match(/<img\b[^>]*?\ssrc\s*=\s*["']([^"'<>]+)["']/i);
+  if (!first) return fallback;
+  try {
+    const url = new URL(first[1].replace(/&amp;/g, '&'), origin);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash) return fallback;
+    const trusted = (url.origin === origin && /^\/(?:images|blog-media|ui)\//.test(url.pathname)) ||
+      (url.hostname === 'irfyuvuazhujtlgpkfci.supabase.co' && url.pathname.startsWith('/storage/v1/object/public/publishing-blog-images/')) ||
+      (url.hostname === 'raw.githubusercontent.com' && /^\/yysgono\/onepickgame\/[a-f0-9]{40}\/blog-media\//.test(url.pathname));
+    if (trusted && /\.(?:jpe?g|png|webp|gif)$/i.test(url.pathname)) return url.href;
+  } catch { /* use the site's social image */ }
+  return fallback;
+}
 function descriptionFor(post) {
   const given = flatten(post.description);
   const list = (given.match(/[,，、،]/g) || []).length >= 4 && !/[.!?。！？।؟]/.test(given);
@@ -126,12 +150,12 @@ function listData(origin, lang, page, posts) {
     }
   };
 }
-function postData(origin, post) {
+function postData(origin, post, image = postImage(origin, post.content)) {
   const list = origin + '/' + post.language + '/blog';
   const url = list + '/' + encodeURIComponent(post.slug);
   return {
     '@context': 'https://schema.org', '@type': 'BlogPosting',
-    headline: post.title, description: descriptionFor(post),
+    headline: post.title, description: descriptionFor(post), image,
     url, inLanguage: post.language, datePublished: post.created_at || undefined,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     isPartOf: { '@type': 'Blog', url: list },
@@ -139,4 +163,4 @@ function postData(origin, post) {
   };
 }
 
-module.exports = { PAGE_SIZE, pageNumber, listSlug, collection, descriptionFor, translations, translatedSlug, translationTarget, postPaths, listData, postData };
+module.exports = { repeatsLead, postImage, PAGE_SIZE, pageNumber, listSlug, collection, descriptionFor, translations, translatedSlug, translationTarget, postPaths, listData, postData };

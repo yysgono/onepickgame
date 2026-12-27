@@ -12,6 +12,7 @@ const worldcupContent = require('./worldcupCardContent.js');
 const quizCopy = require('./quizCardCopy.json');
 const collageLayout = require('../components/topNine/collageLayoutCore.js');
 const languageCopy = require('../components/communityUiCopy.json');
+const createdDate = require('../components/platformCreatedDate.json');
 const sharedCards = require('../utils/sharedWorldcupCards.js');
 const { localizedBoardTitle } = require('../components/topNine/localizedBoardTitleCore.js');
 const randomCopy = require('../components/randomPick/randomPickCopy.json');
@@ -48,11 +49,11 @@ async function loadRaw(client, page, quizLang) {
   const skip = () => Promise.resolve({ rows: [], error: false });
   const popular = (table, fields, key, filter) => {
     let query = client.from(table).select(fields); if (filter) query = filter(query);
-    return read(query.order(key, { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id').range(offset, offset + limit));
+    return read(query.order(key, { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id').range(offset, offset + limit + 2));
   };
   try {
     const [counts, tier, quiz, nine, random] = await Promise.all([
-      active('worldcup') ? read(client.rpc('get_worldcup_play_counts').order('play_count', { ascending: false }).order('cup_id').range(offset, offset + limit)) : skip(),
+      active('worldcup') ? read(client.rpc('get_worldcup_play_counts').order('play_count', { ascending: false }).order('cup_id').range(offset, offset + limit + 2)) : skip(),
       active('tier') ? popular('tier_list_home_cards', 'id,title,title_translations,tier_labels,source_worldcup_id,thumbnail_url,view_count,created_at,candidates,tiers,tier_preview_counts', 'view_count') : skip(),
       active('quiz') ? popular('quizzes', 'id,title,title_translations,original_language,content_languages,source_worldcup_ids,thumbnail_url,question_count,play_count,created_at', 'play_count', query => {
         const published = query.is('deleted_at', null).eq('is_published', true);
@@ -65,7 +66,7 @@ async function loadRaw(client, page, quizLang) {
       const fallback = await popular('tier_lists', 'id,title,title_translations,original_language,tier_labels,source_worldcup_id,thumbnail_url,view_count,created_at,candidates,tiers', 'view_count', query => query.is('deleted_at', null));
       tier.rows = fallback.rows; tier.error = fallback.error;
     }
-    const tierRows = tier.rows.slice(0, limit), nineRows = nine.rows.slice(0, limit);
+    const tierRows = tier.rows, nineRows = nine.rows;
     const originalIds = tierRows.filter(row => !map(row.tier_labels)._originalLanguage).map(row => row.id).filter(id => uuid.test(String(id)));
     const boardIds = [...new Set(nineRows.flatMap(row => row.source_worldcup_ids || []).filter(id => uuid.test(String(id))))];
     const sourceIds = Array.from(new Set([
@@ -88,7 +89,6 @@ async function loadRaw(client, page, quizLang) {
     });
     const originalById = new Map(originals.rows.map(row => [String(row.id), row.original_language]));
     const byId = new Map(cups.rows.map(row => [String(row.id), row]));
-    const ordered = counts.rows.filter(row => byId.has(String(row.cup_id))).slice(0, limit);
     const byPreview = new Map(previews.map(row => [String(row.cup_id), row.images]));
     const featured = new Set(settings.rows.filter(row => row.enabled).map(row => row.source_worldcup_id));
     const titleSources = sources.rows.map(row => Object.assign({}, row, { featured: featured.has(row.id), top_nine_title_translations: settings.rows.find(setting => String(setting.source_worldcup_id) === String(row.id))?.title_translations }));
@@ -96,7 +96,7 @@ async function loadRaw(client, page, quizLang) {
     quiz.rows = quiz.rows.map(row => Object.assign({}, row, {
       _titleSources: (row.source_worldcup_ids || []).map(id => sourcesById.get(id)).filter(Boolean)
     }));
-    return { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, ordered, byPreview, titleSources,
+    return { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, byPreview, titleSources,
       partial: [counts, tier, quiz, nine, random, cups, sources, settings, originals].some(result => result.error),
       cupsError: cups.error };
   } finally { clearTimeout(timer); }
@@ -113,7 +113,7 @@ async function localize(client, raw, lang, page) {
     }
     const { offset, limit } = page;
     const active = kind => !page.kind || page.kind === kind;
-    const { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, ordered, byPreview, titleSources, cupsError } = raw;
+    const { counts, tier, quiz, nine, random, tierRows, nineRows, originalById, byId, byPreview, titleSources, cupsError } = raw;
     const countsByMode = new Map(random.rows.map(row => [row.mode, Number(row.play_count) || 0]));
     const randomModes = RANDOM_MODES.slice().sort((a, b) => (countsByMode.get(b) || 0) - (countsByMode.get(a) || 0) || RANDOM_MODES.indexOf(a) - RANDOM_MODES.indexOf(b));
     const sources = new Map(titleSources.map(source => [source.id, source]));
@@ -123,27 +123,46 @@ async function localize(client, raw, lang, page) {
     const tierTemplates = new Map(titleSources.filter(row => row.is_tier_preset === true).map(row => [row.id, {
       href: '/' + lang + '/tier-list/create/' + row.id, label: contentTitle.templateTitle(row, 'tier', lang)
     }]));
+    // Consume only through the last displayed item. Filtering first must not
+    // skip a playable card on the next page or show it a second time.
+    const consumed = {};
+    function pick(kind, candidates, eligible) {
+      const cards = [];
+      consumed[kind] = 0;
+      for (const item of candidates) {
+        consumed[kind]++;
+        if (eligible(item)) cards.push(item);
+        if (cards.length === limit) break;
+      }
+      return cards;
+    }
     const rows = {
-      worldcup: ordered.filter(row => showCup(byId.get(String(row.cup_id)))).map(row => {
+      worldcup: pick('worldcup', counts.rows, row => {
+        const cup = byId.get(String(row.cup_id));
+        return cup && showCup(cup);
+      }).map(row => {
         const cup = byId.get(String(row.cup_id)), candidates = Array.isArray(cup.data) ? cup.data : [];
         return { href: `/${lang}/select-round/${cup.id}`, label: contentTitle.worldcupTitle(cup, lang), plays: Number(row.play_count) || 0,
           description: worldcupContent.candidateLine(cup, [], lang), candidateCount: cup.candidateCount, date: cup.created_at || '', accent: worldcupContent.accent(cup.category),
           images: byPreview.get(String(cup.id)) || candidates.slice(0, 2).map(candidate => media(candidate.image || candidate.image_url)).filter(Boolean) };
       }),
-      tier: tierRows.filter(row => showWork(row, [row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId], sources)).map(row => {
+      tier: pick('tier', tierRows, row => showWork(row, [row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId], sources)).map(row => {
         const item = Object.assign({}, row, { original_language: originalById.get(String(row.id)) || row.original_language });
         return { template: tierTemplates.get(row.source_worldcup_id || map(row.tier_labels)._sourceWorldcupId), href: `/${lang}/tier-list/${row.id}`, label: homeTierTitle(item, titleSources, lang), image: media(row.thumbnail_url), tierPreview: tierPreview.snapshot(row) };
       }),
-      quiz: quiz.rows.slice(0, limit).filter(row => showWork(row, row.source_worldcup_ids || [], sources)).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: contentTitle.workTitle(row, lang), image: media(row.thumbnail_url) || inlineQuizThumbnail(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
-      nine: nineRows.filter(row => showWork(row, row.source_worldcup_ids || [], sources)).map(row => ({ template: (row.source_worldcup_ids || []).map(id => templates.get(id)).find(Boolean), href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
+      quiz: pick('quiz', quiz.rows, row => showWork(row, row.source_worldcup_ids || [], sources)).map(row => ({ href: `/${lang}/quiz/${row.id}`, label: contentTitle.workTitle(row, lang), image: media(row.thumbnail_url) || inlineQuizThumbnail(row.thumbnail_url), questionCount: Number(row.question_count) || 0, plays: Number(row.play_count) || 0 })),
+      nine: pick('nine', nineRows, row => showWork(row, row.source_worldcup_ids || [], sources)).map(row => ({ template: (row.source_worldcup_ids || []).map(id => templates.get(id)).find(Boolean), href: `/${lang}/mytop9/${row.id}`, label: localizedBoardTitle(row, titleSources, lang), slots: (Array.isArray(row.slots) ? row.slots : []).slice(0, 9).map(slot => slot?.id === 'tn-empty-cell' || !media(slot?.src) ? null : { src: media(slot.src), zoom: slot.zoom, x: slot.x, y: slot.y }) })),
       random: active('random') ? randomModes.slice(offset, offset + limit).map(mode => ({ href: `/${lang}/random-pick/${mode}`, label: (randomCopy[lang] || randomCopy.en).modes[mode], mode })) : [],
     };
     const errors = { worldcup: counts.error || cupsError, tier: tier.error, quiz: quiz.error, nine: nine.error, random: random.error };
     const sizes = { worldcup: counts.rows.length, tier: tier.rows.length, quiz: quiz.rows.length, nine: nine.rows.length };
-    const lastCupIndex = ordered.length ? counts.rows.findIndex(row => String(row.cup_id) === String(ordered[ordered.length - 1].cup_id)) + 1 : counts.rows.length;
     return { version: VERSION, lang, groups: hrefs(lang).map((href, index) => {
       const kind = modeConfig.MODES[index].kind;
-      return { kind, href, rows: rows[kind], unavailable: Boolean(errors[kind]), hasMore: active(kind) && (kind === 'random' ? offset + limit < RANDOM_MODES.length : sizes[kind] > limit || kind === 'worldcup' && sizes[kind] === limit + 1), nextOffset: offset + (kind === 'worldcup' ? lastCupIndex : Math.min(limit, sizes[kind] ?? rows[kind].length)) };
+      const seen = consumed[kind] ?? rows[kind].length;
+      const more = kind === 'random' ? offset + limit < RANDOM_MODES.length
+        : sizes[kind] > seen || sizes[kind] === limit + 3;
+      return { kind, href, rows: rows[kind], unavailable: Boolean(errors[kind]),
+        hasMore: active(kind) && more, nextOffset: offset + seen };
     }) };
 }
 async function load(client, language, options = {}) {
@@ -193,13 +212,18 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&
 function render(data, lang, css = '') {
   const copy = COPY[lang] || COPY.en, groups = data?.groups || empty(lang).groups, meta = worldcupContent.COPY[lang] || worldcupContent.COPY.en, quiz = quizCopy[lang] || quizCopy.en;
   const number = new Intl.NumberFormat(lang);
-  const image = (url, name = '', quizCard = false) => media(url) || (quizCard && inlineQuizThumbnail(url)) ? '<img src="'+escape(url)+'" alt="'+escape(name)+'" loading="lazy">' : '';
-  const card = (row, index) => {
+  const image = (url, name = '', quizCard = false, priority = false) => {
+    if (!media(url) && !(quizCard && inlineQuizThumbnail(url))) return '';
+    const loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return '<img src="'+escape(url)+'" alt="'+escape(name)+'" '+loading+'>';
+  };
+  const card = (row, index, position) => {
     const kind = modeConfig.MODES[index].kind;
     if (kind === 'quiz') return '<a class="quiz-category-card platform-card platform-card--quiz" href="'+escape(row.href)+'" rel="nosublink"><div class="quiz-category-image">'+(image(row.image, row.label, true)||'❓')+'</div><div class="quiz-category-card-body"><h3>'+escape(row.label)+'</h3><p>'+escape(row.questionCount)+' '+escape(quiz.questions)+' · '+escape(row.plays)+' '+escape(quiz.plays)+'</p><span class="quiz-category-play">'+escape(quiz.playNow)+' →</span></div></a>';
-    const preview = row.tierPreview ? tierPreview.render(row.tierPreview, {coverOnly: true}) : row.images?.length ? '<div class="platform-duel'+(row.images.length===1?' platform-single':'')+'">'+row.images.map(url => '<div class="platform-contender">'+image(url)+'</div>').join('')+(row.images.length>1?'<img class="platform-vs" src="/ui/vs-badge-v78.webp" alt="">':'')+'</div>' : row.slots ? '<div class="platform-collage" dir="ltr">'+row.slots.map((slot,i)=>{const style=collageLayout.layouts[i].style;return '<div class="platform-collage-cell" style="left:'+style.left+';top:'+style.top+';width:'+style.width+';height:'+style.height+';clip-path:'+style.clipPath+'">'+(i === 4 ? image(slot?.src) : '')+'</div>';}).join('')+'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+collageLayout.boundaryPath+'" vector-effect="non-scaling-stroke"/></svg></div>' : image(row.image)||'<span class="platform-placeholder" aria-hidden="true">'+modeConfig.MODES[index].icon+'</span>';
+    const priority = kind === 'worldcup' && position === 0;
+    const preview = row.tierPreview ? tierPreview.render(row.tierPreview, {coverOnly: true}) : row.images?.length ? '<div class="platform-duel'+(row.images.length===1?' platform-single':'')+'">'+row.images.map(url => '<div class="platform-contender">'+image(url, '', false, priority)+'</div>').join('')+(row.images.length>1?'<img class="platform-vs" src="/ui/vs-badge-v78.webp" alt="">':'')+'</div>' : row.slots ? '<div class="platform-collage" dir="ltr">'+row.slots.map((slot,i)=>{const style=collageLayout.layouts[i].style;return '<div class="platform-collage-cell" style="left:'+style.left+';top:'+style.top+';width:'+style.width+';height:'+style.height+';clip-path:'+style.clipPath+'">'+(i === 4 ? image(slot?.src) : '')+'</div>';}).join('')+'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+collageLayout.boundaryPath+'" vector-effect="non-scaling-stroke"/></svg></div>' : image(row.image)||'<span class="platform-placeholder" aria-hidden="true">'+modeConfig.MODES[index].icon+'</span>';
     const content = '<div class="platform-card-media">'+preview+'</div><strong><span>'+escape(row.label)+'</span></strong>';
-    if (kind === 'worldcup') return '<article class="platform-card platform-card--worldcup" style="--card-accent:'+escape(row.accent||'#F97316')+'"><a class="platform-card-link" href="'+escape(row.href)+'" rel="nosublink">'+content+'<p class="platform-card-candidates"><span>'+escape(row.description)+'</span></p><div class="platform-card-meta"><span>👤 '+escape(meta.candidates)+' '+escape(number.format(row.candidateCount || 0))+'</span><span>▶ '+escape(meta.plays)+' '+escape(number.format(row.plays || 0))+'</span><span>🕒 '+escape(meta.updated)+' '+escape(worldcupContent.formatDate(row.date))+'</span></div></a><a class="platform-card-start" href="'+escape(row.href)+'" rel="nosublink">'+escape(copy.start)+'</a></article>';
+    if (kind === 'worldcup') return '<article class="platform-card platform-card--worldcup" style="--card-accent:'+escape(row.accent||'#F97316')+'"><a class="platform-card-link" href="'+escape(row.href)+'" rel="nosublink">'+content+'<p class="platform-card-candidates"><span>'+escape(row.description)+'</span></p><div class="platform-card-meta"><span>👤 '+escape(meta.candidates)+' <strong>'+escape(number.format(row.candidateCount || 0))+'</strong></span><span>▶ '+escape(meta.plays)+' <strong>'+escape(number.format(row.plays || 0))+'</strong></span><span>🕒 '+escape(createdDate[lang] || createdDate.en)+' <strong>'+escape(worldcupContent.formatDate(row.date))+'</strong></span></div></a><a class="platform-card-start" href="'+escape(row.href)+'" rel="nosublink">'+escape(copy.start)+'</a></article>';
     return '<a class="platform-card platform-card--'+kind+'" href="'+escape(row.href)+'" rel="nosublink">'+content+'</a>';
   };
   const extra = group => {
@@ -227,7 +251,8 @@ function render(data, lang, css = '') {
     '<div>' + suggestions.terms.map(({word, marker, title}) =>
       '<button type="submit" name="q" title="' + escape(title) + '" aria-label="' + escape(title) +
       '" data-marker="' + escape(marker) + '" value="' + escape(word) + '"><bdi>' + escape(word) + '</bdi></button>'
-    ).join('') + '</div></form>';
+    ).join('') + '</div>' + (suggestions.terms.length > 6 ?
+      '<span class="home-terms-toggle" aria-hidden="true">' + escape(searchCopy.more) + '</span>' : '') + '</form>';
   const languageLabel = escape((languageCopy[lang] || languageCopy.en).language);
   // Keep all locale links usable beside search before the native picker mounts.
   const currentLanguage = LANGUAGES.find(([code]) => code === lang)?.[1] || lang;
@@ -235,6 +260,6 @@ function render(data, lang, css = '') {
     LANGUAGES.map(([code,label]) => '<a lang="'+code+'" hreflang="'+code+'" dir="auto" href="'+PATHS.siteHome(code)+'"'+
       (code===lang?' aria-current="page"':'')+'>'+escape(label)+'</a>').join('')+'</nav></details>';
   const searchRow = '<div class="home-search-language-row">'+search+locales+'</div>';
-  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p>'+searchRow+terms+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></header>'+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+(group.kind==='worldcup'?'':templateLinks(group))+'<div class="platform-cards">'+(group.rows.length?group.rows.map(row=>card(row,index)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+ '</div>'+(group.kind==='worldcup'?templateLinks(group):'')+extra(group)+'</section>').join('')+'</main></div>';
+  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p><div class="platform-controls">'+searchRow+terms+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></div></header>'+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+(group.kind==='worldcup'?'':templateLinks(group))+'<div class="platform-cards">'+(group.rows.length?group.rows.map((row,position)=>card(row,index,position)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+ '</div>'+(group.kind==='worldcup'?templateLinks(group):'')+extra(group)+'</section>').join('')+'</main></div>';
 }
 module.exports = { featuredTemplates, load, makeLoader, render, COPY, hrefs, empty, homeTierTitle, optionsFor, VERSION, MODES: modeConfig.MODES, LIMIT, LANGUAGES };

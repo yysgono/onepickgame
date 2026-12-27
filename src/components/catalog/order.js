@@ -21,7 +21,11 @@ function windowFor(input,category,page,sort='popular') {
  // Only the recommended grid uses the order returned by the public preset RPC.
  // The popularity rail is independent and must never move or remove grid items.
  const recommended=sort==='recommended';
- rows.sort(recommended?byOrder:sort==='latest'?byDate:byViews);
+ // Demote mature entries only in the general recommendation feed. Retain every
+ // template with consistent page boundaries and leave explicit choices untouched.
+ rows.sort(recommended && category==='all'
+  ? (a,b)=>Number(Boolean(a.mature))-Number(Boolean(b.mature)) || byOrder(a,b)
+  : recommended?byOrder:sort==='latest'?byDate:byViews);
  const featured=category==='all' && sort!=='latest' && rows.length>SIZE
   ? rows.filter(row=>row.views>0&&!row.mature).sort(byViews).slice(0,Math.min(SIZE,rows.length-SIZE)) : [];
  // Keep the same page boundaries even when the view scores are unavailable.

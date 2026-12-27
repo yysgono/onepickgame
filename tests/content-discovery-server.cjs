@@ -36,6 +36,7 @@ global.fetch=async (target,options)=>{
  const table=url.pathname.split('/').at(-1),query=url.searchParams,selected=query.get('select'),headers=new Headers(options?.headers);
  requests.push({table,selected,authorization:headers.get('authorization'),where:query.toString()});
  let data=table==='get_worldcup_play_counts'?[{cup_id:older,play_count:99}]:tables[table]||[];
+ if(options?.method==='HEAD')return new Response(null,{headers:{'content-range':'*/'+data.length}});
  let id=query.get('id');
  if(id?.startsWith('eq.'))data=data.filter(x=>x.id===id.slice(3));
  if(id?.startsWith('in.'))data=data.filter(x=>id.includes(x.id));
@@ -64,7 +65,7 @@ test('actual Express routes keep old links, add new links and restrict discovery
  assert(list.latestWorldcups.includes('/ko/select-round/'+newlyPublished));
  assert.equal(list.doc.querySelector('[data-discovery=latest-worldcups] h2').textContent,'최근 만들어진 월드컵');
  assert.equal(list.doc.querySelector('link[rel=canonical]').href,'https://www.onepickgame.com/ko/ideal-type-world-cup');
- assert.equal(list.doc.title,'이상형 월드컵 만들기 | 원픽게임');
+ assert.equal(list.doc.title,'이상형 월드컵 인기 순위와 주제별 모음 | 원픽게임');
  const categories=[...list.doc.querySelectorAll('.worldcup-categories a')];
  assert.deepEqual(categories.map(a=>a.href).sort(), require('../src/seo/categorySeo').hubFooterLinks('ko').map(x=>x.href).sort());
  assert(categories.some(a=>a.href==='/ko/category/animals-plants'));
@@ -140,7 +141,11 @@ test('actual Express routes keep old links, add new links and restrict discovery
      const sitemap=await realFetch(base+endpoint);
      assert.equal(sitemap.status,200);
      assert.match(sitemap.headers.get('cache-control'),/s-maxage=300/);
-     assert((await sitemap.text()).includes(href));
+     const part='/'+path.replace('.xml','-1.xml');
+     assert((await sitemap.text()).includes(part));
+     const items=await realFetch(base+part);
+     assert.equal(items.status,200);
+     assert((await items.text()).includes(href));
    }
  }
  for(const endpoint of ['/sitemaps/sitemap-blog.xml','/api/sitemap-blog','/server.js?seo=blog-sitemap']){

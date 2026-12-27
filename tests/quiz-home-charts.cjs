@@ -51,3 +51,15 @@ test('outages are not cached and no scores are invented for empty periods', asyn
   assert.equal(failed['Cache-Control'],'no-store');
   assert.deepEqual((await request('ko')).data,{popular:[],last24h:[],rising:[]});
 });
+
+test('all three charts fill from the reserve after automatic exclusions', async () => {
+  const request = fixture(() => ({abortSignal:async()=>({
+    data:['popular','last24h','rising'].flatMap(chart=>Array.from({length:7},(_,i)=>({
+      chart,id:String(i),score:25-i,title:i===1?'AV 배우 이름 맞히기':'게임 '+i,
+      source_worldcup_ids:i===0?['f36ba254-140f-4153-b551-e0df5c90674d']:[],
+      original_language:'ko'
+    })))
+  })}));
+  const response = await request('ko');
+  for(const list of Object.values(response.data))assert.deepEqual(list.map(row=>row.id),['2','3','4','5','6']);
+});

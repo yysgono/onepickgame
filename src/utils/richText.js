@@ -10,7 +10,7 @@ DOMPurify.addHook('uponSanitizeAttribute',(node,data)=>{
  if(['colspan','rowspan'].includes(data.attrName)&&!/^(?:[1-9]|10)$/.test(data.attrValue))data.keepAttr=false;
 });
 DOMPurify.addHook('afterSanitizeAttributes',node=>{
- if(node.tagName==='A'){node.setAttribute('rel','noopener noreferrer');node.setAttribute('target','_blank');}
+ if(node.tagName==='A'){node.setAttribute('rel',policy.linkRel(node.getAttribute('rel'), node.getAttribute('href')));node.setAttribute('target','_blank');}
  if(node.tagName==='IMG'){node.setAttribute('loading','lazy');node.setAttribute('alt',node.getAttribute('alt')||'Image');}
 });
 export function sanitizeRichHtml(value){return DOMPurify.sanitize(String(value||''),{ALLOWED_TAGS:policy.TAGS,ALLOWED_ATTR:policy.ATTRS,ALLOW_DATA_ATTR:false,ALLOW_ARIA_ATTR:false});}

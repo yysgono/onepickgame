@@ -25,7 +25,7 @@ test('localized search titles and shorter menu labels match their respective pag
     assert(directorySeo(lang, 1).title.includes(label));
   }
   assert.equal(home.ko.title.endsWith('| 원픽게임'),true);
-  assert.equal(directorySeo('ko').title,'이상형 월드컵 만들기 | 원픽게임');
+  assert.equal(directorySeo('ko').title,'이상형 월드컵 인기 순위와 주제별 모음 | 원픽게임');
 });
 
 test('categories and saved title evidence select a topic without rewriting the creator’s text', () => {

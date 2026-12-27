@@ -162,7 +162,27 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
  if(category!=='all')query=query.in('category',categoryValues(category));
  if(sort==='popular')query=query.order('view_count',{ascending:false,nullsFirst:false});
  return request(query.order('created_at',{ascending:false}).order('id').range(page*12,page*12+11));
- })().then(async({data,error})=>{if(!live)return;if(error){setError(true);return;}if(keyword&&data?.length){const flags=await supabase.from('top_nine_public_boards').select('id,title_is_custom,design').in('id',data.map(row=>row.id));if(!live)return;if(flags.error){setError(true);return;}const byId=new Map((flags.data||[]).map(row=>[String(row.id),row]));data=data.map(row=>({...row,title_is_custom:byId.get(String(row.id))?.title_is_custom===true,design:byId.get(String(row.id))?.design}));}const titleSources=await loadBoardTitleSources(supabase,data);if(!live)return;const enriched=data.map(row=>({...row,titleSources}));setRows(old=>page?[...old,...enriched]:enriched);setMore(data.length===12);}).catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setBusy(false);});return()=>{live=false;controller.abort();};},[page,tick,retry,category,sort,keyword]);
+ })().then(async({data,error})=>{
+   if(!live)return;
+   if(error||!Array.isArray(data)){setError(true);return;}
+   // Design flags and translated titles depend on the same page, not on each other.
+   const [flags,titleSources]=await Promise.all([
+     keyword&&data.length ? request(supabase.from('top_nine_public_boards')
+       .select('id,title_is_custom,design').in('id',data.map(row=>row.id))) : null,
+     loadBoardTitleSources(supabase,data,controller.signal)
+   ]);
+   if(!live)return;
+   if(flags?.error){setError(true);return;}
+   if(flags){
+     const byId=new Map((flags.data||[]).map(row=>[String(row.id),row]));
+     data=data.map(row=>({...row,title_is_custom:byId.get(String(row.id))?.title_is_custom===true,design:byId.get(String(row.id))?.design}));
+   }
+   const enriched=data.map(row=>({...row,titleSources}));
+   setRows(old=>page?[...old,...enriched]:enriched);
+   setMore(data.length===12);
+ }).catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setBusy(false);});
+ return()=>{live=false;controller.abort();};
+ },[page,tick,retry,category,sort,keyword]);
  async function remove(id){if(!window.confirm(ko?'공개 목록에서 삭제할까요?':'Delete this public collage?'))return;const {error}=await supabase.rpc(moderator?'admin_delete_top_nine_board':'delete_top_nine_board',{p_id:id});if(error)setError(true);else setRows(r=>r.filter(c=>c.id!==id));}
  async function removeGuest(e){e.preventDefault();setDeleting(true);try{const saltResult=await supabase.rpc('get_top_nine_guest_salt',{p_id:guestDelete});if(saltResult.error||!saltResult.data)throw Error('GUEST');const proof=await guestProof(deletePassword,saltResult.data);const {data,error}=await supabase.rpc('delete_top_nine_guest_board',{p_id:guestDelete,p_proof:proof});if(error||!data)throw Error('GUEST');setRows(rows=>rows.filter(r=>r.id!==guestDelete));setGuestDelete(null);setDeletePassword('');}catch{setError(true);}finally{setDeleting(false);}}
  // Only filter already loaded cards while waiting for the existing debounced search.

@@ -24,13 +24,13 @@ for(const [table,original]of [['quizzes',fixture.tables.quizzes[0]],['tier_list_
  for (const lang of ['fr','ko','en','ja']) {
    const expected = quizzes.filter(q=>q.original_language===lang || q.content_languages.includes(lang));
    const visited = [];
-   let group = (await mixed(lang)).groups[1];
+   let group = (await mixed(lang)).groups.find(group=>group.kind==='quiz');
    for (;;) {
      visited.push(...group.rows.map(row=>row.href.split('/').pop()));
      if (lang==='fr') assert(group.rows.every(row=>row.label==='Football en français'));
      if (!group.hasMore) break;
      assert(group.rows.length && visited.length<=expected.length);
-     group=(await mixed(lang,{kind:'quiz',offset:group.nextOffset})).groups[1];
+     group=(await mixed(lang,{kind:'quiz',offset:group.nextOffset})).groups.find(group=>group.kind==='quiz');
    }
    assert.deepEqual(visited,expected.map(q=>q.id));
  }
@@ -45,6 +45,6 @@ for(const [table,original]of [['quizzes',fixture.tables.quizzes[0]],['tier_list_
  assert.equal(d.querySelector('.platform-section-quiz .quiz-category-play').textContent,'지금 풀기 →');
  for(const copy of Object.values(home.COPY))for(let i=0;i<5;i++)assert(copy.summaries[i].length<copy.descriptions[i].length);
  assert.throws(()=>home.optionsFor({kind:'invalid'}));assert.throws(()=>home.optionsFor({offset:-1}));assert.throws(()=>home.optionsFor({limit:41}));
- const cached=home.makeLoader(fixture.client(new Set(),overrides));const first=await cached('ko',{kind:'quiz',offset:0}),second=await cached('ko',{kind:'quiz',offset:5});assert.notEqual(first.groups[1].rows[0].href,second.groups[1].rows[0].href);
+ const cached=home.makeLoader(fixture.client(new Set(),overrides));const first=await cached('ko',{kind:'quiz',offset:0}),second=await cached('ko',{kind:'quiz',offset:5});assert.notEqual(first.groups.find(group=>group.kind==='quiz').rows[0].href,second.groups.find(group=>group.kind==='quiz').rows[0].href);
  console.log('PASS: 35 registered quizzes/tier lists/collages paginate without gaps or duplicates; per-kind requests, correct cursors/cache keys, configured tier titles, original worldcup content, short summaries, quiz CTA and brand-only H1.');
 })().catch(error=>{console.error(error);process.exitCode=1});

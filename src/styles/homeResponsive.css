@@ -11,6 +11,16 @@
   min-width: 0;
   max-width: 100%;
 }
+/* Leave the responsive unit free to grow beyond the reserved space. */
+.home-inline-ad {
+  width: 100%;
+  min-height: 90px;
+  text-align: center;
+  margin: 20px 0;
+}
+@media (max-width: 767px) {
+  .home-inline-ad { min-height: 250px; }
+}
 .home-top-layout {
   margin: 0 auto 22px;
   box-sizing: border-box;

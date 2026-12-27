@@ -1,3 +1,4 @@
+const {showWork} = require('./src/seo/homeExposure');
 const { readCollection } = require('./src/utils/quizCollectionRows.js');
 const topics = require('./src/seo/quizTopics.json');
 function topicLinks(lang) {
@@ -225,12 +226,14 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
           const key = [lang, listMeta.category, sort].join(':');
           const list = listCache(key, async () => {
             if (listMeta.category !== 'all') query.eq('category', listMeta.category);
+            const automatic = listMeta.category === 'all' && sort === 'popular';
             const request = filterPlayable(query, lang)
               .order(sort === 'latest' ? 'created_at' : 'play_count', {ascending:false})
-              .order('id', {ascending:true}).limit(10);
+              .order('id', {ascending:true}).limit(automatic ? 20 : 10);
             const result = await (request.abortSignal ? request.abortSignal(AbortSignal.timeout(5500)) : request);
             if (result.error || !Array.isArray(result.data)) throw result.error || Error('INVALID_QUIZ_LIST');
-            return contentTitle.enrichWorkTitles(client, result.data, lang);
+            const rows = await contentTitle.enrichWorkTitles(client, result.data, lang);
+            return automatic ? rows.filter(row => showWork(row, row.source_worldcup_ids || [])).slice(0, 10) : rows;
           });
           const latest = options.discovery ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category)) : [];
           const [rows, recentlyAdded, shell] = await Promise.all([list, latest, templateLoader()]);

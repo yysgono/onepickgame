@@ -15,10 +15,16 @@
 .quiz-charts small, .quiz-charts p { color:#57657a; font-size:14px; text-align:center; }
 .quiz-charts ol { display:grid; margin:0; padding:0; list-style:none; }
 .quiz-charts li { border-bottom:1px solid #e3e8ee; min-width:0; }
-.quiz-charts a {
+.quiz-charts a, .quiz-chart-placeholder {
   display:flex; align-items:center; gap:10px; min-height:80px; height:100%; padding:8px 4px;
   box-sizing:border-box; font-size:clamp(16px,1.1vw,19px); text-decoration:none; color:inherit; text-align:start;
 }
+.quiz-chart-placeholder::before,
+.quiz-chart-placeholder::after {
+  content: ""; background: #edf0f5; border-radius: 7px; height: 14px;
+}
+.quiz-chart-placeholder::before { width: 32px; height: 32px; margin-inline-start: 25px; }
+.quiz-chart-placeholder::after { width: 58%; }
 .quiz-charts a:is(:hover,:focus-visible) { background:#fff4f4; color:#ac1b2b; }
 .quiz-charts a span { flex:none; width:20px; text-align:center; color:#657389; font-weight:800; }
 .quiz-charts img { flex:none; width:32px; height:32px; border-radius:7px; object-fit:cover; object-position:center 30%; }
@@ -41,9 +47,9 @@
 @media (max-width:1099px) {
   .quiz-charts { grid-template-columns:minmax(0,1fr); gap:16px; }
   .quiz-charts section + section::before { display:none; }
-  .quiz-charts a { min-height:50px; gap:7px; }
+  .quiz-charts a, .quiz-chart-placeholder { min-height:50px; gap:7px; }
   .quiz-charts header { min-height:54px; }
   .quiz-charts [data-chart="popular"] img { width:44px; height:44px; }
-  .quiz-charts [data-chart="popular"] a { min-height:62px; }
+  .quiz-charts [data-chart="popular"] :is(a, .quiz-chart-placeholder) { min-height:62px; }
   .quiz-charts [data-chart="popular"] strong { font-size:16px; }
 }

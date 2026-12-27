@@ -567,7 +567,8 @@ ${safeJson(jsonLd)}
       `${post.title} | ${text.brand}`;
 
     const description = blogSeo.descriptionFor(post);
-    const image = `${SITE_URL}/onepick-social.png`;
+    const articleHtml = cleanBlogHtml(post.content || "");
+    const image = blogSeo.postImage(SITE_URL, articleHtml);
     const translations = await blogSeo.translations(homePublicClient, post);
     const paths = blogSeo.postPaths(translations);
     const languages = Object.keys(paths);
@@ -577,7 +578,7 @@ ${safeJson(jsonLd)}
     const defaultLanguage = sitePaths.defaultAlternateLanguage(languages);
     const xDefaultTag = defaultLanguage ? alt("x-default", defaultLanguage) : "";
 
-    const jsonLd = blogSeo.postData(SITE_URL, post);
+    const jsonLd = blogSeo.postData(SITE_URL, post, image);
 
     const seoHead = `
 <title data-rh="true">${escapeHtml(seoTitle)}</title>
@@ -633,7 +634,7 @@ ${xDefaultTag}
 
 <meta data-rh="true"
   property="og:image"
-  content="${image}"
+  content="${escapeHtml(image)}"
 />
 
 <meta data-rh="true"
@@ -658,7 +659,7 @@ ${xDefaultTag}
 
 <meta data-rh="true"
   name="twitter:image"
-  content="${image}"
+  content="${escapeHtml(image)}"
 />
 
 <script data-rh="true" type="application/ld+json">
@@ -667,8 +668,6 @@ ${safeJson(jsonLd)}
 `;
 
     // Serve the same public article and working links before React loads.
-    const articleHtml = cleanBlogHtml(post.content || "");
-
     const seoBody = `
 <main
   id="seo-content"
@@ -687,7 +686,7 @@ ${safeJson(jsonLd)}
       ${escapeHtml(post.title)}
     </h1>
 
-    ${post.description && description === post.description.trim() ? `<p>${escapeHtml(description)}</p>` : ""}
+    ${post.description && description === post.description.trim() && !blogSeo.repeatsLead(post.description, articleHtml) ? `<p>${escapeHtml(description)}</p>` : ""}
 
     ${
       post.created_at
@@ -1343,7 +1342,7 @@ html = html.replace(
     verifyHome(html);
     if (unavailable) res.setHeader("Retry-After", "60");
     if (!indexable) res.setHeader("X-Robots-Tag", "noindex, follow");
-    res.setHeader("Cache-Control", unavailable || filtered ? "no-store" : isWorldcupHome ? "public, s-maxage=300, stale-while-revalidate=3600" : "public, s-maxage=120, stale-while-revalidate=30");
+    res.setHeader("Cache-Control", unavailable || filtered || platformData?.groups?.some(group => group.unavailable) ? "no-store" : isWorldcupHome ? "public, s-maxage=300, stale-while-revalidate=3600" : "public, s-maxage=120, stale-while-revalidate=30");
     res.setHeader(
       "Content-Type",
       "text/html; charset=utf-8"

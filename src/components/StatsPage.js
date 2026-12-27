@@ -219,6 +219,8 @@ const RankCard = React.memo(function RankCard(props) {
 
     isMobile,
 
+    pending,
+
   } = props;
 
   const medals = [
@@ -240,7 +242,23 @@ const RankCard = React.memo(function RankCard(props) {
   const cardHeight = isMobile ? "auto" : 550;
 
   const thumbSize = isMobile ? 94 : 240;
+  const cardBox = {
+    width: cardWidth, height: cardHeight, minHeight: 220, borderRadius: 26,
+    margin: isMobile ? "14px 0 6px" : "32px 5px 18px 5px",
+  };
 
+  // Reserve the same card box while the result and thumbnails are loading.
+  if (pending) return (
+    <div aria-hidden="true" style={{
+      ...cardBox,
+      display: "grid", justifyItems: "center", alignContent: "center", gap: 14,
+      background: "#f6f7fa",
+    }}>
+      <div style={{width: thumbSize, height: thumbSize, borderRadius: "50%", background: "#e5e9f0"}} />
+      <div style={{width: "45%", height: 18, borderRadius: 6, background: "#e5e9f0"}} />
+      <div style={{width: "68%", height: 14, borderRadius: 6, background: "#e5e9f0"}} />
+    </div>
+  );
 
 
   return (
@@ -251,17 +269,11 @@ const RankCard = React.memo(function RankCard(props) {
 
         background: bgColors[rank - 1] || bgColors[2],
 
-        borderRadius: 26,
+        ...cardBox,
 
         boxShadow: "0 8px 36px #1114, 0 2px 12px #eee4",
 
         padding: isMobile ? "18px 10px 12px" : 30,
-
-        width: cardWidth,
-
-        height: cardHeight,
-
-        margin: isMobile ? "14px 0 6px" : "32px 5px 18px 5px",
 
         display: "flex",
 
@@ -1068,6 +1080,9 @@ const top3 = useMemo(() => {
 
 }, [rankedStats, userOnly]);
 
+const podiumPending = loading && selectedCup?.id && statsLoadedCupId !== String(selectedCup.id);
+const podiumSlots = Math.min(3, selectedCup?.data?.length || 3);
+
 
 
   useEffect(() => {
@@ -1361,7 +1376,7 @@ const top3 = useMemo(() => {
   {resultDescription && <p className="worldcup-result-description" style={{
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
-    WebkitLineClamp: top3.length ? 4 : 2,
+    WebkitLineClamp: 4,
     overflow: "hidden",
     whiteSpace: "pre-line",
     overflowWrap: "anywhere",
@@ -1426,6 +1441,7 @@ const top3 = useMemo(() => {
       {/* Top3 카드 */}
 
       <div
+        aria-busy={loading}
 
         style={{
 
@@ -1449,7 +1465,9 @@ const top3 = useMemo(() => {
 
       >
 
-        {top3.map((row, i) => (
+        {podiumPending ? Array.from({length: podiumSlots}, (_, i) => (
+          <RankCard key={i} isMobile={isMobile} pending />
+        )) : top3.map((row, i) => (
 
           <RankCard
 

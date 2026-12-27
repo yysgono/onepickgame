@@ -1,7 +1,8 @@
-const {uuid} = require('../../utils/topNineSourceMedia.js');
+const {uuid, firstImage} = require('../../utils/topNineSourceMedia.js');
 const {savedCategory, templateCategory} = require('./categoryGroups.js');
 
 const PAGE_SIZE = 30;
+const CATALOG_BATCH = 500;
 const CACHE_MS = 60000;
 const catalogs = new WeakMap();
 
@@ -48,6 +49,62 @@ async function fillSourceCategories(client, rows, signal) {
   }
 }
 
+// The interactive search RPC is capped at 30. The directory needs all enabled
+// titles for its category, popularity and related links, but no candidate arrays.
+async function loadRecommendations(client, signal, rows) {
+  const presets = new Map();
+  const fields = 'source_worldcup_id,enabled,sort_order,title_translations,' +
+    'cup:worldcups!inner(id,title,title_translations,original_language,category,created_at,tier_preset_thumbnail_url)';
+  try {
+    await readPages(offset => client.from('top_nine_templates').select(fields)
+      .eq('enabled', true).is('cup.deleted_at', null)
+      .order('sort_order', {ascending: true, nullsFirst: false}).order('source_worldcup_id')
+      .range(offset, offset + CATALOG_BATCH - 1), CATALOG_BATCH, 'source_worldcup_id', signal, presets);
+  } catch (error) {
+    // Older installations without an exposed relationship keep the original RPC.
+    // Do not restart a large read after a timeout or discard a usable first batch.
+    if (signal.aborted) throw error;
+    if (!presets.size) {
+      return readPages(offset => client.rpc('search_top_nine_sources', {
+        p_query: '', p_offset: offset, p_recommended: true
+      }), PAGE_SIZE, 'id', signal, rows);
+    }
+    for (const preset of presets.values()) addPreset(preset);
+    throw error;
+  }
+
+  function addPreset(preset) {
+    const cup = preset.cup;
+    if (!preset.enabled || cup?.id !== preset.source_worldcup_id || cup.deleted_at ||
+        cup.is_public === false || cup.unlisted || (cup.visibility && cup.visibility !== 'public')) return;
+    rows.set(cup.id, {
+      id: cup.id, title: cup.title, title_translations: cup.title_translations,
+      original_language: cup.original_language, category: cup.category, thumbnail: cup.tier_preset_thumbnail_url,
+      top_nine_title_translations: preset.title_translations
+    });
+  }
+  // Keep the RPC's tie breakers even when equal sort values cross a batch boundary.
+  const ordered = [...presets.values()].sort((a,b) => {
+    const rank = (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity);
+    if (rank) return rank;
+    const left = a.cup?.created_at ?? '~', right = b.cup?.created_at ?? '~';
+    return left === right ? a.source_worldcup_id.localeCompare(b.source_worldcup_id) : left > right ? -1 : 1;
+  });
+  for (const preset of ordered) addPreset(preset);
+
+  // Look up the first image only for cups without a stored thumbnail.
+  const missing = [...rows.values()].filter(row => !row.thumbnail).map(row => row.id);
+  for (let i = 0; i < missing.length; i += 100) {
+    if (signal.aborted) throw signal.reason;
+    const batch = missing.slice(i, i + 100);
+    const query = client.from('worldcups').select('id,' + firstImage)
+      .is('deleted_at', null).in('id', batch);
+    const {data,error} = await (query.abortSignal ? query.abortSignal(signal) : query);
+    if (error || !Array.isArray(data)) throw error || Error('INVALID_SOURCE_IMAGES');
+    for (const row of data) if (batch.includes(row.id)) rows.get(row.id).thumbnail = row.image;
+  }
+}
+
 async function buildCatalog(client) {
   // Share public metadata only. Candidate arrays and images stay on the selected cards.
   const controller = new AbortController();
@@ -56,9 +113,7 @@ async function buildCatalog(client) {
   try {
     const publicRows = new Map();
     const [presets, categories] = await Promise.allSettled([
-      readPages(offset => client.rpc('search_top_nine_sources', {
-        p_query: '', p_offset: offset, p_recommended: true
-      }), PAGE_SIZE, 'id', signal, publicRows),
+      loadRecommendations(client, signal, publicRows),
       loadCategories(client, signal)
     ]);
     const assigned = categories.value || new Map();

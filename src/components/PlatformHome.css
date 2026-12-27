@@ -230,7 +230,7 @@
   min-width: 0;
   padding: 3px;
 }
-.home-search-terms button {
+.home-search-terms button, .home-search-terms span.home-terms-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -503,6 +503,11 @@
   padding-inline: 10px;
   overflow-wrap: anywhere;
 }
+/* Reserve the client toggle's translated width before the buttons mount. */
+.home-search-terms span.home-terms-toggle { visibility: hidden; }
+@media (min-width: 1001px), (scripting: none) {
+  .home-search-terms span.home-terms-toggle { display: none; }
+}
 .home-search-terms .home-terms-toggle::before { display: none; }
 .platform-home .platform-mode { padding: 11px 8px; gap: 4px; justify-content: center; }
 .platform-home .platform-mode > span { font-size: 34px; line-height: 1.1; }
@@ -608,8 +613,8 @@
   .platform-home .platform-section-worldcup { display: flex; flex-direction: column; gap: 8px; }
   .platform-section-worldcup .platform-section-intro { order: 1; margin: 0; }
   .platform-section-worldcup .platform-templates { order: 2; }
-  /* Center the arrows on the 196px image so they never cover the title. */
-  .platform-section-worldcup .platform-rail-arrow { top: 98px; transform: translateY(-50%); }
+  /* Center the arrows on the image so they never cover the title. */
+  .platform-section-worldcup .platform-rail-arrow { top: calc(var(--duel-height) / 2); transform: translateY(-50%); }
 }
 
 .platform-nine-picks{max-width:1440px;margin:0 auto 24px}
@@ -639,4 +644,82 @@
   .platform-extra strong {grid-column:1/-1}
   .platform-extra a {display:flex; align-items:center; min-height:44px}
   .platform-extra bdi {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* The account row has a native language picker on phones. The static
+   language links remain beside search when scripting is disabled. */
+@media (max-width: 767px) and (scripting: enabled) {
+  #seo-content .platform-home .home-search-language-row { grid-template-columns: minmax(0, 1fr); }
+  #seo-content .platform-home .home-search-language-row > .platform-locales { display: none; }
+}
+@media (max-width: 700px) {
+  /* Keep the introduction available after the featured games on small screens. */
+  .platform-home { display: flex; flex-direction: column; }
+  .platform-home .platform-hero { display: contents; }
+  .platform-home .platform-controls {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #ede8fc;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #faf8ff, #f3efff);
+    text-align: center;
+  }
+  .platform-home .platform-home-heading {
+    order: 1; margin: 18px 12px 0; font-size: 15px; color: #524971; text-align: center;
+  }
+  .platform-home > .platform-locales { order: 2; }
+  .platform-home .home-search { padding: 2px; }
+  .platform-home .home-search input { font-size: 16px; text-overflow: ellipsis; }
+  .platform-home .home-search button { font-size: 16px; padding-inline: 12px; border-radius: 12px; }
+  .platform-home .platform-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .platform-home .platform-mode {
+    grid-column: span 2;
+    gap: 4px; min-height: 44px; padding: 4px 3px; border-radius: 10px;
+  }
+  .platform-home .platform-mode:nth-child(-n+2) { grid-column: span 3; }
+  .platform-home .platform-mode > span { font-size: 18px; }
+  .platform-home .platform-modes .platform-mode > strong {
+    font-size: 14px; line-height: 1.25; max-inline-size: none;
+  }
+  .platform-home[lang="ko"] .platform-modes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .platform-home[lang="ko"] .platform-mode {
+    grid-column: auto; flex-direction: column; gap: 3px; padding-block: 6px;
+  }
+  .platform-home[lang="ko"] .platform-mode > span { font-size: 21px; }
+  .platform-home[lang="ko"] .platform-mode > strong {
+    min-height: 2.5em; max-width: 4em; font-size: 13px; word-break: keep-all;
+  }
+  .platform-home .platform-section-worldcup {
+    --duel-height: clamp(128px, 40vw, 172px);
+    margin-top: 10px; padding-top: 7px; gap: 6px;
+  }
+  .platform-section-worldcup .platform-section-heading { flex-wrap: nowrap; justify-content: space-between; }
+  .platform-section-worldcup .platform-section-heading h2 {
+    font-size: clamp(18px, 5.3vw, 22px); text-align: start; line-height: 1.25; text-wrap: balance;
+  }
+  .platform-home .platform-section-worldcup .platform-section-heading > a {
+    flex: none; inline-size: auto; font-size: 14px; padding: 8px;
+    max-width: 45%; white-space: normal; overflow-wrap: anywhere; align-content: center;
+  }
+  .platform-card--worldcup { min-height: auto; box-shadow: 0 3px 10px #25355314; }
+  .platform-card--worldcup .platform-card-media { height: var(--duel-height); }
+  .platform-card--worldcup .platform-duel img.platform-vs { width: 54px; height: 54px; }
+  .platform-card--worldcup .platform-card-link > strong {
+    height: 52px; min-height: 52px; padding: 4px 8px; font-size: 18px;
+  }
+  .platform-card--worldcup .platform-card-candidates {
+    height: 29px; min-height: 29px; padding: 4px 8px; font-size: 14px;
+  }
+  .platform-card--worldcup .platform-card-candidates > span {
+    display: block; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .platform-card--worldcup .platform-card-meta {
+    min-height: 32px; padding: 4px; gap: 2px 7px; font-size: 13px;
+  }
+  .platform-home .platform-card-start { margin: 6px 8px 8px; background: #c84a0e; }
+  .platform-home .platform-card-start:hover { background: #b33e08; }
+}
+@media (max-width: 700px) and (max-height: 720px) {
+  .platform-home .platform-section-worldcup { --duel-height: clamp(116px, 32vw, 144px); }
+  .platform-card--worldcup .platform-card-candidates { display: none; }
 }

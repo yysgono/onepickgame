@@ -143,8 +143,8 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  assert.equal(homeData.lang, 'ko');assert.equal(homeData.groups.length,5);assert.equal((await original(base+'/api/platform-home?lang=invalid')).status,400);
  assert.equal((await original(base+'/api/platform-home?lang=ko&kind=wrong')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&offset=-1')).status,400);assert.equal((await original(base+'/api/platform-home?lang=ko&limit=41')).status,400);
  const {generateLanguageSitemap,generateSitemapIndex}=await import('../scripts/generate-sitemap.mjs');
- const index=generateSitemapIndex();
- for(const name of ['worldcups','tier-lists','quizzes','top-nine'])assert(index.includes('/sitemap-'+name+'.xml'));
+ const index=generateSitemapIndex({tier:1,nine:1});
+ for(const name of ['worldcups','tier-lists-1','quizzes','top-nine-1'])assert(index.includes('/sitemap-'+name+'.xml'));
  for(const lang of Object.keys(home.COPY)){
   const xml=generateLanguageSitemap(lang,[fixture.cup]);
   assert(xml.includes('/'+lang+'/ideal-type-world-cup'));

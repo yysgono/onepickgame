@@ -12,12 +12,13 @@ const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const allowed=(kind,category)=>['tier','nine'].includes(kind) &&
  (category==='all'||Object.hasOwn(kind==='tier'?categoryGroups:categories,category));
 
-function memo(read,ttl) {
+function memo(read,ttl,cacheable=()=>true) {
  let value,expires=0,pending;
  return async ()=>{
   if(value && expires>Date.now())return value;
   if(!pending)pending=read().then(data=>{
-   value=data;expires=Date.now()+ttl;return data;
+   if(cacheable(data)){value=data;expires=Date.now()+ttl;}
+   return data;
   }).finally(()=>{pending=null;});
   return pending;
  };
@@ -51,7 +52,7 @@ function createDirectory(client,admin) {
   const catalog=await loadCatalog(client);
   if(catalog.partial&&!catalog.rows.length)throw Error('Incomplete template catalog');
   return catalog;
- },120000);
+ },120000,catalog=>!catalog.partial);
  // Keep the home preview independent of public board views and directory sorting.
  // Fetch only the first recommended batch, once for all languages.
  const homeRows=memo(async()=>{
@@ -104,7 +105,7 @@ function createDirectory(client,admin) {
    const group=kind==='tier'?Object.keys(categoryGroups).find(k=>categoryGroups[k].includes(row.category))||'other':templateCategory(row);
    // New arrivals have not reached the daily snapshot yet.
    const added=rank?Date.parse(rank.added):Number.MAX_SAFE_INTEGER;
-   const mature=/19금|야동|성인용|(?:^|[\s(])AV\s*배우/i.test(templateTitle(row,kind,'ko'));
+   const mature=!showWork(row,[row.id]) || !showWork({title:templateTitle(row,kind,'ko')});
    return {id:row.id,raw:row,order,group,added,views:Number(rank?.score)||0,mature};
   });
   // If the daily ranking is temporarily unavailable, preserve distinct curated

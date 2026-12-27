@@ -4,6 +4,8 @@ const { CATEGORY_KEYS } = require('./src/seo/categorySeo.js');
 const { worldcupTitle } = require('./src/utils/contentTitle.js');
 const { PAGE_SIZE, POPULAR_SIZE, PREVIEW_SIZE } = require('./src/seo/worldcupDirectory.js');
 
+// Read a bounded reserve in the same queries so a filtered card can be replaced.
+const chartPool = PREVIEW_SIZE * 2;
 const mediaRoot = require('./src/utils/publicSupabaseConfig.js').url + '/storage/v1/object/public/';
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const categories = new Set(Object.values(CATEGORY_KEYS));
@@ -104,17 +106,17 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
     ]);
     const ranked = topic ? orders.popular.filter(row => collections[topic].includes(row.id)) : orders[sort];
     const start = (page - 1) * PAGE_SIZE;
-    const slice = ranked.slice(start, start + (preview ? PREVIEW_SIZE : PAGE_SIZE));
+    const slice = ranked.slice(start, start + (preview ? chartPool : PAGE_SIZE));
     const total = ranked.length;
     if (!slice.length) return {total, items: []};
-    const recent = preview ? orders.latest.slice(0,5) : [];
+    const recent = preview ? orders.latest.slice(0,chartPool) : [];
     const last24h = activity.last24h?.filter(row => UUID.test(row.cup_id) && Number(row.plays) > 0)
-      .slice(0,PREVIEW_SIZE).map(row => ({id:row.cup_id,plays:Number(row.plays)}));
+      .slice(0,chartPool).map(row => ({id:row.cup_id,plays:Number(row.plays)}));
     const rising = (activity.rising || []).map(({cup_id, recent, previous}) => ({
       id:cup_id, delta:Number(recent) - Number(previous)
-    })).filter(row => row.delta > 0 && UUID.test(row.id)).slice(0,5);
+    })).filter(row => row.delta > 0 && UUID.test(row.id)).slice(0,chartPool);
     const ids = [...new Set([...slice, ...recent, ...(last24h || []), ...rising].map(row => row.id))];
-    const topIds = slice.slice(0, topic ? PAGE_SIZE : POPULAR_SIZE).map(row => row.id);
+    const topIds = slice.slice(0, topic ? PAGE_SIZE : preview ? chartPool : POPULAR_SIZE).map(row => row.id);
     // Include both charts in the same cover read. Only popular rows need winner names.
     const coverIds = [...new Set([...topIds, ...(last24h || []).map(row => row.id), ...rising.map(row => row.id)])];
     const [titles, winners] = await Promise.all([
@@ -146,7 +148,7 @@ function createDirectory({client, read, loadPlayCounts, makeCache, now}) {
     const {total, items, recent, last24h, rising} = await pages(key, () => loadPage(page, sort, preview, topic));
     const translate = (rows = []) => rows.filter(row => !preview || showCup(row.source)).map(({source, ...row}) => ({
       ...row, title: worldcupTitle(source, lang)
-    })).filter(row => row.title);
+    })).filter(row => row.title).slice(0, preview ? PREVIEW_SIZE : PAGE_SIZE);
     return {lang, page, preview, sort, total, items:translate(items),
       ...(topic ? {topic} : {}),
       ...(preview ? {recent:translate(recent), rising:translate(rising), ...(last24h && {last24h:translate(last24h)})} : {})};

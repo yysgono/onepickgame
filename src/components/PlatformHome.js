@@ -18,6 +18,7 @@ import layout from './topNine/collageLayout';
 import ToolArt from './randomPick/ToolArt';
 import TierCardPreview from './tierList/TierCardPreview';
 import QuizCard from './QuizCard';
+import createdDate from './platformCreatedDate.json';
 import HomeSearch from './HomeSearch';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
@@ -46,23 +47,23 @@ function DeferredPreview({row, index}) {
  }, [visible]);
  return <div ref={ref} className="platform-card-media">{visible && <Preview row={row} index={index}/>}</div>;
 }
-function Preview({row,index}){
+function Preview({row,index,priority=false}){
  if(row.tierPreview)return <TierCardPreview item={row.tierPreview}/>;
  if(row.mode)return <ToolArt mode={row.mode}/>;
  if(row.slots)return <div className="platform-collage" dir="ltr">{row.slots.map((slot,i)=><div key={i} className="platform-collage-cell" style={layout.layouts[i]?.style}>{slot&&<BoardThumbnail candidate={slot} index={i}/>}</div>)}<svg viewBox="0 0 100 100" aria-hidden="true"><path d={layout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg></div>;
  if(row.images?.length)return <div className={'platform-duel'+(row.images.length===1?' platform-single':'')}>
   {row.images.map((src,i)=><div className="platform-contender" key={i+':'+src}>
-   <MediaRenderer url={src} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+   <MediaRenderer url={src} alt="" playable={false} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} deferUntilVisible={!priority} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
   </div>)}
   {row.images.length>1&&<img className="platform-vs" src="/ui/vs-badge-v78.webp" alt="" width="72" height="72"/>}</div>;
  return row.image?<MediaRenderer url={row.image} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span className="platform-placeholder" aria-hidden="true">{icons[index]}</span>;
 }
-function Card({row,group,index,copy,lang}){
+function Card({row,group,index,copy,lang,priority}){
  if(group.kind==='quiz')return <QuizCard rel="nosublink" className="platform-card platform-card--quiz" href={row.href} title={row.label} image={row.image} questionCount={row.questionCount} plays={row.plays} copy={quizCopy[lang]||quizCopy.en}/>;
- const content=<>{row.slots || row.tierPreview ? <DeferredPreview row={row} index={index}/> : <div className="platform-card-media"><Preview row={row} index={index}/></div>}<strong title={row.label}><span>{row.label}</span></strong></>;
+ const content=<>{row.slots || row.tierPreview ? <DeferredPreview row={row} index={index}/> : <div className="platform-card-media"><Preview row={row} index={index} priority={priority}/></div>}<strong title={row.label}><span>{row.label}</span></strong></>;
  if(group.kind==='worldcup'){
   const meta=worldcupContent.COPY[lang]||worldcupContent.COPY.en;
-  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {meta.updated} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href} rel="nosublink">{copy.start}</Link></article>;
+  return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {createdDate[lang]||createdDate.en} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={row.href} rel="nosublink">{copy.start}</Link></article>;
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }
@@ -101,7 +102,7 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
   else node.scrollBy({left:direction*(lang==='ar'?-1:1)*node.clientWidth,behavior:'smooth'});
  };
  const onScroll=()=>{const node=track.current;if(node&&hasMore&&!busy&&!pageError&&node.scrollWidth-Math.abs(node.scrollLeft)-node.clientWidth<=2)onLoadMore(group.kind);};
- return <><div className="platform-rail"><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' ←'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(-1)}>{lang==='ar'?'›':'‹'}</button><div className="platform-cards" ref={track} onScroll={onScroll} aria-busy={!current||current.loading||paging}>{group.rows.length?group.rows.map(row=><Card row={row} group={group} index={index} copy={copy} lang={lang} key={row.href}/>):<p role="status">{!current||current.loading||paging?copy.loading:current.error||group.unavailable?copy.failed:copy.empty}</p>}</div><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' →'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(1)}>{lang==='ar'?'‹':'›'}</button></div>{paging&&<p className="platform-page-status" role="status">{copy.loading}</p>}{pageError&&<button className="platform-retry" onClick={()=>onLoadMore(group.kind,true)}>{copy.retry}</button>}</>;
+ return <><div className="platform-rail"><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' ←'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(-1)}>{lang==='ar'?'›':'‹'}</button><div className="platform-cards" ref={track} onScroll={onScroll} aria-busy={!current||current.loading||paging}>{group.rows.length?group.rows.map((row,position)=><Card priority={group.kind==='worldcup'&&position===0} row={row} group={group} index={index} copy={copy} lang={lang} key={row.href}/>):<p role="status">{!current||current.loading||paging?copy.loading:current.error||group.unavailable?copy.failed:copy.empty}</p>}</div><button className="platform-rail-arrow" type="button" aria-label={copy.titles[index]+' →'} disabled={group.rows.length<2&&!hasMore} onClick={()=>scroll(1)}>{lang==='ar'?'‹':'›'}</button></div>{paging&&<p className="platform-page-status" role="status">{copy.loading}</p>}{pageError&&<button className="platform-retry" onClick={()=>onLoadMore(group.kind,true)}>{copy.retry}</button>}</>;
 }
 export default function PlatformHome({language,listingAd=null}){
  const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=home.COPY[lang];
@@ -190,8 +191,10 @@ export default function PlatformHome({language,listingAd=null}){
  return <main className="platform-home" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <Seo lang={lang} indexable={!query.has('q')} title={homeCopy[lang].title} description={homeCopy[lang].description}/>
   <header className="platform-hero"><p className="platform-home-heading">{homeCopy[lang].heading}</p>
+   <div className="platform-controls">
    <HomeSearch key={lang} lang={lang} popular={current?.data?.popularSearches}/>
-   <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav></header>
+   <nav ref={modeNav} className="platform-modes" aria-label={copy.titles.join(', ')}>{groups.map((group,index)=><Link key={group.kind} to={group.href} className={'platform-mode platform-mode-'+group.kind}><span aria-hidden="true">{group.kind==='nine'?<TopNineIcon size={56}/>:icons[index]}</span><strong>{copy.titles[index]}</strong></Link>)}</nav>
+   </div></header>
   {groups.map((group,index)=><React.Fragment key={group.kind}>
   {index===1 && listingAd}
   <section className={'platform-section platform-section-'+group.kind} aria-labelledby={'platform-'+group.kind}>

@@ -17,9 +17,9 @@ test('Direct search stays intact and suggestions discard adult terms before rank
   assert.equal(homeSuggestions(lang,['porn']).ranked,false);
  }
 });
-test('Only the named World Cup keeps automatic placement, including in other languages',async()=>{
- assert.equal(showCup(source),true);
- assert.equal(showCup({href:'/ko/select-round/'+id,label:source.title}),true);
+test('Automatic placements exclude known adult sources in all languages',async()=>{
+ assert.equal(showCup(source),false);
+ assert.equal(showCup({href:'/ko/select-round/'+id,label:source.title}),false);
  assert.equal(showCup({...source,id:fixture.other}),false);
  assert.equal(showWork({title:'JAV Actresses Tier List Maker'}),false);
  assert.equal(showWork({title:'Top 9'},[id]),false);
@@ -30,13 +30,13 @@ test('Only the named World Cup keeps automatic placement, including in other lan
  for(const lang of LANGUAGES){
   const data=await load(lang);
   const tier=data.groups[2];
-  assert.equal(data.groups[0].rows[0].href,'/'+lang+'/select-round/'+id);
-  assert.equal(tier.rows.length,4);
-  assert.equal(tier.nextOffset,5);
+  assert.ok(!data.groups[0].rows.some(r=>r.href.endsWith('/'+id)));
+  assert.equal(tier.rows.length,5);
+  assert.equal(tier.nextOffset,6);
   const html=home.render(data,lang);
   assert.ok(!html.includes('/tier-list/create/'+id));
   assert.ok(!html.includes('/tier-list/'+rows[2].id));
   const next=await load(lang,{kind:'tier',offset:tier.nextOffset});
-  assert.deepEqual(next.groups[2].rows.map(r=>r.href.split('/').pop()),rows.slice(5).map(r=>r.id));
+  assert.deepEqual(next.groups[2].rows.map(r=>r.href.split('/').pop()),rows.slice(6).map(r=>r.id));
  }
 });

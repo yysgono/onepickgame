@@ -551,6 +551,8 @@ export default function BlogPostPage() {
     );
   }
 
+  const articleHtml = blogDisplayHtml(post.content || "");
+  const shareImage = blogSeo.postImage("https://www.onepickgame.com", articleHtml);
   return (
     <>
       <Seo
@@ -558,10 +560,10 @@ export default function BlogPostPage() {
         slug={`blog/${encodeURIComponent(post.slug)}`}
         title={`${post.title} | ${brandName}`}
         description={blogSeo.descriptionFor(post)}
-        image="/onepick-social.png"
+        image={shareImage}
         hreflangLangs={Object.keys(paths)}
         hreflangSlugs={paths}
-        structuredData={blogSeo.postData("https://www.onepickgame.com", post)}
+        structuredData={blogSeo.postData("https://www.onepickgame.com", post, shareImage)}
         type="article"
       />
 
@@ -588,7 +590,7 @@ export default function BlogPostPage() {
               {post.title}
             </h1>
 
-            {post.description && (
+            {post.description && !blogSeo.repeatsLead(post.description, articleHtml) && (
               <p className="blog-post-description"><span data-nosnippet={blogSeo.descriptionFor(post) !== post.description.trim() ? "true" : undefined}>
                 {post.description}
               </span></p>
@@ -624,8 +626,7 @@ export default function BlogPostPage() {
           <div
             className="blog-post-content"
             dangerouslySetInnerHTML={{
-              __html:
-                blogDisplayHtml(post.content || ""),
+              __html: articleHtml,
             }}
           />
         </article>
