@@ -23,8 +23,15 @@ const m={exports:{}};new Function('module','React','memo','useState','MediaRende
  const supabase={from(table){calls++;assert.equal(table,'worldcups');const q={select(){return q;},is(key,value){request.push([key,value]);return q;},eq(key,value){request.push([key,value]);return q;},maybeSingle:async()=>({data:{id:'cup-1',data:[{id:'a',image:'https://example.test/a.png'}]}})};return q;}};
  function fetchSelected(cached){const fn=new Function('id','selectedCupFromList','supabase','t','setSelectedCupFromDb','setSelectedCupLoading','setSelectedCupResolved','setSelectedCupError','setMissingPresetId',`return (${effect});`)('cup-1',cached,supabase,x=>x,v=>selected=v,v=>loading=v,v=>resolved=v,e=>assert.equal(e,''),value=>assert.equal(value,null));return fn();}
  fetchSelected(null);await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);assert.equal(selected.data.length,1);assert(resolved&&!loading);assert(request.some(([k,v])=>k==='id'&&v==='cup-1'));assert(request.some(([k,v])=>k==='deleted_at'&&v===null));
- fetchSelected(selected);assert.equal(calls,1);
+ // Only complete metadata can skip a second fetch. A bare or home-card
+ // candidate list is insufficient for localized, custom preset names.
+ const complete={...selected,is_tier_preset:true,tier_preset_title_translations:{ko:'테스트'}};
+ fetchSelected(complete);assert.equal(calls,1);assert(resolved&&!loading);
  assert(sourceEffect);const sourceFn=new Function('id','sourceWorldcupId','selectedCup','supabase','setSourcePresetCupFromDb',`return (${sourceEffect});`)('cup-1','cup-1',null,supabase,()=>{});sourceFn();assert.equal(calls,1,'matching source ID must not duplicate the in-flight selected preset request');
+ fetchSelected({...complete,_homeCardOnly:true});assert.equal(calls,2);
+ await new Promise(resolve=>setImmediate(resolve));
+ fetchSelected(selected);assert.equal(calls,3);
+ await new Promise(resolve=>setImmediate(resolve));
  for(const source of ['worldcup','local']){
   const before=observers.length;await act(async()=>root.render(React.createElement(Card,{key:source,item:{id:'a',name:'Candidate',image:'https://example.test/a.png',_source:source},isMobile:false,text:{},onDragStartItem(){},onDragEndItem(){}})));
   assert.equal(document.querySelector('img'),null,'offscreen media must not request images');assert(observers.length>before);

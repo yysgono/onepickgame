@@ -11,6 +11,12 @@ const tier = (n, cup, extra = {}) => ({...worldcup(n),title:'티어표 '+n,origi
 const nine = (n, cup, extra = {}) => ({...worldcup(n),title:'구절판 '+n,source_worldcup_ids:[cup],...extra});
 function fixture(initial, absent = {}) {
  const calls=[], tables=structuredClone(initial);
+ // Enabled template metadata is now read independently of category cards.
+ if (!tables.top_nine_templates && tables.top_nine_category_cards) {
+  tables.top_nine_templates=tables.top_nine_category_cards.map(row=>({
+   source_worldcup_id:row.id, title_translations:row.top_nine_title_translations, enabled:true
+  }));
+ }
  const db={rpc(name){return this.from(name);},from(table){
   let fields='', offset=0, size=1000, overlapsUsed=false;
   const where=[], sorts=[];
@@ -19,6 +25,8 @@ function fixture(initial, absent = {}) {
    is(key,value){where.push(row=>row[key]==value);return q;},
    not(key,operator,value){assert.equal(operator,'is');where.push(row=>row[key]!=value);return q;},
    eq(key,value){where.push(row=>row[key]===value);return q;},
+   lt(key,value){where.push(row=>row[key]<value);return q;},
+   gte(key,value){where.push(row=>row[key]>=value);return q;},
    gt(key,value){where.push(row=>row[key]>value);return q;},
    or(filter){
     if(filter.startsWith('is_public'))where.push(row=>row.is_public==null||row.is_public===true);
@@ -206,7 +214,10 @@ test('deployed configuration links the same existing sitemap index to the new ro
  assert(robots.includes('Sitemap: '+origin+'/sitemap-worldcups.xml'));
  const generator=fs.readFileSync('scripts/generate-sitemap.mjs','utf8');
  assert.match(generator,/sitemap_index-v2\.xml/);
- assert.match(generator,/sitemap-quizzes\.xml/);
+ const generated=asDoc(generateSitemapIndex({tier:1001,nine:1}));
+ const urls=[...generated.querySelectorAll('loc')].map(node=>node.textContent);
+ assert(urls.includes(origin+'/sitemap-quizzes.xml'));
+ assert(urls.includes(origin+'/sitemap-tier-lists-2.xml'));
 });
 
 test('search ranks public matches before pagination and reuses play counts across languages', async () => {
@@ -248,7 +259,7 @@ test('search ranks public matches before pagination and reuses play counts acros
   const search = params => service.search({query:{q:'아이돌',lang:'ko',...params}}, {setHeader(){},json:data=>data});
   const {groups,partial} = await search();
   assert.equal(partial,false);
-  const [cupsGroup,quizzes,tiers,boards] = groups;
+  const [cupsGroup,boards,tiers,quizzes] = groups;
   const next = await search({kind:'worldcup',offset:'5'});
   const combined = [...cupsGroup.rows, ...next.groups[0].rows];
   assert.deepEqual(combined.map(row=>row.href),[1001,7,6,5,4,3,2,1].map(id=>'/ko/select-round/'+uuid(id)));
@@ -334,14 +345,14 @@ test('home search includes recommended templates missing a category and avoids d
 });
 
 test('enabled preset titles paginate without loading recommendation media or category lists', async () => {
-  const presets = Array.from({length:501}, (_,i)=>({source_worldcup_id:uuid(i+1), enabled:true,
+  const presets = Array.from({length:1001}, (_,i)=>({source_worldcup_id:uuid(i+1), enabled:true,
     title_translations:{ko:'추천 '+i}}));
-  const f = fixture({worldcups:[worldcup(501)],top_nine_templates:presets});
+  const f = fixture({worldcups:[worldcup(1001)],top_nine_templates:presets});
   const service = createDiscovery(f.db);
-  const response = await service.search({query:{lang:'ko',q:'추천 500',kind:'nine'}},
+  const response = await service.search({query:{lang:'ko',q:'추천 1000',kind:'nine'}},
     {setHeader(){},json:data=>data});
   assert.equal(response.partial,false);
-  assert.deepEqual(response.groups[0].rows.map(r=>r.href),['/ko/mytop9/templates/'+uuid(501)]);
+  assert.deepEqual(response.groups[0].rows.map(r=>r.href),['/ko/mytop9/templates/'+uuid(1001)]);
   assert.equal(f.calls.filter(q=>q.table==='top_nine_templates').length,2);
   assert(!f.calls.some(q=>['search_top_nine_sources','top_nine_template_categories'].includes(q.table)));
 });
@@ -376,26 +387,26 @@ test('home search shares paged public titles across locales and honours quiz res
   try {
     const [ko,en] = await Promise.all(['ko','en'].map(lang => request({lang,q:'축구'}).then(r => r.json())));
     assert.equal(ko.partial,false);
-    assert.deepEqual(ko.groups.map(g=>g.kind),['worldcup','quiz','tier','nine']);
+    assert.deepEqual(ko.groups.map(g=>g.kind),['worldcup','nine','tier','quiz']);
     assert(ko.groups.every(group=>group.label && group.href.startsWith('/ko/')));
     assert.equal(ko.groups[0].total,502);
     assert.equal(ko.groups[0].rows.length,5);
-    assert.equal(ko.groups[1].total,1);
+    assert.equal(ko.groups[3].total,1);
     assert.equal(ko.groups[2].total,2);
-    assert.equal(ko.groups[3].total,2);
-    assert.equal(ko.groups[3].rows[0].href,'/ko/mytop9/templates/'+cup.id);
-    assert.equal(ko.groups[3].rows[0].label,'축구 선수 구절판 만들기');
+    assert.equal(ko.groups[1].total,2);
+    assert.equal(ko.groups[1].rows[0].href,'/ko/mytop9/templates/'+cup.id);
+    assert.equal(ko.groups[1].rows[0].label,'축구 선수 구절판 만들기');
     assert.equal(ko.groups[2].rows[0].href,'/ko/tier-list/create/'+cup.id);
     assert.equal(en.groups.some(group=>group.kind==='quiz'),false);
     const next = await request({lang:'ko',q:'축구',kind:'worldcup',offset:500}).then(r=>r.json());
     assert.equal(next.groups[0].rows.length,2);
     assert.equal(f.calls.filter(call=>call.fields.includes('title') && call.table!=='top_nine_templates').length,6,'one paged title catalogue across searches');
     assert.deepEqual(next.groups[0].rows.at(-1).images,['https://example.com/first.png','https://example.com/second.png']);
-    assert.equal(ko.groups[1].rows[0].image,'https://example.com/quiz.jpg');
+    assert.equal(ko.groups[3].rows[0].image,'https://example.com/quiz.jpg');
     assert.equal(ko.groups[2].rows[0].image,'https://example.com/tier.png');
     assert.equal(ko.groups[2].rows[1].image,'https://example.com/rank.jpg');
-    assert.equal(ko.groups[3].rows[0].image,'https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/object/public/covers/nine.png');
-    assert.equal(ko.groups[3].rows[1].image,'https://example.com/center.jpg');
+    assert.equal(ko.groups[1].rows[0].image,'https://irfyuvuazhujtlgpkfci.supabase.co/storage/v1/object/public/covers/nine.png');
+    assert.equal(ko.groups[1].rows[1].image,'https://example.com/center.jpg');
     assert.equal(f.calls.filter(call=>call.table==='top_nine_thumbnails').length,1);
     assert.equal(f.calls.filter(call=>call.table==='tier_preset_thumbnails').length,1);
     assert.equal(f.calls.filter(call=>call.table==='quizzes' && call.fields.includes('thumbnail_url')).length,1);

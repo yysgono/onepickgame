@@ -27,7 +27,7 @@ const legacy={...row,original_language:'ko',tier_labels:{},title:'한국 힙합 
 assert.equal(title(legacy,[source],'ko'),'한국 힙합 래퍼 티어표');
 assert.equal(title(legacy,[source],'en'),'Korean Hip Hop Rapper Tier List');
 assert.equal(title({...legacy,title:'내가 정한 캐릭터 순위'},[source],'ko'),'내가 정한 캐릭터 순위');
-let calls=[], tierRows=[row];const client={from(table){const q={table,filters:[],fields:''};return {select(fields){q.fields=fields;return this},is(){return this},in(k,v){q.ids=v;return this},eq(){return this},neq(){return this},order(){return this},limit(){return this},abortSignal(){return this},then(resolve,reject){calls.push(q);const data=table==='worldcups'?[source]:table==='tier_lists'?tierRows:[];return Promise.resolve({data}).then(resolve,reject);}}}};
+let calls=[], tierRows=[row];const client={from(table){const q={table,filters:[],fields:''};return {select(fields){q.fields=fields;return this},is(){return this},in(k,v){q.ids=v;return this},eq(){return this},neq(){return this},order(){return this},limit(){return this},range(lo,hi){q.range=[lo,hi];return this},abortSignal(){return this},then(resolve,reject){calls.push(q);const data=table==='worldcups'?[source]:table==='tier_lists'?tierRows:[];return Promise.resolve({data}).then(resolve,reject);}}}};
 (async()=>{
  const sources=await load(client,[row,row]);assert.equal(sources.length,1);assert.deepEqual(calls[0].ids,[id]);assert(!calls[0].fields.includes('data'));
  const groups=await discovery.load(client,source,'tier','en');assert.equal(groups.works[0].label,'Genshin Impact Character Tier List - admin');
@@ -36,10 +36,11 @@ let calls=[], tierRows=[row];const client={from(table){const q={table,filters:[]
  const translatedRow={...row,title_translations:restoredTitles};
  tierRows=[translatedRow];
  const service=createDiscovery(client,Date.now,{absentVisibilityColumns:{tier:['is_public','visibility']}});
- const xml=await service.sitemap('https://www.onepickgame.com','tier');
+ const xml=await service.sitemap('https://www.onepickgame.com','tier','1');
+ assert(calls.some(q=>q.table==='tier_lists' && q.range?.[0]===0 && q.range[1]===999));
  const {generateLanguageSitemap,generateSitemapIndex}=await import('../scripts/generate-sitemap.mjs');
  // Public works are served by the dynamic sitemap, separate from localized directories.
- assert(generateSitemapIndex().includes('<loc>https://www.onepickgame.com/sitemap-tier-lists.xml</loc>'));
+ assert(generateSitemapIndex({tier:1,nine:1}).includes('<loc>https://www.onepickgame.com/sitemap-tier-lists-1.xml</loc>'));
  for(const lang of ['ko','en','ja']){
   const url='https://www.onepickgame.com/'+lang+'/tier-list/'+work;
   assert(xml.includes(url));

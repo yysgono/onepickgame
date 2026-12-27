@@ -26,7 +26,7 @@ for(const lang of Object.keys(copy)){
       if(lang==='ko'){assert(!titles.has(d.title));titles.add(d.title);}
       assert.equal(d.querySelectorAll('a[download]').length,main?2:0);
       if(main){
-        assert.equal(d.title,'최애 구절판 취향표 만들기 | 원픽게임');
+        assert.equal(d.title,'최애 이상형 구절판 만들기 – 나만의 취향표 | 원픽게임');
         assert.equal(d.querySelector('h1').textContent,'최애 구절판 만들기');
         assert.equal(d.querySelector('link[rel=canonical]').href,origin+'/ko/mytop9');
         assert.equal(d.querySelector('meta[property="og:image"]').content,origin+model.image);
