@@ -1,3 +1,4 @@
+const {showWork, showCup} = require('./src/seo/homeExposure');
 const {legacySource} = require('./src/components/topNine/localizedBoardTitleCore');
 const searchTiming = require('./home-search-timing.cjs');
 const sitemapIndex = require('./sitemap-index.cjs');
@@ -64,6 +65,17 @@ function link(kind, row, lang) {
   if (!title || !UUID.test(String(row.id))) return null;
   const image = previewImage(row);
   return { href: '/' + lang + '/' + KINDS[kind].path + '/' + row.id, label: title, ...(image ? { image } : {}) };
+}
+// Exclude mature recommendations from recent activity, including cards whose
+// translated label hides the original title. Keep full lists, search and direct URLs intact.
+function activityLink(kind, row, lang) {
+  const item = link(kind, row, lang);
+  if (!item) return null;
+  if (kind === 'worldcup') return showCup({...row,label:item.label}) ? item : null;
+  const ids = kind === 'tier' ? sources(kind,row) : row.source_worldcup_ids;
+  const labels = map(row.tier_labels)._titleTranslations;
+  if (labels && !showWork({title_translations:labels})) return null;
+  return showWork({...row,label:item.label},Array.isArray(ids)?ids:[]) ? item : null;
 }
 function previewImage(row) {
   for (const value of [row.thumbnail_url,row.first_image,row.first_url,row.second_image,row.second_url]) {
@@ -173,12 +185,12 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
   const newest = (q, size) => q.order('created_at', { ascending: false, nullsFirst: false }).order('id', { ascending: false }).limit(size);
   function latest(kind, lang, category = 'all') {
     const key = ['latest', kind, kind === 'quiz' ? lang : '', category].join(':');
-    const select = kind === 'worldcup' ? WORLDCUP_LATEST_FIELDS : fields(kind,false);
+    const select = kind === 'worldcup' ? WORLDCUP_LATEST_FIELDS : fields(kind);
     return latestCache(key, () => read(kind, select, q => {
       if (category !== 'all') q = q.eq('category', category);
       if (kind === 'quiz') q = q.or('content_languages.cs.{'+lang+'},original_language.eq.'+lang);
       return newest(q, 10);
-    })).then(rows => rows.map(row => link(kind,row,lang)).filter(Boolean).slice(0,6));
+    })).then(rows => rows.map(row => activityLink(kind,row,lang)).filter(Boolean).slice(0,6));
   }
   // Share only public text across locales. Never reuse a translated list
   // in a different language or link to a quiz without playable questions.
@@ -193,7 +205,6 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
         if (quiz) q = q.gt('question_count', 0);
         return q.order('featured_order', {ascending:true, nullsFirst:false}).order('id').limit(12);
       }, AbortSignal.timeout(1500)));
-    const {showWork, showCup} = require('./src/seo/homeExposure');
     const titles = require('./src/utils/contentTitle');
     return rows.flatMap(row => {
       if (quiz) {
@@ -217,7 +228,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       q.not('last_viewed_at','is',null).order('last_viewed_at',{ascending:false}).order('id',{ascending:false}).limit(30)
     ));
     const featured = rows.flatMap(row => {
-      const item = link('tier',row,lang);
+      const item = activityLink('tier',row,lang);
       return item ? [{ id: row.id, item }] : [];
     }).slice(0,4);
     if (!featured.length) return [];
@@ -252,7 +263,8 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       return ordered.map(row=>({...row,titleSources}));
     }).then(rows=>rows.flatMap(row=>{
       const title = localizedBoardTitle(row,row.titleSources,lang);
-      const item = link('nine',{...row,title},lang);
+      if (!showWork(row)) return [];
+      const item = activityLink('nine',{...row,title},lang);
       if (!item) return [];
       const slots = Array.from({length:9},(_,index)=>boardPreviewSlot(row.slots?.[index]));
       return [slots.some(Boolean) ? {...item,boardPreview:{slots,design:row.design==='cards'?'cards':'classic'}} : item];
@@ -272,7 +284,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
     const rows = await cache('recent-plays:quiz:' + ids.join(','), () =>
       read('quiz',fields('quiz'),q=>q.in('id',ids).limit(ids.length)));
     const byId = new Map(rows.map(row => [row.id,row]));
-    return available.map(id => byId.has(id) ? link('quiz',byId.get(id),lang) : null).filter(Boolean).slice(0,4);
+    return available.map(id => byId.has(id) ? activityLink('quiz',byId.get(id),lang) : null).filter(Boolean).slice(0,4);
   }
   const jsonSources = new Set();
   async function loadRelated(target, ids) {
