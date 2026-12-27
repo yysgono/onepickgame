@@ -67,19 +67,21 @@ function localize(map, fallback, lang) {
 // statement names a different character. Only mount it in a visible answer.
 function QuizAnswerImage({ question, review = false }) {
   const path = question.answer_match_options?.answer_image_path;
-  if (typeof path !== "string" || !/^[\w-]+(?:\/[\w-]+)*\/[\w.-]+\.(?:webp|png|jpe?g)$/i.test(path)) return null;
-  const { data } = supabase.storage.from("candidates").getPublicUrl(path);
+  if (typeof path !== "string" || !/^(?:[\w-]+\/)*[\w-][\w.-]*\.(?:webp|png|jpe?g)$/i.test(path)) return null;
+  const src = path.startsWith("quiz-media/")
+    ? `/${path}`
+    : supabase.storage.from("candidates").getPublicUrl(path).data.publicUrl;
 
   return (
     <img
       key={path}
-      src={data.publicUrl}
+      src={src}
       alt=""
       loading={review ? "lazy" : "eager"}
       decoding="async"
       onError={event => { event.currentTarget.hidden = true; }}
       style={{
-        width: review ? "100%" : "min(38%, 156px)", aspectRatio: "1 / 1",
+        width: review ? "100%" : "min(41%, 192px)", aspectRatio: "1 / 1",
         objectFit: "contain", boxSizing: "border-box", background: "#fff",
         border: "1px solid #d5dde9", borderRadius: 10, marginTop: review ? 8 : 0,
       }}
