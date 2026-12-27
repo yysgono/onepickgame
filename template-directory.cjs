@@ -49,7 +49,8 @@ function createDirectory(client,admin) {
   .select('id,title,title_translations,category,tier_preset_order,tier_preset_title_translations,tier_preset_thumbnail_url')
   .order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id')),120000);
  const nine=memo(async()=>{
-  const catalog=await loadCatalog(client);
+  // The main directory may run on a cold connection. Optional related links retain their shorter deadline.
+  const catalog=await loadCatalog(client,6500);
   if(catalog.partial&&!catalog.rows.length)throw Error('Incomplete template catalog');
   return catalog;
  },120000,catalog=>!catalog.partial);

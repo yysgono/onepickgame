@@ -63,8 +63,8 @@ async function loadRecommendations(client, signal, rows) {
   } catch (error) {
     // Older installations without an exposed relationship keep the original RPC.
     // Do not restart a large read after a timeout or discard a usable first batch.
-    if (signal.aborted) throw error;
     if (!presets.size) {
+      if (signal.aborted) throw error;
       return readPages(offset => client.rpc('search_top_nine_sources', {
         p_query: '', p_offset: offset, p_recommended: true
       }), PAGE_SIZE, 'id', signal, rows);
@@ -105,10 +105,10 @@ async function loadRecommendations(client, signal, rows) {
   }
 }
 
-async function buildCatalog(client) {
+async function buildCatalog(client, timeoutMs) {
   // Share public metadata only. Candidate arrays and images stay on the selected cards.
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2800);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const {signal} = controller;
   try {
     const publicRows = new Map();
@@ -141,12 +141,12 @@ async function buildCatalog(client) {
   }
 }
 
-function loadCatalog(client) {
+function loadCatalog(client, timeoutMs = 2800) {
   const cached = catalogs.get(client);
   if (cached && cached.expires > Date.now()) return cached.promise;
   // The request has its own deadline so that cancelling one page doesn't cancel another.
   const entry = {expires: Infinity};
-  entry.promise = buildCatalog(client).then(result => {
+  entry.promise = buildCatalog(client, timeoutMs).then(result => {
     entry.expires = result.partial ? 0 : Date.now() + CACHE_MS;
     return result;
   }).catch(error => {
