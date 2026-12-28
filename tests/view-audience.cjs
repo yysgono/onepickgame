@@ -45,6 +45,9 @@ function effect(name, marker, bindings) {
     if(body.includes(marker)) handler=body;
   }});
   assert(handler,marker);
+  // These tests isolate the original per-tab writers after engagement.
+  // The browser gate and effect cleanup are tested separately.
+  if (!bindings.onEngagedView) bindings.onEngagedView = (_kind, _id, record) => { record(); return () => {}; };
   return new Function(...Object.keys(bindings),'return ('+handler+');')(...Object.values(bindings));
 }
 

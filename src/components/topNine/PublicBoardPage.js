@@ -1,3 +1,4 @@
+import {onEngagedView} from '../../utils/engagedView';
 import {recordBoardView} from './viewTracking';
 import {loadShortLink} from './shortLinks';
 import {draftStore} from './draft';
@@ -42,7 +43,9 @@ export default function PublicBoardPage(){
  const publicResult=Boolean(result?.board&&!result.board.unlisted);
  useEffect(()=>{
   if(!publicResult)return;
-  recordBoardView(supabase,id).catch(error=>console.warn('Top 9 view tracking failed',error.code||'NETWORK'));
+  return onEngagedView('board',id,()=>{
+   recordBoardView(supabase,id).catch(error=>console.warn('Top 9 view tracking failed',error.code||'NETWORK'));
+  });
  },[id,publicResult]);
  useEffect(()=>{
   let live=true;

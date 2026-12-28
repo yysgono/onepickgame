@@ -1,3 +1,4 @@
+import {onEngagedView} from '../utils/engagedView';
 import {recordTierView, applyTierViewCount} from '../utils/tierViewTracking';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import SocialShareButtons from './sharing/SocialShareButtons';
@@ -510,12 +511,14 @@ if (mounted) {
   useEffect(() => {
     if (loading || error || !id || tierList?.id?.toLowerCase() !== id.toLowerCase()) return;
     let live = true;
-    recordTierView(supabase, id, currentActivityLanguage(lang)).then(count => {
-      if (live && count !== null) {
-        setTierList(current => applyTierViewCount(current, id, count));
-      }
+    const cancel = onEngagedView('tier', id, () => {
+      recordTierView(supabase, id, currentActivityLanguage(lang)).then(count => {
+        if (live && count !== null) {
+          setTierList(current => applyTierViewCount(current, id, count));
+        }
+      });
     });
-    return () => { live = false; };
+    return () => { live = false; cancel(); };
   }, [id, tierList?.id, loading, error, lang]);
 
 
