@@ -1,3 +1,4 @@
+import trashCopy from "../utils/contentTrashCopy.json";
 import {resetRoundSession} from "../utils/homeRound";
 import CreatorBanButton from "./CreatorBanButton";
 import { entryRanking, rankingLabels } from '../utils/worldcupRanking';
@@ -615,9 +616,7 @@ textShadow: "none",
 
     const confirmed = window.confirm(
 
-      t("delete_confirm") ||
-
-        "Are you sure you want to delete?"
+      trashCopy[normalizedLang] || trashCopy.en
 
     );
 

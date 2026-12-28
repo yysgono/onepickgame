@@ -1,3 +1,4 @@
+import trashCopy from "../utils/contentTrashCopy.json";
 import React, { useState } from "react";
 
 import {
@@ -167,7 +168,7 @@ function ManageWorldcup({
    * 삭제
    *
    * 관리자 → 휴지통
-   * 일반 사용자 → 영구삭제
+   * 일반 사용자 → 휴지통
    * ===================================================
    */
 async function handleDelete(cup) {
@@ -180,8 +181,8 @@ async function handleDelete(cup) {
   });
 
   const message = isAdmin
-    ? `"${cup.title}"을 휴지통으로 이동하시겠습니까?\n\n관리자 대시보드에서 다시 복구할 수 있습니다.`
-    : `"${cup.title}"을 정말 삭제하시겠습니까?\n\n휴지통에 최소 30일간 보관되며 운영자에게 복구를 요청할 수 있습니다.`;
+    ? `"${cup.title}"을 휴지통으로 이동하시겠습니까?\n\n7일 후 자동으로 영구삭제됩니다. 그 전에 관리자 대시보드에서 복구할 수 있습니다.`
+    : `"${cup.title}"\n\n${trashCopy.ko}`;
 
     if (!window.confirm(message)) {
       return;
@@ -204,7 +205,7 @@ async function handleDelete(cup) {
         );
 
         alert(
-          "월드컵이 삭제되었습니다."
+          "월드컵을 휴지통으로 이동했습니다."
         );
       }
 

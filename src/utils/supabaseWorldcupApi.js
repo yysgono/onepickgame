@@ -128,7 +128,7 @@ export async function updateWorldcupGame(id, updates) {
  * =====================================================
  * 일반 사용자 삭제
  *
- * 최소 30일 보관하는 휴지통으로 이동합니다. 이미지와 연결된 행은 유지합니다.
+ * 휴지통으로 이동하면 7일 후 자동 영구삭제됩니다. 보관 중에는 파일과 연결된 행을 유지합니다.
  * =====================================================
  */
 export async function deleteWorldcupGame(id) { await trashContent("worldcup",id); return {success:true,deletedWorldcupId:id,deletedImageCount:0,deletedImagePaths:[],imageCleanupFailed:[]}; }
