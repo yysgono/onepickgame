@@ -2,6 +2,7 @@
 // without putting every language in the browser's initial JavaScript.
 const { translationAsset, languages } = require('./translation-assets.cjs');
 const { DEFAULT_LANGUAGE, languageInPath } = require('./src/seo/sitePaths.js');
+const { affiliateMarket } = require('./affiliate-country.cjs');
 const supported = new Set(['en', ...languages]);
 function languageFor(req, html) {
   const routeLanguage = languageInPath(req.path)
@@ -28,8 +29,10 @@ function initialTranslationsMiddleware(req, res, next) {
     if (typeof body === 'string' && (!contentType || /text\/html/i.test(contentType)) && /^\s*(?:<!doctype[^>]*>\s*)?<html\b/i.test(body)) {
       const lang = languageFor(req, body);
       const dir = lang === 'ar' ? 'rtl' : 'ltr';
+      const market = affiliateMarket(req, this);
+      const hint = market ? ` data-affiliate-market="${market}"` : '';
       body = body.replace(/<html\b([^>]*)>/i, (_, attributes) =>
-        `<html lang="${lang}" dir="${dir}"${attributes.replace(/\s+(?:lang|dir)=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')}>`
+        `<html lang="${lang}" dir="${dir}"${attributes.replace(/\s+(?:lang|dir)=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')}${hint}>`
       );
       body = injectInitialTranslations(body, lang);
     }

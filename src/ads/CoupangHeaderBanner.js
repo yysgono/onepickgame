@@ -1,25 +1,29 @@
 import React,{useEffect,useState} from 'react';
 import './CoupangHeaderBanner.css';
+import {eligibleBrowser} from '../utils/engagedView';
 import amazonCopy from './amazonBannerCopy.json';
 export const AMAZON_URL='https://www.amazon.com/?tag=onepickgamegl-20';
 const COUNTRY_CACHE_KEY='onepick-visitor-country-v1';
 const COUNTRY_CACHE_TTL=30*60*1000;
 const validCountry=value=>typeof value==='string'&&/^[A-Z]{2}$/.test(value);
-function cachedCountry(){
+function cachedLocation(){
  try{
   const value=JSON.parse(window.sessionStorage.getItem(COUNTRY_CACHE_KEY)||'null');
   const age=Date.now()-value?.at;
-  return validCountry(value?.country)&&Number.isFinite(age)&&age>=0&&age<COUNTRY_CACHE_TTL?value.country:null;
+  return Number.isFinite(age)&&age>=0&&age<COUNTRY_CACHE_TTL?value:null;
  }catch{return null;}
+}
+function rememberLocation(location){
+ try{window.sessionStorage.setItem(COUNTRY_CACHE_KEY,JSON.stringify({...location,at:Date.now()}));}catch{}
 }
 let countryRequest;
 export function visitorCountry(){
  if(!countryRequest){
-  const cached=cachedCountry();
-  countryRequest=cached?Promise.resolve(cached):fetch('/api/visitor-country',{credentials:'omit'})
+  const cached=cachedLocation()?.country;
+  countryRequest=validCountry(cached)?Promise.resolve(cached):fetch('/api/visitor-country',{credentials:'omit'})
    .then(response=>response.ok?response.json():null).then(data=>{
     const country=validCountry(data?.country)?data.country:null;
-    if(country){try{window.sessionStorage.setItem(COUNTRY_CACHE_KEY,JSON.stringify({country,at:Date.now()}));}catch{}}
+    if(country)rememberLocation({country});
     return country;
    }).catch(()=>null);
  }
@@ -37,17 +41,51 @@ export default function CoupangHeaderBanner({lang='en',allowed=true}={}){
  if(allowed===null)return <aside className="onepick-affiliate-slot" aria-hidden="true"/>;
  return allowed?<AffiliateBanner lang={lang}/>:null;
 }
+const validMarket=value=>value==='kr'||value==='intl';
+let documentMarket;
+function bannerMarket(){
+ if(!documentMarket){
+  const hint=document.documentElement.dataset.affiliateMarket;
+  if(validMarket(hint)){
+   // A fresh no-store response supersedes older tab data, even after a network change.
+   rememberLocation({market:hint});
+   documentMarket=Promise.resolve(hint);
+  }else{
+   const saved=cachedLocation()?.market;
+   documentMarket=validMarket(saved)?Promise.resolve(saved):visitorCountry().then(country=>
+    country ? (country==='KR'?'kr':'intl') : null);
+  }
+ }
+ return documentMarket;
+}
 function AffiliateBanner({lang}){
  const text=amazonCopy[lang]||amazonCopy.en;
- const [country,setCountry]=useState(null);
+ const [market,setMarket]=useState(null);
  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 767px)').matches);
- useEffect(()=>{let live=true;visitorCountry().then(value=>{if(live)setCountry(value);});return()=>{live=false;};},[]);
+ useEffect(()=>{
+  // This only controls the optional affiliate slot, never access, SEO or view counts.
+  if(!eligibleBrowser(window.navigator))return;
+  let live=true;
+  function stopWaiting(){
+   document.removeEventListener('visibilitychange',start);
+   document.removeEventListener('prerenderingchange',start);
+  }
+  function start(){
+   if(document.visibilityState!=='visible'||document.prerendering)return;
+   stopWaiting();
+   bannerMarket().then(value=>{if(live)setMarket(value);});
+  }
+  document.addEventListener('visibilitychange',start);
+  document.addEventListener('prerenderingchange',start);
+  start();
+  return ()=>{live=false;stopWaiting();};
+ },[]);
  useEffect(()=>{const query=window.matchMedia('(max-width: 767px)');const update=()=>setMobile(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
  // Keep the slot height stable while geolocation and the ad itself load.
  // Country lookup failures do not select an affiliate program.
- return <aside className="onepick-affiliate-slot" aria-label={country==='KR'?'광고 · 쿠팡 파트너스':country?text.ad:undefined} aria-hidden={!country}>
-  {country==='KR'&&<><p className="onepick-affiliate-disclosure"><strong>광고</strong> 이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div className="onepick-affiliate-frame"><iframe key={mobile?'mobile':'desktop'} title="쿠팡 파트너스 광고" width={mobile?320:728} height={mobile?100:90} srcDoc={bannerDocument(mobile)} scrolling="no"/></div></>}
-  {country&&country!=='KR'&&<div className="onepick-amazon-ad" dir={lang==='ar'?'rtl':'ltr'}>
+ return <aside className="onepick-affiliate-slot" aria-label={market==='kr'?'광고 · 쿠팡 파트너스':market?text.ad:undefined} aria-hidden={!market}>
+  {market==='kr'&&<><p className="onepick-affiliate-disclosure"><strong>광고</strong> 이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div className="onepick-affiliate-frame"><iframe key={mobile?'mobile':'desktop'} title="쿠팡 파트너스 광고" width={mobile?320:728} height={mobile?100:90} srcDoc={bannerDocument(mobile)} scrolling="no"/></div></>}
+  {market==='intl'&&<div className="onepick-amazon-ad" dir={lang==='ar'?'rtl':'ltr'}>
    <p className="onepick-affiliate-disclosure"><strong>{text.ad}</strong> {lang!=='en'&&text.disclosure}</p>
    <a className="onepick-amazon-banner" href={AMAZON_URL} target="_blank" rel="sponsored nofollow noopener noreferrer"><span className="onepick-amazon-brand" dir="ltr">Amazon.com</span><span className="onepick-amazon-message"><strong>{text.title}</strong><span>{text.subtitle}</span></span><span className="onepick-amazon-cta">{text.cta} ↗</span></a>
    <p className="onepick-amazon-required" lang="en" dir="ltr">As an Amazon Associate I earn from qualifying purchases.</p>
