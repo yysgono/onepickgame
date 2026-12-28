@@ -20,6 +20,13 @@ const cases=[{views:3,added:10,clones:10000},{views:10,added:3},{views:0,added:8
 assert.deepEqual(windowFor([...cases].reverse(),'all',1).templates.map(r=>r.order),[1,3,0,2]);
 assert.deepEqual(windowFor(cases,'g',1,'latest').templates.map(r=>r.order),[2,3,0,1]);
 assert.deepEqual(windowFor(input.map(row=>({...row,views:0})),'all',1).highlights,[]);
+for(const scored of [0,1,8,12]){
+ const sparse=input.map((r,i)=>({...r,views:i<scored?r.views:0}));
+ const first=windowFor(sparse,'all',1);
+ assert.equal(first.templates.length,24);
+ assert.deepEqual(first.templates.concat(windowFor(sparse,'all',2).templates),sparse.slice(0,36));
+ assert(first.highlights.every(row=>row.views>0&&!row.mature));
+}
 assert.deepEqual(windowFor(input,'all',1).highlights,input.slice(1,13));
 for(const labels of Object.values(require('../src/components/catalog/labels.json'))){
  assert(labels.popular && labels.latest && labels.tier && labels.nine && labels.hotTier && labels.hotNine);
@@ -70,7 +77,16 @@ const client={from(name){
  const rows=name==='worldcup_tier_preset_cards'?shared:[];
  return {select(cols){assert(!cols.split(',').includes('data'));return this;},order(){return this;},range(a,b){reads++;return {data:rows.slice(a,b+1)};}};
 },rpc(name,opt){assert.equal(name,'search_top_nine_sources');return {data:shared.slice(0,58).slice(opt.p_offset,opt.p_offset+30)};}};
-const admin={rpc(){rankReads++;return {data:['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:String(kind==='nine'?r.order+1:r.views)})))};}};
+// Both games' leaders come after the default API row cap.
+const scores=[
+ ...Array.from({length:1300},(_,i)=>({kind:'nine',source:id(1000+i),added:'2020-01-01',score:0})),
+ ...['tier','nine'].flatMap(kind=>input.map(r=>({kind,source:r.id,added:new Date(2025,0,r.order+1).toISOString(),score:String(kind==='nine'?r.order+1:r.views)})))
+];
+const admin={rpc(name){
+ rankReads++;
+ assert.equal(name,'opg_template_scores_json_v2');
+ return {data:{count:scores.length,items:scores}};
+}};
 const dir=createDirectory(client,admin);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 let requests=0;
@@ -92,8 +108,18 @@ async function press(node){await act(async()=>{node.click();await tick();});}
 async function scenario(kind,lang,width,size){
  const total=kind==='tier'?100:58;
  window.matchMedia=q=>({matches:width<=Number(q.match(/(\d+)px/)[1])});
+ const initialRequests=requests;
+ const payload=document.createElement('script');
+ if(kind==='tier'){
+  payload.type='application/json';
+  payload.id='opg-template-data';
+  payload.textContent=JSON.stringify(await dir.list(kind,lang));
+  document.body.appendChild(payload);
+ }
  const root=createRoot(get('#root'));
  await act(async()=>{root.render(h(MemoryRouter,{future:{v7_startTransition:true,v7_relativeSplatPath:true}},h(Test,{kind,lang})));await tick();});
+ payload.remove();
+ assert.equal(requests-initialRequests,kind==='tier'?0:1);
  const grid=()=>all('.opg-grid .opg-card');
  assert.equal(grid().length,size);
  assert.equal(all('.opg-hot .opg-card').length,12);
@@ -157,8 +183,23 @@ async function scenario(kind,lang,width,size){
  }
  const langs=Object.keys(require('../src/components/catalog/labels.json'));
  assert.equal(langs.length,20);
- for(const lang of langs)if(!['ko','en','ar'].includes(lang))await scenario('nine',lang,390,8);
+ for(const lang of langs)if(!['ko','en','ar'].includes(lang)){
+  await scenario('tier',lang,1440,24);
+  await scenario('nine',lang,390,8);
+ }
  assert.equal(rankReads,1);assert(reads<=5);
+ // A malformed or truncated response must not be cached as a successful ranking.
+ let tries=0;
+ const recovery=createDirectory(client,{rpc(){
+  tries++;
+  return {data:{count:scores.length,items:tries===1?scores.slice(0,1000):scores}};
+ }});
+ const partial=await recovery.list('tier','ko');
+ assert(partial.partial);assert.equal(partial.templates.length,24);
+ assert(!partial.templates.some(card=>card.featured));
+ const healthy=await recovery.list('tier','ko');
+ assert(!healthy.partial);assert(healthy.templates.some(card=>card.featured));
+ assert.equal(tries,2);
  const src=fs.readFileSync(filename,'utf8');
  assert(!src.includes('template-selection'));
  for(const f of ['TierListPage','TopNinePage'])assert(!fs.readFileSync('src/components/'+f+'.js','utf8').includes('recordSelection'));

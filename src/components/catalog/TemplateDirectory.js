@@ -24,7 +24,7 @@ async function read(params,signal){
  const key=keyFor(params);
  const prior=cache.get(key);
  if(prior?.expires>Date.now())return prior.data;
- const res=await fetch('/api/template-directory?'+new URLSearchParams({...params,v:'4'}),{signal});
+ const res=await fetch('/api/template-directory?'+new URLSearchParams({...params,v:'5'}),{signal});
  if(!res.ok)throw Error('Template request failed');
  const data=await res.json();
  if(keyFor(data)!==key||!Array.isArray(data.templates))throw Error('Invalid template response');

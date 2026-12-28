@@ -42,8 +42,15 @@ function createDirectory(client,admin) {
  // lifetime result views, never candidate arrays, profiles or visitor records.
  const viewTotals=memo(async()=>{
   if(!admin)return null;
-  const data=await rows(admin.rpc('opg_template_scores_v1'));
-  return new Map(data.map(row=>[row.kind+row.source,row]));
+  // The two catalogues together exceed the REST row limit. Read a single
+  // snapshot so that pagination cannot straddle a daily ranking refresh.
+  const query=admin.rpc('opg_template_scores_json_v2');
+  const {data,error}=await (query.abortSignal?query.abortSignal(AbortSignal.timeout(4000)):query);
+  if(error||!Array.isArray(data?.items)||!data.count||data.items.length!==data.count)
+   throw Error('Incomplete template scores');
+  const scores=new Map(data.items.map(row=>[row.kind+row.source,row]));
+  if(scores.size!==data.count)throw Error('Duplicate template scores');
+  return scores;
  },300000);
  const tier=memo(()=>readPages(()=>client.from('worldcup_tier_preset_cards')
   .select('id,title,title_translations,category,tier_preset_order,tier_preset_title_translations,tier_preset_thumbnail_url')

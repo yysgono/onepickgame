@@ -28,8 +28,9 @@ function windowFor(input,category,page,sort='popular') {
   : recommended?byOrder:sort==='latest'?byDate:byViews);
  const featured=category==='all' && sort!=='latest' && rows.length>SIZE
   ? rows.filter(row=>row.views>0&&!row.mature).sort(byViews).slice(0,Math.min(SIZE,rows.length-SIZE)) : [];
- // Keep the same page boundaries even when the view scores are unavailable.
- const extra=recommended?Math.min(SIZE,Math.max(0,rows.length-SIZE)):featured.length;
+ // A full first grid must not depend on the number of eligible highlights.
+ // Keep the same offset on every later page, even during a ranking outage.
+ const extra=category==='all'&&sort!=='latest'?Math.min(SIZE,Math.max(0,rows.length-SIZE)):0;
  const start=page===1?0:(page-1)*SIZE+extra;
  const end=page*SIZE+extra;
  const templates=rows.slice(start,end);
