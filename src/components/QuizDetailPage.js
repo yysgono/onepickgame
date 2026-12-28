@@ -1000,7 +1000,7 @@ export default function QuizDetailPage() {
 
   }
 
-  const countOptions = [1, 5, 10, 20, 30, 50, allQuestions.length]
+  const countOptions = [1, 5, 10, 20, 30, 50, 100, allQuestions.length]
 
     .filter((v, i, arr) => v > 0 && v <= allQuestions.length && arr.indexOf(v) === i);
 
