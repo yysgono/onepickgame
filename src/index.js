@@ -55,10 +55,10 @@ translationsReady.catch(error => {
   console.warn("Initial language setup failed", error);
 }).then(() => templateReady).then(renderApp);
 
-// Cache public candidate images only. Leave existing workers and local builds alone.
+// Keep the existing worker if already registered by the production shell.
 if (process.env.NODE_ENV === "production" &&
     ["www.onepickgame.com", "onepickgame.com"].includes(window.location.hostname) &&
-    "serviceWorker" in navigator) {
+    "serviceWorker" in navigator && !window.__opgWorkerStarting) {
   const workerUrl = new URL("/candidate-cache.js", window.location.origin).href;
   navigator.serviceWorker.getRegistration("/").then(existing => {
     const worker = existing?.active || existing?.waiting || existing?.installing;

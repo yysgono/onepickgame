@@ -1,0 +1,122 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {test} = require('node:test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vm = require('node:vm');
+const {publish,inventory,sri,validate,marker} = require('../scripts/pages/assets.cjs');
+const prepare = require('../scripts/pages/prepare.cjs');
+const commit = '1'.repeat(40);
+const cdn = 'https://test-opg.pages.dev';
+const site = 'https://www.onepickgame.com';
+const js = '/static/js/main.12deac3f.js';
+const css = '/static/css/main.12345678.css';
+const tr = '/static/initial-translations/ko.1234567890123456abcd.js';
+const chunk = '/static/js/73.abcdefab.chunk.js';
+const html = '<html><head><link rel="canonical" href="'+site+'/"></head><body>content</body></html>';
+function setup(t) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'opg-assets-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const file = name => path.join(root,name);
+  const put = (name,contents) => {
+    fs.mkdirSync(path.dirname(file(name)),{recursive:true});
+    fs.writeFileSync(file(name),contents);
+  };
+  put('index.html',html);
+  put('candidate-cache.js','// regular worker');
+  for (const name of [js,css,tr,chunk,js+'.LICENSE.txt',js+'.map','/static/js/private.js',
+    'robots.txt','sitemap.xml','.env','_worker.js']) put(name,'example');
+  return {root,file};
+}
+test('static Pages build has an explicit allowlist and no app, maps, private files or functions',async t=>{
+  const {root,file}=setup(t);
+  const data=inventory(root,commit);
+  assert.deepEqual(Object.keys(data.files).sort(),[js,css,tr,chunk,js+'.LICENSE.txt'].sort());
+  const out=file('mirror');
+  await publish(data,out,name=>fs.readFileSync(file(name)));
+  assert.deepEqual(fs.readdirSync(out).sort(),['404.html','_headers',marker,'static'].sort());
+  assert.equal(fs.existsSync(path.join(out,js+'.map')),false);
+  assert.match(fs.readFileSync(path.join(out,'_headers'),'utf8'),/X-Robots-Tag: noindex/);
+  for (const name of ['/static/js/../../.env','/api/visitor-country',js+'?x','https://example.org/x','/static/js/main.12345678.css']) {
+    assert.throws(()=>validate({commit,files:{...data.files,[name]:sri('content')}}));
+  }
+});
+test('corruption prevents publishing the complete directory', async t=>{
+  const {root,file}=setup(t);
+  const destination = file('rejected');
+  await assert.rejects(publish(inventory(root,commit),destination,name=>name===tr?Buffer.from('wrong'):fs.readFileSync(file(name))),/Mismatched/);
+  assert.equal(fs.existsSync(destination),false);
+});
+test('passive staging does not change HTML or worker, activation only accepts an exact Pages hostname', t=>{
+  const {root,file}=setup(t);
+  prepare(root,commit);
+  assert.equal(fs.readFileSync(file('index.html'),'utf8'),html);
+  assert.equal(fs.readFileSync(file('candidate-cache.js'),'utf8'),'// regular worker');
+  assert.deepEqual(JSON.parse(fs.readFileSync(file(marker))),inventory(root,commit));
+  for (const url of ['http://test.pages.dev','https://test.pages.dev.attacker.invalid',cdn+'/','https://example.com'])
+    assert.throws(()=>prepare(root,commit,url));
+});
+function runWorker(t,respond) {
+  const {root,file}=setup(t);
+  prepare(root,commit,cdn);
+  let listener;
+  const requests=[];
+  const scope={location:{origin:site},addEventListener(type,cb){ if(type==='fetch')listener=cb; }};
+  const fetch = async (input,opts)=>{
+    requests.push([input,opts]);
+    return typeof input==='string' ? respond(input,opts) : new Response('origin');
+  };
+  vm.runInNewContext(fs.readFileSync(file('candidate-cache.js'),'utf8'),
+    {self:scope,fetch,setTimeout,clearTimeout,AbortController,Response,Request});
+  const request=(pathname,options={})=>{
+    let result;
+    listener({request:{method:'GET',cache:'default',headers:new Headers(),destination:'script',
+      url:site+pathname, ...options},respondWith(p){result=p;}});
+    return result;
+  };
+  return {requests,request};
+}
+test('API, HTML, credentialed headers, uploads, unversioned or old assets never use the mirror',t=>{
+  const {requests,request}=runWorker(t,()=>assert.fail());
+  for(const route of ['/ko/mytop9','/auth/callback','/api/worldcup-first','/robots.txt','/sitemap_index-v2.xml','/static/js/main.bbbbbbbb.js',js+'?x',js+'.map',js+'.LICENSE.txt'])
+    assert.equal(request(route),undefined);
+  for(const options of [{method:'POST'},{destination:'document'},{cache:'reload'},{integrity:'SRI'},
+    {url:cdn+js},{headers:new Headers({authorization:'test'})},{headers:new Headers({range:'bytes=1-'})}])
+    assert.equal(request(js,options),undefined);
+  assert.equal(requests.length,0);
+});
+test('mirror is anonymous, integrity pinned and has no third-party response headers',async t=>{
+  const {requests,request}=runWorker(t,name=>new Response('example',{headers:{
+    'Content-Type':name.endsWith('.css')?'text/css':'text/javascript','set-cookie':'bad=1'}}));
+  for(const name of [js,tr,chunk,css]){
+    const response=await request(name,{destination:name===css?'style':'script'});
+    assert.equal(await response.text(),'example');
+    assert.equal(response.headers.has('set-cookie'),false);
+    const [url,options]=requests.at(-1);
+    assert.equal(url,cdn+name);
+    assert.equal(options.integrity,sri('example'));
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'error');
+    assert.equal(options.referrerPolicy,'no-referrer');
+  }
+});
+test('bad MIME, missing, offline and integrity errors fall back and stop repeated failures',async t=>{
+  for(const fail of [()=>new Response('HTML',{headers:{'content-type':'text/html'}}),
+      ()=>new Response(null,{status:404}),()=>{throw new TypeError('network/integrity');}]){
+    const {requests,request}=runWorker(t,fail);
+    assert.equal(await (await request(js)).text(),'origin');
+    assert.equal(request(chunk),undefined);
+    assert.equal(requests.length,2);
+    assert.equal(requests[1][0].url,site+js);
+  }
+});
+test('long browser caching is restricted to fingerprinted static bundles',()=>{
+  const routes = require('../vercel.json').routes.filter(r=>
+    r.headers?.['Cache-Control']?.includes('immutable')).map(r=>new RegExp('^'+r.src));
+  const immutable = name=>routes.some(pattern=>pattern.test(name));
+  for (const name of [js,css,tr,chunk,'/static/css/2840.abcd1234.chunk.css']) assert.ok(immutable(name));
+  for (const name of ['/','/robots.txt','/asset-manifest.json','/candidate-cache.js','/pages-assets-v1.json',
+    '/static/js/main.js','/auth/callback','/ko/quiz','/ko/mytop9','/seo-shell.html','/api/game-searches',
+    '/sitemap.xml',js+'.map',js+'.LICENSE.txt','/static/css/1.abcdefab.chunk.js']) assert.ok(!immutable(name));
+});

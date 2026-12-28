@@ -134,6 +134,21 @@
   ],
   "routes": [
     {
+      "src": "/static/(?:js/(?:main[.][0-9a-f]{8,64}|[0-9]+[.][0-9a-f]{8,64}[.]chunk)[.]js|css/(?:main[.][0-9a-f]{8,64}|[0-9]+[.][0-9a-f]{8,64}[.]chunk)[.]css)$",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/pages-assets-v1[.]json$",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
       "src": "/static/initial-translations/[a-z]{2}\\.[a-f0-9]{20}\\.js$",
       "headers": {
         "Cache-Control": "public, max-age=31536000, immutable"
