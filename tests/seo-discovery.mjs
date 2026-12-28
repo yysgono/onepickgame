@@ -20,7 +20,7 @@ test('language maps retain the hubs, pagination and results while each live feed
   const index = locations(generateSitemapIndex());
   assert.equal(paths.LANGUAGES.length, 20);
   assert.equal(index.length, new Set(index).size);
-  for (const name of ['worldcups','quizzes','tier-lists','tier-templates','top-nine','top-nine-templates']) {
+  for (const name of ['worldcups','quizzes','tier-lists-1','tier-templates','top-nine-1','top-nine-templates']) {
     assert.ok(index.includes(origin + '/sitemap-' + name + '.xml'));
   }
   const cups = [cup,...Array.from({length:directory.PAGE_SIZE}, (_, i) => ({id:String(i+1)}))];
