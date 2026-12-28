@@ -4,6 +4,16 @@ const fs = require('node:fs');
 const babel = require('@babel/core');
 const { shouldRecordView } = require('../src/utils/viewAudience');
 
+const tracking = babel.transformFileSync('src/utils/tierViewTracking.js', {
+  configFile:false, babelrc:false, presets:[['@babel/preset-env',{targets:{node:'current'}}]]
+});
+const trackingExports = {};
+new Function('require','exports',tracking.code)(key=>{
+  assert.equal(key,'./viewAudience');
+  return {shouldRecordView};
+}, trackingExports);
+const {recordTierView,applyTierViewCount}=trackingExports;
+
 const crawlers = [
   'Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)',
   'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
@@ -55,7 +65,7 @@ test('crawler visits skip view inserts and visitor tracking, preserving the visi
       from:name=>({insert:async row=>{assert.equal(row.tier_list_id,id);assert.equal(row.page_language,'ko');calls.push(name);return {error:null}}})
     };
     const bindings={id,supabase,shouldRecordView,sessionStorage,lang:'ko',currentActivityLanguage:x=>x,setTierList:()=>{}};
-    const tier=effect('TierListResultPage','increment_tier_list_view',bindings);
+    const tier=effect('TierListResultPage','recordTierView(',{...bindings,tierList:{id},loading:false,error:'',recordTierView,applyTierViewCount});
     tier();tier();
     const count=[];
     effect('BlogPostPage','record_blog_view_v149',{
@@ -78,4 +88,119 @@ test('crawler visits skip view inserts and visitor tracking, preserving the visi
       assert.deepEqual(calls.sort(),['get_blog_view_count','increment_tier_list_view','record_blog_view_v149','record_top_nine_view_v3','tier_list_play_logs']);
     }
   }
+});
+
+const tierId='abcdef12-1234-4000-8000-000000000001';
+const otherId='abcdef12-1234-4000-8000-000000000002';
+const marker='onepick_tier_viewed_'+tierId;
+const timeout={code:'57014',message:'canceling statement due to statement timeout'};
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+function session(t,initial) {
+  const old=Object.getOwnPropertyDescriptor(global,'sessionStorage');
+  const values=new Map(initial ? [[marker,initial]] : []);
+  Object.defineProperty(global,'sessionStorage',{configurable:true,value:{
+    getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)
+  }});
+  t.after(()=>old?Object.defineProperty(global,'sessionStorage',old):delete global.sessionStorage);
+  return values;
+}
+function service(outcomes) {
+  const rpc=[],logs=[];
+  const client={
+    rpc:async(name,args)=>{
+      rpc.push([name,args]);
+      const result=outcomes.shift();
+      if(result instanceof Error)throw result;
+      return result;
+    },
+    from:name=>({insert:async row=>{logs.push([name,row]);return {error:null};}})
+  };
+  return {client,rpc,logs};
+}
+
+test('only a confirmed PostgreSQL statement timeout gets one retry, with one independent play log', async t=>{
+  const values=session(t);
+  const {client,rpc,logs}=service([{error:timeout},{data:'82'}]);
+  const request=recordTierView(client,tierId,'ja');
+  assert.equal(recordTierView(client,tierId.toUpperCase(),'en'),request);
+  assert.equal(values.get(marker),'pending');
+  assert.equal(await request,82);
+  assert.equal(values.get(marker),'1');
+  assert.equal(await recordTierView(client,tierId,'ko'),82);
+  assert.deepEqual(rpc,[0,1].map(()=>['increment_tier_list_view',{p_tier_list_id:tierId}]));
+  assert.deepEqual(logs,[['tier_list_play_logs',{tier_list_id:tierId,page_language:'ja'}]]);
+});
+
+test('a second timeout stops, and a disconnected response or another error is never replayed', async t=>{
+  for(const [response,expected] of [
+    [{error:timeout},2],
+    [new Error('connection reset'),1],
+    [{error:{code:'57014',message:'canceling statement due to user request'}},1],
+    [{error:{code:'42501',message:'permission denied'}},1],
+    [{error:{code:'500',message:'statement timeout'}},1],
+    [{data:0},1], [{data:-4},1], [{data:'46.2'},1], [{data:true},1], [{data:'9007199254740993'},1]
+  ]) {
+    const values=session(t);
+    const {client,rpc,logs}=service([response,response,{data:3}]);
+    assert.equal(await recordTierView(client,tierId,'ko'),null);
+    assert.equal(await recordTierView(client,tierId,'ko'),null);
+    assert.equal(values.get(marker),'attempted');
+    assert.equal(rpc.length,expected);
+    assert.equal(logs.length,1);
+  }
+});
+
+test('prior session flags, independent tabs, blocked session storage and malformed IDs',async t=>{
+  const {client,rpc,logs}=service([{data:3},{data:4},{data:5}]);
+  for (const status of ['1','pending','attempted']) {
+    session(t,status);
+    assert.equal(await recordTierView(client,tierId,'ko'),null);
+  }
+  assert.equal(await recordTierView(client,'bad-id','ko'),null);
+  assert.equal(rpc.length,0);
+  session(t);
+  assert.equal(await recordTierView(client,tierId,'en'),3);
+  session(t);
+  assert.equal(await recordTierView(client,tierId,'ja'),4);
+  Object.defineProperty(global,'sessionStorage',{configurable:true,get(){throw Error('disabled')}});
+  await Promise.all([recordTierView(client,tierId,'it'),recordTierView(client,tierId,'de')]);
+  assert.equal(await recordTierView(client,tierId,'de'),5);
+  assert.equal(rpc.length,3);
+  assert.deepEqual(logs.map(([,row])=>row.page_language),['en','ja','it']);
+});
+
+test('only the visible matching tier is counted and route changes ignore late results',async t=>{
+  session(t);
+  let resolve;
+  const {client,rpc,logs}=service([new Promise(done=>{resolve=done})]);
+  const original={id:tierId,view_count:9};
+  let current=original, updates=0;
+  const mount=overrides=>effect('TierListResultPage','recordTierView(',{
+    id:tierId,lang:'ko',tierList:original,loading:false,error:'',supabase:client,
+    currentActivityLanguage:lang=>lang,recordTierView,applyTierViewCount,
+    setTierList:update=>{updates++;current=update(current);},...overrides
+  })();
+  for(const p of [{loading:true},{error:'not found'},{tierList:null},{tierList:{id:otherId}}])mount(p);
+  await settle();
+  assert.equal(rpc.length,0);
+  assert.equal(logs.length,0);
+  const unmount=mount();
+  await settle();
+  unmount();
+  current={id:otherId,view_count:7};
+  resolve({data:41});
+  await settle();
+  assert.equal(updates,0);
+  assert.equal(current.view_count,7);
+  assert.equal(applyTierViewCount(current,tierId,41),current);
+  current=original;
+  mount({lang:'en'});
+  await settle();
+  assert.equal(current.view_count,41);
+  assert.equal(rpc.length,1);
+  assert.equal(logs.length,1);
+  for(const invalid of [null,undefined,{},0,-1,40,'40.5',Infinity,true]) {
+    assert.equal(applyTierViewCount(current,tierId,invalid),current);
+  }
+  assert.equal(applyTierViewCount(current,tierId,'42').view_count,42);
 });

@@ -4,16 +4,25 @@ import {recordSearch} from '../utils/recordSearch';
 import './GameSearchTerms.css';
 
 const rankings = new Map();
+const RANKING_TTL = 300000;
+const RETRY_DELAY = 10000;
 
 function loadRankings(lang) {
   const cached = rankings.get(lang);
   if (cached?.expires > Date.now()) return cached.request;
 
-  const request = fetch('/api/game-searches?lang=' + encodeURIComponent(lang))
+  const entry = {expires: Date.now() + RANKING_TTL};
+  entry.request = fetch('/api/game-searches?lang=' + encodeURIComponent(lang))
     .then(response => response.ok ? response.json() : null)
-    .catch(() => null);
-  rankings.set(lang, {request, expires: Date.now() + 300000});
-  return request;
+    .catch(() => null)
+    .then(data => {
+      // Even an empty successful ranking has an "all" list.
+      const valid = Array.isArray(data?.all);
+      entry.expires = Date.now() + (valid ? RANKING_TTL : RETRY_DELAY);
+      return valid ? data : null;
+    });
+  rankings.set(lang, entry);
+  return entry.request;
 }
 
 // Only count settled, successful typed searches. Suggestions and restored URLs

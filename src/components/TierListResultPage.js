@@ -1,4 +1,4 @@
-import {shouldRecordView} from '../utils/viewAudience';
+import {recordTierView, applyTierViewCount} from '../utils/tierViewTracking';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import SocialShareButtons from './sharing/SocialShareButtons';
 import {currentActivityLanguage} from '../utils/activityLanguage';
@@ -420,7 +420,7 @@ if (mounted) {
 
   const fetchTierList =
     useCallback(
-      async () => {
+      async (signal) => {
         if (
           !id
         ) {
@@ -455,7 +455,9 @@ if (mounted) {
                 "id",
                 id
               )
+              .abortSignal(signal)
               .single();
+          if (signal.aborted) return;
 
 
           if (
@@ -465,12 +467,12 @@ if (mounted) {
           }
 
 
-          setTierList(
-            data
-          );
+          if (!data?.id || data.id.toLowerCase() !== id.toLowerCase()) throw Error("TIER_ID_MISMATCH");
+          setTierList(data);
         } catch (
           fetchError
         ) {
+          if (signal.aborted) return;
           console.error(
             "티어표 조회 실패:",
             fetchError
@@ -482,9 +484,7 @@ if (mounted) {
             text.loadFailed
           );
         } finally {
-          setLoading(
-            false
-          );
+          if (!signal.aborted) setLoading(false);
         }
       },
       [
@@ -495,7 +495,9 @@ if (mounted) {
 
 
   useEffect(() => {
-    fetchTierList();
+    const controller = new AbortController();
+    fetchTierList(controller.signal);
+    return () => controller.abort();
   }, [
     fetchTierList,
   ]);
@@ -506,50 +508,15 @@ if (mounted) {
      ========================= */
 
   useEffect(() => {
-    if (!id || !shouldRecordView()) {
-      return;
-    }
-
-    const key =
-      `onepick_tier_viewed_${id}`;
-
-    try {
-      if (sessionStorage.getItem(key)) {
-        return;
+    if (loading || error || !id || tierList?.id?.toLowerCase() !== id.toLowerCase()) return;
+    let live = true;
+    recordTierView(supabase, id, currentActivityLanguage(lang)).then(count => {
+      if (live && count !== null) {
+        setTierList(current => applyTierViewCount(current, id, count));
       }
-      sessionStorage.setItem(key, "1");
-    } catch {}
-
-    supabase
-      .rpc(
-        "increment_tier_list_view",
-        {
-          p_tier_list_id: id,
-        }
-      )
-      .then(({ error: viewError }) => {
-        if (!viewError) {
-          setTierList((current) =>
-            current
-              ? {
-                  ...current,
-                  view_count:
-                    Number(current.view_count || 0) + 1,
-                }
-              : current
-          );
-        }
-      });
-
-    supabase
-      .from("tier_list_play_logs")
-      .insert({ tier_list_id: id, page_language:currentActivityLanguage(lang) })
-      .then(({ error: logError }) => {
-        if (logError) {
-          console.warn("Failed to record tier list view log", logError);
-        }
-      });
-  }, [id,lang]);
+    });
+    return () => { live = false; };
+  }, [id, tierList?.id, loading, error, lang]);
 
 
   useEffect(() => {

@@ -2223,10 +2223,7 @@ useEffect(() => {
 
       try {
 
-        // Keep the last completed play until its replacement commits.
-        invalidateStatsCache(cup.id);
-
-
+        // Reuse the round picker's stats. A successful result invalidates them below.
 
         if (!mounted) {
 

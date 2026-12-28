@@ -6,17 +6,22 @@ import { supabase } from "./supabaseClient";
 import imageCompression from "browser-image-compression";
 
 const QUIZ_LIST_CACHE_TTL = 5000;
+const QUIZ_LIST_CACHE_LIMIT = 40;
 const quizListCache = new Map();
 const quizListInflight = new Map();
 
-async function getCachedQuizList(key, loader) {
-  key = `${contentRevision("quiz")}:${key}`;
-  const now = Date.now();
-  const cached = quizListCache.get(key);
-
-  if (cached && now - cached.at < QUIZ_LIST_CACHE_TTL) {
-    return cached.data;
+function pruneQuizListCache(now) {
+  for (const [key, entry] of quizListCache) {
+    if (now < entry.at || now - entry.at >= QUIZ_LIST_CACHE_TTL) quizListCache.delete(key);
   }
+}
+
+async function getCachedQuizList(key, loader) {
+  const revision = contentRevision("quiz");
+  key = `${revision}:${key}`;
+  pruneQuizListCache(Date.now());
+  const cached = quizListCache.get(key);
+  if (cached) return cached.data;
 
   if (quizListInflight.has(key)) {
     return quizListInflight.get(key);
@@ -25,14 +30,18 @@ async function getCachedQuizList(key, loader) {
   const request = Promise.resolve()
     .then(loader)
     .then((data) => {
-      quizListCache.set(key, {
-        at: Date.now(),
-        data,
-      });
+      // A cleared request may finish after a newer request for the same list.
+      if (quizListInflight.get(key) !== request || revision !== contentRevision("quiz")) return data;
+      const at = Date.now();
+      pruneQuizListCache(at);
+      quizListCache.set(key, { at, data });
+      if (quizListCache.size > QUIZ_LIST_CACHE_LIMIT) {
+        quizListCache.delete(quizListCache.keys().next().value);
+      }
       return data;
     })
     .finally(() => {
-      quizListInflight.delete(key);
+      if (quizListInflight.get(key) === request) quizListInflight.delete(key);
     });
 
   quizListInflight.set(key, request);
