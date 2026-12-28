@@ -16,6 +16,46 @@ function ordered(value, lang) {
 }
 const empty = home.empty;
 
+// This cache belongs to one browser document. Read its embedded page once,
+// never on remount. Keep first pages only, without expanded carousel state.
+function firstPages(embedded, now = () => Date.now()) {
+  const pages = new Map();
+  const ttl = 60000;
+  function remember(data) {
+    pages.delete(data.lang);
+    pages.set(data.lang, {data, savedAt: now()});
+    if (pages.size > 3) pages.delete(pages.keys().next().value);
+  }
+  const initial = embedded && ordered(embedded, embedded.lang);
+  if (initial) remember(initial);
+  return {
+    read(lang) {
+      const page = pages.get(lang);
+      if (!page) return {data: null, fresh: false};
+      const age = now() - page.savedAt;
+      return {data: page.data, fresh: age >= 0 && age < ttl};
+    },
+    save(lang, data) {
+      if (valid(data, lang) && !data.groups.some(group => group.unavailable)) remember(data);
+    }
+  };
+}
+
+// A failed section can still show the last usable cards and its retry control.
+// A successful empty section really is empty, even when it previously had rows.
+function retainUnavailable(data, previous) {
+  if (!data.groups.some(group => group.unavailable)) return data;
+  const last = valid(previous, data.lang) ? previous : null;
+  const groups = data.groups.map((group, index) => {
+    if (!group.unavailable) return group;
+    const old = last?.groups[index];
+    // A failed ranking can still have default cards, but its order and
+    // pagination offset cannot be used until the section recovers.
+    return Object.assign({}, old?.rows.length ? old : group, {unavailable: true, hasMore: false});
+  });
+  return Object.assign({}, last, data, {groups});
+}
+
 function merge(primary, fallback, lang) {
   const data = empty(lang);
   if (primary?.featuredLinks) data.featuredLinks = primary.featuredLinks;
@@ -56,4 +96,4 @@ async function load({ lang, initial, fetch: fetcher, readPublic, signal, refresh
   if (signal?.aborted) throw abortError();
   return data || empty(lang);
 }
-module.exports = { valid, ordered, empty, merge, load };
+module.exports = { valid, ordered, empty, merge, load, firstPages, retainUnavailable };

@@ -24,7 +24,11 @@ import HomeSearch from './HomeSearch';
 import TopNineIcon from './TopNineIcon';
 import './PlatformHome.css';
 const icons=home.MODES.map(mode=>mode.icon);
-function bootstrap(lang){try{const value=JSON.parse(document.getElementById('platform-home-data')?.textContent||'null');return homeData.ordered(value,lang);}catch{return null;}}
+function bootstrap(){
+  try {return JSON.parse(document.getElementById('platform-home-data')?.textContent || 'null');}
+  catch {return null;}
+}
+const pages = homeData.firstPages(bootstrap());
 async function loadPublicPlatformHome(lang, options) {
   const {default: load} = await import('../utils/publicPlatformHome');
   return load(lang, options);
@@ -114,7 +118,10 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
 export default function PlatformHome({language,listingAd=null}){
  const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=home.COPY[lang];
  const modeNav=useRef(null);
- const [retry,setRetry]=useState(0),[state,setState]=useState(()=>({lang,data:bootstrap(lang),loading:false,error:false}));
+ const [retry,setRetry]=useState(0),[state,setState]=useState(()=>{
+  const {data,fresh}=pages.read(lang);
+  return {lang,data,loading:!fresh||data.groups.some(group=>group.unavailable),error:false};
+ });
  const stateRef=useRef(state);stateRef.current=state;
  const jobs=useRef(new Map()),generation=useRef(null);
  const [paging,setPaging]=useState({}),[pageErrors,setPageErrors]=useState({});
@@ -182,15 +189,39 @@ export default function PlatformHome({language,listingAd=null}){
  useEffect(()=>{if(i18n.language!==lang)i18n.changeLanguage(lang);},[lang,i18n]);
  useEffect(()=>{
   if(legacy)return;
-  const cached = stateRef.current.lang === lang ? stateRef.current.data : bootstrap(lang);
-  const initial = retry === 0 ? cached : null;
-  if(initial&&!initial.groups.some(group=>group.unavailable)){
-    if(stateRef.current.lang!==lang)setState({lang,data:initial,loading:false,error:false});
+  // Restoring a document from history or another tab need not remount React.
+  // Check only on return, without a polling timer or a second in-flight fetch.
+  const resume=()=>{
+   if(!stateRef.current.loading && !pages.read(lang).fresh)setRetry(value=>value+1);
+  };
+  const restored=event=>{if(event.persisted)resume();};
+  const visible=()=>{if(document.visibilityState==='visible')resume();};
+  window.addEventListener('pageshow',restored);
+  document.addEventListener('visibilitychange',visible);
+  return()=>{
+   window.removeEventListener('pageshow',restored);
+   document.removeEventListener('visibilitychange',visible);
+  };
+ },[lang,legacy]);
+ useEffect(()=>{
+  if(legacy)return;
+  const page=pages.read(lang);
+  const sameLang=stateRef.current.lang===lang;
+  if(page.fresh&&!page.data.groups.some(group=>group.unavailable)){
+    if(!sameLang)setState({lang,data:page.data,loading:false,error:false});
     return;
   }
+  const previous=sameLang ? stateRef.current.data : page.data;
+  const initial=page.fresh && !retry ? page.data : null;
   const controller=new AbortController();let live=true;
-  setState({lang,data:initial,loading:true,error:false});
-  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:retry>0}).then(data=>{if(live)setState({lang,data,loading:false,error:false});}).catch(error=>{if(live&&error.name!=='AbortError')setState({lang,data:initial,loading:false,error:true});});
+  setState({lang,data:previous,loading:true,error:false});
+  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:Boolean(previous&&!initial)}).then(data=>{
+   if(!live)return;
+   pages.save(lang,data);
+   setState({lang,data:homeData.retainUnavailable(data,previous),loading:false,error:false});
+  }).catch(error=>{
+   if(live&&error.name!=='AbortError')setState({lang,data:previous,loading:false,error:true});
+  });
   return()=>{live=false;controller.abort();};
  },[lang,retry,legacy]);
  if(legacy)return <Navigate replace to={paths.worldcupHome(lang)+location.search+location.hash}/>;
