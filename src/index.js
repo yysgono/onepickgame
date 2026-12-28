@@ -14,6 +14,7 @@ import { HelmetProvider } from "react-helmet-async";
 
 import { warmWorldcupHome } from "./utils/worldcupHomeApi";
 import sitePaths from "./seo/sitePaths";
+import startCandidateWorker from "./utils/startCandidateWorker";
 
 // Only warm public, unfiltered landing pages. Recovery links and private
 // content continue through the normal route loader.
@@ -55,16 +56,4 @@ translationsReady.catch(error => {
   console.warn("Initial language setup failed", error);
 }).then(() => templateReady).then(renderApp);
 
-// Keep the existing worker if already registered by the production shell.
-if (process.env.NODE_ENV === "production" &&
-    ["www.onepickgame.com", "onepickgame.com"].includes(window.location.hostname) &&
-    "serviceWorker" in navigator && !window.__opgWorkerStarting) {
-  const workerUrl = new URL("/candidate-cache.js", window.location.origin).href;
-  navigator.serviceWorker.getRegistration("/").then(existing => {
-    const worker = existing?.active || existing?.waiting || existing?.installing;
-    if (!worker || worker.scriptURL === workerUrl) {
-      return navigator.serviceWorker.register(workerUrl, {updateViaCache: "none"});
-    }
-    return undefined;
-  }).catch(() => {}); // Images still load normally when workers are disabled.
-}
+if (process.env.NODE_ENV === "production") startCandidateWorker();

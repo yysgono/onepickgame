@@ -120,3 +120,82 @@ test('long browser caching is restricted to fingerprinted static bundles',()=>{
     '/static/js/main.js','/auth/callback','/ko/quiz','/ko/mytop9','/seo-shell.html','/api/game-searches',
     '/sitemap.xml',js+'.map',js+'.LICENSE.txt','/static/css/1.abcdefab.chunk.js']) assert.ok(!immutable(name));
 });
+
+test('only exact favicon and worker paths get bounded lifetimes, never immutable',()=>{
+  const routes=require('../vercel.json').routes.filter(r=>r.headers?.['Cache-Control']);
+  function cache(name) {
+    return routes.filter(r=>new RegExp('^'+r.src).test(name))
+      .map(r=>[r.continue,r.headers['Cache-Control']]);
+  }
+  for(const name of ['/favicon_512x512.png','/favicon.ico'])
+    assert.deepEqual(cache(name),[[true,'public, max-age=604800']]);
+  assert.deepEqual(cache('/candidate-cache.js'),[[true,'public, max-age=300, must-revalidate']]);
+  for(const name of ['/ko/favicon.ico','/candidate-cache.js.map','/candidate-cacheXjs',
+    '/api/visitor-country','/favicon_512x512.png/other','/auth/callback','/ko/tier-list'])
+    assert.deepEqual(cache(name),[]);
+  assert.match(fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8'),/href="\/favicon_512x512\.png"/);
+});
+
+function workerBoot(t) {
+  const {root,file}=setup(t);
+  prepare(root,commit,cdn);
+  const source=fs.readFileSync(file('index.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const bundleStart=require('../src/utils/startCandidateWorker');
+  return (client, document={}, host=site)=>{
+    const window={location:new URL(host)};
+    const context=vm.createContext({window,document,navigator:client?{serviceWorker:client}:{}});
+    vm.runInContext(source,context);
+    vm.runInContext('('+bundleStart.toString()+')()',context);
+    return window.__opgWorkerStarting;
+  };
+}
+
+test('shell and app install once, migrate once and reuse a working registration',async t=>{
+  const boot=workerBoot(t);
+  const scriptURL=site+'/candidate-cache.js';
+  let current;
+  const calls=[];
+  const client={
+    async getRegistration(scope){calls.push(scope);return current;},
+    async register(url,options){
+      calls.push([url,options.updateViaCache]);
+      current={active:{scriptURL:url},updateViaCache:options.updateViaCache};
+    }
+  };
+  for (const old of [undefined,'none','imports']) {
+    current=old?{active:{scriptURL},updateViaCache:old}:undefined;
+    calls.length=0;
+    await boot(client);
+    await boot(client);
+    assert.deepEqual(calls,['/',[scriptURL,'all'],'/']);
+  }
+  for (current of [{active:{scriptURL}}, {active:{scriptURL:site+'/another.js'},updateViaCache:'none'},
+    {active:{scriptURL},waiting:{scriptURL},updateViaCache:'none'}, {installing:{scriptURL}}]) {
+    calls.length=0;
+    await boot(client);
+    assert.deepEqual(calls,['/']);
+  }
+});
+
+test('hidden pages wait for visibility, unsupported and restricted clients safely fall back',async t=>{
+  const boot=workerBoot(t);
+  let checks=0;
+  const client={async getRegistration(){checks++;throw new Error('disabled');}};
+  assert.equal(boot(client,{},cdn),undefined);
+  assert.equal(boot(null),undefined);
+  let listener;
+  const doc={
+    visibilityState:'hidden',
+    addEventListener(name,fn){if(name==='visibilitychange')listener=fn;},
+    removeEventListener(name,fn){if(name==='visibilitychange' && listener===fn)listener=null;}
+  };
+  const pending=boot(client,doc);
+  await Promise.resolve();
+  listener();
+  assert.equal(checks,0);
+  doc.visibilityState='visible';
+  listener();
+  await pending;
+  assert.equal(listener,null);
+  assert.equal(checks,1);
+});

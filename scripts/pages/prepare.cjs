@@ -4,17 +4,8 @@ const fs = require('node:fs');
 const {inventory, marker, asset} = require('./assets.cjs');
 const serveStatic = require('./serve.cjs');
 
-// Start early so a first visit can also use the mirror for lazy chunks.
-// Retain the application's normal registration if this step is unavailable.
-function startWorker() {
-  if (location.hostname !== 'www.onepickgame.com' || !('serviceWorker' in navigator)) return;
-  const client = navigator.serviceWorker;
-  const url = location.origin + '/candidate-cache.js';
-  window.__opgWorkerStarting = client.getRegistration('/').then(registration => {
-    const previous = registration?.active || registration?.waiting || registration?.installing;
-    if (!previous || previous.scriptURL === url) return client.register(url, {updateViaCache:'none'});
-  }).catch(() => { window.__opgWorkerStarting = null; });
-}
+// Start early for lazy chunks. The app uses the same implementation as a fallback.
+const startWorker = require('../../src/utils/startCandidateWorker');
 function prepare(root, commit, origin) {
   if (!commit || !/^[0-9a-f]{40}$/.test(commit)) return;
   const record = inventory(root,commit);
