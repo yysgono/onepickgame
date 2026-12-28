@@ -118,7 +118,7 @@ function CardRail({group,index,copy,lang,current,onLoadMore,paging,pageError}){
 export default function PlatformHome({language,listingAd=null}){
  const params=useParams(),location=useLocation(),{i18n}=useTranslation(),lang=paths.language(language||params.lang),copy=home.COPY[lang];
  const modeNav=useRef(null);
- const [retry,setRetry]=useState(0),[state,setState]=useState(()=>{
+ const [retry,setRetry]=useState(null),[state,setState]=useState(()=>{
   const {data,fresh}=pages.read(lang);
   return {lang,data,loading:!fresh||data.groups.some(group=>group.unavailable),error:false};
  });
@@ -192,7 +192,7 @@ export default function PlatformHome({language,listingAd=null}){
   // Restoring a document from history or another tab need not remount React.
   // Check only on return, without a polling timer or a second in-flight fetch.
   const resume=()=>{
-   if(!stateRef.current.loading && !pages.read(lang).fresh)setRetry(value=>value+1);
+   if(!stateRef.current.loading && !pages.read(lang).fresh)setRetry({manual:false});
   };
   const restored=event=>{if(event.persisted)resume();};
   const visible=()=>{if(document.visibilityState==='visible')resume();};
@@ -212,10 +212,11 @@ export default function PlatformHome({language,listingAd=null}){
     return;
   }
   const previous=sameLang ? stateRef.current.data : page.data;
-  const initial=page.fresh && !retry ? page.data : null;
+  const repair=retry?.manual && sameLang && previous?.groups.some(g=>g.unavailable) && previous.groups.some(g=>!g.unavailable);
+  const initial=repair ? previous : page.fresh && !retry?.manual ? page.data : null;
   const controller=new AbortController();let live=true;
   setState({lang,data:previous,loading:true,error:false});
-  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:Boolean(previous&&!initial)}).then(data=>{
+  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:Boolean(repair || (previous&&!initial))}).then(data=>{
    if(!live)return;
    pages.save(lang,data);
    setState({lang,data:homeData.retainUnavailable(data,previous),loading:false,error:false});
@@ -242,7 +243,7 @@ export default function PlatformHome({language,listingAd=null}){
    <CardRail group={group} index={index} copy={copy} lang={lang} current={current} onLoadMore={loadMore} paging={paging[lang+':'+group.kind]} pageError={pageErrors[lang+':'+group.kind]}/>
    {group.kind==='worldcup' && <FeaturedLinks group={group} lang={lang} recent={current?.data?.recentGames}/>}
    <MorePicks group={group} lang={lang} data={current?.data}/>
-   {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry(value=>value+1)}>{copy.retry}</button>}
+   {!current?.loading&&(current?.error||group.unavailable)&&<button className="platform-retry" onClick={()=>setRetry({manual:true})}>{copy.retry}</button>}
   </section>
   </React.Fragment>)}
  <details className="platform-locales">

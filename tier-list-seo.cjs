@@ -22,6 +22,9 @@ const {slug:listSlug} = require('./src/components/catalog/order');
 const navCopy = require('./src/components/topNine/copy.json');
 module.exports = (app, supabase, origin, contentDiscovery, directory) => {
   const pageCache = discoverySeo.makeCache(Date.now, 16, 60000, rows => rows.length > 0, 300000);
+  // Key by the exact public list snapshot. A refresh produces a new rows array.
+  // The source helper also returns [] on failure, so never retain empty results.
+  const titleSources = discoverySeo.makeCache(Date.now, 16, 60000, sources => sources.length > 0);
   async function readRows(query) {
     const {data, error} = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(5500)) : query);
     if (error || !Array.isArray(data)) throw error || Error('INVALID_TIER_LIST');
@@ -78,7 +81,8 @@ module.exports = (app, supabase, origin, contentDiscovery, directory) => {
         partial = !!initial?.partial || works.status === 'rejected' || templates.status === 'rejected';
         if (partial && !rows.length && !presetLinks.length) throw Error('TIER_LIST_UNAVAILABLE');
       }
-      const sources = await loadTierCardTitleSources(supabase, rows, AbortSignal.timeout(2200));
+      const sources = rows.length ? await titleSources(rows, () =>
+        loadTierCardTitleSources(supabase, rows, AbortSignal.timeout(2200))) : [];
       const links = rows.filter(item => item?.id).map(item => {
         const title = localizedTierCardTitle(item, sources, lang) || 'Tier List';
         return `<li><a href="${origin}/${lang}/tier-list/${encodeURIComponent(item.id)}">${escape(title)}</a></li>`;

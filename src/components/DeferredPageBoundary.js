@@ -7,7 +7,12 @@ import { useTranslation } from "react-i18next";
 class PageErrorBoundary extends React.Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error) { console.error("Page could not be loaded", error); }
+  componentDidCatch(error) {
+    console.error("Page could not be loaded", error);
+    if (this.props.ready.current !== this.props.entry && error?.name === "ChunkLoadError") {
+      window.__onepickRouteAssetError?.(error, this.props.pathname);
+    }
+  }
   componentDidUpdate(previous) {
     if (this.state.failed && previous.pathname !== this.props.pathname) {
       this.setState({ failed: false });
@@ -16,8 +21,16 @@ class PageErrorBoundary extends React.Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
+// React commits this marker only after the route itself resolves. An optional
+// chunk failing later in an active page must never restart that page.
+function RouteReady({ready, entry}) {
+  React.useLayoutEffect(() => { ready.current = entry; }, [ready, entry]);
+  return null;
+}
+
 export default function DeferredPageBoundary({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, key: entry } = useLocation();
+  const ready = React.useRef(null);
   const { t } = useTranslation();
   const loading = <div role="status" style={{ minHeight: "50vh", display: "grid", placeContent: "center", justifyItems: "center", gap: 12 }}>
     <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" style={{ color: "#5542b8" }}>
@@ -34,7 +47,10 @@ export default function DeferredPageBoundary({ children }) {
       {t("retry", { defaultValue: "Retry" })}
     </button>
   </div>;
-  return <PageErrorBoundary pathname={pathname} fallback={failure}>
-    <Suspense fallback={<PublicRoutePreview>{loading}</PublicRoutePreview>}>{children}</Suspense>
+  return <PageErrorBoundary pathname={pathname} fallback={failure} entry={entry} ready={ready}>
+    <Suspense fallback={<PublicRoutePreview>{loading}</PublicRoutePreview>}>
+      {children}
+      <RouteReady ready={ready} entry={entry}/>
+    </Suspense>
   </PageErrorBoundary>;
 }

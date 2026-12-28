@@ -82,22 +82,28 @@ function translatedSlug(slug, lang, target) {
   const base = articleBase(slug,lang);
   return base === slug ? slug : base + '-' + target;
 }
-async function translations(db, post, strict = false) {
+async function translations(db, post, strict = false, pendingReads) {
   const lang = post.language;
   const candidate = byId.get(String(post.id));
   const group = candidate && String(candidate[lang]) === String(post.id) ? candidate : byExtension.get(post.slug);
   const result = { [lang]: post.slug };
   try {
-    const query = db.from('blog_posts').select('id, language, slug');
     const base = articleBase(post.slug,lang);
     const candidates = [base, ...sitePaths.LANGUAGES.map(code => base + '-' + code)];
     // Keep custom slugs containing PostgREST delimiters out of the IN filter.
     const automatic = /^[a-z0-9_-]{1,180}$/i.test(base);
-    const { data, error } = await (group
-      ? Object.keys(group).length === sitePaths.LANGUAGES.length
-        ? query.in('id', Object.values(group))
-        : query.or('id.in.(' + Object.values(group).join(',') + '),slug.eq.' + extensionSlug(group))
-      : automatic ? query.in('slug', candidates) : query.eq('slug',post.slug));
+    function read() {
+      const query = db.from('blog_posts').select('id, language, slug');
+      return group
+        ? Object.keys(group).length === sitePaths.LANGUAGES.length
+          ? query.in('id', Object.values(group))
+          : query.or('id.in.(' + Object.values(group).join(',') + '),slug.eq.' + extensionSlug(group))
+        : automatic ? query.in('slug', candidates) : query.eq('slug',post.slug);
+    }
+    // Group objects are shared by the ID and extension maps. Share raw rows
+    // only, since every article retains its own slug and language checks below.
+    const key = group || (automatic ? 'base:' + base : 'slug:' + post.slug);
+    const { data, error } = await (pendingReads ? pendingReads(key, read) : read());
     if (error) throw error;
     for (const row of data || []) {
       const code = row.language;

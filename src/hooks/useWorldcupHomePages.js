@@ -16,6 +16,9 @@ export default function useWorldcupHomePages({ enabled, search, creator, sorts, 
   const latest = useRef(null);
   latest.current = { includeDeferred, includeActivity, pageSize };
   const queryKey = JSON.stringify([search, creator, sorts]);
+  // Session resolution resets the scoped pager. Its anonymous first response
+  // alone may survive that transition, never a fallback RPC or a search.
+  const publicFirst = useMemo(() => ({enabled, queryKey, retryTick}), [enabled, queryKey, retryTick]);
   useEffect(() => {
     if (!enabled) { setState(EMPTY); return undefined; }
     const [querySearch, queryCreator, querySorts] = JSON.parse(queryKey);
@@ -26,6 +29,7 @@ export default function useWorldcupHomePages({ enabled, search, creator, sorts, 
     const hit = saved && saved.until > Date.now();
     const fetchRows = async params => {
       const [row] = params.requests;
+      if (!querySearch && !queryCreator) return fetchWorldcupHomeRows({...params, publicFirst});
       if (!canReuse || params.includeActivity || params.requests.length !== 1 ||
           row.key !== 'search' || row.offset !== 0 || row.limit !== querySize) return fetchWorldcupHomeRows(params);
       if (hit) return saved.page;
@@ -54,7 +58,7 @@ export default function useWorldcupHomePages({ enabled, search, creator, sorts, 
       pager.ensureRows(querySearch ? ['search'] : config.includeDeferred ? HOME_ROW_KEYS : PRIMARY_HOME_ROWS, config.includeActivity);
     }, querySearch && !hit ? 250 : 0);
     return () => { clearTimeout(timer); pager.dispose(); if (pagerRef.current === pager) pagerRef.current = null; };
-  }, [enabled, queryKey, cache]);
+  }, [enabled, queryKey, cache, publicFirst]);
   useEffect(() => {
     if (enabled && includeDeferred && !search) pagerRef.current?.ensureRows(HOME_ROW_KEYS, includeActivity);
   }, [enabled, search, includeDeferred, includeActivity]);

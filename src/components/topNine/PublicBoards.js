@@ -152,17 +152,21 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
  },[filter.parentTerm,parentTerm,text,keyword,composing]);
  const listingKey=JSON.stringify([category,sort,tick,keyword]);
  const [paging,setPaging]=useState({key:listingKey,page:0});const page=paging.key===listingKey?paging.page:0;
- const setPage=value=>setPaging(previous=>({key:listingKey,page:typeof value==='function'?value(previous.key===listingKey?previous.page:0):value}));
+ // A cursor belongs only to the currently displayed search in this gallery.
+ const searchCursor=React.useRef(null);
+ useEffect(()=>{
+   if(paging.key!==listingKey)setPaging({key:listingKey,page:0});
+ },[listingKey,paging.key]);
  const searchText=searchCopy[lang]||searchCopy.en;
  const t=copy[lang]||copy.en,ko=lang==='ko',[guestDelete,setGuestDelete]=useState(null),[deletePassword,setDeletePassword]=useState(''),[deleting,setDeleting]=useState(false),[rows,setRows]=useState([]),[more,setMore]=useState(false),[error,setError]=useState(false),[retry,setRetry]=useState(0),[actor,setActor]=useState(null),[busy,setBusy]=useState(false);
  useEffect(()=>{let live=true;supabase.auth.getUser().then(({data})=>{if(live)setActor(data.user?.id);});return()=>{live=false;};},[]);
- useEffect(()=>{let live=true;const controller=new AbortController(),request=q=>q.abortSignal?q.abortSignal(controller.signal):q;setBusy(true);setError(false);if(page===0)setRows([]);(async()=>{
- if(keyword)return searchCategoryBoards(supabase,{keyword,category,sort,page,signal:controller.signal});
+ useEffect(()=>{let live=true;const controller=new AbortController(),request=q=>q.abortSignal?q.abortSignal(controller.signal):q;setBusy(true);setError(false);if(page===0){searchCursor.current=null;setRows([]);setMore(false);}(async()=>{
+ if(keyword)return searchCategoryBoards(supabase,{keyword,category,sort,page,signal:controller.signal,cursor:searchCursor.current});
  let query=supabase.from('top_nine_public_boards').select('id,title,slots,show_names,show_ranks,created_at,author_id,guest_nickname,source_worldcup_ids,category,view_count,title_is_custom,design');
  if(category!=='all')query=query.in('category',categoryValues(category));
  if(sort==='popular')query=query.order('view_count',{ascending:false,nullsFirst:false});
  return request(query.order('created_at',{ascending:false}).order('id').range(page*12,page*12+11));
- })().then(async({data,error})=>{
+ })().then(async({data,error,cursor})=>{
    if(!live)return;
    if(error||!Array.isArray(data)){setError(true);return;}
    // Design flags and translated titles depend on the same page, not on each other.
@@ -178,13 +182,15 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
      data=data.map(row=>({...row,title_is_custom:byId.get(String(row.id))?.title_is_custom===true,design:byId.get(String(row.id))?.design}));
    }
    const enriched=data.map(row=>({...row,titleSources}));
+   // Only commit the next offsets when the full page (including design flags) succeeded.
+   searchCursor.current=cursor;
    setRows(old=>page?[...old,...enriched]:enriched);
    setMore(data.length===12);
  }).catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setBusy(false);});
  return()=>{live=false;controller.abort();};
  },[page,tick,retry,category,sort,keyword]);
- async function remove(id){if(!window.confirm(ko?'공개 목록에서 삭제할까요?':'Delete this public collage?'))return;const {error}=await supabase.rpc(moderator?'admin_delete_top_nine_board':'delete_top_nine_board',{p_id:id});if(error)setError(true);else setRows(r=>r.filter(c=>c.id!==id));}
- async function removeGuest(e){e.preventDefault();setDeleting(true);try{const saltResult=await supabase.rpc('get_top_nine_guest_salt',{p_id:guestDelete});if(saltResult.error||!saltResult.data)throw Error('GUEST');const proof=await guestProof(deletePassword,saltResult.data);const {data,error}=await supabase.rpc('delete_top_nine_guest_board',{p_id:guestDelete,p_proof:proof});if(error||!data)throw Error('GUEST');setRows(rows=>rows.filter(r=>r.id!==guestDelete));setGuestDelete(null);setDeletePassword('');}catch{setError(true);}finally{setDeleting(false);}}
+ async function remove(id){if(!window.confirm(ko?'공개 목록에서 삭제할까요?':'Delete this public collage?'))return;const {error}=await supabase.rpc(moderator?'admin_delete_top_nine_board':'delete_top_nine_board',{p_id:id});if(error)setError(true);else {searchCursor.current=null;setRows(r=>r.filter(c=>c.id!==id));}}
+ async function removeGuest(e){e.preventDefault();setDeleting(true);try{const saltResult=await supabase.rpc('get_top_nine_guest_salt',{p_id:guestDelete});if(saltResult.error||!saltResult.data)throw Error('GUEST');const proof=await guestProof(deletePassword,saltResult.data);const {data,error}=await supabase.rpc('delete_top_nine_guest_board',{p_id:guestDelete,p_proof:proof});if(error||!data)throw Error('GUEST');searchCursor.current=null;setRows(rows=>rows.filter(r=>r.id!==guestDelete));setGuestDelete(null);setDeletePassword('');}catch{setError(true);}finally{setDeleting(false);}}
  // Only filter already loaded cards while waiting for the existing debounced search.
  const typed=text.normalize('NFC').trim();
  const needle=typed.toLowerCase().replace(/\s/g,'');
@@ -207,11 +213,11 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
    <button type="submit">{searchText.search}</button>
  </form>
  {!hideCategoryNav&&<CategoryNav lang={lang} category={category}/>}
- <div className="tn-sort-filters" role="group" aria-label={ko?'정렬':'Sort'}>{[['popular',ko?'인기순':'Popular'],['latest',ko?'최신순':'Latest']].map(([key,label])=><button key={key} type="button" aria-pressed={sort===key} onClick={()=>{if(sort===key)return;setSort(key);setPage(0);setRows([]);}}>{label}</button>)}</div>
+ <div className="tn-sort-filters" role="group" aria-label={ko?'정렬':'Sort'}>{[['popular',ko?'인기순':'Popular'],['latest',ko?'최신순':'Latest']].map(([key,label])=><button key={key} type="button" aria-pressed={sort===key} onClick={()=>{if(sort===key)return;setSort(key);setRows([]);}}>{label}</button>)}</div>
  {error?<p role="alert">{ko?'목록을 불러오지 못했어요.':'Unable to load the gallery.'} <button onClick={()=>setRetry(n=>n+1)}>{ko?'다시 시도':'Retry'}</button></p>:!busy&&!rows.length?<p>{keyword?t.empty:ko?'아직 공개된 구절판 취향표가 없어요. 첫 구절판 취향표를 공유해 보세요.':'No public collages yet. Share the first one.'}</p>:null}
  {busy&&<p role="status">{t.loading}</p>}
  <div className="tn-public-cards" aria-busy={busy}>{visibleRows.map(row=>{let data;try{data=readShared(makeShareHash(row.slots.map(c=>c?.id===emptyTile.id&&c.src===emptyTile.src?null:c),row.title,row.show_names,row.show_ranks,row.design));}catch{return null;}return <article key={row.id}><Link className="tn-public-card-link" to={`/${lang}/mytop9/${row.id}`}><PublicBoardPreview slots={data.slots} design={data.design}/><strong title={localizedBoardTitle(row,row.titleSources,lang)}>{localizedBoardTitle(row,row.titleSources,lang)}</strong></Link>{(!row.author_id?ownsGuestBoard(row.id):actor===row.author_id)&&<Link className="tn-public-edit-link" to={`/${lang}/mytop9/${row.id}?edit=1`}>{t.edit}</Link>}{!moderator&&!row.author_id&&ownsGuestBoard(row.id)&&<button onClick={()=>setGuestDelete(row.id)}>{t.deleteBoard}</button>}{(moderator||row.author_id&&actor===row.author_id)&&<button onClick={()=>remove(row.id)}>{ko?'삭제':'Delete'}</button>}</article>;})}</div>
- {more&&typed===keyword&&<button type="button" className="tn-gallery-more" disabled={busy} onClick={()=>setPage(n=>n+1)}>{ko?'더보기':'Show more'}</button>}
+ {more&&typed===keyword&&<button type="button" className="tn-gallery-more" disabled={busy||error} onClick={()=>setPaging({key:listingKey,page:page+1})}>{ko?'더보기':'Show more'}</button>}
  {guestDelete&&<div className="tn-picker-overlay"><form className="tn-publish-dialog" onSubmit={removeGuest}><label>{t.password}<input type="password" required minLength={4} value={deletePassword} onChange={e=>setDeletePassword(e.target.value)}/></label>{error&&<p role="alert">{t.error}</p>}<div className="tn-actions"><button disabled={deleting}>{t.deleteBoard}</button><button type="button" disabled={deleting} onClick={()=>{setGuestDelete(null);setDeletePassword('');}}>{t.close}</button></div></form></div>}
  </section>;
 }

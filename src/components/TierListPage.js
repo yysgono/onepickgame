@@ -35,12 +35,18 @@ import { useTranslation } from "react-i18next";
 
 import MediaRenderer from "./MediaRenderer";
 import Seo from "../seo/Seo";
-import { supabase } from "../utils/supabaseClient";
+import { supabase as sessionClient } from "../utils/supabaseClient";
+import { createClient } from "@supabase/supabase-js";
+import publicConfig from "../utils/publicSupabaseConfig";
 import "../styles/presetCardSizes.css";
 
 
 const TierListMaker = lazy(() => import("./TierListMaker"));
 
+// Only anonymous reads may use the shared card, date and author caches.
+const publicTierClient = createClient(publicConfig.url, publicConfig.key, {
+  auth: {persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:"onepickgame-public-tier"},
+});
 const PAGE_SIZE = 8;
 const PRESET_PAGE_SIZE = 12;
 const TIER_LIST_CACHE_TTL = 60000;
@@ -207,10 +213,52 @@ function TierSearchBar({value, onChange, onSubmit, label, startRef}) {
   );
 }
 
-function TierListPage({
+function TierListPage(props) {
+  const {search} = useLocation();
+  return new URLSearchParams(search).get("mine") === "1"
+    ? <PersonalTierList {...props}/>
+    : <TierListView {...props} mineOnly={false} authChecked currentUserId={null}/>;
+}
+
+function PersonalTierList(props) {
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let mounted = true, sessionReported = false;
+
+    sessionClient.auth.getUser().then(({ data }) => {
+      if (!mounted || sessionReported) return;
+      setCurrentUserId(data?.user?.id || null);
+      setAuthChecked(true);
+    });
+
+    const { data: authListener } = sessionClient.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!mounted) return;
+        sessionReported = true;
+        setCurrentUserId(session?.user?.id || null);
+        setAuthChecked(true);
+      }
+    );
+
+    return () => {
+      mounted = false;
+      authListener?.subscription?.unsubscribe?.();
+    };
+  }, []);
+
+  // A different owner gets new local state, including profiles and sources.
+  return <TierListView {...props} key={currentUserId || "guest"} mineOnly
+    authChecked={authChecked} currentUserId={currentUserId}/>;
+}
+
+function TierListView({
+  mineOnly, authChecked, currentUserId,
   worldcupList = [],
   listingAd = null,
 }) {
+  const supabase = mineOnly ? sessionClient : publicTierClient;
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -263,11 +311,6 @@ function TierListPage({
   }
 };
 
-  const mineOnly = useMemo(() => {
-    const params = new URLSearchParams(location.search || "");
-    return params.get("mine") === "1";
-  }, [location.search]);
-
   const sourceWorldcupFilter = useMemo(() => {
     const params = new URLSearchParams(location.search || "");
     return String(params.get("source") || "").trim();
@@ -293,32 +336,6 @@ function TierListPage({
     SORT_VALUES,
     "latest"
   );
-  const [currentUserId, setCurrentUserId] = useState(null);
-  const [authChecked, setAuthChecked] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-
-    supabase.auth.getUser().then(({ data }) => {
-      if (!mounted) return;
-      setCurrentUserId(data?.user?.id || null);
-      setAuthChecked(true);
-    });
-
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (!mounted) return;
-        setCurrentUserId(session?.user?.id || null);
-        setAuthChecked(true);
-      }
-    );
-
-    return () => {
-      mounted = false;
-      authListener?.subscription?.unsubscribe?.();
-    };
-  }, []);
-
   const [isMobile, setIsMobile] =
     useState(
       typeof window !== "undefined"
@@ -452,7 +469,7 @@ function TierListPage({
     setPresetError("");
     if (presetPage === 0) setManagedTierPresets([]);
     getCachedTierListRows(`sources-v2:${PRESET_PAGE_SIZE}:${category}:${presetPage}:${presetSearchFilter}`, () =>
-      tierSourcePages.loadTierSourcePage(supabase,{filter:presetSearchFilter,term:normalizeTierSearch(presetLookup),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
+      tierSourcePages.loadTierSourcePage(publicTierClient,{filter:presetSearchFilter,term:normalizeTierSearch(presetLookup),category,offset:presetPage*PRESET_PAGE_SIZE,pageSize:PRESET_PAGE_SIZE})
     ).then(rows => {
       if (!live) return;
       // One extra metadata row tells us whether the next page exists, without a count query.
@@ -560,7 +577,7 @@ function TierListPage({
           return next;
         }
       );
-    }, []);
+    }, [supabase]);
 
   /* =====================================================
      티어표 목록 조회
@@ -639,10 +656,21 @@ function TierListPage({
               p_preset: sourceWorldcupFilter ? null : presetNameFilter || null,
               p_tag: tagFilter || null,
             }).select(fields);
+          } else if (tagFilter) {
+            // Apply every filter before building the eight previews + next-page probe.
+            query = supabase.rpc('tier_tag_page_v1', {
+              p_tag: tagFilter,
+              p_sort: sort,
+              p_start: from,
+              p_category: category === "all" ? null : category,
+              p_owner: mineOnly ? currentUserId : null,
+              p_source: sourceWorldcupFilter || null,
+              p_preset: sourceWorldcupFilter ? null : presetNameFilter || null,
+              p_alias: aliasSource || null,
+            }).select(fields);
           } else {
             query = supabase.from("tier_list_home_cards").select(fields);
             if (aliasSource) query = query.eq("source_worldcup_id", aliasSource);
-            if (tagFilter) query = query.contains("tier_labels", {_tags: [tagFilter]});
             if (mineOnly && currentUserId) query = query.eq("user_id", currentUserId);
             if (sourceWorldcupFilter) {
               query = query.eq("source_worldcup_id", sourceWorldcupFilter);
@@ -659,18 +687,12 @@ function TierListPage({
           }
 
           const requestKey = JSON.stringify([listKey, nextPage]);
-          const rows = await getCachedTierListRows(
-            requestKey,
-            async () => {
-              const { data, error } = await query;
-
-              if (error) {
-                throw error;
-              }
-
-              return Array.isArray(data) ? data : [];
-            }
-          );
+          const readRows = async () => {
+            const {data, error} = await query;
+            if (error) throw error;
+            return Array.isArray(data) ? data : [];
+          };
+          const rows = await (mineOnly ? readRows() : getCachedTierListRows(requestKey, readRows));
 
           if (requestSeq !== tierListRequestSeqRef.current) {
             return;
@@ -740,6 +762,7 @@ function TierListPage({
         sourceWorldcupFilter,
         presetNameFilter,
         loadProfiles,
+        supabase,
         t,
       ]
     );
@@ -785,7 +808,8 @@ function TierListPage({
    if(!pending.length)return;
    let live=true;
    const ids=pending.map(({id,created_at})=>({id,created_at}));
-   getCachedTierListRows('dates:'+JSON.stringify(ids.map(row=>row.id)),()=>withTierCardDates(supabase,ids))
+   const readDates = () => withTierCardDates(supabase,ids);
+   (mineOnly ? readDates() : getCachedTierListRows('dates:'+JSON.stringify(ids.map(row=>row.id)),readDates))
     .then(dates=>{
       if(!live)return;
       const values=new Map(dates.filter(row=>row.updated_at).map(row=>[row.id,row.updated_at]));
@@ -795,7 +819,7 @@ function TierListPage({
       ));
     }).catch(()=>{ /* A missing timestamp must not hide usable cards. */ });
    return()=>{live=false;};
- },[tierLists]);
+ },[tierLists,mineOnly,supabase]);
  const [sourceTitleMap,setSourceTitleMap]=useState({});
  const sourceTitleIds=JSON.stringify([...new Set(tierLists.map(item=>item.source_worldcup_id).filter(Boolean))].sort());
  useEffect(()=>{
@@ -804,7 +828,7 @@ function TierListPage({
   supabase.from('worldcups').select('id,title,title_translations,tier_preset_title_translations').in('id',ids).is('deleted_at',null)
    .then(({data,error})=>{if(live&&!error)setSourceTitleMap(Object.fromEntries((data||[]).map(cup=>[String(cup.id),cup])));}).catch(()=>{});
   return()=>{live=false;};
- },[sourceTitleIds]);
+ },[sourceTitleIds,supabase]);
  const cards = useMemo(() => {
   return tierLists.map((item) => {
     const titleTranslations =

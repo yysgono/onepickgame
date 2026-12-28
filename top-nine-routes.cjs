@@ -82,7 +82,7 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
     .replace(/(<div\b[^>]*\bid=["']root["'][^>]*>)/i, root => root + preloadBody(body, lang));
 }
 
-async function loadHomeLinks(supabase, category = 'all', page = 1, directory, lang) {
+async function loadHomeLinks(supabase, category = 'all', page = 1, directory, lang, pendingBoards) {
   if (!supabase) return {category, page, templates: [], boards: [], partial: true};
   const signal = AbortSignal.timeout(4000);
   async function readBoards() {
@@ -100,7 +100,8 @@ async function loadHomeLinks(supabase, category = 'all', page = 1, directory, la
     return {boards, titleSources};
   }
   const [listing, community] = await Promise.allSettled([
-    directory?directory.list('nine',lang,category,page):readListing(supabase, category, page, signal), boardLinks()
+    directory?directory.list('nine',lang,category,page):readListing(supabase, category, page, signal),
+    pendingBoards && page === 1 ? pendingBoards(category, boardLinks) : boardLinks()
   ]);
   const {boards, titleSources} = community.value || {boards: [], titleSources: []};
   if (listing.status === 'rejected' && !boards.length) throw listing.reason;
@@ -110,6 +111,9 @@ async function loadHomeLinks(supabase, category = 'all', page = 1, directory, la
 
 module.exports = function(app, origin, supabase, discovery, directory) {
   // Public, multilingual metadata only. Localize the page after reading the shared rows.
+  // Only the public board rows and source titles are identical across languages.
+  // Share overlapping first-page reads without extending the localized page TTL.
+  const pendingBoards = discoverySeo.makeCache(Date.now, 0, 0, () => false);
   const cache = discoverySeo.makeCache(Date.now, 8, 60000, rows => !rows.partial && rows.templates.length > 0, 300000);
   app.use(async (req, res, next) => {
     const path = String(req.query?.path || req.path || '').replace(/^\//,'');
@@ -131,7 +135,7 @@ module.exports = function(app, origin, supabase, discovery, directory) {
     if (!page || !Object.prototype.hasOwnProperty.call(categoryLabels.en, category)) return res.status(404).send('Not found');
     try {
       const [shell, links, recent] = await Promise.all([
-        loadSeoTemplate(origin), cache((directory?lang:'')+listSlug(category, page), () => loadHomeLinks(supabase, category, page,directory,lang)),
+        loadSeoTemplate(origin), cache((directory?lang:'')+listSlug(category, page), () => loadHomeLinks(supabase, category, page, directory, lang, pendingBoards)),
         page === 1 && category === 'all' && discovery ? discoverySeo.optional(discovery.recentTopNine(lang)) : []
       ]);
       if (links.directory?.redirectPage && !['search','q','edit','clone','mine'].some(k=>Object.hasOwn(req.query,k))) {

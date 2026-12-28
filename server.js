@@ -204,6 +204,8 @@ app.get("/api/health", (req, res) => {
  */
 
 const blogSeo = require("./src/seo/blogSeo");
+// Public translation links only. Never retain completed reads or article bodies.
+const pendingBlogTranslations = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const blogUi = require("./src/components/communityUiCopy.json");
 const cleanBlogHtml = require("./rich-text-server.cjs");
 
@@ -569,7 +571,7 @@ ${safeJson(jsonLd)}
     const description = blogSeo.descriptionFor(post);
     const articleHtml = cleanBlogHtml(post.content || "");
     const image = blogSeo.postImage(SITE_URL, articleHtml);
-    const translations = await blogSeo.translations(homePublicClient, post);
+    const translations = await blogSeo.translations(homePublicClient, post, false, pendingBlogTranslations);
     const paths = blogSeo.postPaths(translations);
     const languages = Object.keys(paths);
     const alt = (code, language) =>

@@ -49,16 +49,27 @@ export function warmWorldcupHome(vw) {
   setTimeout(() => { if (initial === entry) initial = undefined; }, 5000);
 }
 
-export async function fetchWorldcupHomeRows({ requests, search, creator, includeActivity, signal }) {
+export async function fetchWorldcupHomeRows({ requests, search, creator, includeActivity, signal, publicFirst }) {
   const size = requests?.[0]?.limit;
   if (!search && !creator && includeActivity && !contentRevision('worldcup') &&
       Number.isInteger(size) && size > 0 && size <= 6 &&
       requests.length === PRIMARY_HOME_ROWS.length &&
       requests.every((r, i) => r.key === PRIMARY_HOME_ROWS[i] && r.offset === 0 &&
         r.sort === 'popular' && r.limit === size)) {
-    const ready = initial;
-    initial = undefined;
-    const data = await (ready?.size === size ? ready.request : readFirstPage(size, signal));
+    // The HTTP endpoint always reads as anonymous. Scope this single entry
+    // to the mounted query and its retry cycle, never to the whole document.
+    let entry = publicFirst?.entry;
+    if (entry?.size !== size || entry.until <= Date.now()) {
+      const ready = initial;
+      initial = undefined;
+      // A shared read has its own 1.8s timeout. Disposing the old account's
+      // pager must not cancel a read still needed by the replacement pager.
+      const request = ready?.size === size ? ready.request : readFirstPage(size, publicFirst ? undefined : signal);
+      entry = {size, request, until: Date.now() + 5000};
+      if (publicFirst) publicFirst.entry = entry;
+    }
+    const data = await entry.request;
+    if (!data && publicFirst?.entry === entry) publicFirst.entry = undefined;
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     if (data) return data;
   }

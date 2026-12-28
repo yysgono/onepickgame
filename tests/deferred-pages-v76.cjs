@@ -15,6 +15,7 @@ const code = babel.transformSync(fs.readFileSync('src/components/DeferredPageBou
 }).code;
 new Function('require', 'module', 'exports', code)(name => name === 'react-i18next'
   ? { useTranslation: () => ({ t: (key, options) => options.defaultValue }) }
+  : name === './PublicRoutePreview' ? ({ children }) => children
   : require(name), moduleObject, moduleObject.exports);
 const Boundary = moduleObject.exports.default;
 let navigate, requests = 0, resolvePage;

@@ -88,10 +88,28 @@ async function load({ lang, initial, fetch: fetcher, readPublic, signal, refresh
   }
   if (signal?.aborted) throw abortError();
   if (!data || data.groups.some(group => group.unavailable)) {
-    try {
-      const fallback = ordered(await readPublic(lang, { refresh, kind, offset, limit }), lang);
-      if (fallback) data = merge(data, fallback, lang);
-    } catch { /* Preserve any successful server sections and keep failed sections retryable. */ }
+    const missing = data?.groups.filter(group => group.unavailable) || [];
+    if (!kind && missing.length && missing.length < KINDS.length) {
+      // An isolated page also contains empty placeholders for its siblings.
+      // Only accept the requested section, even if another section failed too.
+      const recovered = empty(lang);
+      await Promise.all(missing.map(async group => {
+        const options = {lang, kind: group.kind, offset, limit, refresh};
+        try {
+          const result = initial && refresh
+            ? await load(Object.assign({}, options, {fetch: fetcher, readPublic, timeoutMs, signal}))
+            : ordered(await readPublic(lang, options), lang);
+          const index = KINDS.indexOf(group.kind);
+          if (result) recovered.groups[index] = result.groups[index];
+        } catch { /* Leave the retry available for just this section. */ }
+      }));
+      data = merge(data, recovered, lang);
+    } else {
+      try {
+        const fallback = ordered(await readPublic(lang, { refresh, kind, offset, limit }), lang);
+        if (fallback) data = merge(data, fallback, lang);
+      } catch { /* Keep failed sections retryable. */ }
+    }
   }
   if (signal?.aborted) throw abortError();
   return data || empty(lang);
