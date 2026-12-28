@@ -101,7 +101,7 @@
   <!-- Run before CRA's entry tags, including when the main script itself is gone. -->
   <script id="opg-asset-recovery">
   (function () {
-    var key = 'onepick.asset-reload.v1', initial = location.href;
+    var initial = location.href, reloading = false;
     var busy = false, edited = false, loaded = false, changes = 0;
     var main = /^\/static\/(js|css)\/main\.[a-f0-9]{8,64}\.\1$/;
     var chunk = /^\/static\/(js|css)\/\d+\.[a-f0-9]{8,64}\.chunk\.\1$/;
@@ -124,11 +124,11 @@
       new URLSearchParams(location.search).forEach(function(_, name) {
         if (!/^(q|sort|category|page|tag|source|preset|utm_[a-z_]+)$/.test(name)) safe = false;
       });
-      return safe && !sessionStorage.getItem(key);
+      return safe;
     }
     function entryKey() { return (history.state && history.state.key) || ''; }
     async function check(failed, current, entryName) {
-      if (busy || !current) return;
+      if (busy || reloading || !current) return;
       var href = location.href, version = changes, entry = entryKey(), timeout;
       function unchanged() {
         return version === changes && href === location.href && entry === entryKey() && canReload();
@@ -144,12 +144,21 @@
         var response = await fetch('/asset-manifest.json', options);
         if (!response.ok) return;
         var files = (await response.json()).files;
-        var next = path(files[entryName]);
-        if (!main.test(next) || !next.endsWith(entryName.slice(4)) || next === current) return;
+        var js = path(files['main.js']), css = path(files['main.css']);
+        if (!main.test(js) || !js.endsWith('.js')) return;
+        if ('main.css' in files && (!main.test(css) || !css.endsWith('.css'))) return;
+        var next = entryName === 'main.js' ? js : css;
+        if (!next || next === current) return;
         if (Object.values(files).some(function(value) { return path(value) === failed; })) return;
         if (controller.signal.aborted || !unchanged()) return;
+        // All failed assets share one retry per target build in this tab.
+        // Remember previous targets too, in case stale manifests alternate.
+        var key = 'onepick.asset-reload.v2:' + js + ':' + css;
+        if (sessionStorage.getItem(key)) return;
         sessionStorage.setItem(key, '1');
-        if (sessionStorage.getItem(key) === '1') location.reload();
+        if (sessionStorage.getItem(key) !== '1') return;
+        reloading = true;
+        location.reload();
       } catch (_) {
         // Offline, storage denied, invalid manifest or failed validation: leave the current page alone.
       } finally {

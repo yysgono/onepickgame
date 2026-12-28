@@ -34,7 +34,7 @@ function site(t, config={}) {
     document.head.appendChild(node);
     return node;
   }
-  const main=add('script',oldJS);
+  const main=add('script',config.currentJS||oldJS);
   const fire=(event,node=window)=>node.dispatchEvent(new window.Event(event));
   const chunk=(request=lazyJS,name='ChunkLoadError')=>window.__onepickRouteAssetError({name,request},url.pathname);
   return {window,document,requests,reloads,storage,add,main,url,fire,chunk,history};
@@ -56,7 +56,7 @@ test('boot succeeds without checks, ignores all but hashed same-origin entry res
   assert.deepEqual(s.requests,[]);assert.deepEqual(s.reloads,[]);
 });
 
-test('a missing JS or CSS entry or route chunk and a changed manifest reload the exact URL once per tab',async t=>{
+test('a missing entry or route chunk reloads the exact URL once per target build in a tab',async t=>{
   for(const asset of [oldJS,oldCSS,lazyJS,lazyCSS]){
     const page='/ar/quiz?category=game&sort=popular';
     const s=site(t,{page});
@@ -66,10 +66,46 @@ test('a missing JS or CSS entry or route chunk and a changed manifest reload the
     assert(s.requests.every(r=>r.credentials==='omit'&&r.redirect==='error'&&r.cache==='no-cache'));
     assert.deepEqual(s.reloads,['https://example.test'+page]);
     assert.equal(s.storage.length,1);
-    const again=site(t,{storage:s.storage});
-    again.chunk();await flush();
-    assert.deepEqual(again.requests,[]);assert.deepEqual(again.reloads,[]);
+    // A stale document may be served again. A different missing file from
+    // the same target build must not cause a second refresh.
+    const again=site(t,{storage:s.storage,page:'/ko/blog'});
+    again.chunk('/static/js/759.d1234567.chunk.js');await flush();
+    assert.deepEqual(again.reloads,[]);
+    assert.equal(s.storage.length,1);
   }
+});
+
+test('one tab recovers A to B and B to C, even with a legacy flag, and cannot loop back to B',async t=>{
+  const storage=site(t).storage;
+  storage.setItem('onepick.asset-reload.v1','1');
+  const third={...files,'main.js':'/static/js/main.c3333333.js'};
+  for(const [currentJS,target,count] of [
+    [oldJS,files,1], [oldJS,files,0], [files['main.js'],third,1],
+    [files['main.js'],third,0], [third['main.js'],files,0]
+  ]){
+    const s=site(t,{storage,currentJS,files:target,status:410});
+    s.chunk();await flush();
+    assert.equal(s.reloads.length,count,currentJS+' to '+target['main.js']);
+  }
+  const separate=site(t);
+  separate.chunk();await flush();
+  assert.equal(separate.reloads.length,1);
+});
+
+test('a CSS-only deployment gets its own retry and JS and CSS share that retry',async t=>{
+  const first=site(t);
+  first.fire('error',first.main);await flush();
+  assert.equal(first.reloads.length,1);
+  const storage=first.storage;
+  const next={...files,'main.css':'/static/css/main.c3333333.css'};
+  for(const [target,count] of [[files,0],[next,1],[next,0]]){
+    const s=site(t,{storage,files:target,currentJS:files['main.js']});
+    s.fire('error',s.add('link',target===files?oldCSS:files['main.css']));await flush();
+    assert.equal(s.reloads.length,count);
+  }
+  const stale=site(t,{storage,files:next});
+  stale.fire('error',stale.main);await flush();
+  assert.deepEqual(stale.reloads,[]);
 });
 
 test('network, same or malformed deployment, active play, history restoration, credentials and blocked storage stay put',async t=>{
@@ -82,6 +118,8 @@ test('network, same or malformed deployment, active play, history restoration, c
     {online:false},{networkError:true},{status:503},{status:200},{manifestError:true},{files:{}},
     {files:{'main.js':oldJS}},{files:{...files,other:lazyJS}},
     {files:{'main.js':'https://unrelated.test'+files['main.js']}},
+    {files:{...files,'main.css':'https://unrelated.test'+files['main.css']}},
+    {files:{...files,'main.css':files['main.js']}},
     {navigation:'back_forward'},{state:{usr:{round:4}}},{state:{passwordRecovery:true}},
     {storage:{getItem(){throw Error('disabled');}}},{storage:{getItem(){},setItem(){throw Error('quota');}}},
     {storage:{getItem(){},setItem(){}}}
