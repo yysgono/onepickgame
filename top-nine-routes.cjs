@@ -10,6 +10,7 @@ const siteBrand = require('./src/seo/siteBrand.js');
 const COPY = require('./src/components/topNine/copy.json');
 const searchCopy = require('./src/components/topNine/searchCopy.json');
 const {loadSeoTemplate} = require('./seo-template.cjs');
+const {socialImageHead} = require('./social-image-head.cjs');
 const {preloadHead, preloadBody} = require('./seo-preload.cjs');
 const {templatePageTitle} = require('./src/components/topNine/templateIntro.cjs');
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -22,16 +23,10 @@ function renderTopNineHtml(template, origin, lang, links = {}) {
   const copy = COPY[lang];
   const presets = templates.filter(row => UUID.test(String(row.id)));
   const publicBoards = boards.filter(row => UUID.test(String(row.id))).slice(0, 12);
-  const {title: heading, searchTitle, intro, image, frames, frameLabel} = listText(lang, category, page, presets);
+  const {title: heading, searchTitle, intro, image, shareImage, frames, frameLabel} = listText(lang, category, page, presets);
   const title = siteBrand.localizeTitle((searchTitle || heading) + ' | One Pick Game', lang);
-  const preview = image ? '<meta data-rh="true" property="og:type" content="website">' +
-    '<meta data-rh="true" property="og:image" content="' + escape(origin + image) + '">' +
-    '<meta data-rh="true" property="og:image:type" content="image/jpeg">' +
-    '<meta data-rh="true" property="og:image:width" content="900">' +
-    '<meta data-rh="true" property="og:image:height" content="900">' +
-    '<meta data-rh="true" property="og:image:alt" content="동물 사진 아홉 장으로 만든 최애 구절판 예시">' +
-    '<meta data-rh="true" name="twitter:card" content="summary_large_image">' +
-    '<meta data-rh="true" name="twitter:image" content="' + escape(origin + image) + '">' : '';
+  const preview = socialImageHead(origin, image || shareImage,
+    image ? '동물 사진 아홉 장으로 만든 최애 구절판 예시' : title);
   const downloads = frames ? '<section class="tn-blank-frames"><h2>' + escape(frameLabel) + '</h2>' +
     frames.map(frame => '<a download href="' + escape(frame.src) + '">' + escape(frame.label) + ' PNG</a>').join(' ') +
     '</section>' : '';

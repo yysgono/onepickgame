@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),express=require('express'),{JSDOM}=require('jsdom');
-const shell='<html><head><title>Shell</title><link rel="stylesheet" href="/static/css/app.css"></head><body><div id="root"><p>Loading...</p></div><script src="/static/js/app.js"></script></body></html>';
+const shell='<html><head><title>Shell</title><meta property="og:image" content="old"><meta name="twitter:image" content="old"><link rel="stylesheet" href="/static/css/app.css"></head><body><div id="root"><p>Loading...</p></div><script src="/static/js/app.js"></script></body></html>';
 require.cache[require.resolve('../seo-template.cjs')]={exports:{loadSeoTemplate:async()=>shell}};
 const register=require('../worldcup-view-routes.cjs'),copy=require('../src/seo/worldcupPublicStatsCopy.json');
 const id='a1111111-1111-4111-8111-111111111111',cup={id,title:'Worldcup',data:[{id:'a',name:'Winner',name_translations:{ko:'실제 우승 후보'},image:'https://example.com/winner.jpg'},{id:'b',name:'Other'}]},stats=[{candidate_id:'b',win_count:1,total_games:183,match_wins:4,match_count:10},{candidate_id:'a',win_count:8,total_games:183,match_wins:16,match_count:20}];
@@ -15,9 +15,28 @@ const server=app.listen(0,'127.0.0.1',async()=>{
     assert.equal(redirect.status,301);assert.equal(redirect.headers.get('location'),`https://www.onepickgame.com/${lang}/result/${id}`);assert.equal(calls,before);
    }
    const response=await fetch(`${base}/${lang}/result/${id}`),doc=new JSDOM(await response.text()).window.document;
+   for(const selector of ['meta[property="og:image"]','meta[name="twitter:image"]']){
+    assert.deepEqual([...doc.querySelectorAll(selector)].map(tag=>tag.content),[cup.data[0].image]);
+   }
+   assert.equal(doc.querySelector('meta[property="og:image:alt"]').content,doc.querySelector('h1').textContent);
+   assert.equal(doc.querySelector('meta[name="twitter:card"]').content,'summary_large_image');
+   assert.equal(doc.querySelector('meta[property="og:image:width"]'),null);
    assert.equal(response.status,200);assert.equal(doc.querySelectorAll('tbody tr').length,2);assert.equal(doc.querySelector('tbody th').textContent,lang==='ko'?'실제 우승 후보':'Winner');assert.equal(doc.querySelectorAll('tbody tr')[0].querySelectorAll('td')[2].textContent,'4.4%');assert.equal(doc.querySelector('link[rel=canonical]').href,`https://www.onepickgame.com/${lang}/result/${id}`);assert(response.headers.get('cache-control').includes('s-maxage=300'));assert.equal(doc.querySelector('script[src]').getAttribute('src'),'/static/js/app.js');assert.equal(doc.querySelectorAll('meta[name=robots]').length,1);
   }
   const resultDescription=async ()=>(new JSDOM(await (await fetch(`${base}/ko/result/${id}`)).text())).window.document.querySelector('meta[name=description]').content;
+  const {resultImage}=require('../src/seo/worldcupMetadata');
+  const bad=['/default-thumb.png','/video.mp4','/sound.ogg','//other.test/pic.jpg','javascript:alert(1)',
+    'data:image/jpeg;base64,abc','https://example.org/storage/v1/object/sign/a.jpg?token=test'];
+  const emptyCup={...cup,data:bad.map(image=>({image}))};
+  const render=(cup,kind='result')=>new JSDOM(register.renderWorldcupViewHtml(shell,'https://www.onepickgame.com','ko',kind,cup)).window.document;
+  assert.equal(render(emptyCup).querySelector('meta[property="og:image"]').content,'https://www.onepickgame.com/onepick-social.png');
+  assert.equal(render(cup,'match').querySelector('meta[property="og:image"]'),null);
+  assert.equal(resultImage(cup,{image:'/personal.jpg'}),'/personal.jpg');
+  assert.equal(resultImage({...cup,thumbnail:'/cover.jpg'}),'/cover.jpg');
+  assert.equal(resultImage({data:[{youtubeUrl:'https://youtu.be/abcdefghijk'}]}),'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
+  const local=render({...emptyCup,title:'A & "B"',data:[...emptyCup.data,{image_url:'/images/nine.webp?a=1&b=2'}]});
+  assert.equal(local.querySelector('meta[name="twitter:image"]').content,'https://www.onepickgame.com/images/nine.webp?a=1&b=2');
+  assert.equal(local.querySelector('meta[name="twitter:image:alt"]').content,local.querySelector('h1').textContent);
   // Reverse the stored order to ensure the summary follows the podium.
   cup.data.reverse();
   const rankedDoc=new JSDOM(await (await fetch(base+'/ko/result/'+id)).text()).window.document;

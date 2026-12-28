@@ -7,6 +7,7 @@ const {loadPublicStats,renderPublicStats}=require('./worldcup-public-stats.cjs')
 const {worldcupHubLink}=require('./src/seo/detailLinks.js');
 const COPY=require('./src/seo/worldcupViewSeoCopy.json');
 const {loadSeoTemplate}=require('./seo-template.cjs');
+const {socialImageHead}=require('./social-image-head.cjs');
 const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function localize(value,lang,fallback){if(typeof value==='string'){try{value=JSON.parse(value);}catch{value=null;}}return value?.[lang]||value?.en||fallback||'';}
@@ -26,10 +27,11 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  const alternateLink=(code,language=code)=>'<link data-rh="true" rel="alternate" hreflang="'+code+'" href="'+escape(origin+'/'+language+'/'+kind+'/'+cup.id)+'">';
  const alternates=indexable?[...Object.keys(COPY).map(code=>alternateLink(code)),alternateLink('x-default',DEFAULT_LANGUAGE)].join(''):'';
  const head='<title data-rh="true">'+escape(siteBrand.localizeTitle(heading+' | OnePickGame',lang))+'</title><meta data-rh="true" name="description" content="'+escape(metaDescription)+'"><meta data-rh="true" name="robots" content="'+(indexable?'index,follow':'noindex,follow')+'"><link data-rh="true" rel="canonical" href="'+escape(canonical)+'"><meta data-rh="true" property="og:title" content="'+escape(heading)+'"><meta data-rh="true" property="og:description" content="'+escape(metaDescription)+'"><meta data-rh="true" property="og:url" content="'+escape(canonical)+'">';
+ const preview=kind==='result' ? socialImageHead(origin,worldcupMetadataRules.resultImage(cup),heading) : '';
  const hub=worldcupHubLink(lang);
  const body='<main style="max-width:1100px;margin:32px auto;padding:24px"><h1>'+escape(heading)+'</h1><p'+(descriptionStyle?' style="'+descriptionStyle+'"':'')+'>'+escape(description)+'</p><nav><a href="'+escape(origin+'/'+lang+'/select-round/'+cup.id)+'">'+escape(words.start)+' · '+escape(name)+'</a> · <a href="'+escape(origin+'/'+lang+'/result/'+cup.id)+'">'+escape(words.stats)+'</a> · <a href="'+escape(origin+hub.href)+'">'+escape(hub.label)+'</a></nav>'+(kind==='match'?'':renderPublicStats(cup,lang,publicStats))+(candidates.length?'<section><h2>'+escape(words.candidates)+'</h2><ul>'+candidates.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul></section>':'')+'</main>';
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;if(!root.test(html))throw Error('ROOT_MISSING');
- return html.replace('</head>',()=>head+alternates+'</head>').replace(root,value=>value+body);
+ return html.replace('</head>',()=>head+preview+alternates+'</head>').replace(root,value=>value+body);
 }
 module.exports=function(app,supabase,origin,readStats=loadPublicStats){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');

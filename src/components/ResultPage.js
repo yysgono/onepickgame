@@ -530,19 +530,7 @@ const resultPreview = (
   title={[resultHeading, winner?.name, "OnePickGame"].filter(Boolean).join(" | ")}
   description={translatedDescription.replace(/\s+/g, " ").trim()}
 
-  image={
-
-    winner?.image ||
-
-    cup.thumbnail ||
-
-    cup.image ||
-
-    cup.data?.[0]?.image ||
-
-    "/onepick-social.png"
-
-  }
+  image={worldcupMetadata.resultImage(cup, winner)}
 
 />
 

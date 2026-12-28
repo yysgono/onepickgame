@@ -549,7 +549,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    templateInfo?.intro || list.intro;
  const slug = publicId ? 'mytop9/'+publicId : templateSource ? 'mytop9/templates/'+templateSource.id : listSlug(activeCategory,page);
  const previewImage = publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots)
-   : templateInfo?.image || (!publicId && !templateSource ? list.image : undefined);
+   : templateInfo?.image || (!publicId && !templateSource ? list.image || list.shareImage : undefined);
  const lines = !templateSource && activeCategory==='all' && page===1 ? t.introLines : [description];
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
  <Seo image={previewImage} title={seoTitle+' | One Pick Game'} description={description} lang={lang} slug={slug}

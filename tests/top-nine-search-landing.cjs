@@ -25,6 +25,20 @@ for(const lang of Object.keys(copy)){
       assert(!d.querySelector('meta[name=robots]').content.includes('noindex'));
       if(lang==='ko'){assert(!titles.has(d.title));titles.add(d.title);}
       assert.equal(d.querySelectorAll('a[download]').length,main?2:0);
+      if(category==='all' && page===1){
+        const image=origin+(main?'/ui/top9-example-v2.jpg':'/onepick-social.png');
+        for(const selector of ['meta[property="og:image"]','meta[name="twitter:image"]']){
+          assert.deepEqual([...d.querySelectorAll(selector)].map(tag=>tag.content),[image]);
+        }
+        assert.equal(d.querySelector('meta[property="og:image:type"]').content,main?'image/jpeg':'image/png');
+        assert.equal(d.querySelector('meta[property="og:image:width"]').content,main?'900':'1200');
+        assert.equal(d.querySelector('meta[property="og:image:height"]').content,main?'900':'630');
+        assert.equal(d.querySelector('meta[name="twitter:card"]').content,'summary_large_image');
+        assert.equal(d.querySelectorAll('main > img').length,main?1:0);
+        if(!main) assert.equal(d.querySelector('meta[property="og:image:alt"]').content,d.title);
+      } else {
+        assert.equal(d.querySelector('meta[property="og:image"]'),null);
+      }
       if(main){
         assert.equal(d.title,'최애 이상형 구절판 만들기 – 나만의 취향표 | 원픽게임');
         assert.equal(d.querySelector('h1').textContent,'최애 구절판 만들기');

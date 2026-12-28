@@ -36,7 +36,9 @@ function listText(lang, category, page, templates) {
     const examples = templates.slice(0, 2).map(row => templateTitle(row, 'nine', lang)).filter(Boolean);
     intro = [words.templates, ...examples].join(' · ');
   }
-  if (lang === 'ko' && category === 'all' && page === 1) {
+  if (category === 'all' && page === 1) {
+    // The international landing page uses a CSS illustration, not a hero photo.
+    if (lang !== 'ko') return {title, intro, shareImage: '/onepick-social.png'};
     return {
       title, intro,
       searchTitle: '최애 이상형 구절판 만들기 – 나만의 취향표',

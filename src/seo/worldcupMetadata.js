@@ -175,6 +175,26 @@ function previewImage(value) {
   return publicCandidateMedia(url);
 }
 
+// A public result URL is shared by all players. Only the local result can
+// have a personal winner. Keep the public preview independent of vote totals.
+function resultImage(cup, winner) {
+  function picture(value) {
+    const src = previewImage(value);
+    if (!src || !/^(?:https:\/\/|\/(?![\\/]))/i.test(src)) return '';
+    if (/\.(?:mp3|m4a|ogg|wav|aac|flac)(?:[?#]|$)/i.test(src) ||
+        /\/storage\/v1\/object\/sign\/|[?&](?:token|signature|x-amz-signature)=/i.test(src)) return '';
+    return src;
+  }
+  const preferred = candidateMedia(winner, picture) ||
+    candidateMedia({image: cup.thumbnail, url: cup.image}, picture);
+  if (preferred) return preferred;
+  for (const candidate of candidatesOf(cup)) {
+    const src = candidateMedia(candidate, picture);
+    if (src) return src;
+  }
+  return '/onepick-social.png';
+}
+
 function rankedImage(cup, leaders) {
   const candidates = candidatesOf(cup);
   for (const leader of leaders) {
@@ -206,4 +226,4 @@ function winnerImage(cup, stats) {
   }
   return imageOf(winner) || fallbackImage(cup);
 }
-module.exports = { entryName, resultHeading, worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, rankedImage, imageOf, fallbackImage, winnerImage };
+module.exports = { entryName, resultHeading, worldcupPageTitle, candidateName, candidatesOf, candidateDescription, worldcupDescription, resultImage, rankedImage, imageOf, fallbackImage, winnerImage };
