@@ -47,6 +47,7 @@ function postImage(origin, html) {
     const url = new URL(first[1].replace(/&amp;/g, '&'), origin);
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash) return fallback;
     const trusted = (url.origin === origin && /^\/(?:images|blog-media|ui)\//.test(url.pathname)) ||
+      (url.hostname === 'images.onepickgame.com' && /^\/ai-[a-f0-9]{64}\.webp$/.test(url.pathname)) ||
       (url.hostname === 'irfyuvuazhujtlgpkfci.supabase.co' && url.pathname.startsWith('/storage/v1/object/public/publishing-blog-images/')) ||
       (url.hostname === 'raw.githubusercontent.com' && /^\/yysgono\/onepickgame\/[a-f0-9]{40}\/blog-media\//.test(url.pathname));
     if (trusted && /\.(?:jpe?g|png|webp|gif)$/i.test(url.pathname)) return url.href;

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://images.onepickgame.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>공개 이미지 검사 | 원픽게임</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#192439;font:16px/1.6 system-ui,sans-serif}
+main{width:min(92%,620px);margin:8vh auto;background:white;padding:clamp(18px,5vw,36px);border:1px solid #d9dfea;border-radius:18px}
+header{color:#4936b7;font-size:14px;font-weight:700}h1{font-size:1.6rem;margin:4px 0}
+p{margin:8px 0 22px;color:#475569}label{font-weight:600;font-size:14px}input,button{font:inherit;padding:10px 14px;border-radius:8px}
+input{width:100%;border:1px solid #8895ac;margin:6px 0 12px}button{background:#4936b7;color:white;border:0;cursor:pointer}button:disabled{opacity:.6}
+output{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-top:16px}
+canvas{margin-top:14px;max-width:100%;height:auto}a{color:#4936b7;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header>ONE PICK GAME</header>
+<h1>공개 이미지 검사</h1>
+<p>원픽게임 R2에 올린 WebP 파일의 크기와 내용, 이미지 저장 기능을 확인합니다. 검사할 파일명만 입력하세요.</p>
+<label for="key">파일명</label>
+<input id="key" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="72" placeholder="ai-… .webp">
+<button id="run" type="button">검사하기</button>
+<output id="result" aria-live="polite"></output>
+<canvas id="preview" hidden></canvas>
+<a id="link" hidden rel="noreferrer"></a>
+<details style="margin-top:24px">
+<summary>처음 연결할 때 테스트하기</summary>
+<p>아래 로고를 받아 원픽게임 이미지 버킷에 파일명 그대로 올린 뒤 검사하세요. 기존 파일은 덮어쓰지 마세요.</p>
+<a id="sample" href="/ui/onepick-logo-v78.webp" download="ai-24f0da58126d624c6bcddd97a16c71572674ad8541bfb663d0264e3140957cb4.webp">테스트 파일 다운로드</a>
+</details>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const valid = /^ai-([0-9a-f]{64})\.webp$/;
+const limit = 150000;
+const clear = () => {
+  el('preview').hidden = el('link').hidden = true;
+  el('link').removeAttribute('href');
+  el('result').textContent = '';
+};
+async function check() {
+  clear();
+  const key = el('key').value.trim();
+  const match = valid.exec(key);
+  if (!match) {
+    el('result').textContent = '준비 도구로 만든 파일명을 그대로 입력하세요.';
+    return;
+  }
+  el('run').disabled = el('key').disabled = true;
+  el('result').textContent = '검사 중…';
+  const url = 'https://images.onepickgame.com/' + key;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(url,{credentials:'omit',mode:'cors',redirect:'error',signal:controller.signal});
+    if (res.status !== 200 || !/^image\/webp(?:;|$)/i.test(res.headers.get('Content-Type') || ''))
+      throw Error('HTTP ' + res.status + ' · WebP 응답을 확인할 수 없습니다.');
+    const reader = res.body.getReader();
+    const data = new Uint8Array(limit);
+    let size = 0;
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (size + value.length > limit) throw Error('150,000바이트를 초과했습니다.');
+      data.set(value,size);
+      size += value.length;
+    }
+    const bytes = data.subarray(0,size);
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    if (Array.from(hash, b => b.toString(16).padStart(2,'0')).join('') !== match[1])
+      throw Error('파일 내용이 준비한 원본과 다릅니다.');
+    const bitmap = await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
+    const canvas = el('preview');
+    const scale = Math.min(1,400/Math.max(bitmap.width,bitmap.height));
+    canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const dimensions = bitmap.width + ' × ' + bitmap.height;
+    bitmap.close();
+    if (!canvas.toDataURL('image/png').startsWith('data:image/png')) throw Error('PNG 변환 실패');
+    el('result').textContent = '검사 통과 · HTTP 200 · WebP · ' + size.toLocaleString('ko-KR') +
+      '바이트 · ' + dimensions + '\nCORS · SHA-256 일치 · PNG 변환 성공';
+    el('link').href = el('link').textContent = url;
+    canvas.hidden = el('link').hidden = false;
+  } catch (error) {
+    el('result').textContent = '등록 보류 · ' + (error.name === 'TypeError' ?
+      '도메인 연결, 업로드한 파일명과 CORS 설정을 확인하세요.' : error.message);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+    el('run').disabled = el('key').disabled = false;
+  }
+}
+el('run').onclick = check;
+el('sample').onclick = () => { if (el('run').disabled) return; clear(); el('key').value = el('sample').download; };
+el('key').oninput = clear;
+el('key').onkeydown = event => { if (event.key === 'Enter') check(); };
+const file = location.hash.slice(1);
+if (valid.test(file)) { el('key').value = file; check(); }
+</script>
+</body>
+</html>
