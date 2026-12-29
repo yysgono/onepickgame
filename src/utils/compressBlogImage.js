@@ -1,4 +1,3 @@
-// Keep the original if the browser cannot safely produce a smaller still image.
 async function staticPng(file) {
   const view = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
   if (view.getUint32(0) !== 0x89504e47 || view.getUint32(4) !== 0x0d0a1a0a) return false;
@@ -21,42 +20,72 @@ async function staticWebp(file) {
     (kind === 0x56503858 && !(header.getUint8(20) & 0x02));
 }
 
+export const BLOG_IMAGE_BYTES = 150000;
+const fail = () => { throw new Error('EDITOR_BLOG_IMAGE_SIZE'); };
+
+export function assertBlogImageSize(blob) {
+  if (!blob?.size || blob.size > BLOG_IMAGE_BYTES) fail();
+  return blob;
+}
+
+// Draw each trial from the source. Favor preserving text resolution, then use
+// the best tested quality that fits without repeatedly transcoding a WebP.
+async function fit(canvas) {
+  const encode = async (quality) => {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality / 100));
+    if (!blob?.size || blob.type !== 'image/webp') fail();
+    return blob;
+  };
+  let low = 70, high = 94;
+  const min = await encode(low);
+  if (min.size > BLOG_IMAGE_BYTES) return {overshoot: min.size / BLOG_IMAGE_BYTES};
+  let best = min;
+  while (low < high) {
+    const q = Math.ceil((low + high) / 2);
+    const blob = await encode(q);
+    if (blob.size <= BLOG_IMAGE_BYTES) {
+      best = blob;
+      low = q;
+    } else {
+      high = q - 1;
+    }
+  }
+  return {best};
+}
+
 export async function compressBlogImage(file) {
-  const budget = 150000;
+  if (file.size <= BLOG_IMAGE_BYTES) return assertBlogImageSize(file);
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-      file.size <= budget || file.size > 24 * 1024 * 1024) return file;
+      file.size > 24 * 1024 * 1024) fail();
   let source, check, canvas;
   try {
-    if (file.type === 'image/png' && !await staticPng(file)) return file;
-    if (file.type === 'image/webp' && !await staticWebp(file)) return file;
-    if (file.type === 'image/jpeg' && new DataView(await file.slice(0,2).arrayBuffer()).getUint16(0) !== 0xffd8) return file;
+    if (file.type === 'image/png' && !await staticPng(file)) fail();
+    if (file.type === 'image/webp' && !await staticWebp(file)) fail();
+    if (file.type === 'image/jpeg' && new DataView(await file.slice(0, 2).arrayBuffer()).getUint16(0) !== 0xffd8) fail();
     source = await window.createImageBitmap(file);
     const {width, height} = source;
-    if (!width || !height || width * height > 16000000 || Math.max(width,height) > 8192) return file;
-    canvas = document.createElement('canvas');
     const largest = Math.max(width, height);
-    let previous = 0;
-    for (const bound of [1920, 1440, 1080, 800, 600, 440, 320]) {
-      const size = Math.min(largest, bound);
-      if (previous === size) continue;
-      previous = size;
+    if (!width || !height || width * height > 16000000 || largest > 8192) fail();
+    canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const floor = Math.min(largest, 480);
+    for (let size = largest; ; ) {
       canvas.width = Math.max(1, Math.round(width * size / largest));
       canvas.height = Math.max(1, Math.round(height * size / largest));
-      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-      for (const q of [0.88, 0.75, 0.61]) {
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', q));
-        if (!blob || blob.type !== 'image/webp' || !blob.size) return file;
-        if (blob.size > budget) continue;
-        check = await window.createImageBitmap(blob);
-        if (check.width !== canvas.width || check.height !== canvas.height) return file;
-        return blob;
+      const {best, overshoot} = await fit(canvas);
+      if (best) {
+        check = await window.createImageBitmap(best);
+        if (check.width !== canvas.width || check.height !== canvas.height) fail();
+        return assertBlogImageSize(best);
       }
+      if (size === floor) fail();
+      size = Math.max(floor, Math.floor(size * Math.max(0.65, Math.min(0.95, 0.99 / Math.sqrt(overshoot)))));
     }
-    return file;
   } catch {
-    return file;
+    fail();
   } finally {
     source?.close();
     check?.close();
