@@ -20,7 +20,10 @@ function setup(code,result){
  const chain={select(){return this},eq(k,v){calls.push(['eq',k,v]);return this},is(){return this},async maybeSingle(){return result}};
  const app={get(_path,h){handler=h},use(h){handler=h}};
  const db={from(table){calls.push(['from',table]);return chain}};
- vm.runInNewContext(guard+code,{app,supabase:db,SUPPORTED_LANGS:['en','ko'],console:{error(){}}});
+ vm.runInNewContext(guard+code,{app,supabase:db,SUPPORTED_LANGS:['en','ko'],console:{error(){}},
+  require:name=>{assert.equal(name,'./public-worldcup-read.cjs');return require('../public-worldcup-read.cjs')},
+  supabaseAdmin:null,tierPage:require('../public-detail-data.cjs').tierPage,
+  readTierDetail:require('../public-page-guard.cjs').concurrentDetailRead()});
  assert.equal(typeof handler,'function');
  const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v;return this},status(c){this.code=c;return this},send(body){this.body=body;return this},json(body){this.body=body;return this}};
  return {handler,calls,res};
@@ -38,7 +41,7 @@ for(const [name,code] of routes){
   for(const id of [valid,valid.toUpperCase()]){
    const {handler,calls,res}=setup(code,{data:null,error:null});
    await handler(request(id),res,()=>assert.fail('unexpected next'));
-   assert.equal(res.code,404);assert.equal(calls.length,2);assert.equal(calls[1][2],id);
+   assert.equal(res.code,404);assert.equal(calls.length,2);assert.equal(calls[1][2],name==='worldcup'?id.toLowerCase():id);
   }
  });
  test(name+' preserves real database error as 500',async()=>{

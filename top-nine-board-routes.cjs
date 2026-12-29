@@ -1,7 +1,8 @@
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand = require('./src/seo/siteBrand.js');
 const { boardDescription, boardSearchTitle } = require('./src/components/topNine/boardDescription.cjs');
-const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
+const { localizedBoardTitle } = require('./src/components/topNine/localizedTitle.cjs');
+const { boardSources: readBoardSources } = require('./public-detail-data.cjs');
 const COPY = require('./src/components/topNine/copy.json');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { preloadHead, preloadBody } = require('./seo-preload.cjs');
@@ -72,7 +73,7 @@ module.exports = function (app, supabase, origin, publicClient = supabase) {
   function boardSources(board) {
     const ids = board.source_worldcup_ids;
     if (board.unlisted || !Array.isArray(ids) || !ids.length) return [];
-    return sourceTitles(JSON.stringify(ids), () => loadBoardTitleSources(publicClient, [board]));
+    return sourceTitles(JSON.stringify(ids), () => readBoardSources(publicClient, board));
   }
 
   app.use(async (req, res, next) => {

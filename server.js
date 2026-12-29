@@ -102,6 +102,7 @@ const discoverySeo = require('./content-discovery.cjs');
 // Coalesce only overlapping public tier metadata reads within this worker.
 // Never retain a completed result, missing row, or error across requests.
 const readTierDetail = pageProtection.concurrentDetailRead();
+const { tierPage } = require('./public-detail-data.cjs');
 const pendingTierNickname = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const pendingTierSource = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const pageReads = pageProtection.publicReads(discoverySeo.makeCache, require('./worldcup-public-stats.cjs').loadPublicStats);
@@ -1462,17 +1463,14 @@ app.use(async (req, res, next) => {
   }
 
   try {
-    const { data: tierList, error } = await readTierDetail(req, id, () => supabase
-      .from("tier_lists")
-      .select("id,user_id,guest_nickname,title,description,title_translations,description_translations,original_language,thumbnail_url,candidate_count,candidates,tiers,updated_at,category,source_worldcup_id,tier_labels").is("deleted_at", null)
-      .eq("id", id)
-      .maybeSingle());
+    const { data: tierList, error, joined } = await readTierDetail(req, id,
+      () => tierPage(supabase, supabaseAdmin, id));
 
     if (error) throw error;
     if (!tierList) return res.status(404).send("Tier list not found");
 
-    let authorNickname = "";
-    if (tierList.user_id) {
+    let authorNickname = tierList._authorNickname || "";
+    if (!joined && tierList.user_id) {
       try {
         const { data: profile, error: profileError } = await pendingTierNickname(
           tierList.user_id, () => supabase.from("profiles")
@@ -1481,7 +1479,7 @@ app.use(async (req, res, next) => {
         if (!profileError) authorNickname = profile?.nickname || "";
       } catch { /* A missing public nickname must not make a tier list unavailable. */ }
     }
-    if(tierList.source_worldcup_id){
+    if(!joined && tierList.source_worldcup_id){
       try{
         const source = await pendingTierSource(tierList.source_worldcup_id, () =>
           supabase.from('worldcups')

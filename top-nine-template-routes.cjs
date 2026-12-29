@@ -5,6 +5,7 @@ const {candidateName}=require('./src/seo/worldcupMetadata.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand=require('./src/seo/siteBrand.js');
 const discovery=require('./src/seo/templateDiscovery.js');
+const {templateData}=require('./public-detail-data.cjs');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const {templateHeading,templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateImage,templateSearchTitle,breadcrumbJson}=require('./src/components/topNine/templateIntro.cjs');
 const firstPaint=require('./top-nine-preview.cjs');
@@ -86,11 +87,7 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,t
   const importing=req.query.from==='source-candidates';
   // The editor renders its own noindex title. It needs no template intro.
   const editorOnly=isTier && (privateMode || importing);
-  const fetchTemplate=()=>Promise.all([
-   supabase.from('worldcups').select(editorOnly?'id,title,title_translations,original_language,is_tier_preset,tier_preset_title_translations':isTier?'id,title,title_translations,original_language,data,category,is_tier_preset,tier_preset_title_translations':'id,title,title_translations,original_language,data,category').eq('id',id).is('deleted_at',null).maybeSingle(),
-   isTier?Promise.resolve({data:null}):supabase.from('top_nine_templates').select('title_translations,enabled').eq('source_worldcup_id',id).maybeSingle(),
-   editorOnly?Promise.resolve({data:null}):supabase.from(isTier?'tier_template_intros':'top_nine_template_intros').select('candidate_sources').eq('source_worldcup_id',id).maybeSingle()
-  ]);
+  const fetchTemplate=()=>templateData(supabase,id,isTier,editorOnly);
   const share=readTemplate&&!privateMode&&!importing&&['GET','HEAD'].includes(req.method)&&!req.headers?.authorization;
   const [cup,settings,intro]=await (share?readTemplate(isTier,id,fetchTemplate):fetchTemplate());
   if(cup.error||settings.error)throw Error('LOAD_FAILED');

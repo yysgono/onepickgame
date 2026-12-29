@@ -69,13 +69,18 @@ async function load(client,cup,kind,lang,tierCatalog){
   const category = kind === 'nine' ? templates.assigned.get(id) || templateCategory(cup) : '';
   const ids=related.map(r=>r.id);
   const [previews,thumbs]=await Promise.all([
-   ids.length?read(client.from('worldcups').select('id,title,title_translations,original_language,preview:data->0,second:data->1').is('deleted_at',null).in('id',ids)):Promise.resolve([]),
+   ids.length?read(client.from('worldcups').select('id,title,title_translations,original_language,preview:data->0').is('deleted_at',null).in('id',ids)):Promise.resolve([]),
    related.length?read(client.from(kind==='tier'?'tier_preset_thumbnails':'top_nine_thumbnails').select('source_worldcup_id,image_url').in('source_worldcup_id',related.map(r=>r.id))):Promise.resolve([])
   ]);
   const byId=new Map(previews.map(r=>[String(r.id),r])),custom=new Map(thumbs.map(r=>[String(r.source_worldcup_id),media(r.image_url)]));
   works=[...new Map(works.filter(r=>UUID.test(String(r.id))&&
     (kind!=='nine'||(Array.isArray(r.source_worldcup_ids)&&r.source_worldcup_ids.includes(id)))).map(r=>[String(r.id),r])).values()].slice(0,12);
-  const tierSources=kind==='tier'?await tierCardTitles.loadTierCardTitleSources(client,works,controller.signal):[];
+  // A full preset already contains the localized title used for its own cards.
+  // Partial input and works from other presets still need their original lookup.
+  const hasTitles=['title','original_language','title_translations','tier_preset_title_translations']
+   .every(key=>Object.prototype.hasOwnProperty.call(cup,key));
+  const tierSources=kind==='tier'?await tierCardTitles.loadTierCardTitleSources(client,
+   hasTitles?works.filter(row=>row.source_worldcup_id!==id):works,controller.signal):[];
   const titleSources=new Map();
   if(kind==='nine'){
    previews.concat(related,[cup]).forEach(row=>titleSources.set(String(row.id),Object.assign({},titleSources.get(String(row.id)),row)));
