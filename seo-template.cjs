@@ -2,6 +2,8 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const cache = new Map();
+const hasEntry = html => html.includes('<script id="opg-pages-entry">') ||
+  /<script[^>]+src=["'][^"']*\/static\/js\//i.test(html);
 async function loadSeoTemplate(origin) {
   // Fetch only the static built shell; never re-enter the home SEO handler.
   const base = origin;
@@ -12,7 +14,7 @@ async function loadSeoTemplate(origin) {
   const promise = (async () => {
     try {
       const local = await fs.readFile(path.join(__dirname, 'build', 'index.html'), 'utf8');
-      if (/<script[^>]+src=["'][^"']*\/static\/js\//i.test(local)) return local;
+      if (hasEntry(local)) return local;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     // Revalidate the previous remote shell without downloading its bytes again
     // when the static host confirms that its ETag is unchanged.
@@ -25,7 +27,7 @@ async function loadSeoTemplate(origin) {
     }
     if (!response.ok) throw new Error(`SPA template HTTP ${response.status}`);
     const html = await response.text();
-    if (!/<div\b[^>]*\bid=["']?root(?:["'\s>])/i.test(html) || !/<script[^>]+src=/i.test(html)) throw new Error('SPA template missing root or application script');
+    if (!/<div\b[^>]*\bid=["']?root(?:["'\s>])/i.test(html) || !hasEntry(html)) throw new Error('SPA template missing root or application script');
     next.etag = response.headers.get('etag');
     next.html = html;
     return html;

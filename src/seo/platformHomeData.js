@@ -1,3 +1,4 @@
+const publicCardRead = require('../utils/publicCardRead');
 const home = require('./platformModes');
 const KINDS = home.MODES.map(mode => mode.kind);
 
@@ -81,8 +82,13 @@ async function load({ lang, initial, fetch: fetcher, readPublic, signal, refresh
     try {
       const query = new URLSearchParams({lang});
       if(kind){query.set('kind',kind);query.set('offset',String(offset));query.set('limit',String(limit));}
-      const response = await fetcher('/api/platform-home?' + query, { signal: controller.signal, cache: refresh ? 'no-store' : 'default' });
-      if (response.ok) data = ordered(await response.json(), lang);
+      const result = await publicCardRead(fetcher, '/api/platform-home?' + query, {
+        signal: controller.signal, refresh,
+        // First pages already have their own cache. Ignore placeholder siblings.
+        reusable: value => Boolean(kind && ordered(value, lang)?.groups.some(group =>
+          group.kind === kind && !group.unavailable && (!group.hasMore || group.nextOffset > offset)))
+      });
+      data = ordered(result, lang);
     } catch { /* A missing API or HTML response in CRA development must use the public reader. */ }
     finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
   }

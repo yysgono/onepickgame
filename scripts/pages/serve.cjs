@@ -7,14 +7,15 @@ function serveStatic(scope, origin, integrity) {
   let offlineUntil = 0;
   scope.addEventListener('fetch', event => {
     const r = event.request;
-    if (r.method !== 'GET' || !['style','script'].includes(r.destination) ||
+    if (r.method !== 'GET' || !['style','script','image'].includes(r.destination) ||
         r.cache !== 'default' || r.integrity || r.mode === 'navigate' ||
         r.headers.has('range') || r.headers.has('authorization') ||
-        !r.url.startsWith(local + '/static/')) return;
+        !r.url.startsWith(local + '/')) return;
     // Exact match deliberately excludes query strings, unknown and old builds.
     const pathname = r.url.slice(local.length);
     if (!Object.hasOwn(integrity, pathname) || Date.now() < offlineUntil) return;
-    if ((r.destination === 'script') !== pathname.endsWith('.js')) return;
+    const ext = {script:'.js', style:'.css', image:'.webp'}[r.destination];
+    if (!pathname.endsWith(ext)) return;
     event.respondWith((async () => {
       const timeout = new AbortController();
       const timer = setTimeout(() => timeout.abort(), 2200);
@@ -24,7 +25,8 @@ function serveStatic(scope, origin, integrity) {
           referrerPolicy:'no-referrer', integrity:integrity[pathname]
         });
         const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-        const valid = r.destination === 'script' ? /^(application|text)\/(java|ecma)script$/.test(type) : type === 'text/css';
+        const valid = r.destination === 'script' ? /^(application|text)\/(java|ecma)script$/.test(type) :
+          r.destination === 'image' ? type === 'image/webp' : type === 'text/css';
         if (response.status !== 200 || !valid) throw new Error('Asset not available');
         // A fresh response preserves same-origin URL semantics for CSS and JS.
         // Never forward redirects, cookies, or a cross-origin response URL.

@@ -175,7 +175,8 @@
     });
     window.addEventListener('error', function(event) {
       var node = event.target;
-      if (loaded || changes || location.href !== initial || !node || node.parentNode !== document.head) return;
+      if (changes || location.href !== initial || !node || node.parentNode !== document.head) return;
+      if (loaded && node.dataset?.opgEntry !== 'main') return;
       var js = node.tagName === 'SCRIPT';
       if (!js && !(node.tagName === 'LINK' && node.rel === 'stylesheet')) return;
       var failed = path(js ? node.src : node.href);
@@ -186,7 +187,7 @@
       if (!error || error.name !== 'ChunkLoadError' || error.type === 'timeout' || pathname !== location.pathname) return;
       var failed = path(error.request);
       if (!chunk.test(failed)) return;
-      var current = Array.from(document.scripts).map(function(node) { return path(node.src); })
+      var current = path(window.__opgMainPath) || Array.from(document.scripts).map(function(node) { return path(node.src); })
         .find(function(file) { return main.test(file) && file.endsWith('.js'); });
       check(failed, current, 'main.js');
     };

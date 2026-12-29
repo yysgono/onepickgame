@@ -33,7 +33,8 @@ function translationAsset(language) {
     .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const source = 'globalThis.__onepickInitialTranslations=JSON.parse(' + literal + ');\n';
   const hash = createHash('sha256').update(source).digest('hex').slice(0, 20);
-  const asset = { messages, source, url: `/static/initial-translations/${language}.${hash}.js` };
+  const integrity = 'sha384-' + createHash('sha384').update(source).digest('base64');
+  const asset = { messages, source, integrity, url: `/static/initial-translations/${language}.${hash}.js` };
   cache.set(language, asset);
   return asset;
 }

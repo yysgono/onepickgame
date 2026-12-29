@@ -129,7 +129,7 @@ test('only exact favicon and worker paths get bounded lifetimes, never immutable
   }
   for(const name of ['/favicon_512x512.png','/favicon.ico'])
     assert.deepEqual(cache(name),[[true,'public, max-age=604800']]);
-  assert.deepEqual(cache('/candidate-cache.js'),[[true,'public, max-age=300, must-revalidate']]);
+  assert.deepEqual(cache('/candidate-cache.js'),[[true,'public, max-age=3600, must-revalidate']]);
   for(const name of ['/ko/favicon.ico','/candidate-cache.js.map','/candidate-cacheXjs',
     '/api/visitor-country','/favicon_512x512.png/other','/auth/callback','/ko/tier-list'])
     assert.deepEqual(cache(name),[]);
@@ -198,4 +198,76 @@ test('hidden pages wait for visibility, unsupported and restricted clients safel
   await pending;
   assert.equal(listener,null);
   assert.equal(checks,1);
+});
+
+test('only the two versioned graphics are mirrored; worker checks destination and type', t => {
+  const {root,file}=setup(t);
+  fs.mkdirSync(file('ui'));
+  const logo='/ui/onepick-logo-v78.webp', badge='/ui/vs-badge-v78.webp';
+  for (const item of [logo,badge,'/ui/upload.webp']) fs.writeFileSync(file(item),'picture');
+  prepare(root,commit,cdn);
+  const record=JSON.parse(fs.readFileSync(file(marker)));
+  assert.equal(record.files[logo],sri('picture'));
+  assert.equal(record.files[badge],sri('picture'));
+  assert(!record.files['/ui/upload.webp']);
+  let handler;
+  const scope={location:{origin:site},addEventListener(type,fn){handler=fn;}};
+  vm.runInNewContext(fs.readFileSync(file('candidate-cache.js'),'utf8'),{
+    self:scope, Request, Response, setTimeout, clearTimeout, AbortController,
+    fetch: (url,options) => {
+      if(typeof url!=='string')return new Response('fallback');
+      assert.equal(options.credentials,'omit');
+      assert.equal(options.integrity,sri('picture'));
+      return new Response('picture',{headers:{'Content-Type':url.endsWith(logo)?'image/webp':'text/html'}});
+    }
+  });
+  const load=(name,destination='image')=>{
+    let result;
+    handler({request:{url:site+name,method:'GET',destination,cache:'default',headers:new Headers()},
+      respondWith(promise){result=promise;}});
+    return result;
+  };
+  assert.equal(load(logo,'script'),undefined);
+  assert.equal(load(logo+'?v=0'),undefined);
+  assert.equal(load('/ui/upload.webp'),undefined);
+  return Promise.all([load(logo),load(badge)]).then(async ([a,b])=>{
+    assert.equal(await a.text(),'picture');
+    assert.equal(await b.text(),'fallback');
+  });
+});
+
+test('entry has pinned production files, per-language translation and unchanged canonical',t=>{
+  const {root,file}=setup(t);
+  const {injectInitialTranslations}=require('../initial-translations.cjs');
+  const {translationAsset,languages}=require('../translation-assets.cjs');
+  const tags='<script defer="defer" src="'+js+'"></script><link href="'+css+'" rel="stylesheet">';
+  fs.writeFileSync(file('index.html'),html.replace('</head>',tags+'</head>'));
+  prepare(root,commit,cdn);
+  const page=fs.readFileSync(file('index.html'),'utf8');
+  assert(page.includes('id="opg-pages-entry"'));
+  assert(!page.includes('<script defer="defer"'));
+  assert(page.includes(JSON.stringify([js,sri('example')])));
+  assert(page.includes(JSON.stringify([css,sri('example')])));
+  assert.equal(injectInitialTranslations(page,'en'),page);
+  for(const lang of languages){
+    const result=injectInitialTranslations(page,lang),asset=translationAsset(lang);
+    assert(result.includes('data-translation="'+asset.url+'" data-hash="'+sri(asset.source)+'"'));
+    assert(result.includes('<link rel="canonical" href="'+site+'/">'));
+    assert.equal(injectInitialTranslations(result,lang),result);
+  }
+});
+
+test('a worker change prompts at most one early check on the same scope',async()=>{
+  const boot=require('../src/utils/startCandidateWorker');
+  let checks=0, value;
+  const current={active:{scriptURL:site+'/candidate-cache.js'},updateViaCache:'all',update:async()=>{checks++;}};
+  const localStorage={getItem:()=>value,setItem:(_,v)=>{value=v;}};
+  for(const version of ['A','A','B','B']) {
+    const window={location:new URL(site),localStorage};
+    const navigator={serviceWorker:{getRegistration:async()=>current}};
+    vm.runInNewContext('('+boot.toString()+')("'+version+'")',{window,navigator,document:{}});
+    await window.__opgWorkerStarting;
+  }
+  assert.equal(checks,1);
+  assert.equal(value,'B');
 });

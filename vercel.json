@@ -143,7 +143,7 @@
     {
       "src": "/candidate-cache[.]js$",
       "headers": {
-        "Cache-Control": "public, max-age=300, must-revalidate"
+        "Cache-Control": "public, max-age=3600, must-revalidate"
       },
       "continue": true
     },

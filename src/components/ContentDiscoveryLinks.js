@@ -1,3 +1,4 @@
+import publicCardRead from '../utils/publicCardRead';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { quizReferral } from '../utils/gameMetrics';
 import { Link, useLocation } from 'react-router-dom';
@@ -69,8 +70,11 @@ export function ContentDiscoveryProvider({ children }) {
     const controller = new AbortController();
     const query = new URLSearchParams({ kind: target.kind, lang: target.lang });
     if (target.id) query.set('id', target.id);
-    fetch('/api/content-discovery?' + query, { credentials: 'omit', signal: controller.signal })
-      .then(res => res.ok ? res.json() : null)
+    publicCardRead(fetch, '/api/content-discovery?' + query, {
+      signal: controller.signal,
+      reusable: value => [value?.links, value?.latestWorldcups, value?.recentQuizzes, value?.relatedQuizzes]
+        .some(list => validLinks(list).length > 0),
+    })
       .then(value => {
         if (!controller.signal.aborted) setResponse({
           key, links: validLinks(value?.links), latestWorldcups: recentWorldcupLinks(value?.latestWorldcups),

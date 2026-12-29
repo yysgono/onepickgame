@@ -20,6 +20,13 @@ function injectInitialTranslations(html, language) {
   if (!/<\/head>/i.test(html) || /id=["']onepick-initial-translations["']/.test(html)) return html;
   const asset = translationAsset(language);
   if (!asset) return html;
+  // Start all three downloads together. The loader executes the translation
+  // script before React, including on a missing or invalid Pages response.
+  const entry = '<script id="opg-pages-entry"';
+  if (html.includes(entry)) {
+    return html.replace(entry + '>', () =>
+      `${entry} data-language="${language}" data-translation="${asset.url}" data-hash="${asset.integrity}">`);
+  }
   return html.replace(/<\/head>/i, () => `<script id="onepick-initial-translations" data-language="${language}" src="${asset.url}"></script></head>`);
 }
 function initialTranslationsMiddleware(req, res, next) {

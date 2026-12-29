@@ -7,6 +7,8 @@ const {createHash} = require('node:crypto');
 const origin = 'https://www.onepickgame.com';
 const marker = 'pages-assets-v1.json';
 const asset = /^\/static\/(?:(js|css)\/(?:main\.[0-9a-f]{8,64}|\d+\.[0-9a-f]{8,64}\.chunk)\.\1|initial-translations\/[a-z]{2}\.[0-9a-f]{20}\.js)$/;
+// Exact, versioned application graphics only. Never enumerate user media.
+const graphics = ['/ui/onepick-logo-v78.webp', '/ui/vs-badge-v78.webp'];
 const license = /^\/static\/js\/(?:main\.[0-9a-f]{8,64}|\d+\.[0-9a-f]{8,64}\.chunk)\.js\.LICENSE\.txt$/;
 const limit = 8 * 1024 * 1024;
 const sri = data => 'sha384-' + createHash('sha384').update(data).digest('base64');
@@ -17,7 +19,7 @@ function validate(record) {
   if (names.length > 450 || !names.some(n=>n.startsWith('/static/js/main.') && n.endsWith('.js')) ||
       !names.some(n=>n.startsWith('/static/css/main.'))) throw new Error('Missing or invalid asset list');
   for (const name of names) {
-    if ((!asset.test(name) && !license.test(name)) ||
+    if ((!asset.test(name) && !license.test(name) && !graphics.includes(name)) ||
         !/^sha384-[A-Za-z0-9+/]{64}$/.test(record.files[name])) throw new Error('Unexpected asset');
   }
   return record;
@@ -33,6 +35,14 @@ function inventory(root, commit) {
       files[name] = sri(bytes);
     }
   }
+  for (const name of graphics) {
+    const file = path.join(root, name);
+    if (!fs.existsSync(file)) continue;
+    if (!fs.lstatSync(file).isFile()) throw new Error('Invalid UI asset');
+    const data = fs.readFileSync(file);
+    if (!data.length || data.length > 150000) throw new Error('Unexpected UI size');
+    files[name] = sri(data);
+  }
   return validate({commit,files});
 }
 const headers = `/*
@@ -42,6 +52,8 @@ const headers = `/*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
 /static/*
+  Cache-Control: public, max-age=31536000, immutable
+/ui/*
   Cache-Control: public, max-age=31536000, immutable
 /pages-assets-v1.json
   Cache-Control: no-store
@@ -102,4 +114,4 @@ async function deploy() {
   throw new Error('Production revision not ready. Keep the previous Pages deployment.');
 }
 if (require.main === module) deploy().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports = {inventory,validate,publish,sri,asset,marker};
+module.exports = {inventory,validate,publish,sri,asset,marker,graphics};
