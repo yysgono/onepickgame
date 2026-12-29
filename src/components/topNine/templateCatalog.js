@@ -51,9 +51,14 @@ async function fillSourceCategories(client, rows, signal) {
 
 // The interactive search RPC is capped at 30. The directory needs all enabled
 // titles for its category, popularity and related links, but no candidate arrays.
-async function loadRecommendations(client, signal, rows) {
+async function loadRecommendations(client, signal, rows, indexOnly) {
   const presets = new Map();
-  const fields = 'source_worldcup_id,enabled,sort_order,title_translations,' +
+  // The related-card ranking only looks at Korean keywords and the base title.
+  // Fetch complete translations after selecting the visible IDs.
+  const fields = indexOnly
+    ? 'source_worldcup_id,enabled,sort_order,ko:title_translations->ko,' +
+      'cup:worldcups!inner(id,title,ko:title_translations->ko,category,created_at)'
+    : 'source_worldcup_id,enabled,sort_order,title_translations,' +
     'cup:worldcups!inner(id,title,title_translations,original_language,category,created_at,tier_preset_thumbnail_url)';
   try {
     await readPages(offset => client.from('top_nine_templates').select(fields)
@@ -61,6 +66,7 @@ async function loadRecommendations(client, signal, rows) {
       .order('sort_order', {ascending: true, nullsFirst: false}).order('source_worldcup_id')
       .range(offset, offset + CATALOG_BATCH - 1), CATALOG_BATCH, 'source_worldcup_id', signal, presets);
   } catch (error) {
+    if (indexOnly) throw error;
     // Older installations without an exposed relationship keep the original RPC.
     // Do not restart a large read after a timeout or discard a usable first batch.
     if (!presets.size) {
@@ -77,7 +83,13 @@ async function loadRecommendations(client, signal, rows) {
     const cup = preset.cup;
     if (!preset.enabled || cup?.id !== preset.source_worldcup_id || cup.deleted_at ||
         cup.is_public === false || cup.unlisted || (cup.visibility && cup.visibility !== 'public')) return;
-    rows.set(cup.id, {
+    if (indexOnly && (!Object.hasOwn(preset, 'ko') || !Object.hasOwn(cup, 'ko'))) {
+      throw Error('Missing template keyword columns');
+    }
+    rows.set(cup.id, indexOnly ? {
+      id: cup.id, title: cup.title, category: cup.category,
+      title_translations: {ko: cup.ko}, top_nine_title_translations: {ko: preset.ko}
+    } : {
       id: cup.id, title: cup.title, title_translations: cup.title_translations,
       original_language: cup.original_language, category: cup.category, thumbnail: cup.tier_preset_thumbnail_url,
       top_nine_title_translations: preset.title_translations
@@ -91,6 +103,7 @@ async function loadRecommendations(client, signal, rows) {
     return left === right ? a.source_worldcup_id.localeCompare(b.source_worldcup_id) : left > right ? -1 : 1;
   });
   for (const preset of ordered) addPreset(preset);
+  if (indexOnly) return;
 
   // Look up the first image only for cups without a stored thumbnail.
   const missing = [...rows.values()].filter(row => !row.thumbnail).map(row => row.id);
@@ -105,7 +118,7 @@ async function loadRecommendations(client, signal, rows) {
   }
 }
 
-async function buildCatalog(client, timeoutMs) {
+async function buildCatalog(client, timeoutMs, indexOnly = false) {
   // Share public metadata only. Candidate arrays and images stay on the selected cards.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -113,7 +126,7 @@ async function buildCatalog(client, timeoutMs) {
   try {
     const publicRows = new Map();
     const [presets, categories] = await Promise.allSettled([
-      loadRecommendations(client, signal, publicRows),
+      loadRecommendations(client, signal, publicRows, indexOnly),
       loadCategories(client, signal)
     ]);
     const assigned = categories.value || new Map();
@@ -135,10 +148,15 @@ async function buildCatalog(client, timeoutMs) {
     } catch {
       partial = true;
     }
+    if (indexOnly && partial) throw Error('Incomplete template index');
     return {rows, assigned, partial};
   } finally {
     clearTimeout(timer);
   }
+}
+
+function readTemplateIndex(client) {
+  return buildCatalog(client, 2800, true);
 }
 
 function loadCatalog(client, timeoutMs = 2800) {
@@ -225,4 +243,4 @@ function relatedTemplates(catalog, cup) {
   return same.concat(close.sort(bySize), others.sort(bySize)).slice(0, 12);
 }
 
-module.exports = {PAGE_SIZE, loadCategories, loadCatalog, clearCatalog, relatedTemplates, idolAlias, recommendationTitle};
+module.exports = {PAGE_SIZE, loadCategories, loadCatalog, readTemplateIndex, clearCatalog, relatedTemplates, idolAlias, recommendationTitle};

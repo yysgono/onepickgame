@@ -9,13 +9,14 @@ const second = '5e62b108-df46-4456-b0f3-4403e41e424a';
 
 function fixture(overrides = {}, mount = install) {
   const counts = { quiz: 0, sample: 0, audio: 0 };
-  const state = { published: true, audio: true, ...overrides };
+  const state = { published: true, audio: true, projections: [], ...overrides };
   let handle;
   const db = { from(table) {
     let kind, id;
     return {
       select(fields) {
         kind = table === 'quizzes' ? 'quiz' : fields === 'sort_order' ? 'audio' : 'sample';
+        if (kind === 'sample') state.projections.push(fields);
         assert.doesNotMatch(fields, /audio_url|correct_answer|answer_image/);
         return this;
       },
@@ -28,7 +29,8 @@ function fixture(overrides = {}, mount = install) {
         setImmediate(() => {
           if (kind === 'quiz') return resolve({ data: state.published ? {
             id, title: 'Quiz', original_language: 'ko', content_languages: LANGS,
-            question_count: 42, description: state.description, thumbnail_url: state.cover
+            question_count: 42, description: state.description, description_translations:state.translations,
+            thumbnail_url: state.cover
           } : null });
           if (kind === 'audio') return resolve({data: state.audio ? [{sort_order: 35}] : []});
           resolve({data: state.empty ? [] : [{image_url: '/' + id + '.jpg', question_text: 'Test'}]});
@@ -87,4 +89,15 @@ test('distinct quizzes and authorized requests do not share previews', async () 
   assert.ok(pages[0].html.includes(first + '.jpg'));
   assert.ok(pages[1].html.includes(second + '.jpg'));
   assert.deepEqual(counts, {quiz: 3, sample: 3, audio: 3});
+});
+
+test('empty and saved descriptions use independent projections on the same quiz', async () => {
+  const {render, counts, state} = fixture({translations: {ko:'직접 작성한, 설명'}});
+  const [en,ko] = await Promise.all([render('en'), render('ko')]);
+  assert.equal(counts.quiz, 1);
+  assert.equal(counts.sample, 2);
+  assert.equal(state.projections.filter(s => s.includes('question_text,question_translations')).length, 1);
+  assert.equal(state.projections.filter(s => !/question_text|question_translations/.test(s)).length, 1);
+  assert.ok(ko.html.includes(state.translations.ko));
+  assert.ok(!en.html.includes(state.translations.ko));
 });

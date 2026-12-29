@@ -3,7 +3,7 @@ const {boardImage}=require('./src/components/topNine/boardImage');
 const {LANGUAGES}=require('./src/seo/sitePaths');
 const {templateTitle}=require('./src/utils/contentTitle');
 const {categoryGroups}=require('./src/utils/tierSourcePage');
-const {loadCatalog,recommendationTitle}=require('./src/components/topNine/templateCatalog');
+const {loadCatalog,readTemplateIndex,recommendationTitle}=require('./src/components/topNine/templateCatalog');
 const {templateCategory}=require('./src/components/topNine/categoryGroups');
 const categories=require('./src/components/topNine/categoryLabels.json').en;
 const {windowFor,directorySorts}=require('./src/components/catalog/order');
@@ -14,7 +14,7 @@ const allowed=(kind,category)=>['tier','nine'].includes(kind) &&
 
 function memo(read,ttl,cacheable=()=>true) {
  let value,expires=0,pending;
- return async ()=>{
+ const get=async ()=>{
   if(value && expires>Date.now())return value;
   if(!pending)pending=read().then(data=>{
    if(cacheable(data)){value=data;expires=Date.now()+ttl;}
@@ -22,6 +22,8 @@ function memo(read,ttl,cacheable=()=>true) {
   }).finally(()=>{pending=null;});
   return pending;
  };
+ get.warm=()=>Boolean(pending || (value && expires>Date.now()));
+ return get;
 }
 async function rows(query) {
  const result=await (query.abortSignal?query.abortSignal(AbortSignal.timeout(4000)):query);
@@ -61,6 +63,50 @@ function createDirectory(client,admin) {
   if(catalog.partial&&!catalog.rows.length)throw Error('Incomplete template catalog');
   return catalog;
  },120000,catalog=>!catalog.partial);
+ // Reuse a warm full catalogue. Otherwise rank by the narrow public index
+ // and read complete titles only for the selected cards.
+ const indexes={
+  tier:memo(()=>readPages(()=>client.from('worldcup_tier_preset_cards')
+   .select('id,category').order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id')),120000),
+  nine:memo(()=>readTemplateIndex(client),60000)
+ };
+ const warm=kind=>(kind==='nine'?nine:tier).warm();
+ const pageCards=require('./content-discovery.cjs').makeCache(Date.now,24,60000,
+  batch=>batch.selected.length>0 && Buffer.byteLength(JSON.stringify(batch.selected))<=256*1024);
+
+ async function cardsById(kind, selected, preview=false) {
+  if(!selected.length)return {selected:[],previews:[]};
+  const ids=selected.map(row=>row.id);
+  if(ids.length>24 || !ids.every(id=>uuid.test(id)))throw Error('Invalid template window');
+  const isNine=kind==='nine';
+  const fields='id,title,title_translations,category,tier_preset_thumbnail_url'+
+   (isNine?',original_language,settings:top_nine_templates!inner(title_translations,enabled)':',tier_preset_title_translations')+
+   (preview?',preview:data->0'+(isNine?'':',original_language'):isNine?',image:data->0->image':'');
+  const query=client.from('worldcups').select(fields).is('deleted_at',null).in('id',ids);
+  const previews=await rows(query.eq(isNine?'settings.enabled':'is_tier_preset',true));
+  const byId=new Map(previews.map(row=>[row.id,row]));
+  const cards=selected.map(({id})=>{
+   const row=byId.get(id);
+   if(!row||row.deleted_at||row.unlisted||row.is_public===false||
+     (row.visibility && row.visibility!=='public')||!Object.hasOwn(row,'title_translations'))
+    throw Error('Template catalogue changed');
+   const {title,title_translations,category,tier_preset_thumbnail_url}=row;
+   if(!isNine)return {id,title,title_translations,category,tier_preset_thumbnail_url,
+    tier_preset_title_translations:row.tier_preset_title_translations};
+   const settings=Array.isArray(row.settings)?row.settings[0]:row.settings;
+   if(!settings?.enabled)throw Error('Missing public template');
+   return {id,title,title_translations,category,original_language:row.original_language,
+    top_nine_title_translations:settings.title_translations,
+    thumbnail:tier_preset_thumbnail_url||row.preview?.image||row.image};
+  });
+  return {selected:cards,previews};
+ }
+
+ async function related(kind,choose) {
+  const catalog=await indexes[kind]();
+  const batch=await cardsById(kind,choose(catalog),true);
+  return {...batch,assigned:catalog.assigned};
+ }
  // Keep the home preview independent of public board views and directory sorting.
  // Fetch only the first recommended batch, once for all languages.
  const homeRows=memo(async()=>{
@@ -93,8 +139,17 @@ function createDirectory(client,admin) {
  async function list(kind,lang,category='all',page=1,sort=directorySorts(kind,category)[0]){
   if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!directorySorts(kind,category).includes(sort)||
     !Number.isInteger(page)||page<1||page>9999)throw Error('Invalid template request');
+  // Recommendations demote mature titles *before* pagination. Keep the
+  // complete multilingual check for that feed and legacy category entries.
+  const compact=sort!=='recommended' && !warm(kind) && (kind==='tier'||category==='all');
+  const scores=viewTotals().catch(()=>null);
+  if(compact){
+   try{return await render(true);}catch{/* Older schemas retain the full path. */}
+  }
+  return render(false);
+  async function render(indexOnly){
   const [catalog,ranking,photos]=await Promise.all([
-   kind==='tier'?tier():nine(),viewTotals().catch(()=>null),thumbs[kind]().catch(()=>null)
+   indexOnly?indexes[kind]():(kind==='tier'?tier():nine()),scores,thumbs[kind]().catch(()=>null)
   ]);
   let cards=kind==='tier'?catalog:catalog.rows;
   if(kind==='nine' && category!=='all'){
@@ -113,12 +168,23 @@ function createDirectory(client,admin) {
    const group=kind==='tier'?Object.keys(categoryGroups).find(k=>categoryGroups[k].includes(row.category))||'other':templateCategory(row);
    // New arrivals have not reached the daily snapshot yet.
    const added=rank?Date.parse(rank.added):Number.MAX_SAFE_INTEGER;
-   const mature=!showWork(row,[row.id]) || !showWork({title:templateTitle(row,kind,'ko')});
+   const mature=!indexOnly && isMature(row);
    return {id:row.id,raw:row,order,group,added,views:Number(rank?.score)||0,mature};
   });
   // If the daily ranking is temporarily unavailable, preserve distinct curated
   // positions for the directory; never label manual order as live popularity.
-  const result=windowFor(indexed,category,page,sort);
+  function isMature(row){
+   return !showWork(row,[row.id]) || !showWork({title:templateTitle(row,kind,'ko')});
+  }
+  let result=windowFor(indexed,category,page,sort);
+  if(indexOnly){
+   const key=kind+':'+result.templates.map(row=>row.id).join(',');
+   const {selected}=await pageCards(key,()=>cardsById(kind,result.templates));
+   // In popular/latest, maturity affects only first-page highlight flags.
+   // The eligible prefix within this page is independent of all later rows.
+   result.templates.forEach((row,i)=>{row.raw=selected[i];row.mature=isMature(row.raw);});
+   result=windowFor(indexed,category,page,sort);
+  }
   // The recommended grid and popularity rail can contain different rows.
   const featured=new Set(result.highlights.map(row=>row.id));
   const localize=({raw:r,id})=>{
@@ -135,14 +201,15 @@ function createDirectory(client,admin) {
    templates:result.templates.map(localize),
    highlights:sort==='recommended'?result.highlights.map(localize):[],
    partial:!photos||!ranking||Boolean(catalog.partial)};
+  }
  }
  const sitemap=memo(async ()=>{
-  const cards=await tier();
+  const cards=await (tier.warm()?tier():indexes.tier().catch(()=>tier()));
   const ids=[...new Set(cards.map(r=>r.id).filter(id=>uuid.test(id)))];
   if(!ids.length||ids.length*LANGUAGES.length>50000)throw Error('Invalid template sitemap size');
   return ids;
  },60000);
- return {list,sitemap,tier,homeNine};
+ return {list,sitemap,tier,nine,homeNine,related,warm};
 }
 
 function install(app,client,admin,origin){

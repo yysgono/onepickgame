@@ -84,7 +84,10 @@ test('never cache disabled, deleted or unlisted cup records, retry partial direc
   const catalog=await loadCatalog(client);
   assert.deepEqual(catalog.rows.map(r=>r.id).slice(0,2),[id(6),id(7)]);
   clearCatalog(client);
-  const dir=createDirectory(client,{rpc:()=>({data:[]})});
+  const dir=createDirectory(client,{rpc:name=>{
+    assert.equal(name,'opg_template_scores_json_v2');
+    return {data:{count:1,items:[{kind:'nine',source:id(6),score:1}]}};
+  }});
   client.failAt=500;
   const a=await dir.list('nine','ko','all',1,'recommended');
   assert(a.partial);

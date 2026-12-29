@@ -71,11 +71,12 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
   const readQuizDetail = concurrentDetailRead();
   const readQuizPreview = concurrentDetailRead();
 
-  // Only share the in-flight, language-independent preview. Description and
-  // thumbnail selection still run separately for each localized page.
-  async function loadQuizPreview(id) {
+  // Prompts are only used to recognize saved lists of question text.
+  // An empty description needs just the image and format of each question.
+  async function loadQuizPreview(id, withPrompts) {
     const { data, error } = await db.from('quiz_questions')
-      .select('image_url,question_text,question_translations,question_type,ox_mode:answer_match_options->ox->>mode')
+      .select('image_url,' + (withPrompts ? 'question_text,question_translations,' : '') +
+        'question_type,ox_mode:answer_match_options->ox->>mode')
       .eq('quiz_id', id).order('sort_order', { ascending: true }).limit(20);
     if (error) throw error;
 
@@ -252,7 +253,9 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         const fallback = socialImage('', origin);
         if (!description || description.includes(',') || socialImage(data.thumbnail_url, origin) === fallback) {
           try {
-            const preview = await readQuizPreview(req, id, () => loadQuizPreview(id));
+            const withPrompts = Boolean(description);
+            const preview = await readQuizPreview(req, id + (withPrompts ? ':text' : ':media'),
+              () => loadQuizPreview(id, withPrompts));
             data.seo_questions = preview.data.seo_questions;
             data.seo_image_url = data.seo_questions.map(q => socialImage(q.image_url, origin))
               .find(image => image !== fallback);

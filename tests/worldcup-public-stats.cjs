@@ -33,7 +33,7 @@ const empty=renderPublicStats(cup,'ko',{...snapshot,rows:[]});assert(empty.inclu
 const unavailable=renderPublicStats(cup,'ko',{status:'unavailable'});assert(unavailable.includes(copy.ko.unavailable));assert(!unavailable.includes('0%'));assert(!unavailable.includes('<time'));
 assert.throws(()=>rankPublicStats(cup,null,'ko'));assert.throws(()=>rankPublicStats(cup,[{...rows[0],win_count:-1}],'ko'));assert.throws(()=>rankPublicStats(cup,[{...rows[0],total_games:'bad'}],'ko'));assert.throws(()=>rankPublicStats(cup,[rows[0],rows[0]],'ko'));
 (async()=>{
- function select(fields){assert.equal(fields,'candidate_id,name,win_count,match_wins,match_count,total_games'); return this;}
+ function select(fields){assert.equal(fields,'i:candidate_id,w:win_count,x:match_wins,m:match_count,t:total_games'); return this;}
  let args,signal;const client={rpc:(...a)=>{args=a;return{select,abortSignal:s=>{signal=s;return Promise.resolve({data:rows})}}}};
  const result=await loadPublicStats(client,cup,{now:()=>new Date(snapshot.checkedAt)});assert.equal(result.status,'ready');assert.equal(result.checkedAt,snapshot.checkedAt);assert.deepEqual(args,['get_winner_stats',{p_cup_id:cup.id,p_from:null,p_to:null}]);assert(signal instanceof AbortSignal);
  for(const response of [{error:Error('DB unavailable')},{data:null},{data:[{...rows[0],match_count:NaN}]}])assert.equal((await loadPublicStats({rpc:()=>({select,abortSignal:async()=>response})},cup)).status,'unavailable');

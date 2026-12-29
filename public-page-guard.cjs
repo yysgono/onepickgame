@@ -1,5 +1,6 @@
 'use strict';
 const { isIP } = require('node:net');
+const { needsStoredNames } = require('./worldcup-public-stats.cjs');
 const details = new Set(['worldcup','tier-preset','top-nine-template','tier-list','top-nine-board','quiz-detail']);
 function isDetail(req) {
   if (!['GET','HEAD'].includes(req.method)) return false;
@@ -51,7 +52,7 @@ function publicReads(makeCache, loadStats, now = Date.now) {
     small([cup,settings,intro]));
   const tiers = templateCache(true), boards = templateCache(false);
   return {
-    stats: (client,cup) => stats(cup.id, () => loadStats(client,cup)),
+    stats: (client,cup) => stats(cup.id + (needsStoredNames(cup) ? ':names' : ':counts'), () => loadStats(client,cup)),
     templates: (tier,id,load) => (tier ? tiers : boards)(id,load)
   };
 }
