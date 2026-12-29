@@ -1,7 +1,8 @@
+import { candidateUploadText, imageExtensions, PHOTO_BYTES, prepareCandidateMedia } from "../utils/candidateMedia";
+import { GIF_MAX_BYTES } from "../utils/gifUpload";
+import { isMp4File, prepareMp4File, MP4_MAX_BYTES } from "../utils/mp4Upload";
 import VideoSourceField, { sourceError, videoSourceProps } from "./VideoSourceField";
-import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
 import Mp4Media from "./Mp4Media";
-import { isGifFile, prepareGifFile, GIF_MAX_INPUT_BYTES, GIF_MAX_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
 import { removedCandidateImagePaths, removeCandidateImageFiles, notifyImageCleanupFailure } from "../utils/worldcupImageCleanup";
 import { removedWorldcupCandidateIds } from "../utils/worldcupCandidateChanges";
 import candidateDeleteCopy from "./worldcupCandidateDeleteCopy.json";
@@ -13,7 +14,6 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { v4 as uuidv4 } from "uuid";
 
-import imageCompression from "browser-image-compression";
 
 
 
@@ -135,10 +135,6 @@ const DELETE_ALL_CANDIDATES_COPY = {
 
 
 const CANDIDATE_BUCKET = "candidates";
-
-const MAX_IMAGE_INPUT_BYTES = 6 * 1024 * 1024;
-
-const MAX_IMAGE_OUTPUT_BYTES = 1 * 1024 * 1024;
 
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
@@ -502,134 +498,6 @@ async function removeStoragePaths(paths) {
 
 
 
-/**
-
- * 이미지 압축:
-
- * 1차 Web Worker 사용
-
- * 2차 Web Worker 없이 재시도
-
- * 두 번 모두 실패하면 원본을 업로드하지 않습니다.
-
- */
-
-async function compressImageToWebp(file) {
-
-  const options = {
-
-    maxSizeMB: 0.7,
-
-    maxWidthOrHeight: 1200,
-
-    fileType: "image/webp",
-
-    initialQuality: 0.8,
-
-    alwaysKeepResolution: false,
-
-  };
-
-
-
-  let compressedBlob;
-
-
-
-  try {
-
-    compressedBlob = await imageCompression(file, {
-
-      ...options,
-
-      useWebWorker: true,
-
-    });
-
-  } catch (workerError) {
-
-    console.warn(
-
-      "Web Worker 압축 실패. 일반 방식으로 재시도:",
-
-      file.name,
-
-      workerError
-
-    );
-
-
-
-    compressedBlob = await imageCompression(file, {
-
-      ...options,
-
-      useWebWorker: false,
-
-    });
-
-  }
-
-
-
-  if (!compressedBlob || compressedBlob.size <= 0) {
-
-    throw new Error("압축된 이미지가 비어 있습니다.");
-
-  }
-
-
-
-  const baseName =
-
-    file.name.replace(/\.[^/.]+$/, "").trim() || "image";
-
-
-
-  const webpFile = new File(
-
-    [compressedBlob],
-
-    `${baseName}.webp`,
-
-    {
-
-      type: "image/webp",
-
-      lastModified: Date.now(),
-
-    }
-
-  );
-
-
-
-  if (webpFile.size > MAX_IMAGE_OUTPUT_BYTES) {
-
-    throw new Error(
-
-      `압축 후 이미지가 1MB를 초과합니다: ${(
-
-        webpFile.size /
-
-        1024 /
-
-        1024
-
-      ).toFixed(2)}MB`
-
-    );
-
-  }
-
-
-
-  return webpFile;
-
-}
-
-
-
 function fileToDataUrl(file) {
 
   return new Promise((resolve, reject) => {
@@ -667,6 +535,7 @@ function EditWorldcupPage({
 }) {
 
 const { t, i18n } = useTranslation();
+const uploadText = candidateUploadText(i18n.language);
 const navigate = useNavigate();
 const { lang: routeLanguage } = useParams();
 
@@ -1603,70 +1472,13 @@ editDraftReadyRef.current = true;
 
 
   async function processSelectedFile(file) {
-    if (isMp4File(file)) return prepareMp4File(file);
-
-    const image = isImageFile(file);
-
-    const video = isVideoFile(file);
-
-
-
-    if (!image && !video) {
-
-      throw new Error(
-
-        t("unsupported_file_type_detail") ||
-
-          "지원하지 않는 파일 형식입니다. 이미지: JPG, PNG, WebP, AVIF / 동영상: MP4, WebM, MOV"
-
-      );
-
+    if (isMp4File(file) || isImageFile(file)) {
+      return prepareCandidateMedia(file, i18n.language);
     }
-
-
-
-    if (image && file.size > (isGifFile(file) ? GIF_MAX_INPUT_BYTES : MAX_IMAGE_INPUT_BYTES)) {
-
-      throw new Error(
-
-        isGifFile(file) ? GIF_SIZE_HELP : t("only_images_under_6mb") ||
-
-          "이미지는 6MB 이하만 업로드할 수 있습니다."
-
-      );
-
-    }
-
-
-
-    if (video && file.size > MAX_VIDEO_BYTES) {
-
-      throw new Error(
-
-        t("only_videos_under_20mb") ||
-
-          "동영상은 20MB 이하만 업로드할 수 있습니다."
-
-      );
-
-    }
-
-
-
-    if (image) {
-
-      if (isGifFile(file)) return prepareGifFile(file);
-      return compressImageToWebp(file);
-
-    }
-
-
-
+    if (!isVideoFile(file)) throw new Error(uploadText.failed);
+    if (file.size > MAX_VIDEO_BYTES) throw new Error("WebM · MOV ≤ 20 MB");
     return file;
-
   }
-
-
 
   async function handleFileChange(index, event) {
 
@@ -1777,22 +1589,8 @@ editDraftReadyRef.current = true;
 
 
     if (rejected.length > 0) {
-
-      alert(
-
-        `${
-
-          t("some_files_not_added", { defaultValue: "Some files could not be added." }) ||
-
-          "일부 파일을 추가하지 못했습니다."
-
-        }\n\n${rejected.join("\n")}`
-
-      );
-
+      alert(`${uploadText.rejected}\n\n${rejected.join("\n")}`);
     }
-
-
 
     if (candidatesToAdd.length === 0) return;
 
@@ -1894,53 +1692,30 @@ editDraftReadyRef.current = true;
 
     const response = await fetch(item.image);
 
-    const blob = await response.blob();
+    let blob = await response.blob();
 
 
 
-    if (!blob || blob.size <= 0) {
-
-      throw new Error(`${item.name}: 업로드할 파일이 비어 있습니다.`);
-
-    }
-
-
-
+    if (!blob?.size) throw new Error(`${item.name}: ${uploadText.failed}`);
     const isImage = blob.type.startsWith("image/");
-
     const isVideo = blob.type.startsWith("video/");
 
-
-
-    if (isImage && !["image/webp", "image/gif"].includes(blob.type)) {
-
-      throw new Error(
-
-        `${item.name}: WebP로 압축되지 않은 이미지입니다.`
-
-      );
-
+    if (blob.type === "image/gif") {
+      if (blob.size > GIF_MAX_BYTES) throw new Error(`${item.name}: ${uploadText.gif}`);
+    } else if (blob.type === "image/webp") {
+      // An older unsaved draft may still contain a large WebP.
+      blob = await prepareCandidateMedia(new File([blob], "photo.webp", { type: blob.type }), i18n.language);
+    } else if (blob.type === "image/png" || blob.type === "image/jpeg") {
+      if (blob.size > PHOTO_BYTES) throw new Error(`${item.name}: ${uploadText.photos}`);
+    } else if (!isVideo) {
+      throw new Error(`${item.name}: ${uploadText.failed}`);
     }
-
-
-
-    if (isImage && blob.size > (blob.type === "image/gif" ? GIF_MAX_BYTES : MAX_IMAGE_OUTPUT_BYTES)) {
-
-      throw new Error(
-
-        `${item.name}: ${blob.type === "image/gif" ? GIF_SIZE_HELP : "Compressed image exceeds 1MB."}`
-
-      );
-
-    }
-
-
 
     if (isVideo && blob.size > (blob.type === "video/mp4" ? MP4_MAX_BYTES : MAX_VIDEO_BYTES)) {
 
       throw new Error(
 
-        `${item.name}: ${blob.type === "video/mp4" ? MP4_SIZE_HELP : "Video exceeds 20MB."}`
+        `${item.name}: ${blob.type === "video/mp4" ? uploadText.mp4 : "WebM · MOV ≤ 20 MB"}`
 
       );
 
@@ -1952,7 +1727,7 @@ editDraftReadyRef.current = true;
 
     const extension = isImage
 
-      ? (blob.type === "image/gif" ? "gif" : "webp")
+      ? imageExtensions[blob.type]
 
       : getFileExtension(item.pendingFileName || "") ||
 
@@ -3550,11 +3325,12 @@ style={{
 
             <br />
 
-            {t("drag_upload_detail") ||
-
-              "이미지는 WebP로 압축됩니다. 이미지 6MB 이하, 동영상 20MB 이하."}
-              <span> GIF: Max 20MB → 8MB / MP4: Max 8MB</span>
-
+            {t("drag_upload")}
+            <small style={{ display: "block", marginTop: 6, lineHeight: 1.5, overflowWrap: "anywhere" }}>
+              {uploadText.photos}<br />
+              JPG · PNG · WebP · AVIF<br />
+              {uploadText.media} · WebM · MOV ≤ 20 MB
+            </small>
           </span>
 
         </div>

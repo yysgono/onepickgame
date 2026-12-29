@@ -1,7 +1,8 @@
-import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
+import { candidateSizeError, candidateUploadText } from "../utils/candidateMedia";
+import { isGifFile } from "../utils/gifUpload";
+import { isMp4File, prepareMp4File } from "../utils/mp4Upload";
 import VideoSourceField from "./VideoSourceField";
 import Mp4Media from "./Mp4Media";
-import { isGifFile, GIF_MAX_INPUT_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
 import React, {
   useEffect,
   useRef,
@@ -604,34 +605,17 @@ function CandidateInput({
       !isMp4File(file) && (!extensionAllowed ||
       (!mimeAllowed && !(isGifFile(file) && !file.type)))
     ) {
-      alert(
-        t(
-          "only_image_file"
-        ) ||
-          "Only JPG, PNG, GIF, SVG, WebP, AVIF image files can be uploaded."
-      );
-
+      alert(candidateUploadText(i18n.language).failed);
       event.target.value =
         "";
 
       return;
     }
 
-    // 원본 최대 6MB
-    if (
-      file.size >
-      (isMp4File(file) ? MP4_MAX_BYTES : isGifFile(file) ? GIF_MAX_INPUT_BYTES : 6 * 1024 * 1024)
-    ) {
-      alert(
-        isMp4File(file) ? MP4_SIZE_HELP : isGifFile(file) ? GIF_SIZE_HELP : t(
-          "image_file_size_limit"
-        ) ||
-          "Only images under 6MB can be uploaded."
-      );
-
-      event.target.value =
-        "";
-
+    const problem = candidateSizeError(file, i18n.language);
+    if (problem) {
+      alert(problem);
+      event.target.value = "";
       return;
     }
 

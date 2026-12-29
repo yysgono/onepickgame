@@ -1,3 +1,5 @@
+import { candidateSizeError, candidateUploadText, imageExtensions, prepareCandidateMedia } from "../utils/candidateMedia";
+import { isMp4File } from "../utils/mp4Upload";
 import sourceTierTitleRules from "../utils/sourceTierTitle";
 import TemplateDiscovery from './templates/TemplateDiscovery';
 import {isLocalCandidate,checkGuestPhotos,guestPhotoAllowed,guestPhotoBlob,beginGuestImageUpload,completeGuestImageUpload,cancelGuestImageUpload,guestUploadCopy} from '../utils/guestContentUpload';
@@ -10,8 +12,6 @@ import { loadTierSourceCatalogue } from "../utils/tierSourceCatalogue";
 import { templateTitle } from "../utils/templateTitles";
 import { templatePageIntro } from "./topNine/templateIntro";
 import { isDuplicateTitle } from "./topNine/publicTitle";
-import { isMp4File, prepareMp4File, MP4_MAX_BYTES, MP4_SIZE_HELP } from "../utils/mp4Upload";
-import { isGifFile, prepareGifFile, GIF_MAX_INPUT_BYTES, GIF_SIZE_HELP } from "../utils/gifUpload";
 import {localizeExtraUi} from "../utils/newLanguageUi";
 import { authoredTierTitle, localizeTierClone } from "../utils/localizeTierClone";
 import tierSourceSearchLabels from "../locales/tierSourceSearchLabels.json";
@@ -44,7 +44,6 @@ import {
 } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
-import imageCompression from "browser-image-compression";
 
 import MediaRenderer from "./MediaRenderer";
 import Seo from "../seo/Seo";
@@ -66,12 +65,6 @@ const MAX_CANDIDATES = 1024;
 function candidateLimit(isMobile, pages) {
   return isMobile ? 9 + (pages - 1) * 12 : pages * 16;
 }
-const IMAGE_MAX_INPUT_BYTES =
-  6 * 1024 * 1024;
-
-const IMAGE_MAX_OUTPUT_BYTES =
-  1 * 1024 * 1024;
-
 const IMAGE_EXTENSIONS =
   /\.(jpe?g|png|gif|webp|avif|svg)$/i;
 
@@ -95,132 +88,6 @@ function isSupportedImageFile(file) {
     IMAGE_EXTENSIONS.test(file.name || "")
   );
 }
-
-function isSvgFile(file) {
-  return (
-    file?.type === "image/svg+xml" ||
-    /\.svg$/i.test(file?.name || "")
-  );
-}
-
-async function convertSvgToWebp(file) {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new window.Image();
-
-    img.onload = () => {
-      try {
-        let width = img.naturalWidth || img.width || 1200;
-        let height = img.naturalHeight || img.height || 1200;
-        const scale = Math.min(1, 1200 / Math.max(width, height));
-        width = Math.max(1, Math.round(width * scale));
-        height = Math.max(1, Math.round(height * scale));
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          throw new Error("Canvas context unavailable");
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            URL.revokeObjectURL(objectUrl);
-            if (!blob || blob.size <= 0) {
-              reject(new Error("SVG conversion failed"));
-              return;
-            }
-            const baseName = String(file.name || "image")
-              .replace(/\.[^/.]+$/, "")
-              .trim() || "image";
-            const result = new File([blob], `${baseName}.webp`, {
-              type: "image/webp",
-              lastModified: Date.now(),
-            });
-            if (result.size > IMAGE_MAX_OUTPUT_BYTES) {
-              reject(new Error("Normalized image exceeds 1MB"));
-              return;
-            }
-            resolve(result);
-          },
-          "image/webp",
-          0.82
-        );
-      } catch (error) {
-        URL.revokeObjectURL(objectUrl);
-        reject(error);
-      }
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error("SVG conversion failed"));
-    };
-
-    img.src = objectUrl;
-  });
-}
-
-async function compressImageToWebp(file) {
-  const options = {
-    maxSizeMB: 0.7,
-    maxWidthOrHeight: 1200,
-    fileType: "image/webp",
-    initialQuality: 0.8,
-    alwaysKeepResolution: false,
-  };
-
-  let compressedBlob;
-  try {
-    compressedBlob = await imageCompression(file, {
-      ...options,
-      useWebWorker: true,
-    });
-  } catch (workerError) {
-    console.warn("Web Worker image compression failed; retrying without worker", workerError);
-    compressedBlob = await imageCompression(file, {
-      ...options,
-      useWebWorker: false,
-    });
-  }
-
-  if (!compressedBlob || compressedBlob.size <= 0) {
-    throw new Error("Normalized image is empty");
-  }
-
-  const baseName = String(file.name || "image")
-    .replace(/\.[^/.]+$/, "")
-    .trim() || "image";
-
-  const webpFile = new File([compressedBlob], `${baseName}.webp`, {
-    type: "image/webp",
-    lastModified: Date.now(),
-  });
-
-  if (webpFile.size > IMAGE_MAX_OUTPUT_BYTES) {
-    throw new Error("Normalized image exceeds 1MB");
-  }
-
-  return webpFile;
-}
-
-async function normalizeImageFile(file) {
-  if (isMp4File(file)) return prepareMp4File(file);
-  if (!file) {
-    throw new Error("Image file is missing");
-  }
-  if (isGifFile(file)) return prepareGifFile(file);
-  if (isSvgFile(file)) {
-    return convertSvgToWebp(file);
-  }
-  if (file.type === "image/webp" && file.size <= IMAGE_MAX_OUTPUT_BYTES) {
-    return file;
-  }
-  return compressImageToWebp(file);
-}
-
 
 const DEFAULT_TIER_LABELS = {
   S: "S",
@@ -876,7 +743,6 @@ function TierListMaker({
         unknownError: t("tierList.common.unknownError"),
         uploadMaxCount: (count) => t("tierList.maker.uploadMaxCount", { count }),
         candidateMaxCount: (count) => t("tierList.maker.candidateMaxCount", { count }),
-        imageMaxSize: t("tierList.maker.imageMaxSize"),
         imageOnly: t("tierList.maker.imageOnly"),
         someFilesRejected: t("tierList.maker.someFilesRejected"),
         guestEditPasswordRequired: t("tierList.maker.guestEditPasswordRequired"),
@@ -890,7 +756,6 @@ function TierListMaker({
         mobileSelectGuide: t("tierList.maker.mobileSelectGuide"),
         moveUnranked: t("tierList.maker.moveUnranked"),
         resetConfirm: t("tierList.maker.resetConfirm"),
-        normalizedTooLarge: t("tierList.maker.normalizedTooLarge"),
         loadEditFailed: t("tierList.maker.loadEditFailed"),
       }),
       [t]
@@ -2598,24 +2463,18 @@ const addLocalFiles =
               !isSupportedImageFile(file)||(!currentUser&&!guestPhotoAllowed(file))
             ) {
               rejectedFiles.push(
-                `${file.name}: ${!currentUser?(guestUploadCopy[lang]||guestUploadCopy.en).type:"Only supported images or MP4 videos can be uploaded."}`
+                `${file.name}: ${!currentUser?(guestUploadCopy[lang]||guestUploadCopy.en).type:candidateUploadText(lang).failed}`
               );
 
               return;
             }
 
 
-            if (
-              file.size >
-              (isMp4File(file) ? MP4_MAX_BYTES : isGifFile(file) ? GIF_MAX_INPUT_BYTES : IMAGE_MAX_INPUT_BYTES)
-            ) {
-              rejectedFiles.push(
-                `${file.name}: ${isMp4File(file) ? MP4_SIZE_HELP : isGifFile(file) ? GIF_SIZE_HELP : text.imageMaxSize}`
-              );
-
+            const problem = candidateSizeError(file, lang, !currentUser);
+            if (problem) {
+              rejectedFiles.push(`${file.name}: ${problem}`);
               return;
             }
-
 
             validFiles.push(
               file
@@ -3551,10 +3410,7 @@ const handleDragEndItem =
           return item;
         }
 
-        const normalizedFile =
-          await normalizeImageFile(
-            item.file
-          );
+        const normalizedFile = await prepareCandidateMedia(item.file, lang);
 
         const random =
           crypto.randomUUID?.() ||
@@ -3563,7 +3419,7 @@ const handleDragEndItem =
             .slice(2)}`;
 
         const filePath =
-          `${tierListId}/${random}.${normalizedFile.type === "video/mp4" ? "mp4" : normalizedFile.type === "image/gif" ? "gif" : "webp"}`;
+          `${tierListId}/${random}.${normalizedFile.type === "video/mp4" ? "mp4" : imageExtensions[normalizedFile.type]}`;
 
         const { error: uploadError } =
           await supabase.storage
@@ -3603,8 +3459,16 @@ const handleDragEndItem =
           _uploadedPath: filePath,
         };
       },
-      []
+      [lang]
     );
+
+  const uploadText = candidateUploadText(lang, !currentUser);
+  const uploadHelp = (
+    <small style={{ display: "block", textAlign: "center", fontSize: 14, marginTop: 8, lineHeight: 1.5, overflowWrap: "anywhere" }}>
+      {uploadText.photos}<br />
+      {uploadText.media}
+    </small>
+  );
 
   const saveTierList =
     useCallback(
@@ -3723,7 +3587,7 @@ const handleDragEndItem =
             new Map();
           if(!user_id){
             const files=localForSave.filter(item=>item.file);
-            const blobs=[];for(const item of files)blobs.push(await guestPhotoBlob(item.file,IMAGE_MAX_OUTPUT_BYTES));
+            const blobs=[];for(const item of files)blobs.push(await guestPhotoBlob(item.file));
             guestUploadJob=await beginGuestImageUpload('tier',blobs);
             if(guestUploadJob)files.forEach((item,index)=>uploadedCandidateMap.set(item._tierKey,{...item,image:guestUploadJob.urls[index]}));
           }
@@ -4660,6 +4524,7 @@ if (editingTierListId) {
                 }}
               >
                 {text.uploadDesc}
+                {uploadHelp}
               </div>
 
 
@@ -4698,7 +4563,6 @@ if (editingTierListId) {
               >
                 ＋{" "}
                 {text.chooseImages}
-                <small style={{ display: "block", fontSize: 15, textAlign: "center" }}>GIF: Max 20MB → 8MB / MP4: Max 8MB</small>
               </button>
 
 
@@ -6078,7 +5942,6 @@ if (editingTierListId) {
               </button>
               <label className="tier-editor-upload-button">
                 <span>＋ {text.addImages}</span>
-                <small>GIF: Max 20MB → 8MB / MP4: Max 8MB</small>
                 <input
                   type="file"
                   accept="image/*,.mp4,video/mp4"
@@ -6092,6 +5955,7 @@ if (editingTierListId) {
               </label>
               <button type="button" className="tier-editor-recommended" disabled={!authReady || saving} onClick={()=>setRecommendedOpen(true)}>{recommendedText.title}</button>
               </div>
+              {uploadHelp}
               {recommendedOpen&&<RecommendedImagePicker lang={lang} onAdd={addRecommendedCandidates} onClose={()=>setRecommendedOpen(false)}/>}
               {draftMessage && (
                 <div
