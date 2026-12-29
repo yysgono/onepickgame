@@ -1,3 +1,4 @@
+import {isTopNineTemplateExcluded} from '../../utils/topNineSourceMedia';
 import React,{useEffect,useMemo,useState} from 'react';
 import {supabase} from '../../utils/supabaseClient';
 import {templateTitle} from '../../utils/templateTitles';
@@ -8,14 +9,15 @@ import {candidateMedia,hasTemplateMedia,publicCandidateMedia} from '../../utils/
 export default function WorldcupCreationCards({cup,lang='en'}){
  const id=String(cup?.id||''),[state,setState]=useState(null);
  const pool=cup?.data;
- const showNine=useMemo(()=>hasTemplateMedia(pool),[pool]);
+ const showNine=useMemo(()=>!isTopNineTemplateExcluded(id) && hasTemplateMedia(pool),[id,pool]);
  const candidates=useMemo(()=>{
   const previews=[];
-  if(!showNine)return previews;
+  // Keep the first preview for the tier card even without a My Top 9 template.
+  if(!Array.isArray(pool))return previews;
   for(const candidate of pool){
    const src=candidateMedia(candidate);
    if(src)previews.push({src,zoom:1,x:50,y:50});
-   if(previews.length===9)break;
+   if(previews.length===(showNine?9:1))break;
   }
   return previews;
  },[pool,showNine]);

@@ -2,6 +2,13 @@ const {hasCandidateMedia, hasTemplateMedia} = require('./worldcupCandidateMedia.
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const firstImage = 'image:data->0->image';
 
+// These news brackets remain playable. Only the automatically generated
+// My Top 9 template, links and sitemap entries are disabled for their IDs.
+const exclusions = new Set(require('./topNineTemplateExclusions.json'));
+function isTopNineTemplateExcluded(id) {
+  return exclusions.has(String(id).toLowerCase());
+}
+
 async function readSources(query, signal) {
   const {data, error} = await query.abortSignal(signal);
   if (error) throw error;
@@ -15,7 +22,7 @@ async function eligibleTemplateIds(client, sources, signal) {
   const ids = new Set();
   const unresolved = [];
   for (const source of sources) {
-    if (!uuid.test(source.id)) continue;
+    if (!uuid.test(source.id) || isTopNineTemplateExcluded(source.id)) continue;
     if (Array.isArray(source.data)) {
       if (hasTemplateMedia(source.data)) ids.add(source.id);
     } else if (hasCandidateMedia(source)) ids.add(source.id);
@@ -35,4 +42,4 @@ async function eligibleTemplateIds(client, sources, signal) {
   return ids;
 }
 
-module.exports = {uuid, firstImage, readSources, eligibleTemplateIds};
+module.exports = {isTopNineTemplateExcluded, uuid, firstImage, readSources, eligibleTemplateIds};

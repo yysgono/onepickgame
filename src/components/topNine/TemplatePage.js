@@ -1,3 +1,4 @@
+import {isTopNineTemplateExcluded} from '../../utils/topNineSourceMedia';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import TopNinePage from '../TopNinePage';
@@ -15,7 +16,7 @@ export default function TemplatePage() {
   const navigate = useNavigate();
   const [settled, setSettled] = useState(null);
   const [retry, setRetry] = useState(0);
-  const validId = TEMPLATE_ID_PATTERN.test(templateId);
+  const validId = TEMPLATE_ID_PATTERN.test(templateId) && !isTopNineTemplateExcluded(templateId);
   const initial = useMemo(() => validId && !retry ? readTemplateBootstrap(templateId) : null,
     [validId, retry, templateId]);
   const result = settled?.templateId === templateId && settled?.retry === retry ? settled : null;

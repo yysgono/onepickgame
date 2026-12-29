@@ -1,3 +1,4 @@
+import {isTopNineTemplateExcluded} from '../utils/topNineSourceMedia';
 import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import {isPublicStorageImage} from '../utils/originalStorageImageUrl';
@@ -190,7 +191,9 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const listing = useDirectory('nine',lang,activeCategory,page,stage==='home');
  const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
- const sources=sourceSearch.rows,searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
+ // Keep the raw page length and offset for the search hook's next page.
+ const sources=useMemo(()=>sourceSearch.rows.filter(row=>!isTopNineTemplateExcluded(row.id)),[sourceSearch.rows]);
+ const searched=Boolean(sourceSearch.term),moreSources=sourceSearch.more,searchText=searchCopy[lang]||searchCopy.en;
  const noteSearch = useTypedSearch(lang, 'nine',
    stage === 'home' && !sourceSearch.pending && !sourceSearch.error && sources.length ? sourceSearch.term : ''
  );
@@ -299,7 +302,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  useEffect(()=>{setShareURL('');setShareNotice('');},[slots,title,titleIsCustom,names,design,showRanks]);
  useEffect(()=>{
   const id=new URLSearchParams(location.search).get('template');
-  if(shared||publicId||!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return;
+  if(shared||publicId||!id||isTopNineTemplateExcluded(id)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return;
   navigate('/'+lang+'/mytop9/templates/'+id,{replace:true});return;
 
  },[location.search,shared,publicId]);
@@ -602,7 +605,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {busy&&!quietOperation&&<p role="status" className="tn-message">{t.loading}</p>}
  {stage==='game'?<TopNineGame game={game} lang={lang} text={t} Photo={Photo} onChange={setGame} onNext={advanceGame} onBack={()=>{setGame(history[history.length-1]);setHistory(previous=>previous.slice(0,-1));}} onMore={moreGame} onFill={fillGame} canBack={history.length>0}/>:(showEditor||stage==='preview')&&<>
  <div className="tn-actions" ref={editorStart} style={{scrollMarginTop:88}}>{stage!=='home'&&<button disabled={busy} onClick={()=>{if(onHome){onHome();return;}setStage('home');setFocus(null);setMessage('');}}>{lang==='ko'?'홈으로':'Home'}</button>}<button disabled={busy} onClick={reset}>{t.reset}</button>{(!publicId||canEdit)&&<><button disabled={busy||draftBusy} onClick={saveDraft}>{t.saveDraft}</button><button disabled={busy||draftBusy} onClick={loadDraft}>{t.loadDraft}</button></>}{showEditor&&<><button className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button><button className="tn-site-import" disabled={busy} onClick={()=>setSitePicker(true)}>{lang==='ko'?'사이트 내에서 골라오기':'Choose from the site'}</button></>}{stage==='preview'&&<>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}</>}</div>
- {stage==='preview'&&publicId&&<div className="tn-public-intro"><h1 className="tn-result-title">{displayTitle}</h1><p className="tn-public-description">{publicDescription}</p><div className="tn-actions">{(publicBoard?.titleSources||[]).filter(source=>sourceIds.includes(source.id)).map(source=><a className="tn-reuse-template" key={source.id} href={'/'+lang+'/mytop9/templates/'+encodeURIComponent(source.id)}>{t.reuseTemplate}{sourceIds.length>1?' — '+templateTitle(source,'nine',lang):''}</a>)}</div></div>}
+ {stage==='preview'&&publicId&&<div className="tn-public-intro"><h1 className="tn-result-title">{displayTitle}</h1><p className="tn-public-description">{publicDescription}</p><div className="tn-actions">{(publicBoard?.titleSources||[]).filter(source=>sourceIds.includes(source.id)&&!isTopNineTemplateExcluded(source.id)).map(source=><a className="tn-reuse-template" key={source.id} href={'/'+lang+'/mytop9/templates/'+encodeURIComponent(source.id)}>{t.reuseTemplate}{sourceIds.length>1?' — '+templateTitle(source,'nine',lang):''}</a>)}</div></div>}
  {stage==='preview'&&<DesignOptions lang={lang} design={design} disabled={busy} onChange={setDesign}/>}
  <div className={`tn-editor ${stage==='preview'?'tn-preview':''}`}>
  <section className={`tn-board-panel ${dropCell!==null?'tn-drop-active':''}`} aria-label={t.nav} onDragOver={showEditor?boardDragOver:undefined} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDropCell(null);}} onDrop={event=>{if(!showEditor)return;event.preventDefault();setDropCell(null);if(!busy&&event.dataTransfer?.files?.length)ingestFiles(event.dataTransfer.files);}}>

@@ -1,3 +1,4 @@
+const {isTopNineTemplateExcluded} = require('./src/utils/topNineSourceMedia.js');
 const labels=require('./src/components/catalog/labels.json');
 const renderGameGuide = require('./src/seo/renderGameGuide.cjs');
 const {localizedBoardTitle, loadBoardTitleSources} = require('./src/components/topNine/localizedTitle.cjs');
@@ -124,7 +125,10 @@ module.exports = function(app, origin, supabase, discovery, directory) {
       }
       return res.redirect(301, '/' + lang + '/mytop9' + (query.toString() ? '?' + query : ''));
     }
-    if (UUID.test(String(req.query.template || ''))) return res.redirect(301, '/' + lang + '/mytop9/templates/' + req.query.template);
+    if (UUID.test(String(req.query.template || ''))) {
+      if (isTopNineTemplateExcluded(req.query.template)) return res.status(404).send('Not found');
+      return res.redirect(301, '/' + lang + '/mytop9/templates/' + req.query.template);
+    }
     const category = normalizeCategory(String(req.query.category || 'all'));
     const page = pageNumber(req.query.page);
     if (!page || !Object.prototype.hasOwnProperty.call(categoryLabels.en, category)) return res.status(404).send('Not found');

@@ -1,3 +1,4 @@
+const {isTopNineTemplateExcluded} = require('./src/utils/topNineSourceMedia.js');
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
 const siteBrand = require('./src/seo/siteBrand.js');
 const { boardDescription, boardSearchTitle } = require('./src/components/topNine/boardDescription.cjs');
@@ -21,7 +22,7 @@ const { templateTitle } = require('./src/utils/contentTitle.js');
 function templateLinks(board, lang) {
   if (board.unlisted) return '';
   const ids = new Set(board.source_worldcup_ids || board.sourceIds || []);
-  const links = (board.titleSources || []).filter(source => uuid.test(source.id) && ids.has(source.id));
+  const links = (board.titleSources || []).filter(source => uuid.test(source.id) && ids.has(source.id) && !isTopNineTemplateExcluded(source.id));
   return links.map(source => {
     const name = templateTitle(source, 'nine', lang);
     const label = COPY[lang].reuseTemplate + (name ? ' — ' + name : '');

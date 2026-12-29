@@ -1,3 +1,4 @@
+const {isTopNineTemplateExcluded} = require('../utils/topNineSourceMedia.js');
 const {candidatesOf}=require('./worldcupMetadata.js');
 const {getDetailLinks, worldcupHubLink}=require('./detailLinks.js');
 const {hasTemplateMedia}=require('../utils/worldcupCandidateMedia.js');
@@ -16,7 +17,7 @@ function renderWorldcupCreationLinks(cup,language,origin){
  const links=[
   [base+'/tier-list/create/'+id+(preset?'':'?from=source-candidates'),tierLabel||TIER[lang]||TIER.en,!preset],
  ];
- if(hasTemplateMedia(cup.data)){
+ if(!isTopNineTemplateExcluded(cup.id) && hasTemplateMedia(cup.data)){
   const topic=require('../utils/contentTitle.js').worldcupTitle(cup,lang);
   links.push([base+'/mytop9/templates/'+id,[topic, NINE[lang]||NINE.en].filter(Boolean).join(' · ')]);
  }

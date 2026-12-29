@@ -1,3 +1,4 @@
+const {isTopNineTemplateExcluded} = require('./src/utils/topNineSourceMedia.js');
 const {tierMakerMetadata,tierPresetNavigation}=require('./src/seo/tierMakerMetadata.js');
 const {renderTierMakerHtml}=require('./tier-maker-routes.cjs');
 const {originalStorageImageUrl,isPublicStorageImage}=require('./src/utils/originalStorageImageUrl.js');
@@ -82,6 +83,10 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,d
  const lang=String(req.query.lang||match?.[1]||DEFAULT_LANGUAGE),id=String(req.query.id||match?.[3]||'');
  res.setHeader('Cache-Control','no-store');
  if(!COPY[lang]||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return res.status(404).send('Not found');
+ if (!isTier && isTopNineTemplateExcluded(id)) {
+  res.setHeader('X-Robots-Tag','noindex');
+  return res.status(404).send('Not found');
+ }
  try{
   const privateMode=Object.hasOwn(req.query,'edit')||Object.hasOwn(req.query,'clone');
   const importing=req.query.from==='source-candidates';

@@ -95,3 +95,43 @@ test('route returns XML and non-cacheable 503 on failure',async()=>{
     } finally {await new Promise(resolve=>other.close(resolve));}
   } finally {await new Promise(resolve=>server.close(resolve));}
 });
+
+test('news brackets omit only their My Top 9 pages, in every locale and before any source read',async()=>{
+  const excluded = require('../src/utils/topNineTemplateExclusions.json');
+  const languages = Object.keys(require('../src/components/topNine/copy.json'));
+  const {renderWorldcupCreationLinks} = require('../src/seo/worldcupEntryInfo.cjs');
+  const {eligibleTemplateIds} = require('../src/utils/topNineSourceMedia.js');
+  const normal = {id:id(101),title:'Regular bracket',data:[photo]};
+  const news = excluded.map(value=>({id:value,title:'News',data:[photo]}));
+  const rows = [...news,normal];
+  assert.equal(new Set(excluded).size,20);
+  assert.equal(languages.length,20);
+  const state=fixture(rows);
+  const xml=await createTemplateSitemap(state.client,origin)();
+  assert.equal((xml.match(/<url>/g)||[]).length,languages.length);
+  assert.deepEqual([...await eligibleTemplateIds(state.client,rows)], [normal.id]);
+  assert.equal((await eligibleTemplateIds(state.client,excluded.map(id=>({id})))).size,0);
+  assert.equal(state.calls.length,1);
+  let route, legacy;
+  require('../top-nine-template-routes.cjs')({use(fn){route=fn;}},state.client,origin);
+  require('../top-nine-routes.cjs')({use(fn){legacy=fn;}},origin,state.client);
+  const missing = {
+    setHeader(){},status(code){assert.equal(code,404);return this;},
+    send(body){assert.equal(body,'Not found');return true;}
+  };
+  for(const lang of languages){
+    assert.ok(xml.includes('/'+lang+'/mytop9/templates/'+normal.id));
+    assert.ok(renderWorldcupCreationLinks(normal,lang,origin).includes('/mytop9/templates/'));
+    for(const cup of news){
+      const path='/'+lang+'/mytop9/templates/'+cup.id;
+      assert.ok(!xml.includes(path));
+      const links=renderWorldcupCreationLinks(cup,lang,origin);
+      assert.ok(!links.includes('/mytop9/templates/'));
+      assert.ok(links.includes('/tier-list/create/'+cup.id));
+      assert.equal(await route({path,query:{}},missing,assert.fail),true);
+      assert.equal(await route({path:'/server.js',query:{seo:'top-nine-template',lang,id:cup.id.toUpperCase()}},missing,assert.fail),true);
+      assert.equal(await legacy({path:'/'+lang+'/mytop9',query:{template:cup.id}},missing,assert.fail),true);
+    }
+  }
+  assert.equal(state.calls.length,1);
+});

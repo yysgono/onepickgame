@@ -1,3 +1,4 @@
+const {isTopNineTemplateExcluded} = require('../utils/topNineSourceMedia.js');
 const {needsJsonArrayFilter}=require('../utils/sourceArrayFilter.js');
 const sharedCards=require('../utils/sharedWorldcupCards.js');
 const tierCardTitles=require('./tierCardTitles.js');
@@ -103,7 +104,7 @@ async function load(client,cup,kind,lang,directory){
   const sourceImages=sourcePreview.status==='stored'?sourcePreview.images:[];
   return {
    tierPreset:tierPreset?{href:'/'+lang+'/tier-list/create/'+id,label:catalogLabels[lang].tier+' · '+title(Object.assign({},cup,{tier_preset_title_translations:tierPreset.tier_preset_title_translations}),'tier',lang)}:undefined,
-   nine:kind==='tier'&&hasTemplateMedia(cup.data)?{href:'/'+lang+'/mytop9/templates/'+id,label:nineActions[lang]||nineActions.en}:undefined,
+   nine:kind==='tier'&&!isTopNineTemplateExcluded(id)&&hasTemplateMedia(cup.data)?{href:'/'+lang+'/mytop9/templates/'+id,label:nineActions[lang]||nineActions.en}:undefined,
    category,scope:kind==='nine'?'source':undefined,
    source:{tierTitle:kind==='nine'?title(Object.assign({},cup,{tier_preset_title_translations:tierPreset?.tier_preset_title_translations}),'tier',lang):undefined,tierImage:kind==='nine'?(media(tierThumbs.find(r=>r.source_worldcup_id===id)?.image_url)||
      media(tierPreset?.tier_preset_thumbnail_url)||sourceImages[0]||image(cup.data?.[0])||image(cup.preview)):undefined,

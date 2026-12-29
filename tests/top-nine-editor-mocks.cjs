@@ -1,6 +1,7 @@
 // Dependencies of the editor outside the registration and navigation flows.
 const noop=()=>null;
 module.exports={
+ '../utils/topNineSourceMedia':require('../src/utils/topNineSourceMedia'),
  './catalog/TemplateDirectory':{useDirectory:()=>({templates:[]}),Highlights:noop,TemplateDirectory:noop},
  './catalog/labels.json':require('../src/components/catalog/labels.json'),
  './collageLayoutCore.js':require('../src/components/topNine/collageLayoutCore.js'),
