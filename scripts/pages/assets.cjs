@@ -108,23 +108,29 @@ async function get(url, request = fetch) {
     await response.body?.cancel();
     const error = new Error('Asset unavailable: ' + response.status);
     error.transient = [408, 500, 502, 503, 504].includes(response.status) && !response.headers.has('retry-after');
+    error.missing = response.status === 404 && !response.headers.has('retry-after');
     throw error;
   }
   return response;
 }
 // Build only. Retry a single interrupted transfer, never a hash mismatch.
-async function readReleaseAsset(name, request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve,ms))) {
+async function readReleaseAsset(name, release, request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve,ms))) {
+  let url = name;
   for (let attempt = 0; ; attempt++) {
     try {
-      const response = await get(name, request);
+      const response = await get(url, request);
       return Buffer.from(await response.arrayBuffer());
     } catch (error) {
       const code = error.cause?.code || error.code;
       const transient = error.transient || error.name === 'TimeoutError' ||
         ['ECONNRESET','ETIMEDOUT','EAI_AGAIN','UND_ERR_SOCKET','UND_ERR_CONNECT_TIMEOUT',
          'UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'].includes(code);
-      if (attempt || !transient) throw new Error('Could not fetch ' + name + ': ' + error.message);
-      await wait(2000);
+      // A freshly promoted manifest can be visible before its files. Recheck
+      // just that listed path once. publish() still verifies the exact bytes.
+      const recheck = error.missing && Object.hasOwn(release.files,name);
+      if (attempt || !(transient || recheck)) throw new Error('Could not fetch ' + name + ': ' + error.message);
+      if (recheck) url = name + '?rev=' + release.commit;
+      await wait(recheck ? 5000 : 2000);
     }
   }
 }
@@ -138,7 +144,7 @@ async function deploy() {
     let release;
     try { release = await (await get('/'+marker+'?rev='+commit)).json(); } catch {}
     if (release?.commit===commit) {
-      await publish(release,path.resolve('pages-assets'),readReleaseAsset);
+      await publish(release,path.resolve('pages-assets'),name => readReleaseAsset(name,release));
       console.log('Published validated static assets:',Object.keys(release.files).length,
         'images:',release.media?.images || 0,'quiz audio:',release.media?.audio || 0);
       return;

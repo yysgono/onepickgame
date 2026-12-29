@@ -416,7 +416,8 @@ test('Pages retries only an interrupted asset, keeping the origin and integrity 
     }
     return new Response('example');
   };
-  await publish(inventory(root,commit),file('out'),name=>readReleaseAsset(name,request,ms=>pauses.push(ms)));
+  const release = inventory(root,commit);
+  await publish(release,file('out'),name=>readReleaseAsset(name,release,request,ms=>pauses.push(ms)));
   assert.deepEqual(pauses,[2000,2000,2000]);
   for(const name of [js,tr,chunk]) assert.equal(counts.get(name),2);
   for(const name of [css,js+'.LICENSE.txt']) assert.equal(counts.get(name),1);
@@ -426,16 +427,38 @@ test('Pages retries only an interrupted asset, keeping the origin and integrity 
 test('Pages stops on permanent errors, excessive size, bad integrity, or repeated outage',async t=>{
   const {readReleaseAsset} = require('../scripts/pages/assets.cjs');
   const {root,file}=setup(t);
-  for(const [status,headers,tries] of [[403,{},1],[404,{},1],[429,{},1],[503,{'retry-after':'90'},1],
+  const release = inventory(root,commit);
+  for(const [status,headers,tries] of [[403,{},1],[404,{},2],[429,{},1],[503,{'retry-after':'90'},1],
     [200,{'content-length':'9999999'},1],[502,{},2]]) {
     let count=0;
-    await assert.rejects(readReleaseAsset(js,async()=>{count++;return new Response('',{status,headers});},()=>{}),/Could not fetch/);
+    await assert.rejects(readReleaseAsset(js,release,async()=>{count++;return new Response('',{status,headers});},()=>{}),/Could not fetch/);
     assert.equal(count,tries);
   }
   let count=0;
-  await assert.rejects(publish(inventory(root,commit),file('failed'),name=>name===js
-    ? readReleaseAsset(js,async()=>{count++;return new Response('wrong');},()=>{})
+  await assert.rejects(publish(release,file('failed'),name=>name===js
+    ? readReleaseAsset(js,release,async()=>{count++;return new Response('wrong');},()=>{})
     : fs.readFileSync(file(name))),/Mismatched asset/);
   assert.equal(count,1);
   assert.equal(fs.existsSync(file('failed')),false);
+});
+
+test('a listed 404 gets one revision-specific retry, still subject to integrity checks',async t=>{
+  const {readReleaseAsset} = require('../scripts/pages/assets.cjs');
+  const {root,file}=setup(t);
+  const release = inventory(root,commit);
+  const missing = () => new Response('',{status:404});
+  await assert.rejects(readReleaseAsset('/other',release,missing,()=>assert.fail('unlisted retry')),/404/);
+  for(const data of ['example','wrong']){
+    const calls=[];
+    const request=async url=>{
+      calls.push(url);
+      return calls.length===1 ? missing() : new Response(data);
+    };
+    const pending=publish(release,file(data),name=>name===js
+      ? readReleaseAsset(name,release,request,ms=>assert.equal(ms,5000)) : fs.readFileSync(file(name)));
+    if(data==='wrong') await assert.rejects(pending,/Mismatched asset/);
+    else await pending;
+    assert.deepEqual(calls,[site+js,site+js+'?rev='+commit]);
+    assert.equal(fs.existsSync(file(data+'/'+marker)),data==='example');
+  }
 });
