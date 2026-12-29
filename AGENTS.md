@@ -20,7 +20,12 @@
 
 - 운영자의 요청으로 AI가 새로 수집·생성하는 공개용 정지 이미지(월드컵·티어표·구절판·퀴즈·썸네일·블로그)는 Cloudflare R2 Standard의 `onepickgame-ai-images`만 사용한다. 게시 권한이 있는 자료만 올린다. 기존 Supabase·Pages·사이트 이미지와 이미 등록된 URL은 재사용하고 옮기거나 덮어쓰거나 삭제하지 않는다. 운영자 직접 업로드, 회원·비회원 업로드, 편집기, 움짤·영상·오디오의 경로와 제한을 변경하지 않는다.
 - `node scripts/ai-images-r2.cjs prepare OUT FILE...`로 저장소 밖의 작업 폴더에 메타데이터 없는 **파일당 150,000바이트 이하** 정지 WebP를 만든다. 비율·화질·가독성·투명도를 확인한다. 파일명은 `ai-<SHA-256 소문자 64자리>.webp`다. 원본, 비공개 자료, 자격 증명과 처리 결과를 Git에 넣지 않는다.
-- 전용 버킷에만 권한이 있는 보안 환경에서는 `node scripts/ai-images-r2.cjs upload PREPARED...`를 사용한다. 권한 있는 대시보드를 사용할 때는 새 파일만 이름 그대로 버킷 최상위에 올린 뒤 `node scripts/ai-images-r2.cjs verify PREPARED...`로 검증한다. 먼저 한 장을 시험하고 중복을 제외한 나머지를 처리한다. 도구는 별도 Node.js 22 이상 환경에 sharp, 자동 전송 시 @aws-sdk/client-s3가 필요하다. R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY는 전용 실행 환경에서만 주입한다. 채팅, 공개 코드, 프런트엔드 또는 로그에 키를 넣지 않는다.
+- R2 키는 서버에서만 다룬다. 원픽게임 Supabase의 비공개 승인 기능을 사용할 권한이 있는 작업에서만 다음 절차를 사용한다. 권한은 공통 지침만으로 생기지 않는다. 작업은 원픽게임에 게시가 허용된 공개 정지 이미지로 한정한다.
+- 최신 main에서 `scripts/ai-images-r2.cjs`와 `scripts/ai-images-permit.cjs`를 같은 폴더에 준비한다. CLI는 Node.js 22 이상과 sharp가 필요하다. 먼저 준비된 이미지 한 장, 이후 중복을 제외하고 한 번에 1~128장을 처리한다.
+  1. `node scripts/ai-images-permit.cjs plan PREPARED...`를 실행한다. 검사된 파일에 대한 ID와 승인용 SQL이 나온다. 임시 작업 파일은 출력·전송·커밋하지 않는다.
+  2. 대상이 원픽게임 프로젝트인지 확인한다. SQL은 `select opg_r2.approve_images(...)` 하나이며, 인수는 64자리 소문자 16진수 승인 해시와 준비한 파일의 SHA-256 목록만 허용한다. 각 해시를 파일명과 대조한 뒤 연결된 Supabase SQL 도구로 직접 실행한다. 승인 수가 고유 파일 수와 같은지 확인한다. 원본 바이트·인증키를 SQL에 넣지 않는다.
+  3. 30분 안에 같은 환경에서 `node scripts/ai-images-permit.cjs send ID`를 실행한다. 서버는 승인한 내용만 파일별 한 번 기록한다. 성공 항목의 검증된 URL만 사용한다. 기존 파일은 덮어쓰지 않는다. 전송 중단 시 먼저 `node scripts/ai-images-r2.cjs verify PREPARED...`로 실제 저장 여부를 확인하고 누락분만 다시 승인한다.
+- 매번 사용자에게 파일 업로드나 R2 키를 요구하지 않는다. 승인 권한이 없거나 등록·검증에 실패하면 중단하고 원인을 알린다. 권한을 우회하거나 비밀값을 조회·노출하지 않는다.
 - 공개 GET 200, WebP, 파일 크기와 해시 일치, www CORS, 검색 차단 여부를 확인하고 통과한 `https://images.onepickgame.com/ai-….webp`만 등록한다. 브라우저에서 `https://www.onepickgame.com/r2-image-check#파일명`으로 해당 파일의 CORS·해시·PNG 변환을 검사할 수 있다. 권한·연결·검증에 문제가 있으면 해당 등록을 중단하고 알린다. 추정 주소, r2.dev, 만료 링크, 외부 직링크나 승인 없는 대체 저장소를 쓰지 않는다.
 - 기존 등록 기능을 사용하고 후보 ID·이름·순서, 통계, 기존 이미지 주소와 검색 메타데이터를 보존한다. 대표 화면과 공유 미리보기, 관련되는 경우 티어표·구절판의 이미지 저장을 확인한다. 이미지 추가만으로 코드를 재배포하지 않는다.
 
