@@ -102,11 +102,31 @@ async function publish(record, root, read, mediaRoot = path.resolve(__dirname,'.
     fs.renameSync(temp,root);
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 }
-async function get(url) {
-  const response = await fetch(origin + url, {redirect:'error', credentials:'omit',signal:AbortSignal.timeout(15000)});
-  if (response.status !== 200 || Number(response.headers.get('content-length'))>limit)
-    throw new Error('Asset unavailable: ' + response.status);
+async function get(url, request = fetch) {
+  const response = await request(origin + url, {redirect:'error', credentials:'omit',signal:AbortSignal.timeout(15000)});
+  if (response.status !== 200 || Number(response.headers.get('content-length'))>limit) {
+    await response.body?.cancel();
+    const error = new Error('Asset unavailable: ' + response.status);
+    error.transient = [408, 500, 502, 503, 504].includes(response.status) && !response.headers.has('retry-after');
+    throw error;
+  }
   return response;
+}
+// Build only. Retry a single interrupted transfer, never a hash mismatch.
+async function readReleaseAsset(name, request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve,ms))) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await get(name, request);
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      const code = error.cause?.code || error.code;
+      const transient = error.transient || error.name === 'TimeoutError' ||
+        ['ECONNRESET','ETIMEDOUT','EAI_AGAIN','UND_ERR_SOCKET','UND_ERR_CONNECT_TIMEOUT',
+         'UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'].includes(code);
+      if (attempt || !transient) throw new Error('Could not fetch ' + name + ': ' + error.message);
+      await wait(2000);
+    }
+  }
 }
 async function deploy() {
   const commit = process.env.CF_PAGES_COMMIT_SHA;
@@ -118,7 +138,7 @@ async function deploy() {
     let release;
     try { release = await (await get('/'+marker+'?rev='+commit)).json(); } catch {}
     if (release?.commit===commit) {
-      await publish(release,path.resolve('pages-assets'),async name => Buffer.from(await (await get(name)).arrayBuffer()));
+      await publish(release,path.resolve('pages-assets'),readReleaseAsset);
       console.log('Published validated static assets:',Object.keys(release.files).length,
         'images:',release.media?.images || 0,'quiz audio:',release.media?.audio || 0);
       return;
@@ -128,4 +148,4 @@ async function deploy() {
   throw new Error('Production revision not ready. Keep the previous Pages deployment.');
 }
 if (require.main === module) deploy().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports = {inventory,validate,publish,sri,asset,marker,graphics};
+module.exports = {inventory,validate,publish,sri,asset,marker,graphics,readReleaseAsset};

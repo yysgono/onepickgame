@@ -398,3 +398,44 @@ test('unavailable or stale release and failed preload leave the native loader in
     assert.ok(tags.every(node=>node.tag==='link' && !node['data-href']));
   }
 });
+
+test('Pages retries only an interrupted asset, keeping the origin and integrity checks', async t => {
+  const {readReleaseAsset} = require('../scripts/pages/assets.cjs');
+  const {root,file}=setup(t);
+  const counts = new Map(), pauses = [];
+  const request = async (url,options) => {
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'error');
+    assert.equal(new URL(url).origin,site);
+    const name = new URL(url).pathname;
+    counts.set(name,(counts.get(name)||0)+1);
+    if (counts.get(name)===1) {
+      if (name===js) return new Response('',{status:503});
+      if (name===tr) throw new TypeError('fetch failed',{cause:{code:'ECONNRESET'}});
+      if (name===chunk) throw new DOMException('deadline','TimeoutError');
+    }
+    return new Response('example');
+  };
+  await publish(inventory(root,commit),file('out'),name=>readReleaseAsset(name,request,ms=>pauses.push(ms)));
+  assert.deepEqual(pauses,[2000,2000,2000]);
+  for(const name of [js,tr,chunk]) assert.equal(counts.get(name),2);
+  for(const name of [css,js+'.LICENSE.txt']) assert.equal(counts.get(name),1);
+  assert.equal(fs.readFileSync(file('out'+js),'utf8'),'example');
+});
+
+test('Pages stops on permanent errors, excessive size, bad integrity, or repeated outage',async t=>{
+  const {readReleaseAsset} = require('../scripts/pages/assets.cjs');
+  const {root,file}=setup(t);
+  for(const [status,headers,tries] of [[403,{},1],[404,{},1],[429,{},1],[503,{'retry-after':'90'},1],
+    [200,{'content-length':'9999999'},1],[502,{},2]]) {
+    let count=0;
+    await assert.rejects(readReleaseAsset(js,async()=>{count++;return new Response('',{status,headers});},()=>{}),/Could not fetch/);
+    assert.equal(count,tries);
+  }
+  let count=0;
+  await assert.rejects(publish(inventory(root,commit),file('failed'),name=>name===js
+    ? readReleaseAsset(js,async()=>{count++;return new Response('wrong');},()=>{})
+    : fs.readFileSync(file(name))),/Mismatched asset/);
+  assert.equal(count,1);
+  assert.equal(fs.existsSync(file('failed')),false);
+});
