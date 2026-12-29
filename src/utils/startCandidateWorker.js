@@ -1,5 +1,5 @@
 // Also embedded in the production HTML by prepare.cjs. Keep this self-contained.
-module.exports = function startCandidateWorker(revision) {
+module.exports = function startCandidateWorker(revision, pages, integrity) {
   const { hostname, origin } = window.location;
   if (hostname !== 'www.onepickgame.com' && hostname !== 'onepickgame.com') return;
   if (window.__opgWorkerStarting || !('serviceWorker' in navigator)) return;
@@ -38,7 +38,26 @@ module.exports = function startCandidateWorker(revision) {
         return;
       }
     }
-    await client.register(url, { updateViaCache: 'all' });
-    remember();
+    async function install() {
+      await client.register(url, { updateViaCache: 'all' });
+      remember();
+    }
+    // A disposable renderer may identify as Chrome on the page but use
+    // HeadlessChrome for the worker fetch. Only defer a *new* installation.
+    const ua = navigator.userAgent || '';
+    if (!current && !client.controller && !navigator.userActivation?.hasBeenActive &&
+        (navigator.webdriver === true || /\bHeadlessChrome\/\d/i.test(ua)) &&
+        !/\b(?:Googlebot|GoogleOther|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|Yeti|bingbot|Applebot|facebookexternalhit|Twitterbot|Slackbot|Discordbot)\b/i.test(ua)) {
+      if (pages && integrity) window.__opgRenderAssets = Object.freeze({pages, integrity});
+      const inputs = ['pointerdown', 'touchstart', 'keydown', 'click'];
+      function activate(event) {
+        if (!event.isTrusted) return;
+        for (const name of inputs) document.removeEventListener(name, activate, true);
+        install().catch(() => {});
+      }
+      for (const name of inputs) document.addEventListener(name, activate, {capture:true, passive:true});
+      return;
+    }
+    await install();
   }).catch(() => {}); // Direct asset and image requests still work without a worker.
 };

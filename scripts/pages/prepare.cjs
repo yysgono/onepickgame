@@ -22,7 +22,10 @@ function prepare(root, commit, origin) {
   const index = path.join(root,'index.html');
   const html = fs.readFileSync(index,'utf8');
   const revision = sri(source + channel).slice(7, 27);
-  const boot = '<script>(' + startWorker.toString() + ')(' + JSON.stringify(revision) + ');</script>';
+  // Pin the exact manifest also published by Pages. Never trust a newer or
+  // older deployment to choose code for this document.
+  const workerArgs = [revision, origin, sri(JSON.stringify(record))];
+  const boot = '<script>(' + startWorker.toString() + ')(' + workerArgs.map(arg => JSON.stringify(arg)).join(',') + ');</script>';
   const charset = /<meta\s+charset=[^>]+>/i;
   let page = html.replace(charset.test(html) ? charset : /<head>/i, tag => tag + boot);
   const js = /<script defer="defer" src="(\/static\/js\/main\.[a-f0-9]{8,64}\.js)"><\/script>/.exec(page);

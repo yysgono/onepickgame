@@ -20,6 +20,12 @@ Allow: /
 Disallow: /*/admin
 Disallow: /*/admin-stats
 
+User-agent: AhrefsBot
+Allow: /
+Disallow: /*/admin
+Disallow: /*/admin-stats
+Crawl-delay: 10
+
 User-agent: *
 Allow: /
 Disallow: /*/admin

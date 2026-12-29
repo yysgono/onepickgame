@@ -1,3 +1,4 @@
+import { graphicProps } from "../utils/renderAssets";
 import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import Link from '../ads/EntryLink';
 import {Navigate,useLocation,useParams} from 'react-router-dom';
@@ -60,7 +61,7 @@ function Preview({row,index,priority=false}){
   {row.images.map((src,i)=><div className="platform-contender" key={i+':'+src}>
    <MediaRenderer url={src} alt="" playable={false} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} deferUntilVisible={!priority} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
   </div>)}
-  {row.images.length>1&&<img className="platform-vs" src="/ui/vs-badge-v78.webp" alt="" width="72" height="72"/>}</div>;
+  {row.images.length>1&&<img className="platform-vs" {...graphicProps("/ui/vs-badge-v78.webp")} alt="" width="72" height="72"/>}</div>;
  return row.image?<MediaRenderer url={row.image} alt="" playable={false} loading="lazy" deferUntilVisible style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span className="platform-placeholder" aria-hidden="true">{icons[index]}</span>;
 }
 function Card({row,group,index,copy,lang,priority}){

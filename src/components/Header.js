@@ -1,3 +1,4 @@
+import { graphicProps } from "../utils/renderAssets";
 import { googleAuthCopy } from "../utils/googleAuthCopy";
 import { requestPasswordReset } from "../utils/passwordRecovery";
 import sitePaths from "../seo/sitePaths";
@@ -704,7 +705,7 @@ export default function Header({
   }}
 >
   <span className="onepick-logo-frame">
-    <img src={logoImgUrl} alt={currentLang === "ko" ? "원픽게임" : "One Pick Game"} width="80" height="80" />
+    <img {...graphicProps(logoImgUrl)} alt={currentLang === "ko" ? "원픽게임" : "One Pick Game"} width="80" height="80" />
   </span>
 
 <span

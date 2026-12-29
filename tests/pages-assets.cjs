@@ -141,14 +141,63 @@ function workerBoot(t) {
   prepare(root,commit,cdn);
   const source=fs.readFileSync(file('index.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
   const bundleStart=require('../src/utils/startCandidateWorker');
-  return (client, document={}, host=site)=>{
-    const window={location:new URL(host)};
-    const context=vm.createContext({window,document,navigator:client?{serviceWorker:client}:{}});
+  return (client, document={}, host=site, browser={}, window={})=>{
+    window.location=new URL(host);
+    const context=vm.createContext({window,document,navigator:client?{serviceWorker:client,...browser}:{}});
     vm.runInContext(source,context);
     vm.runInContext('('+bundleStart.toString()+')()',context);
     return window.__opgWorkerStarting;
   };
 }
+
+test('only AhrefsBot receives a delay and retains the existing public access policy',()=>{
+  const rules=fs.readFileSync(path.join(__dirname,'../public/robots.txt'),'utf8').trim().split(/\r?\n\s*\r?\n/);
+  const delays=rules.filter(group=>/^Crawl-delay:/im.test(group));
+  const general=rules.find(group=>group.startsWith('User-agent: *'));
+  assert.deepEqual(delays,[general.replace('User-agent: *','User-agent: AhrefsBot')+'\nCrawl-delay: 10']);
+  assert.match(general,/Allow: \/\nDisallow: \/\*\/admin\nDisallow: \/\*\/admin-stats$/);
+});
+
+test('fresh renderers defer only the worker, with one installation on trusted interaction',async t=>{
+  const boot=workerBoot(t);
+  for (const browser of [{userAgent:'Mozilla/5.0 HeadlessChrome/156.0.0.0 Safari/537.36'},
+    {userAgent:'Mozilla/5.0 Chrome/156.0.0.0 Safari/537.36',webdriver:true}]) {
+    const listeners=new Map(), win={};
+    const doc={addEventListener:(type,fn)=>listeners.set(type,fn),
+      removeEventListener:(type,fn)=>{if(listeners.get(type)===fn)listeners.delete(type);}};
+    let checks=0, installs=0;
+    const client={getRegistration:async()=>{checks++;},register:async()=>{installs++;}};
+    await boot(client,doc,site,browser,win);
+    assert.equal(checks,1);
+    assert.equal(installs,0);
+    assert.equal(win.__opgRenderAssets.pages,cdn);
+    assert.match(win.__opgRenderAssets.integrity,/^sha384-/);
+    listeners.get('click')({isTrusted:false});
+    assert.equal(installs,0);
+    listeners.get('keydown')({isTrusted:true});
+    assert.equal(installs,1);
+    assert.equal(listeners.size,0);
+  }
+});
+
+test('normal Chrome, search, social previews, active sessions and prior installations keep the normal path',async t=>{
+  const boot=workerBoot(t);
+  for(const userAgent of ['Chrome/156.0.0.0','Googlebot/2.1','Yeti/1.1','bingbot/2.0','Applebot/0.1',
+    'facebookexternalhit/1.1','Chrome/156 HeadlessChromeExtension','HeadlessChrome/156',
+    'HeadlessChrome/156 Googlebot/2.1','HeadlessChrome/156 Applebot/0.1']) {
+    const win={}, browser={userAgent,webdriver:/bot|Yeti|facebook/i.test(userAgent),userActivation:{hasBeenActive:userAgent==='HeadlessChrome/156'}};
+    let installs=0;
+    await boot({getRegistration:async()=>undefined,register:async()=>{installs++;}}, {},site,browser,win);
+    assert.equal(installs,1,userAgent);
+    assert.equal(win.__opgRenderAssets,undefined);
+  }
+  const win={localStorage:{getItem:()=> 'prior-release',setItem:()=>{}}};
+  let updates=0;
+  const registration={active:{scriptURL:site+'/candidate-cache.js'},updateViaCache:'all',update:async()=>{updates++;}};
+  await boot({getRegistration:async()=>registration},{},site,{webdriver:true},win);
+  assert.equal(updates,1);
+  assert.equal(win.__opgRenderAssets,undefined);
+});
 
 test('shell and app install once, migrate once and reuse a working registration',async t=>{
   const boot=workerBoot(t);
@@ -270,4 +319,82 @@ test('a worker change prompts at most one early check on the same scope',async()
   }
   assert.equal(checks,1);
   assert.equal(value,'B');
+});
+
+function renderSession(t, failure) {
+  const {root,file}=setup(t);
+  const logo='/ui/onepick-logo-v78.webp', style='/static/css/73.abcdefab.chunk.css';
+  fs.writeFileSync(file(style),'style');
+  fs.mkdirSync(file('ui'));
+  fs.writeFileSync(file(logo),'image');
+  prepare(root,commit,cdn);
+  const record=fs.readFileSync(file(marker),'utf8');
+  const integrity=sri(record);
+  assert.ok(fs.readFileSync(file('index.html'),'utf8').includes(integrity));
+  const calls=[],tags=[],loads=[];
+  const source=fs.readFileSync(path.join(__dirname,'../src/utils/renderAssets.js'),'utf8');
+  const code=require('@babel/core').transformSync(source,{configFile:false,babelrc:false,
+    plugins:['@babel/plugin-transform-modules-commonjs']}).code;
+  const document={
+    createElement:tag=>({tag,integrity:'',remove(){},setAttribute(name,value){this[name]=value;}}),
+    head:{appendChild(node){
+      tags.push(node);
+      queueMicrotask(()=>failure==='asset'?node.onerror():node.onload());
+    }}
+  };
+  const context={exports:{},document,Request,AbortSignal,URL:{createObjectURL:()=> 'blob:verified'},
+    window:{location:new URL(site),__opgRenderAssets:Object.freeze({pages:cdn,integrity})},
+    navigator:{serviceWorker:{}},setTimeout,clearTimeout,
+    __webpack_chunk_load__:async id=>{loads.push(id);},
+    fetch:async (url,options)=>{
+      calls.push({url,options});
+      if (failure==='manifest') throw new TypeError('failed integrity');
+      return url===cdn+logo?new Response('image',{headers:{'Content-Type':'image/webp'}}):new Response(record);
+    }};
+  vm.runInNewContext(code,context);
+  return {calls,tags,loads,integrity,logo,style,context,load:context.__webpack_chunk_load__,
+    graphic:context.exports.graphicProps};
+}
+
+test('a disposable renderer pins one manifest, only requested chunks, styles and public graphics',async t=>{
+  const {calls,tags,loads,integrity,logo,style,load,graphic,context}=renderSession(t);
+  await Promise.all([load(73),load(73)]);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].options.integrity,integrity);
+  assert.deepEqual(loads,[73]);
+  assert.deepEqual(tags.map(n=>n.src||n.href).sort(),[cdn+chunk,cdn+chunk,cdn+style].sort());
+  assert.equal(tags.find(n=>n.rel==='stylesheet')['data-href'],style);
+  for(const node of tags){
+    assert.equal(node.integrity,sri(node.href===cdn+style?'style':'example'));
+    assert.equal(node.crossOrigin,'anonymous');
+    assert.equal(node.referrerPolicy,'no-referrer');
+  }
+  assert.equal(graphic('/api/private').src,'/api/private');
+  const node={isConnected:true,getAttribute:()=>null,addEventListener(){}};
+  graphic(logo).ref(node);
+  graphic(logo).ref(node);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(node.src,'blob:verified');
+  assert.equal(calls.length,2);
+  assert.equal(calls[1].options.integrity,sri('image'));
+  for (const {options} of calls){
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'error');
+    assert.equal(options.referrerPolicy,'no-referrer');
+  }
+  context.navigator.serviceWorker.controller={};
+  assert.equal(graphic(logo).src,logo);
+  await load(999);
+  assert.deepEqual(loads,[73,999]);
+});
+
+test('unavailable or stale release and failed preload leave the native loader in control',async t=>{
+  for(const failure of ['manifest','asset']){
+    const {calls,tags,loads,load}=renderSession(t,failure);
+    await Promise.all([load(73),load(404)]);
+    assert.equal(calls.length,1);
+    assert.deepEqual(loads.sort((a,b)=>a-b),[73,404]);
+    assert.equal(tags.length,failure==='manifest'?0:2);
+    assert.ok(tags.every(node=>node.tag==='link' && !node['data-href']));
+  }
 });

@@ -1,3 +1,4 @@
+import "./utils/renderAssets";
 import { recoveryLanguage } from "./utils/passwordRecovery";
 import ResetPasswordPage from "./components/ResetPasswordPage";
 // src/index.js
