@@ -3,7 +3,7 @@
 // second Webpack compilation (chunk hashes depend on build-time settings).
 const fs = require('node:fs');
 const path = require('node:path');
-const {createHash} = require('node:crypto');
+const {mediaInventory, sri} = require('./media.cjs');
 const origin = 'https://www.onepickgame.com';
 const marker = 'pages-assets-v1.json';
 const asset = /^\/static\/(?:(js|css)\/(?:main\.[0-9a-f]{8,64}|\d+\.[0-9a-f]{8,64}\.chunk)\.\1|initial-translations\/[a-z]{2}\.[0-9a-f]{20}\.js)$/;
@@ -11,7 +11,8 @@ const asset = /^\/static\/(?:(js|css)\/(?:main\.[0-9a-f]{8,64}|\d+\.[0-9a-f]{8,6
 const graphics = ['/ui/onepick-logo-v78.webp', '/ui/vs-badge-v78.webp'];
 const license = /^\/static\/js\/(?:main\.[0-9a-f]{8,64}|\d+\.[0-9a-f]{8,64}\.chunk)\.js\.LICENSE\.txt$/;
 const limit = 8 * 1024 * 1024;
-const sri = data => 'sha384-' + createHash('sha384').update(data).digest('base64');
+// Reserve space for the release marker, 404 page and header rules.
+const mediaBudget = files => 20000 - Object.keys(files).length - 3;
 function validate(record) {
   if (!record || !/^[0-9a-f]{40}$/.test(record.commit) ||
       !record.files || Array.isArray(record.files)) throw new Error('Invalid production release');
@@ -43,6 +44,9 @@ function inventory(root, commit) {
     if (!data.length || data.length > 150000) throw new Error('Unexpected UI size');
     files[name] = sri(data);
   }
+  const media = mediaInventory(root, null, mediaBudget(files));
+  if (media.skipped) console.warn('Pages file limit reached. Kept on origin:', media.skipped);
+  if (media.outputs) return validate({commit,files,media});
   return validate({commit,files});
 }
 const headers = `/*
@@ -55,16 +59,25 @@ const headers = `/*
   Cache-Control: public, max-age=31536000, immutable
 /ui/*
   Cache-Control: public, max-age=31536000, immutable
+/opg-media/*
+  Cache-Control: public, max-age=31536000, immutable
 /pages-assets-v1.json
   Cache-Control: no-store
 /404.html
   Cache-Control: no-store
 `;
-async function publish(record, root, read) {
+async function publish(record, root, read, mediaRoot = path.resolve(__dirname,'../../public')) {
   validate(record);
   if (fs.existsSync(root)) throw new Error('Output must be a new directory');
   const temp = fs.mkdtempSync(root + '-stage-');
   try {
+    if (record.media) {
+      // Use the matching Git checkout, never thousands of requests to Vercel.
+      // Recompute every file and directory hash before promoting the release.
+      const local = mediaInventory(mediaRoot, temp, mediaBudget(record.files));
+      if (JSON.stringify(local) !== JSON.stringify(record.media))
+        throw new Error('Mismatched public media inventory');
+    }
     const todo = Object.entries(record.files);
     let failed = false;
     const jobs = Array.from({length:4}, async () => {
@@ -106,7 +119,8 @@ async function deploy() {
     try { release = await (await get('/'+marker+'?rev='+commit)).json(); } catch {}
     if (release?.commit===commit) {
       await publish(release,path.resolve('pages-assets'),async name => Buffer.from(await (await get(name)).arrayBuffer()));
-      console.log('Published validated static assets:',Object.keys(release.files).length);
+      console.log('Published validated static assets:',Object.keys(release.files).length,
+        'images:',release.media?.images || 0,'quiz audio:',release.media?.audio || 0);
       return;
     }
     await new Promise(resolve=>setTimeout(resolve,20000));

@@ -2,5 +2,6 @@ Apply the shared [OnePickGame instructions](../AGENTS.md) before making or revie
 
 - Preserve availability, localized SEO, search crawler access, human view counting, member content, and existing statistics.
 - Reuse internal image paths. Keep new still images at or below 150 KB each. Use existing content workflows without redeploying for data-only changes.
+- For newly collected public AI-managed images, follow AGENTS.md and prefer the free Cloudflare Pages mirror under `public/images/ai/`. Batch one authorized deployment, verify both copies, and store the www URL. Keep direct uploads on Supabase and preserve IDs and statistics when mixing sources.
 - Limit database reads and avoid duplicate requests. Keep static asset integrity checks and the Vercel fallback.
 - Test locally first. Limit production checks to the relevant scope. Do not publish secrets, private data, or backups. Changes to billing, domains, or service availability require explicit authorization.

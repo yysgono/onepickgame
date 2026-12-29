@@ -3,6 +3,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {inventory, marker, asset, graphics, sri} = require('./assets.cjs');
 const serveStatic = require('./serve.cjs');
+const serveMedia = require('./serve-media.cjs');
+const {mediaPath} = require('./media.cjs');
 
 // Start early for lazy chunks. The app uses the same implementation as a fallback.
 const loadEntry = require('./entry.cjs');
@@ -17,7 +19,11 @@ function prepare(root, commit, origin) {
   const files = Object.fromEntries(Object.entries(record.files).filter(([name])=>asset.test(name) || graphics.includes(name)));
   const worker = path.join(root,'candidate-cache.js');
   const source = fs.readFileSync(worker,'utf8');
-  const channel = '\n;(' + serveStatic.toString() + ')(self,' + JSON.stringify(origin) + ',' + JSON.stringify(files) + ');\n';
+  let channel = '\n;(' + serveStatic.toString() + ')(self,' + JSON.stringify(origin) + ',' + JSON.stringify(files) + ');\n';
+  if (record.media) {
+    channel += ';(' + serveMedia.toString() + ')(self,' + JSON.stringify(origin) + ',' +
+      JSON.stringify(record.media.directories) + ',' + mediaPath.toString() + ');\n';
+  }
   fs.writeFileSync(worker, source + channel);
   const index = path.join(root,'index.html');
   const html = fs.readFileSync(index,'utf8');
