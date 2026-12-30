@@ -6,7 +6,6 @@ let categoryReads = 0;
 let failCategory = false;
 const supabase = {
   from(table) {
-    if (table === 'top_nine_thumbnails') return {select: async () => ({data:[]})};
     assert.equal(table, 'top_nine_template_categories');
     categoryReads++;
     return {
@@ -20,7 +19,21 @@ const supabase = {
     return failCategory && args.p_id === '1' ? {error:Error('category failure')} : {};
   }
 };
-let saves=[],fail=true;const load=require('./preset-admin-test-loader.cjs')({'../utils/supabaseClient':{supabase},'../../utils/supabaseClient':{supabase},'./topNine/adminApi':{loadAdminRows:async()=>structuredClone(initial),saveAdminRows:async payload=>{saves.push(structuredClone(payload));if(fail)throw Error('test failure');}}});const Admin=load('src/components/TopNinePresetAdmin.js').default;
+let saves=[],fail=true,failRead=false,failLastBatch=false;
+const load=require('./preset-admin-test-loader.cjs')({
+  '../utils/supabaseClient':{supabase},'../../utils/supabaseClient':{supabase},
+  './topNine/adminApi':{
+    loadAdminRows:async()=>{
+      if(failRead)throw Error('page two failed');
+      return structuredClone(initial);
+    },
+    saveAdminRows:async payload=>{
+      saves.push(structuredClone(payload));
+      if(fail || (failLastBatch && payload.length===1))throw Error('test failure');
+    }
+  }
+});
+const Admin=load('src/components/TopNinePresetAdmin.js').default;
 const row=id=>document.querySelector(`[data-top-nine-preset-id="${id}"]`),input=(id,code)=>row(id).querySelector(`input[aria-label$="(${code})"]`),order=()=>[...document.querySelectorAll('[data-top-nine-preset-id]')].filter(e=>e.querySelector('input[type=checkbox]').checked).map(e=>e.dataset.topNinePresetId);
 const transfer={setData(){},setDragImage(){}};const root=createRoot(document.getElementById('root'));
 async function change(node,value){await act(async()=>Simulate.change(node,{target:{value}}));}
@@ -60,4 +73,48 @@ async function change(node,value){await act(async()=>Simulate.change(node,{targe
  await act(async()=>Simulate.click(save()));
  assert.equal(missing().textContent, '카테고리 미지정만 보기 (1)');
  assert.equal(categoryReads,1,'Read categories once per dashboard');
- await act(async()=>root.unmount());console.log('Top 9 admin: 20 collapsed translation fields, multi-row edits, drag, selection, search, More, bulk save, category filter, partial failure retention and retry passed');})().catch(e=>{console.error(e);process.exitCode=1;});
+ // A deliberate clear can be cancelled without submitting any edits.
+ let prompted=false;
+ window.confirm=()=>{prompted=true;return false;};
+ await change(input('0','en'),' ');
+ await act(async()=>Simulate.click(save()));
+ assert(prompted);
+ assert.equal(saves.length,2);
+ assert.equal(input('0','fr').value,'Conserver');
+ await act(async()=>root.unmount());
+
+ // A failed page cannot become an editable partial list. Retry, then move
+ // the first preset past the last using the filtered view.
+ const largeRoot=createRoot(document.getElementById('root'));
+ initial.length=0;
+ for(let i=0;i<=1000;i++){
+   const title=i===0||i===1000?'Edge '+i:'Middle '+i;
+   initial.push({id:String(i),title,enabled:true,sort_order:i+1,category:'korea',
+     top_nine_title_translations:{en:'Nine '+i,ko:'제목 '+i}});
+ }
+ failRead=true;
+ await act(async()=>largeRoot.render(React.createElement(Admin)));
+ assert.match(document.querySelector('[role=alert]').textContent,/page two failed/);
+ assert.equal(row('0'),null);
+ assert(save().disabled);
+ failRead=false;
+ const retry=[...document.querySelectorAll('button')].find(b=>b.textContent==='다시 시도');
+ await act(async()=>Simulate.click(retry));
+ await change(document.querySelector('[aria-label="구절판 취향표 프리셋 검색"]'),'Edge');
+ assert.deepEqual(order(),['0','1000']);
+ await act(async()=>Simulate.dragStart(row('0').querySelector('[draggable]'),{dataTransfer:transfer}));
+ await act(async()=>Simulate.drop(row('1000'),{dataTransfer:transfer,clientY:1}));
+ assert.deepEqual(order(),['1000','0']);
+ saves=[];
+ failLastBatch=true;
+ await act(async()=>Simulate.click(save()));
+ assert.deepEqual(saves.map(batch=>batch.length),[1000,1]);
+ assert.match(document.querySelector('[role=alert]').textContent,/1000건/);
+ assert.equal(input('1000','ko').value,'제목 1000');
+ failLastBatch=false;
+ await act(async()=>Simulate.click(save()));
+ assert.deepEqual(saves.map(batch=>batch.length),[1000,1,1]);
+ assert.deepEqual(saves[1],saves[2]);
+ assert.equal(saves[2][0].title_translations.ko,'제목 1000');
+ assert(save().disabled);
+ await act(async()=>largeRoot.unmount());console.log('Top 9 admin: 20 collapsed translation fields, multi-row edits, drag, selection, search, More, bulk save, category filter, partial failure retention and retry passed');})().catch(e=>{console.error(e);process.exitCode=1;});

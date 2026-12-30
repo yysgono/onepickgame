@@ -8,6 +8,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {loadAdminRows,saveAdminRows} from './topNine/adminApi';
 import PresetTitleTranslations from './PresetTitleTranslations';
 import {titleOf,enabledRows,reorderRows,moveRow,toggleRow,snapshot,changedPayloads} from './presetAdmin/model';
+const SAVE_BATCH_SIZE = 1000; // save_top_nine_templates accepts up to 1,000 rows per call.
 const buttonStyle={minWidth:36,minHeight:40,border:'1px solid #c4b5fd',borderRadius:7,background:'#f5f3ff',color:'#6d28d9',fontWeight:800,cursor:'pointer'};
 export default function TopNinePresetAdmin(){
   const [rows,setRows]=useState([]),[baseline,setBaseline]=useState(()=>new Map()),[query,setQuery]=useState(''),[visible,setVisible]=useState(5),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[dragged,setDragged]=useState(null),[dropTarget,setDropTarget]=useState(null);
@@ -27,10 +28,24 @@ export default function TopNinePresetAdmin(){
     return () => request.abort();
   }, [categoryRetry]);
   const [thumbnails,setThumbnails]=useState({});
-  useEffect(()=>{let live=true;supabase.from('top_nine_thumbnails').select('source_worldcup_id,image_url').then(({data})=>{if(live)setThumbnails(Object.fromEntries((data||[]).map(row=>[row.source_worldcup_id,row.image_url])));});return()=>{live=false;};},[]);
   const drag=useRef(null),mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  useEffect(()=>{let live=true;setLoading(true);setError('');loadAdminRows().then(data=>{if(live){setRows(data);setBaseline(snapshot(data));}}).catch(e=>{if(live)setError('구절판 취향표 목록을 불러오지 못했어요. '+e.message);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[retry]);
+  useEffect(() => {
+    const request = new AbortController();
+    setLoading(true);
+    setError('');
+    loadAdminRows(request.signal).then(data => {
+      if (request.signal.aborted) return;
+      setRows(data);
+      setBaseline(snapshot(data));
+      setThumbnails(Object.fromEntries(data.map(row => [row.id, row.thumbnail])));
+    }).catch(e => {
+      if (!request.signal.aborted) setError('구절판 취향표 목록을 불러오지 못했어요. ' + e.message);
+    }).finally(() => {
+      if (!request.signal.aborted) setLoading(false);
+    });
+    return () => request.abort();
+  }, [retry]);
   const selected=useMemo(()=>enabledRows(rows),[rows]);
   const missing = useMemo(() => categories ? selected.filter(row => !categories.has(row.id)) : [],
     [selected, categories]);
@@ -67,11 +82,23 @@ export default function TopNinePresetAdmin(){
     let completed = 0;
     try {
       if (!singleCategory && changes.length) {
-        await saveAdminRows(changes);
-        clearCatalog(supabase);
-        if (!mounted.current) return;
-        setBaseline(snapshot(rows));
-        completed += changes.length;
+        const clears = changes.some(row => {
+          const titles = JSON.parse(baseline.get(row.source_worldcup_id)).title_translations;
+          return Object.keys(titles).some(key => titles[key].trim() && !row.title_translations[key]?.trim());
+        });
+        if (clears && !window.confirm('비워 둔 제목의 기존 번역이 삭제돼요. 이대로 저장할까요?')) return;
+        for (let offset = 0; offset < changes.length; offset += SAVE_BATCH_SIZE) {
+          const batch = changes.slice(offset, offset + SAVE_BATCH_SIZE);
+          await saveAdminRows(batch, baseline);
+          clearCatalog(supabase);
+          if (!mounted.current) return;
+          setBaseline(previous => {
+            const next = new Map(previous);
+            for (const item of batch) next.set(item.source_worldcup_id, JSON.stringify(item));
+            return next;
+          });
+          completed += batch.length;
+        }
       }
       // Record each confirmed change so a retry only sends the remaining edits.
       for (const [id, value] of pending) {
