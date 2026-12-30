@@ -173,7 +173,8 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const page = pageNumber(new URLSearchParams(location.search).get('page')) || 1;
  const fetchCategorySources=useCallback((term,offset,options)=>{
    const lookup=searchLabel(term,lang);
-   return activeCategory==='all'?searchSources(lookup,offset,options):categorySourcePage(activeCategory,lookup,offset,options);
+   const request={...options,lang};
+   return activeCategory==='all'?searchSources(lookup,offset,request):categorySourcePage(activeCategory,lookup,offset,request);
  },[activeCategory,lang]);
  const registration=registrationCopy[lang]||registrationCopy.en;
  const [titleIsCustom,setTitleIsCustom]=useState(publicBoard?.titleIsCustom===true);
@@ -704,7 +705,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{sources.filter(c=>{
    if(!query.trim()||sourceSearch.term===query.trim())return true;
    const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
-   return [templateTitle(c,'nine',lang,t.nav),c.title].some(value=>normalize(value).includes(normalize(query)));
+   return [templateTitle(c,'nine',lang,t.nav),c.baseTitle||c.title].some(value=>normalize(value).includes(normalize(query)));
  }).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
  {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}

@@ -102,7 +102,7 @@ const discoverySeo = require('./content-discovery.cjs');
 // Coalesce only overlapping public tier metadata reads within this worker.
 // Never retain a completed result, missing row, or error across requests.
 const readTierDetail = pageProtection.concurrentDetailRead();
-const { tierPage } = require('./public-detail-data.cjs');
+const { tierPreview } = require('./public-detail-data.cjs');
 const pendingTierNickname = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const pendingTierSource = discoverySeo.makeCache(Date.now, 0, 0, () => false);
 const pageReads = pageProtection.publicReads(discoverySeo.makeCache, require('./worldcup-public-stats.cjs').loadPublicStats);
@@ -1464,7 +1464,7 @@ app.use(async (req, res, next) => {
 
   try {
     const { data: tierList, error, joined } = await readTierDetail(req, id,
-      () => tierPage(supabase, supabaseAdmin, id));
+      () => tierPreview(supabase, supabaseAdmin, id));
 
     if (error) throw error;
     if (!tierList) return res.status(404).send("Tier list not found");
@@ -1656,7 +1656,7 @@ app.use(async (req, res, next) => {
     const {
       data: worldcup,
       error,
-    } = await require('./public-worldcup-read.cjs').readEntryCup(supabase, id);
+    } = await require('./public-worldcup-read.cjs').readEntryCup(supabase, id, supabaseAdmin);
 
     if (error) {
       throw error;
@@ -2090,7 +2090,7 @@ ${safeJson(jsonLd)}
 
 
 // Restore category HTML and known React pages before the final 404 handler.
-require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL, pageReads.stats);
+require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL, pageReads.stats, supabaseAdmin);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, pageReads.templates, templateDirectory);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);

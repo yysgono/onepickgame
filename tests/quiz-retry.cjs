@@ -22,7 +22,8 @@ function load(file, deps) {
 const copy = load('src/components/components/quizCopy.js', {
   '../../utils/contentCategories':require('../src/utils/contentCategories')
 });
-let lang, plays, saves, frame;
+let lang, plays, saves, frame, compact, picks;
+const questions=Array.from({length:6},(_,id)=>({id:String(id),question_text:'Q',question_type:'multiple_choice',options:['A','B'],correct_index:0}));
 const Page = load('src/components/QuizDetailPage.js', {
   react:React,
   'react-router-dom':{useParams:()=>({lang,id:'test'}),useLocation:()=>({}),useNavigate:()=>()=>{},Link:()=>null},
@@ -39,7 +40,16 @@ const Page = load('src/components/QuizDetailPage.js', {
   '../utils/supabaseClient':{supabase:{auth:{getUser:async()=>({data:{}})}}},
   '../utils/supabaseQuizApi':{
     getQuiz:async()=>({id:'test',title:'Quiz',original_language:'ko'}),
-    getQuizQuestions:async()=>Array.from({length:6},(_,id)=>({id,question_text:'Q',question_type:'multiple_choice',options:['A','B'],correct_index:0})),
+    getQuizQuestions:async(id,options)=>{
+      assert.equal(options.outline,true);
+      return compact ? questions.map(({id,question_type})=>({id,question_type,outline:true})) : questions;
+    },
+    getQuizSelection:async(id,ids,ox)=>{
+      assert.equal(ox,false);
+      assert.equal(new Set(ids).size,ids.length);
+      picks.push(ids.length);
+      return {rows:ids.map(key=>questions[Number(key)]),pool:[]};
+    },
     incrementQuizPlay:()=>plays++, saveQuizAttempt:async data=>saves.push(data.attemptToken),
     getQuizRankingStats:async()=>null, getQuizzes:async()=>[],
   },
@@ -50,7 +60,8 @@ async function click(label) {
   await act(async()=>button.click());
 }
 (async()=>{
-  for (lang of LANGUAGES) {
+  for (compact of [false,true]) for (lang of LANGUAGES) {
+    picks=[];
     sessionStorage.clear();
     plays=0;
     saves=[];
@@ -58,8 +69,10 @@ async function click(label) {
     const c=copy.getQuizCopy(lang);
     const count=n=>c.totalQuestions.replaceAll('{{count}}',String(n));
     await act(async()=>root.render(React.createElement(Page)));
+    assert.deepEqual(picks,[]);
     await click(count(1));
     await click(c.startQuiz);
+    assert.deepEqual(picks,compact?[1]:[]);
     await click('B');
     await click(c.submitChoice);
     await click(c.resultView);
@@ -76,6 +89,7 @@ async function click(label) {
     await click(count(5));
     await click(c.startQuiz);
     assert.equal(plays,2);
+    assert.deepEqual(picks,compact?[1,5]:[]);
     assert(document.body.textContent.includes('1 / 5'));
     await act(async()=>root.unmount());
   }

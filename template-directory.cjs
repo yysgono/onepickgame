@@ -4,6 +4,7 @@ const {LANGUAGES}=require('./src/seo/sitePaths');
 const {templateTitle}=require('./src/utils/contentTitle');
 const {categoryGroups}=require('./src/utils/tierSourcePage');
 const {loadCatalog,readTemplateIndex,recommendationTitle}=require('./src/components/topNine/templateCatalog');
+const {readTemplateRows}=require('./src/components/topNine/templateListing');
 const {templateCategory}=require('./src/components/topNine/categoryGroups');
 const categories=require('./src/components/topNine/categoryLabels.json').en;
 const {windowFor,directorySorts}=require('./src/components/catalog/order');
@@ -72,7 +73,7 @@ function createDirectory(client,admin) {
  };
  const warm=kind=>(kind==='nine'?nine:tier).warm();
  const pageCards=require('./content-discovery.cjs').makeCache(Date.now,24,60000,
-  batch=>batch.selected.length>0 && Buffer.byteLength(JSON.stringify(batch.selected))<=256*1024);
+  batch=>batch.selected.length>0 && Buffer.byteLength(JSON.stringify(batch))<=256*1024);
 
  async function cardsById(kind, selected, preview=false) {
   if(!selected.length)return {selected:[],previews:[]};
@@ -104,7 +105,9 @@ function createDirectory(client,admin) {
 
  async function related(kind,choose) {
   const catalog=await indexes[kind]();
-  const batch=await cardsById(kind,choose(catalog),true);
+  const selected=choose(catalog);
+  const key=kind+':preview:'+selected.map(row=>row.id).join(',');
+  const batch=await pageCards(key,()=>cardsById(kind,selected,true));
   return {...batch,assigned:catalog.assigned};
  }
  // Keep the home preview independent of public board views and directory sorting.
@@ -214,13 +217,35 @@ function createDirectory(client,admin) {
 
 function install(app,client,admin,origin){
  const directory=createDirectory(client,admin);
+ // Search all translations on the anonymous server client. Never send the
+ // entire catalogue to a visitor for a category search or cache user queries.
+ app.post('/api/nine-category-search',async(req,res)=>{
+  res.setHeader('Cache-Control','private, no-store');
+  const {category,lang,keyword,offset}=req.body||{};
+  if(typeof category!=='string'||category==='all'||!allowed('nine',category)||!LANGUAGES.includes(lang)||
+     typeof keyword!=='string'||!keyword.trim()||keyword.length>100||
+     !Number.isInteger(offset)||offset<0||offset>50000||offset%30)return res.sendStatus(400);
+  try {
+   const result=await readTemplateRows(client,category,offset,AbortSignal.timeout(6500),keyword);
+   if(result.partial)return res.sendStatus(503);
+   const templates=result.templates.map(row=>({
+    id:row.id,thumbnail:row.thumbnail,title:templateTitle(row,'nine',lang),localizedFor:lang,baseTitle:row.title
+   }));
+   return res.json({templates});
+  } catch {return res.sendStatus(503);}
+ });
  app.get('/api/template-directory',async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');
   const {kind,lang,category='all',sort=directorySorts(kind,category)[0],page='1'}=req.query;
   if(!allowed(kind,category)||!LANGUAGES.includes(lang)||!directorySorts(kind,category).includes(sort)||
     typeof page!=='string'||!/^[1-9]\d{0,3}$/.test(page))return res.sendStatus(400);
   try{
    const result=await directory.list(kind,lang,category,Number(page),sort);
-   res.setHeader('Cache-Control',result.partial?'no-store':sort==='recommended'?'public,s-maxage=60,stale-while-revalidate=30':'public,s-maxage=120,stale-while-revalidate=300');
+   if(!result.partial && result.templates.length && !req.headers?.authorization){
+    const policy=sort==='recommended'?'s-maxage=120,stale-while-revalidate=60':'s-maxage=180,stale-while-revalidate=120';
+    res.setHeader('Cache-Control','public,max-age=0,'+policy);
+    res.setHeader('Vercel-CDN-Cache-Control','public,'+policy);
+   }
    return res.json(result);
   }catch{return res.sendStatus(503);}
  });

@@ -1,5 +1,10 @@
 export function quizFormat(rows) {
   if (!rows?.length) return "standard";
+  if (rows[0].outline) {
+    const mode = rows[0].ox_mode;
+    return (mode === "both" || mode === "ox") && rows.every(row => row.ox_valid && row.ox_mode === mode)
+      ? mode : "standard";
+  }
   const first = rows[0].answer_match_options?.ox?.mode;
   if (first !== "both" && first !== "ox") return "standard";
   return rows.every(row => {

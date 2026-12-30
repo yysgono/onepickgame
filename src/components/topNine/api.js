@@ -2,9 +2,21 @@ import {readTemplateRows} from './templateListing';
 import { supabase } from '../../utils/supabaseClient';
 import { hasTemplateMedia } from '../../utils/worldcupCandidateMedia';
 export async function sourcePage(term='',offset=0,recommended=false,options={}) {
- let request=supabase.rpc('search_top_nine_sources',{p_query:term.trim(),p_offset:offset,p_recommended:recommended});
- if(options.signal&&request.abortSignal)request=request.abortSignal(options.signal);
- const {data,error}=await request;
+ const query=(name,args)=>{
+  const request=supabase.rpc(name,{p_query:term.trim(),p_offset:offset,...args});
+  return options.signal&&request.abortSignal?request.abortSignal(options.signal):request;
+ };
+ let result;
+ if(options.lang&&!recommended){
+  try{
+   result=await query('opg_nine_search_v1',{p_lang:options.lang});
+  }catch{ /* Rollback or transient failure: use the original search below. */ }
+  if(options.signal?.aborted)throw options.signal.reason;
+ }
+ if(result?.error||!Array.isArray(result?.data)){
+  result=await query('search_top_nine_sources',{p_recommended:recommended});
+ }
+ const {data,error}=result;
  if(error)throw error;
  const rows=Array.isArray(data)?data:[];
  if(!rows.length)return rows;
@@ -42,6 +54,19 @@ export async function loadTemplatePage(id){
 
 export async function categorySourcePage(category,term='',offset=0,options={}) {
  const keyword = String(term || '').trim().slice(0, 100);
+ if(keyword&&options.lang&&category!=='all'){
+  try{
+   const response=await fetch('/api/nine-category-search',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal:options.signal,credentials:'omit',
+    body:JSON.stringify({category,keyword,offset,lang:options.lang}),
+   });
+   if(response.ok){
+    const {templates}=await response.json();
+    if(Array.isArray(templates)&&templates.every(row=>row?.id&&row.localizedFor===options.lang))return templates;
+   }
+  }catch{ /* The direct public query also works on older servers. */ }
+  if(options.signal?.aborted)throw options.signal.reason;
+ }
  const result = await readTemplateRows(supabase, category, offset, options.signal, keyword);
  return result.templates;
 }

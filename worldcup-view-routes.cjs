@@ -33,15 +33,16 @@ function renderWorldcupViewHtml(shell,origin,lang,kind,cup,round='',publicStats=
  const root=/<div\b[^>]*\bid=["']root["'][^>]*>/i;if(!root.test(html))throw Error('ROOT_MISSING');
  return html.replace('</head>',()=>head+preview+alternates+'</head>').replace(root,value=>value+body);
 }
-module.exports=function(app,supabase,origin,readStats=loadPublicStats){app.use(async(req,res,next)=>{
+module.exports=function(app,supabase,origin,readStats=loadPublicStats,service=null){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'').replace(/^\//,'');
  const match=path.match(/^([a-z]{2})\/(stats|result|match)\/([^/]+)(?:\/([0-9]+))?\/?$/);
  if(req.query?.seo!=='worldcup-view'&&!match)return next();
  const lang=String(req.query?.lang||match?.[1]||DEFAULT_LANGUAGE),kind=String(req.query?.view||match?.[2]||''),id=String(req.query?.id||match?.[3]||''),round=String(req.query?.round||match?.[4]||'');
  if(!COPY[lang]||!['stats','result','match'].includes(kind)||!UUID.test(id)||kind==='match'&&!/^[0-9]+$/.test(round)||kind==='stats'&&round)return res.status(404).send('Not found');
  try{
-  const {data,error}=kind==='result' ? await readPublicCup(supabase,id)
-    : await supabase.from('worldcups').select(kind==='stats'?'id':'id,title,title_translations,description,description_translations,original_language,data').eq('id',id).is('deleted_at',null).maybeSingle();
+  const {data,error}=kind==='stats'
+    ? await supabase.from('worldcups').select('id').eq('id',id).is('deleted_at',null).maybeSingle()
+    : await readPublicCup(supabase,id,service);
   if(error)throw error;if(!data)return res.status(404).send('Not found');
   if(kind==='stats'){
    const extras=new URLSearchParams();

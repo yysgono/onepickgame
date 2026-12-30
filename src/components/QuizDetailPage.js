@@ -4,6 +4,7 @@ import { startMetric, finishMetric, quizReferral } from '../utils/gameMetrics';
 import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
 import SocialShareButtons from './sharing/SocialShareButtons';
+import loadCopy from "../seo/platformHomeCopy.json";
 import trashCopy from "../utils/contentTrashCopy.json";
 import NavigationLink from "./NavigationLink";
 import quizTranslationHint from "./quizTranslationHint";
@@ -21,6 +22,7 @@ import {
   getQuiz,
 
   getQuizQuestions,
+  getQuizSelection,
 
   incrementQuizPlay,
 
@@ -174,18 +176,16 @@ function displayedOptions(question, lang, choiceLabel) {
   ), choiceLabel);
 }
 
-function buildSession(allQuestions, count, shuffleOrder = true, choiceLabel = "Choice") {
+function buildSession(ordered, choiceLabel, distractors) {
   function choice(question, index) {
     const text = String(question.options?.[index] || "").trim();
     return { text, question, index };
   }
 
-  const pool = allQuestions
+  const pool = distractors
     .filter(q => q.question_type === "multiple_choice" && q.source_candidate_id)
     .map(q => choice(q, q.correct_index));
-  const ordered = shuffleOrder ? shuffle(allQuestions) : allQuestions;
-
-  return ordered.slice(0, count).map(q => {
+  return ordered.map(q => {
     if (q.question_type !== "multiple_choice") return q;
     if (!q.auto_choices) return { ...q, options: displayChoiceLabels(q.options, choiceLabel) };
 
@@ -224,6 +224,8 @@ export default function QuizDetailPage() {
   const lang = routeLang || (i18n.language || "en").split("-")[0];
 
   const c = getQuizCopy(lang);
+  const currentLanguage = useRef(lang);
+  currentLanguage.current = lang;
 
   const [quiz, setQuiz] = useState(null);
 
@@ -271,6 +273,8 @@ export default function QuizDetailPage() {
   const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState("");
+  const [startFailed, setStartFailed] = useState(false);
+  const preparing = useRef(null);
   const [missingQuizId,setMissingQuizId]=useState(null);
 
   const [recommended, setRecommended] = useState([]);
@@ -399,6 +403,7 @@ export default function QuizDetailPage() {
 
     setError("");
     setMissingQuizId(null);
+    setStartFailed(false);
 
     setQuiz(null);
 
@@ -416,7 +421,7 @@ export default function QuizDetailPage() {
 
     setReportTarget(null);
 
-    Promise.all([getQuiz(id), getQuizQuestions(id)])
+    Promise.all([getQuiz(id), getQuizQuestions(id, { outline: true, language: currentLanguage.current })])
 
       .then(([q, questions]) => {
 
@@ -475,12 +480,25 @@ export default function QuizDetailPage() {
       .finally(() => alive && setLoading(false));
 
     return () => {
-
       alive = false;
-
+      preparing.current = null;
     };
 
   }, [id]);
+
+  // Switching languages must not reset an active round or saved results.
+  // Only the setup prompts used for the localized description need refreshing.
+  const previewLanguage = allQuestions[0]?.previewLanguage;
+  useEffect(() => {
+    if (!previewLanguage || previewLanguage === lang || quiz?.id !== id?.toLowerCase()) return;
+    let active = true;
+    getQuizQuestions(id, { outline: true, language: lang }).then(rows => {
+      if (active) setAllQuestions(previous => (
+        rows.length === previous.length && rows.every((q,i) => q.id === previous[i].id) ? rows : previous
+      ));
+    }).catch(() => { /* keep the existing setup if the network is unavailable */ });
+    return () => { active = false; };
+  }, [id, lang, quiz?.id, previewLanguage]);
 
   useEffect(() => {
 
@@ -571,13 +589,36 @@ export default function QuizDetailPage() {
 
   async function start(customQuestions = null) {
 
-    const useOx = playFormat === "ox" && availableFormat !== "standard";
-    const pool = useOx ? allQuestions.map(q => oxQuestion(q, quiz.original_language)) : allQuestions;
-    const prepared = customQuestions || buildSession(pool, questionCount, shuffleQuestions, c.choice);
-
+    if (preparing.current) return;
+    const request = {};
+    preparing.current = request;
+    setStartFailed(false);
     setPhase("preparing");
-
-    await preloadQuestionImages(prepared);
+    let prepared = customQuestions;
+    try {
+      if (!prepared) {
+        const useOx = playFormat === "ox" && availableFormat !== "standard";
+        const selected = (shuffleQuestions ? shuffle(allQuestions) : allQuestions).slice(0, questionCount);
+        if (!selected.length) throw Error("Empty quiz");
+        const { rows, pool } = selected[0].outline
+          ? await getQuizSelection(quiz.id, selected.map(q => q.id), useOx)
+          : { rows: selected, pool: allQuestions };
+        if (preparing.current !== request) return;
+        if (useOx && quizFormat(rows) === "standard") throw Error("Quiz format changed");
+        prepared = buildSession(useOx ? rows.map(q => oxQuestion(q, quiz.original_language)) : rows,
+          c.choice, useOx ? [] : pool);
+      }
+      await preloadQuestionImages(prepared);
+      if (preparing.current !== request) return;
+    } catch {
+      if (preparing.current === request) {
+        setStartFailed(true);
+        setPhase("setup");
+      }
+      return;
+    } finally {
+      if (preparing.current === request) preparing.current = null;
+    }
 
     setSessionQuestions(prepared);
 
@@ -1205,6 +1246,7 @@ export default function QuizDetailPage() {
                 <button type="button" aria-pressed={playFormat === "standard"} disabled={availableFormat === "ox"} onClick={() => setPlayFormat("standard")} style={choiceButton(playFormat === "standard")}>{allQuestions.some(q => q.question_type === "short_answer") ? [getQuizMakerCopy(lang).multipleChoice, getQuizMakerCopy(lang).shortAnswer].join(" / ") : getQuizMakerCopy(lang).multipleChoice}</button>
                 <button type="button" aria-pressed={playFormat === "ox"} disabled={availableFormat === "standard"} onClick={() => setPlayFormat("ox")} style={{ ...choiceButton(playFormat === "ox"), opacity: availableFormat === "standard" ? 0.45 : 1 }}>{lang === "ko" ? "OX로 맞히기" : "O / X"}</button>
               </div>
+              {startFailed && <p role="alert">{(loadCopy[lang] || loadCopy.en).failed}</p>}
               <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 20, minHeight: 62, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
 
               <QuizAccuracyResults key={id} quizId={id} lang={lang} copy={c} />

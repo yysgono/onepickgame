@@ -34,6 +34,38 @@ async function loadCategories(client, signal) {
   return assigned;
 }
 
+// Only the two public directory readers share this map. The administrator
+// always calls loadCategories directly, including immediately after an edit.
+const categoryReads = new WeakMap();
+async function publicCategories(client, signal) {
+  let entry = categoryReads.get(client);
+  if (!entry || entry.expires <= Date.now()) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    entry = {expires: Infinity};
+    entry.promise = loadCategories(client, controller.signal).then(assigned => {
+      entry.expires = assigned.size ? Date.now() + CACHE_MS : 0;
+      return assigned;
+    }).catch(error => {
+      entry.expires = 0;
+      throw error;
+    }).finally(() => clearTimeout(timer));
+    categoryReads.set(client, entry);
+  }
+  // Timing out a related link must not cancel a concurrent full directory.
+  let cancel;
+  const aborted = new Promise((_, reject) => {
+    cancel = () => reject(signal.reason);
+    if (signal.aborted) cancel();
+    else signal.addEventListener('abort', cancel, {once: true});
+  });
+  try {
+    return new Map(await Promise.race([entry.promise, aborted]));
+  } finally {
+    signal.removeEventListener('abort', cancel);
+  }
+}
+
 async function fillSourceCategories(client, rows, signal) {
   // Some versions of the search RPC return only titles and thumbnails.
   const missing = rows.filter(row => !row.template_category && !row.category);
@@ -127,7 +159,7 @@ async function buildCatalog(client, timeoutMs, indexOnly = false) {
     const publicRows = new Map();
     const [presets, categories] = await Promise.allSettled([
       loadRecommendations(client, signal, publicRows, indexOnly),
-      loadCategories(client, signal)
+      publicCategories(client, signal)
     ]);
     const assigned = categories.value || new Map();
     const rows = [];
@@ -177,6 +209,7 @@ function loadCatalog(client, timeoutMs = 2800) {
 
 function clearCatalog(client) {
   catalogs.delete(client);
+  categoryReads.delete(client);
 }
 
 const nearby = {

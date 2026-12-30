@@ -2,6 +2,31 @@
 
 const { loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
 
+// Compact IDs are positions used for SEO only. The editor and rankings keep
+// their original identifiers. Older rows without a thumbnail retain full media.
+async function tierPreview(client, service, id) {
+  if (service) {
+    try {
+      const { data, error } = await service.rpc('opg_tier_preview_v2', { p_id: id });
+      if (!error && data === null) return { data: null };
+      if (!error && data?.id === id.toLowerCase() && Object.hasOwn(data, '_authorNickname') &&
+          Object.hasOwn(data, '_sourcePreset')) {
+        if (Object.hasOwn(data, 'candidates')) return { data, joined: true };
+        const { _names, _same, ...tier } = data;
+        if (Array.isArray(_names) && _names.length && _names.every(name => typeof name === 'string') &&
+            Array.isArray(_same) && tier.thumbnail_url && tier.tiers) {
+          tier.candidates = _names.map((name, id) => ({ id, name }));
+          if (_same.length) tier.tier_labels = { ...tier.tier_labels };
+          if (_same.includes('title')) tier.tier_labels._titleTranslations = tier.title_translations;
+          if (_same.includes('description')) tier.tier_labels._descriptionTranslations = tier.description_translations;
+          return { data: tier, joined: true };
+        }
+      }
+    } catch { /* keep the previous projection during rollback or schema reload */ }
+  }
+  return tierPage(client, service, id);
+}
+
 // Only the server can call this read-only function. Keep the original reads
 // available during schema refreshes, rollbacks and local development.
 async function tierPage(client, service, id) {
@@ -71,4 +96,4 @@ async function templateData(client, id, tier, editorOnly) {
   ]);
 }
 
-module.exports = { tierPage, boardSources, templateData };
+module.exports = { tierPage, tierPreview, boardSources, templateData };

@@ -242,7 +242,68 @@ export async function getQuiz(id) {
   return (await contentTitle.enrichWorkTitles(supabase, [data]))[0];
 }
 
-export async function getQuizQuestions(quizId) {
+async function quizOutline(quizId, language) {
+  const { data, error } = await supabase.rpc("opg_quiz_outline_v1", { p_quiz_id: quizId, p_lang: language });
+  if (!error && data?.rows?.length === 0 && data.prompts === null) return [];
+  if (error || !Array.isArray(data?.rows) || !Array.isArray(data.prompts)) {
+    throw error || Error("Invalid quiz outline");
+  }
+  const seen = new Set();
+  return data.rows.map(row => {
+    if (!Array.isArray(row) || row.length !== 8) throw Error("Incomplete quiz outline");
+    const [id, question_type, source_worldcup_id, image_url, has_audio, ox_mode, ox_valid, ix] = row;
+    if (!id || seen.has(id) || !Number.isInteger(ix) || ix < 0 || ix >= data.prompts.length) {
+      throw Error("Invalid quiz outline row");
+    }
+    seen.add(id);
+    const [question_text, question_translations] = data.prompts[ix] || [];
+    return { id, question_type, source_worldcup_id, image_url, has_audio, ox_mode, ox_valid,
+      question_text, question_translations, outline: true, previewLanguage: data.prompts[0] ? language : null };
+  });
+}
+
+// Preserve the exact shuffled order regardless of the database's row order.
+// A partial or concurrently edited selection must never start a shorter game.
+function alignQuestions(quizId, ids, rows) {
+  const lookup = new Map(rows.map(row => [row.id, row]));
+  if (lookup.size !== rows.length) throw Error("Duplicate quiz questions");
+  return ids.map(id => {
+    const q = lookup.get(id);
+    if (q?.quiz_id !== quizId) throw Error("Quiz selection changed");
+    return q;
+  });
+}
+
+export async function getQuizSelection(quizId, ids, useOx) {
+  let result;
+  try {
+    result = await supabase.rpc("opg_quiz_play_v1", {
+      p_quiz_id: quizId, p_ids: ids, p_ox: useOx,
+    });
+  } catch { /* An older deployment may require the paginated read. */ }
+  if (!result || result.error) {
+    const pool = await getQuizQuestions(quizId);
+    return { rows: alignQuestions(quizId, ids, pool), pool };
+  }
+  const { data } = result;
+  if (!Array.isArray(data?.rows) || data.rows.length !== ids.length || !Array.isArray(data.pool)) {
+    throw Error("Quiz selection changed");
+  }
+  // Only the correct label of each possible distractor is needed. Keep its
+  // translations aligned, including on a language switch in the results.
+  const pool = data.pool.map(([label, localized]) => ({
+    question_type: "multiple_choice", source_candidate_id: true, correct_index: 0, options: [label],
+    options_translations: Object.fromEntries(Object.entries(localized || {}).map(([lang, text]) => [lang, [text]])),
+  }));
+  return { rows: alignQuestions(quizId, ids, data.rows), pool };
+}
+
+export async function getQuizQuestions(quizId, { outline = false, language = "en" } = {}) {
+  if (outline) {
+    try {
+      return await quizOutline(quizId, language);
+    } catch { /* Editors and pre-migration databases retain the full, paginated read. */ }
+  }
   // PostgREST can cap a response below the requested range. Advance by rows received.
   const rows = [];
   const pageSize = 1000;
