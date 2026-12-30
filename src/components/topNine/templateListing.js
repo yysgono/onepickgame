@@ -58,6 +58,19 @@ function listText(lang, category, page, templates) {
 }
 
 async function categoryRows(client, category, start, keyword, signal) {
+  if (keyword && typeof client.rpc === 'function') {
+    // Filter and rank before the 30-card window. The extra row is the next-page probe.
+    const query = client.rpc('opg_nine_ranked_sources', {
+      p_query: keyword, p_offset: start, p_recommended: true, p_category: categoryValues(category)[0]
+    });
+    const result = await (signal && query.abortSignal ? query.abortSignal(signal) : query);
+    if (signal?.aborted) throw signal.reason;
+    if (Array.isArray(result.data) && !result.error) return result;
+    // Keep the catalogue fallback for a rolling deployment with an older schema.
+    if (!['PGRST202', '42883'].includes(result.error?.code)) {
+      throw result.error || Error('INVALID_TEMPLATE_SEARCH');
+    }
+  }
   const catalog = await loadCatalog(client);
   if (signal?.aborted) throw signal.reason;
   const ranks = new Map();

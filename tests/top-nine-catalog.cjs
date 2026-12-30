@@ -24,6 +24,7 @@ function fixture() {
   const offsets = [];
   const db = {
     rpc(name, params) {
+      if (name === 'opg_nine_ranked_sources') return {error: {code:'PGRST202'}};
       assert.equal(name, 'search_top_nine_sources');
       assert.equal(params.p_recommended, true);
       offsets.push(params.p_offset);
@@ -72,6 +73,39 @@ test('old and new presets share a complete catalogue, grouped by saved category 
   assignments.push({source_worldcup_id:id(0), category:'kpop'});
   clearCatalog(db);
   assert.equal((await readListing(db, 'kpop', 1)).templates[0].id, id(0));
+});
+
+test('category searches keep server ranking across pages, languages and thumbnail overrides', async () => {
+  const {db,rows,offsets}=fixture();
+  const ranks=rows.slice(0,61).reverse();
+  const calls=[];
+  db.rpc=(name,params)=>{
+    assert.equal(name,'opg_nine_ranked_sources');
+    assert.equal(params.p_category,'celebrities');
+    assert.equal(params.p_recommended,true);
+    assert.equal(params.p_query,'ゲーム');
+    calls.push(params.p_offset);
+    return {data:ranks.slice(params.p_offset,params.p_offset+31)};
+  };
+  db.from=table=>{
+    assert.equal(table,'top_nine_thumbnails');
+    return {select(){return this;},in(key,ids){
+      assert(ids.length<=30);
+      return {data:[{source_worldcup_id:ids[0],image_url:'custom.webp'}]};
+    }};
+  };
+  const seen=[];
+  for (const start of [0,30,60]) {
+    const page=await readTemplateRows(db,'person',start,null,'ゲーム');
+    assert.equal(page.hasNext,start<60);
+    assert.equal(page.templates[0].thumbnail,'custom.webp');
+    seen.push(...page.templates.map(row=>row.id));
+  }
+  assert.deepEqual(seen,ranks.map(row=>row.id));
+  assert.deepEqual(calls,[0,30,60]);
+  assert.deepEqual(offsets,[]);
+  db.rpc=()=>({error:new Error('timeout')});
+  await assert.rejects(readTemplateRows(db,'games',0,null,'search'),/timeout/);
 });
 
 test('older RPC responses need only one category lookup for unassigned sources', async () => {
