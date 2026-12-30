@@ -33,6 +33,25 @@ function fixture(data, plays = new Map(), lookupNames) {
   return {run, reads, expire:kind=>cache.delete('home-search:'+kind)};
 }
 
+test('idol preset cards use the short Korean labels after matching the full titles',async()=>{
+  for (const [name, alias] of [['여자 아이돌','여돌'], ['남자 아이돌','남돌']]) {
+    const ko = '최애 ' + name + ' ' + alias + ' 구절판 만들기';
+    const translations = {ko, en:'My Top 9 K-Pop Idols'};
+    const {run} = fixture({
+      worldcup:[{id:'idol', title:'Music', original_language:'en'}],
+      templates:[{id:'idol',top_nine_title_translations:translations}],
+      nine:[{id:'custom',source_worldcup_ids:['idol'],title:ko,title_is_custom:true}]
+    });
+    for (const query of [alias, name, ko]) {
+      const rows = await run(query,'ko','nine');
+      assert.equal(rows.find(r=>r.href==='/ko/mytop9/templates/idol')?.label,'최애 '+alias+' 구절판 만들기');
+      assert.equal(rows.find(r=>r.href==='/ko/mytop9/custom')?.label,ko);
+    }
+    assert.equal((await run(name,'en','nine')).find(r=>r.template)?.label,translations.en);
+    assert.equal(translations.ko,ko);
+  }
+});
+
 test('Korean query on English home matches translations but retains English titles and URLs',async()=>{
   const quiz = {id:'q',title:'Guess the Minecraft Mob',original_language:'en',
     title_translations:{ko:'마인크래프트 몹 이름 맞히기'},content_languages:['ko','en']};

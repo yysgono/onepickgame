@@ -11,6 +11,7 @@ const titles = require('./src/utils/contentTitle');
 const { quizLanguages } = require('./src/seo/quizLanguages');
 const { tierTitleResolver } = require('./src/seo/tierCardTitles');
 const { localizedBoardTitle } = require('./src/components/topNine/localizedBoardTitleCore');
+const { recommendationTitle } = require('./src/components/topNine/templateCatalog');
 
 // Verified public creation pages that are not promoted in the preset catalogue.
 // Only used for search when the source is present in the public World Cup feed.
@@ -140,6 +141,8 @@ function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false)
       const entry = index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0];
       if (entry) match = {label: entry.label, rank: -1};
     }
+    // Match on the complete translation, then use the directory caption for presets only.
+    if (match && type === 'nine' && template) match.label = recommendationTitle(match.label, lang);
     if (match) group.rows.push({ href: '/' + lang + '/' + path, ...match, template, media, popularity });
   }
 

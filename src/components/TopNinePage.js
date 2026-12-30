@@ -32,6 +32,7 @@ import {createPrivateCompletionTracker} from './topNine/privateCompletions';
 import {TemplateDirectory, Highlights, useDirectory} from './catalog/TemplateDirectory';
 import labels from './catalog/labels.json';
 import {pageNumber, listSlug, listText} from './topNine/templateListing';
+import {recommendationTitle} from './topNine/templateCatalog';
 import {templateHeading,templateCategoryLink,templatePageTitle,templatePageIntro,templateChoiceGuide,templateSearchTitle,templateImage,breadcrumbJson} from './topNine/templateIntro';
 import CommentBox from './CommentBox';
 import {supabase} from '../utils/supabaseClient';
@@ -706,7 +707,13 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    if(!query.trim()||sourceSearch.term===query.trim())return true;
    const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
    return [templateTitle(c,'nine',lang,t.nav),c.baseTitle||c.title].some(value=>normalize(value).includes(normalize(query)));
- }).map(c=><Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>{safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}<strong title={templateTitle(c,'nine',lang,t.nav)}><span className="tn-template-title">{templateTitle(c,'nine',lang,t.nav)}</span></strong></Link>)}</div>
+ }).map(c=>{
+   const label=recommendationTitle(templateTitle(c,'nine',lang,t.nav),lang);
+   return <Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>
+     {safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}
+     <strong title={label}><span className="tn-template-title">{label}</span></strong>
+   </Link>;
+ })}</div>
  {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
  {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
  </>}
