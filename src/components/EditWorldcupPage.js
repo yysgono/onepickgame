@@ -1,7 +1,9 @@
+import { candidateSources, draftSources, clearReplacedSource } from "../utils/candidateSources";
+import { ImageSourceFields, imageSourceError } from "./worldcup/ImageSource";
 import { candidateUploadText, imageExtensions, PHOTO_BYTES, prepareCandidateMedia } from "../utils/candidateMedia";
 import { GIF_MAX_BYTES } from "../utils/gifUpload";
 import { isMp4File, prepareMp4File, MP4_MAX_BYTES } from "../utils/mp4Upload";
-import VideoSourceField, { sourceError, videoSourceProps } from "./VideoSourceField";
+import VideoSourceField, { sourceError } from "./VideoSourceField";
 import Mp4Media from "./Mp4Media";
 import { removedCandidateImagePaths, removeCandidateImageFiles, notifyImageCleanupFailure } from "../utils/worldcupImageCleanup";
 import { removedWorldcupCandidateIds } from "../utils/worldcupCandidateChanges";
@@ -964,7 +966,7 @@ let nextData =
 
 try {
 
-  const originalLinks = new Map(nextData.map(row => [row.id, row.videoSourceUrl]));
+  const originalRows = new Map(nextData.map(row => [row.id, row]));
     const rawDraft =
 
     sessionStorage.getItem(editDraftKey);
@@ -1014,7 +1016,7 @@ try {
         Array.isArray(draft.data)
 
           ? draft.data.map((candidate) => ({
-              videoSourceUrl: candidate?.videoSourceUrl ?? originalLinks.get(candidate?.id) ?? "",
+              ...draftSources(candidate, originalRows.get(candidate?.id)),
 
               id:
 
@@ -1133,7 +1135,7 @@ editDraftReadyRef.current = true;
             data:
 
               data.map((candidate) => ({
-                videoSourceUrl: candidate?.videoSourceUrl || "",
+                ...draftSources(candidate),
 
                 id:
 
@@ -1257,13 +1259,11 @@ editDraftReadyRef.current = true;
 
         itemIndex === index
 
-          ? {
-
+          ? clearReplacedSource(item, {
               ...item,
-
               [key]: value,
-
-            }
+              ...(key === "imageSourceUrl" && !value.trim() ? { imageSourceAuthor: "" } : {}),
+            })
 
           : item
 
@@ -1506,17 +1506,12 @@ editDraftReadyRef.current = true;
 
           itemIndex === index
 
-            ? {
-
+            ? clearReplacedSource(item, {
                 ...item,
-
                 image: dataUrl,
-
                 pendingFileName: finalFile.name,
-
                 pendingFileType: finalFile.type,
-
-              }
+              })
 
             : item
 
@@ -1803,9 +1798,9 @@ if (!category) {
 
 }
 
-const videoError = sourceError(data, i18n.language);
-if (videoError) {
-  setError(videoError);
+const linkError = sourceError(data, i18n.language) || imageSourceError(data, i18n.language);
+if (linkError) {
+  setError(linkError);
   return;
 }
 const activeData = data
@@ -1832,7 +1827,7 @@ const activeData = data
 
       item.image ||
 
-      Boolean(item.videoSourceUrl?.trim()) || item.file instanceof File
+      Boolean(item.videoSourceUrl?.trim() || item.imageSourceUrl?.trim()) || item.file instanceof File
 
   );
 
@@ -1976,7 +1971,7 @@ if (activeData.length < 2) {
           name: item.name.trim(),
 
           image: imageUrl,
-          ...videoSourceProps(item),
+          ...candidateSources(item),
 
           image_reused: (() => {
             const original = originalCup.data?.find(candidate => candidate.id === item.id);
@@ -3627,6 +3622,8 @@ style={{
                 value={item.videoSourceUrl}
                 onChange={url => handleCandidateChange(index, "videoSourceUrl", url)}
               />
+              <ImageSourceFields row={item} lang={i18n.language} disabled={loading}
+                onChange={(key, input) => handleCandidateChange(index, key, input)} />
 
             </div>
 

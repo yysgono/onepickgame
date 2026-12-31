@@ -1,3 +1,5 @@
+import { candidateSources, draftSources, clearReplacedSource } from "../utils/candidateSources";
+import { imageSourceError } from "./worldcup/ImageSource";
 import { candidateUploadText, prepareCandidateMedia } from "../utils/candidateMedia";
 import { isMp4File } from "../utils/mp4Upload";
 import {localizeExtraUi} from "../utils/newLanguageUi";
@@ -33,7 +35,7 @@ import { v4 as uuidv4 } from "uuid";
 
 
 
-import { sourceError, videoSourceProps } from "./VideoSourceField";
+import { sourceError } from "./VideoSourceField";
 import CandidateInput from "./CandidateInput";
 
 import COLORS from "../styles/theme";
@@ -900,6 +902,7 @@ const [
           name: candidate.name || "",
 
           image: candidate.image || "",
+          ...candidateSources(candidate),
 
           file: null,
 
@@ -1178,7 +1181,7 @@ const [
           ? draft.candidates
 
               .map((candidate) => ({
-                videoSourceUrl: candidate?.videoSourceUrl || "",
+                ...draftSources(candidate),
 
                 id:
 
@@ -1210,7 +1213,7 @@ const [
 
                 (candidate) =>
 
-                  candidate.name || candidate.videoSourceUrl ||
+                  candidate.name || candidate.videoSourceUrl || candidate.imageSourceUrl ||
 
                   candidate.image
 
@@ -1303,6 +1306,7 @@ const [
           ? payload.candidates
 
               .map((candidate, index) => ({
+                ...candidateSources(candidate),
 
                 id:
 
@@ -1326,7 +1330,7 @@ const [
 
                 (candidate) =>
 
-                  candidate.name || candidate.videoSourceUrl ||
+                  candidate.name || candidate.videoSourceUrl || candidate.imageSourceUrl ||
 
                   candidate.image
 
@@ -1434,7 +1438,7 @@ const [
 
           ).trim() ||
 
-          candidate?.file instanceof File || Boolean(candidate?.videoSourceUrl)
+          candidate?.file instanceof File || Boolean(candidate?.videoSourceUrl || candidate?.imageSourceUrl)
 
       );
 
@@ -1483,7 +1487,7 @@ const [
             candidates:
 
               candidates.map((candidate) => ({
-                videoSourceUrl: candidate?.videoSourceUrl || "",
+                ...draftSources(candidate),
 
                 id:
 
@@ -1915,7 +1919,7 @@ function addCandidate() {
 
 
 
-            return value;
+            return clearReplacedSource(candidate, value);
 
           }
 
@@ -2411,9 +2415,9 @@ if (
 
 
 
-  const videoError = sourceError(candidates, i18n.language);
-if (videoError) {
-  setError(videoError);
+  const linkError = sourceError(candidates, i18n.language) || imageSourceError(candidates, i18n.language);
+if (linkError) {
+  setError(linkError);
   return;
 }
 const list = candidates
@@ -2478,7 +2482,7 @@ const list = candidates
 
       hasImage ||
 
-      hasFile || Boolean(candidate.videoSourceUrl?.trim())
+      hasFile || Boolean(candidate.videoSourceUrl?.trim() || candidate.imageSourceUrl?.trim())
 
     );
 
@@ -2835,7 +2839,7 @@ for (
             name: candidate.name,
 
             image: imageUrl,
-            ...videoSourceProps(candidate),
+            ...candidateSources(candidate),
 
             image_reused: !candidate.file && Boolean(candidate.image),
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { normalizeVideoSource } from "../utils/candidateSources";
 
 const copy = {
   ko: ["영상 바로가기 (선택)", "올바른 YouTube 또는 TikTok 영상 주소를 입력해 주세요."],
@@ -25,38 +26,6 @@ const copy = {
 
 function labels(lang) {
   return copy[String(lang).split("-")[0]] || copy.en;
-}
-
-// Match accepts only canonical video URLs. Never save arbitrary redirects.
-export function normalizeVideoSource(input) {
-  const raw = String(input ?? "").trim();
-  if (!raw) return "";
-  if (raw.length > 2048 || /[\s\\]/.test(raw)) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
-    if (url.username || url.password || url.port) return null;
-    const host = url.hostname;
-    const path = url.pathname.replace(/\/$/, "");
-    if (["www.tiktok.com", "tiktok.com", "m.tiktok.com"].includes(host)) {
-      return /^\/@[\w.-]+\/video\/\d{15,22}$/.test(path)
-        ? "https://www.tiktok.com" + path : null;
-    }
-    let id;
-    if (["youtu.be", "www.youtu.be"].includes(host)) {
-      id = path.slice(1);
-    } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
-      id = path === "/watch" ? url.searchParams.get("v") :
-        path.match(/^\/(?:shorts|live|embed)\/([\w-]{11})$/)?.[1];
-    }
-    return id && /^[\w-]{11}$/.test(id) ? "https://www.youtube.com/watch?v=" + id : null;
-  } catch {
-    return null;
-  }
-}
-
-export function videoSourceProps(row) {
-  const videoSourceUrl = normalizeVideoSource(row.videoSourceUrl);
-  return videoSourceUrl ? { videoSourceUrl } : {};
 }
 
 export function sourceError(rows, lang) {

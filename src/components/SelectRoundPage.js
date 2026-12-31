@@ -1,3 +1,4 @@
+import ImageSource from "./worldcup/ImageSource";
 import trashCopy from "../utils/contentTrashCopy.json";
 import {resetRoundSession} from "../utils/homeRound";
 import CreatorBanButton from "./CreatorBanButton";
@@ -1389,10 +1390,12 @@ boxShadow:
                 </div>
 
               </div>
-
-
-
-
+              {(first?.imageSourceUrl || second?.imageSourceUrl) && (
+                <div className="cup-source-pair">
+                  <div><ImageSource row={first} lang={normalizedLang} /></div>
+                  <div><ImageSource row={second} lang={normalizedLang} /></div>
+                </div>
+              )}
 
               {/* 설명 */}
 

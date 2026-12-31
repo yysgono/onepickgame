@@ -1,3 +1,4 @@
+import { ImageSourceFields } from "./worldcup/ImageSource";
 import { candidateSizeError, candidateUploadText } from "../utils/candidateMedia";
 import { isGifFile } from "../utils/gifUpload";
 import { isMp4File, prepareMp4File } from "../utils/mp4Upload";
@@ -926,6 +927,11 @@ function CandidateInput({
         value={value.videoSourceUrl}
         onChange={videoSourceUrl => onChange({ ...value, videoSourceUrl })}
       />
+      <ImageSourceFields row={value} lang={i18n.language} disabled={disabled}
+        onChange={(key, input) => onChange({
+          ...value, [key]: input,
+          ...(key === "imageSourceUrl" && !input.trim() ? { imageSourceAuthor: "" } : {}),
+        })} />
     </div>
   );
 }

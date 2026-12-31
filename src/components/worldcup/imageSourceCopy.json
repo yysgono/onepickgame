@@ -1,0 +1,22 @@
+{
+  "ko": ["출처 보기", "이미지 출처 URL (선택)", "게시자 (선택)", "게시자", "원문 열기", "닫기", "올바른 https:// 주소를 입력해 주세요.", "이미지 출처"],
+  "en": ["View source", "Image source URL (optional)", "Posted by (optional)", "Posted by", "Open original post", "Close", "Enter a valid URL starting with https://.", "Image source"],
+  "ja": ["出典を見る", "画像の出典URL（任意）", "投稿者（任意）", "投稿者", "元の投稿を開く", "閉じる", "https:// で始まる有効なURLを入力してください。", "画像の出典"],
+  "zh": ["查看来源", "图片来源网址（选填）", "发布者（选填）", "发布者", "打开原帖", "关闭", "请输入以 https:// 开头的有效网址。", "图片来源"],
+  "es": ["Ver fuente", "URL de la fuente de la imagen (opcional)", "Publicado por (opcional)", "Publicado por", "Abrir publicación original", "Cerrar", "Introduce una URL válida que empiece por https://.", "Fuente de la imagen"],
+  "fr": ["Voir la source", "URL de la source de l’image (facultatif)", "Publié par (facultatif)", "Publié par", "Ouvrir la publication d’origine", "Fermer", "Saisissez une URL valide commençant par https://.", "Source de l’image"],
+  "vi": ["Xem nguồn", "URL nguồn ảnh (không bắt buộc)", "Người đăng (không bắt buộc)", "Người đăng", "Mở bài đăng gốc", "Đóng", "Nhập URL hợp lệ bắt đầu bằng https://.", "Nguồn ảnh"],
+  "de": ["Quelle ansehen", "URL der Bildquelle (optional)", "Gepostet von (optional)", "Gepostet von", "Originalbeitrag öffnen", "Schließen", "Gib eine gültige URL ein, die mit https:// beginnt.", "Bildquelle"],
+  "ru": ["Посмотреть источник", "Ссылка на источник изображения (необязательно)", "Автор публикации (необязательно)", "Автор публикации", "Открыть исходную публикацию", "Закрыть", "Введите корректный адрес, начинающийся с https://.", "Источник изображения"],
+  "id": ["Lihat sumber", "URL sumber gambar (opsional)", "Diunggah oleh (opsional)", "Diunggah oleh", "Buka postingan asli", "Tutup", "Masukkan URL yang valid dan diawali dengan https://.", "Sumber gambar"],
+  "pt": ["Ver fonte", "URL da fonte da imagem (opcional)", "Publicado por (opcional)", "Publicado por", "Abrir publicação original", "Fechar", "Digite um URL válido que comece com https://.", "Fonte da imagem"],
+  "hi": ["स्रोत देखें", "तस्वीर के स्रोत का URL (वैकल्पिक)", "पोस्ट करने वाला (वैकल्पिक)", "पोस्ट करने वाला", "मूल पोस्ट खोलें", "बंद करें", "https:// से शुरू होने वाला मान्य URL डालें।", "तस्वीर का स्रोत"],
+  "tr": ["Kaynağı gör", "Görselin kaynak URL’si (isteğe bağlı)", "Paylaşan (isteğe bağlı)", "Paylaşan", "Orijinal gönderiyi aç", "Kapat", "https:// ile başlayan geçerli bir adres girin.", "Görsel kaynağı"],
+  "th": ["ดูที่มา", "URL ที่มาของภาพ (ไม่บังคับ)", "ผู้โพสต์ (ไม่บังคับ)", "ผู้โพสต์", "เปิดโพสต์ต้นฉบับ", "ปิด", "โปรดป้อน URL ที่ถูกต้องและขึ้นต้นด้วย https://", "ที่มาของภาพ"],
+  "ar": ["عرض المصدر", "رابط مصدر الصورة (اختياري)", "الناشر (اختياري)", "الناشر", "فتح المنشور الأصلي", "إغلاق", "أدخل رابطًا صالحًا يبدأ بـ https://", "مصدر الصورة"],
+  "bn": ["উৎস দেখুন", "ছবির উৎসের URL (ঐচ্ছিক)", "পোস্টদাতা (ঐচ্ছিক)", "পোস্টদাতা", "মূল পোস্ট খুলুন", "বন্ধ করুন", "https:// দিয়ে শুরু হয় এমন একটি বৈধ URL লিখুন।", "ছবির উৎস"],
+  "it": ["Vedi fonte", "URL della fonte dell’immagine (facoltativo)", "Pubblicato da (facoltativo)", "Pubblicato da", "Apri il post originale", "Chiudi", "Inserisci un URL valido che inizi con https://.", "Fonte dell’immagine"],
+  "pl": ["Zobacz źródło", "Adres URL źródła obrazu (opcjonalnie)", "Autor wpisu (opcjonalnie)", "Autor wpisu", "Otwórz oryginalny wpis", "Zamknij", "Wpisz prawidłowy adres zaczynający się od https://.", "Źródło obrazu"],
+  "nl": ["Bron bekijken", "URL van de afbeeldingsbron (optioneel)", "Geplaatst door (optioneel)", "Geplaatst door", "Oorspronkelijk bericht openen", "Sluiten", "Voer een geldige URL in die begint met https://.", "Bron van de afbeelding"],
+  "cs": ["Zobrazit zdroj", "URL zdroje obrázku (nepovinné)", "Autor příspěvku (nepovinné)", "Autor příspěvku", "Otevřít původní příspěvek", "Zavřít", "Zadejte platnou adresu začínající na https://.", "Zdroj obrázku"]
+}

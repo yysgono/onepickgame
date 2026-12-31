@@ -1,3 +1,4 @@
+import ImageSource from "./worldcup/ImageSource";
 import { startMetric, finishMetric } from '../utils/gameMetrics';
 import { uniqueCandidates } from '../utils/candidateIdentity';
 import homeCopy from '../seo/platformHomeCopy.json';
@@ -1118,6 +1119,7 @@ function CandidateBox({
       {watchUrl && (
         <WatchLink href={watchUrl} lang={lang} name={c.name} mobile={isMobile} />
       )}
+      {!watchUrl?.startsWith("https://www.youtube.com/") && <ImageSource row={c} lang={lang} />}
 
 
 

@@ -5,7 +5,7 @@ const home = require('../src/seo/platformHome');
 const fixture = require('./platform-home-fixtures.cjs');
 const {quickRound, supportsQuickRound, resetRoundSession} = require('../src/utils/homeRound');
 
-test('the public entry remains available alongside the localized default round',async()=>{
+test('home cards link to round selection with just one localized quick start action',async()=>{
   for(const [language] of home.LANGUAGES){
     const data = await home.load(fixture.client(),language);
     const row = data.groups.find(g=>g.kind==='worldcup').rows[0];
@@ -17,7 +17,10 @@ test('the public entry remains available alongside the localized default round',
     assert.equal(link.textContent,quickRound(row,language).start);
     assert.doesNotMatch(link.textContent,/\{|undefined/);
     if(language==='ko')assert.equal(link.textContent,'16강 바로 시작');
-    assert.equal(doc.querySelector('.platform-round-choice').getAttribute('href'),row.href);
+    const card = link.closest('.platform-card--worldcup');
+    assert.equal(card.querySelector('.platform-card-link').getAttribute('href'),row.href);
+    assert.equal(card.querySelectorAll('a, button').length,2);
+    assert.equal(doc.querySelector('.platform-round-choice'),null);
     assert.match(row.href,/select-round/);
     assert.equal(quickRound({...row,href:'https://example.com'},language),null);
   }

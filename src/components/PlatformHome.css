@@ -728,11 +728,6 @@
   .platform-card--worldcup .platform-card-candidates { display: none; }
 }
 
-.platform-home .platform-round-choice {
-  display: grid; min-height: 44px; align-items: center; text-align: center;
-  margin: -4px 8px 4px; color: #664026; font-size: 14px; line-height: 1.35;
-  text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
-}
 @media (min-width: 768px) {
   .platform-home .home-search-language-row { grid-template-columns: minmax(0, 1fr); }
   .onepick-header--platform ~ * .platform-home .home-search-language-row > .content-language-select,

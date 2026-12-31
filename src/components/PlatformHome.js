@@ -75,7 +75,7 @@ function Card({row,group,index,copy,lang,priority}){
   };
   const meta=worldcupContent.COPY[lang]||worldcupContent.COPY.en;
   return <article className="platform-card platform-card--worldcup" style={{'--card-accent':row.accent||'#F97316'}}><Link className="platform-card-link" to={row.href} rel="nosublink">{content}<p className="platform-card-candidates"><span>{row.description}</span></p><div className="platform-card-meta"><span>👤 {meta.candidates} <strong>{new Intl.NumberFormat(lang).format(row.candidateCount||0)}</strong></span><span>▶ {meta.plays} <strong>{new Intl.NumberFormat(lang).format(row.plays||0)}</strong></span><span>🕒 {createdDate[lang]||createdDate.en} <strong>{worldcupContent.formatDate(row.date)}</strong></span></div></Link><Link className="platform-card-start" to={quick?.href || row.href} rel={quick?"nofollow nosublink":"nosublink"} onClick={newGame}>{quick?.start || copy.start}</Link>
-    {quick && <Link className="platform-round-choice" to={row.href} rel="nosublink">{quick.choose}</Link>}</article>;
+  </article>;
  }
  return <Link className={'platform-card platform-card--'+group.kind} to={row.href} rel="nosublink">{content}</Link>;
 }

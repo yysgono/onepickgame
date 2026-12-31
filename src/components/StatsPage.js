@@ -1,3 +1,4 @@
+import ImageSource from "./worldcup/ImageSource";
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import WorldcupReportButton from './sharing/WorldcupReportButton';
 import SocialShareButtons from './sharing/SocialShareButtons';
@@ -372,6 +373,7 @@ const RankCard = React.memo(function RankCard(props) {
         </Suspense>
 
       </div>
+      <ImageSource row={props.candidate} lang={props.lang} />
 
       <div
 
@@ -710,6 +712,9 @@ const rowsWithCurrentNames = (rows || []).map((row) => {
     ...row,
 
     name: currentName,
+    imageSourceUrl: currentCandidate.imageSourceUrl,
+    imageSourceAuthor: currentCandidate.imageSourceAuthor,
+    videoSourceUrl: currentCandidate.videoSourceUrl,
 
     image:
 
@@ -1478,6 +1483,8 @@ const podiumSlots = Math.min(3, selectedCup?.data?.length || 3);
             name={row.name}
 
             image={row.image}
+            candidate={row}
+            lang={normalizedLang}
 
             win_count={row._card.win_count}
 
@@ -2069,6 +2076,7 @@ onClick={() => {
 
                       <td style={{ ...normalCell, ...selectedCell, fontWeight: 700, fontSize: isMobile ? 13 : 15, padding: "8px 10px", borderBottom: "1px solid #e2e8f0", verticalAlign: "middle" }} title={row.name}>
                         <StatsCandidateName key={row.image || row.candidate_id} image={row.image} name={row.name} selected={isHighlighted} isMobile={isMobile} />
+                        <ImageSource row={row} lang={normalizedLang} />
                       </td>
 
                       <td style={{ ...ivoryCell, borderBottom: "1px solid #e8d99e", ...selectedCell }}>{row.win_count}</td>
