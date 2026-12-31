@@ -59,13 +59,13 @@ test('reading the embedded home never renews its lifetime or resurrects it after
   let clock = 0;
   const first = page('ko', 'original');
   const pages = home.firstPages({...first, groups: [...first.groups].reverse()}, () => clock);
-  clock = 59999;
+  clock = 179999;
   assert.deepEqual(pages.read('ko'), {data: first, fresh: true});
   clock++;
   assert.deepEqual(pages.read('ko'), {data: first, fresh: false});
   const next = page('ko', 'new');
   pages.save('ko', next);
-  clock += 59999;
+  clock += 179999;
   assert.deepEqual(pages.read('ko'), {data: next, fresh: true});
   clock++;
   assert.deepEqual(pages.read('ko'), {data: next, fresh: false});
@@ -87,7 +87,7 @@ test('a failed refresh keeps usable cards and a retry, without renewing the expi
   let clock = 0;
   const first = page('ko', 'old');
   const pages = home.firstPages(first, () => clock);
-  clock = 60000;
+  clock = 180000;
   const calls = [];
   const failed = await home.load({
     lang: 'ko', refresh: true,

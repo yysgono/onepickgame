@@ -21,7 +21,7 @@ const empty = home.empty;
 // never on remount. Keep first pages only, without expanded carousel state.
 function firstPages(embedded, now = () => Date.now()) {
   const pages = new Map();
-  const ttl = 60000;
+  const ttl = 180000;
   function remember(data) {
     pages.delete(data.lang);
     pages.set(data.lang, {data, savedAt: now()});

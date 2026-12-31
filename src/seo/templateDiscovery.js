@@ -38,8 +38,11 @@ async function load(client,cup,kind,lang,directory){
  const c=COPY[lang]||COPY.en,id=String(cup?.id||'');if(!UUID.test(id))return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
  const execute=query=>query.abortSignal?query.abortSignal(controller.signal):query;
- const asRows=({data,error})=>!error&&Array.isArray(data)?data:[];
- const read=async query=>{try{return asRows(await execute(query));}catch{return [];}};
+ // Keep optional links best-effort, but do not persist a partially loaded page at the CDN.
+ let partial=false;
+ const missingRows=()=>{partial=true;return [];};
+ const asRows=({data,error})=>!error&&Array.isArray(data)?data:missingRows();
+ const read=async query=>{try{return asRows(await execute(query));}catch{return missingRows();}};
 
  const worksFields=kind==='tier'?'id,title,title_translations,original_language,tier_labels,source_worldcup_id,thumbnail_url,view_count':'id,title,slots,view_count,source_worldcup_ids,title_is_custom';
  const worksBase=()=>{let q=client.from(kind==='tier'?'tier_lists':'top_nine_public_boards').select(worksFields);return kind==='tier'?q.is('deleted_at',null):q;};
@@ -48,7 +51,7 @@ async function load(client,cup,kind,lang,directory){
   const choose=rows=>kind==='nine'?relatedTemplates(rows,cup):relatedTiers(rows,cup);
   const tierCatalog=typeof directory==='function'?directory:directory?.tier;
   const full = () => kind === 'nine' ? (directory?.nine ? directory.nine() : loadCatalog(client)) :
-    tierCatalog ? tierCatalog().catch(()=>[]) :
+    tierCatalog ? tierCatalog().catch(missingRows) :
     read(client.from('worldcup_tier_preset_cards')
       .select('id,title,title_translations,tier_preset_title_translations,tier_preset_thumbnail_url,category')
       .neq('id',id).order('tier_preset_order',{ascending:true,nullsFirst:false}).order('id').limit(30));
@@ -61,7 +64,7 @@ async function load(client,cup,kind,lang,directory){
     const result=await execute(query([id]));
     if(needsJsonArrayFilter(result.error)&&!controller.signal.aborted)return read(query(JSON.stringify([id])));
     return asRows(result);
-   }catch{return [];}
+   }catch{return missingRows();}
   };
   const [matchingWorks,templates,sourcePreview,tierThumbs,tierPresets]=await Promise.all([
    readWorks(),presets,sharedCards.loadSourcePreview(client,cup),
@@ -102,7 +105,7 @@ async function load(client,cup,kind,lang,directory){
   const source=byId.get(id)||cup;
   const tierPreset=tierPresets.find(r=>r.id===id);
   const sourceImages=sourcePreview.status==='stored'?sourcePreview.images:[];
-  return {
+  const result = {
    tierPreset:tierPreset?{href:'/'+lang+'/tier-list/create/'+id,label:catalogLabels[lang].tier+' · '+title(Object.assign({},cup,{tier_preset_title_translations:tierPreset.tier_preset_title_translations}),'tier',lang)}:undefined,
    nine:kind==='tier'&&!isTopNineTemplateExcluded(id)&&hasTemplateMedia(cup.data)?{href:'/'+lang+'/mytop9/templates/'+id,label:nineActions[lang]||nineActions.en}:undefined,
    category,scope:kind==='nine'?'source':undefined,
@@ -112,6 +115,10 @@ async function load(client,cup,kind,lang,directory){
    works:works.map(r=>({href:`/${lang}/${kind==='tier'?'tier-list':'mytop9'}/${r.id}`,label:kind==='nine'?localizedBoardTitle(r,Array.from(titleSources.values()),lang):tierCardTitles.localizedTierCardTitle(r,tierSources.concat([cup]),lang),image:media(r.thumbnail_url),views:Number(r.view_count)||0,slots:kind==='nine'?(Array.isArray(r.slots)?r.slots:[]).slice(0,9).map(s=>s?.id==='tn-empty-cell'||!media(s?.src)?null:{src:media(s.src),zoom:s.zoom,x:s.x,y:s.y}):undefined})),
    templates:homeLinks(related.map(r=>Object.assign({},r,{thumbnail:custom.get(String(r.id))||r.thumbnail||image(byId.get(String(r.id))?.preview),tier_preset_thumbnail_url:custom.get(String(r.id))||r.tier_preset_thumbnail_url})),kind,lang)
   };
+  if (partial || templates.partial || controller.signal.aborted) {
+   Object.defineProperty(result,'partial',{value:true});
+  }
+  return result;
  }finally{clearTimeout(timer);}
 }
 function render(groups,kind,lang,origin=''){

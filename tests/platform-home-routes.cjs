@@ -105,7 +105,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
   }
  }
  const vercel = require('../vercel.json');
- const target = path => vercel.routes.find(route => route.src && new RegExp('^' + route.src + '$').test(path))?.dest;
+ const target = path => vercel.routes.find(route => route.src && !route.has && !route.continue && new RegExp('^' + route.src + '$').test(path))?.dest;
  assert.equal(target('/'), '/server.js?seo=home&lang=ko');
  for (const [path, lang, canonical] of [['/', 'ko', '/'], ['/ko', 'ko', '/'], ['/en','en','/en'], ['/ja','ja','/ja']]) {
   const response = await original(base + path, {redirect:'manual'});
@@ -140,6 +140,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
  }
  const q=await original(`${base}/?seo=home&lang=ko&search=football&creator=admin&focus=search`,{redirect:'manual'});assert.equal(q.status,302);assert.equal(q.headers.get('location'),'https://www.onepickgame.com/ko/ideal-type-world-cup?search=football&creator=admin&focus=search');
  const api=await original(base+'/api/platform-home');assert.equal(api.status,200);
+ assert.match(api.headers.get('cache-control'),/\bs-maxage=180\b/);
  const homeData = await api.json();
  assert.deepEqual(homeData.popularSearches,rankedTopics.map(word=>'ko '+word));
  const lists=await original(base+'/api/game-searches?lang=ko').then(res=>res.json());

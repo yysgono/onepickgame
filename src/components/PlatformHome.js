@@ -217,7 +217,8 @@ export default function PlatformHome({language,listingAd=null}){
   const initial=repair ? previous : page.fresh && !retry?.manual ? page.data : null;
   const controller=new AbortController();let live=true;
   setState({lang,data:previous,loading:true,error:false});
-  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:Boolean(repair || (previous&&!initial))}).then(data=>{
+  // A normal return to the tab can reuse the CDN response. Explicit retries bypass it.
+  homeData.load({lang,initial,fetch,readPublic:loadPublicPlatformHome,signal:controller.signal,refresh:Boolean(retry?.manual)}).then(data=>{
    if(!live)return;
    pages.save(lang,data);
    setState({lang,data:homeData.retainUnavailable(data,previous),loading:false,error:false});

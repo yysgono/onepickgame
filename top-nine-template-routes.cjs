@@ -75,7 +75,8 @@ function renderTemplateHtml(shell,origin,lang,cup,kind='nine',groups=null){
    .replace(/<div\b[^>]*\bid=["']root["'][^>]*>/i, root => root + body)
    .replace('</body>', () => bootstrap + linksBootstrap + '</body>');
 }
-module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,directory){app.use(async(req,res,next)=>{
+const htmlCache = require('./public-html-cache.cjs');
+module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,directory,cacheEnabled=false){app.use(async(req,res,next)=>{
  const path=String(req.query?.path||req.path||'');
  const match=path.match(/^\/?([a-z]{2})\/(mytop9\/templates|tier-list\/create)\/([^/]+)\/?$/);
  const isTier=req.query?.seo==='tier-preset'||match?.[2]==='tier-list/create';
@@ -92,8 +93,11 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,d
   const importing=req.query.from==='source-candidates';
   // The editor renders its own noindex title. It needs no template intro.
   const editorOnly=isTier && (privateMode || importing);
-  const fetchTemplate=()=>templateData(supabase,id,isTier,editorOnly);
-  const share=readTemplate&&!privateMode&&!importing&&['GET','HEAD'].includes(req.method)&&!req.headers?.authorization;
+  // A warm worker may hold a previous revision after a CDN purge. Start a
+  // cache fill with a fresh, anonymous visibility check instead of a saved read.
+  const publicRead=cacheEnabled && !privateMode && !importing && htmlCache.anonymous(req);
+  const fetchTemplate=()=>templateData(publicRead?publicClient:supabase,id,isTier,editorOnly);
+  const share=!publicRead&&readTemplate&&!privateMode&&!importing&&['GET','HEAD'].includes(req.method)&&!req.headers?.authorization;
   const [cup,settings,intro]=await (share?readTemplate(isTier,id,fetchTemplate):fetchTemplate());
   if(cup.error||settings.error)throw Error('LOAD_FAILED');
   if(!cup.data)return res.status(404).send('Not found');
@@ -105,9 +109,13 @@ module.exports=function(app,supabase,origin,publicClient=supabase,readTemplate,d
   if(!isTier&&!hasTemplateMedia(cup.data.data))return res.status(404).send('Not found');
   const source={...cup.data,top_nine_recommended:settings.data?.enabled===true,top_nine_title_translations:settings.data?.title_translations||{},intro_sources:intro.data?.candidate_sources||[]};
   const kind=isTier?'tier':'nine';
-  const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(isTier ? supabase : publicClient,source,kind,lang,directory).catch(()=>null)]);
+  const [shell,groups]=await Promise.all([loadSeoTemplate(origin),discovery.load(isTier && !publicRead ? supabase : publicClient,source,kind,lang,directory).catch(()=>null)]);
   if (!isTier && groups?.category) source.template_category = groups.category;
-  return res.type('html').send(renderTemplateHtml(shell,origin,lang,source,kind,groups));
+  const html=renderTemplateHtml(shell,origin,lang,source,kind,groups);
+  if(publicRead && !intro.error && html.includes('rel="canonical"') && html.includes('<h1>')) {
+   htmlCache.template(res,source,kind,groups);
+  }
+  return res.type('html').send(html);
  }catch{return res.status(503).send('Please try again');}
  });};
 module.exports.renderTemplateHtml=renderTemplateHtml;

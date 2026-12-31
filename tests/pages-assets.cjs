@@ -122,7 +122,7 @@ test('long browser caching is restricted to fingerprinted static bundles',()=>{
 });
 
 test('only exact favicon and worker paths get bounded lifetimes, never immutable',()=>{
-  const routes=require('../vercel.json').routes.filter(r=>r.headers?.['Cache-Control']);
+  const routes=require('../vercel.json').routes.filter(r=>!r.has && r.headers?.['Cache-Control']);
   function cache(name) {
     return routes.filter(r=>new RegExp('^'+r.src).test(name))
       .map(r=>[r.continue,r.headers['Cache-Control']]);
@@ -150,11 +150,15 @@ function workerBoot(t) {
   };
 }
 
-test('only AhrefsBot receives a delay and retains the existing public access policy',()=>{
+test('only Claude-SearchBot receives a delay, and AhrefsBot stays excluded',()=>{
   const rules=fs.readFileSync(path.join(__dirname,'../public/robots.txt'),'utf8').trim().split(/\r?\n\s*\r?\n/);
   const delays=rules.filter(group=>/^Crawl-delay:/im.test(group));
   const general=rules.find(group=>group.startsWith('User-agent: *'));
-  assert.deepEqual(delays,[general.replace('User-agent: *','User-agent: AhrefsBot')+'\nCrawl-delay: 10']);
+  assert.ok(rules.includes('User-agent: AhrefsBot\nDisallow: /'));
+  for (const crawler of ['Googlebot','Yeti']) {
+    assert.ok(rules.includes(general.replace('User-agent: *','User-agent: '+crawler)));
+  }
+  assert.deepEqual(delays,[general.replace('User-agent: *','User-agent: Claude-SearchBot')+'\nCrawl-delay: 10']);
   assert.match(general,/Allow: \/\nDisallow: \/\*\/admin\nDisallow: \/\*\/admin-stats$/);
 });
 

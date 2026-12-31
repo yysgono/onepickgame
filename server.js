@@ -309,6 +309,9 @@ const supabaseAdmin =
       )
     : null;
 
+const htmlCache = require('./public-html-cache.cjs');
+const publicCacheEnabled = Boolean(supabaseAdmin && homePublicClient && process.env.VERCEL_ENV === 'production');
+app.post('/api/expire-public-html', htmlCache.expiryHandler(publicCacheEnabled ? supabaseAdmin : null));
 const templateDirectory = require("./template-directory.cjs").install(app, homePublicClient, supabaseAdmin, SITE_URL);
 require("./worldcup-creator-ban.cjs")(app, supabaseAdmin, SITE_URL);
 require("./account-withdrawal-routes.cjs")(app, supabaseAdmin, SITE_URL);
@@ -1127,7 +1130,14 @@ app.get('/api/platform-home',async(req,res)=>{
  const lang=String(req.query.lang||DEFAULT_LANGUAGE);
  if(!SUPPORTED_LANGS.includes(lang))return res.status(400).json({error:'UNSUPPORTED_LANGUAGE'});
  let options;try{options=platformHome.optionsFor({kind:req.query.kind,offset:req.query.offset,limit:req.query.limit});}catch{return res.status(400).json({error:'INVALID_HOME_PAGE'});}
- try{const value=await loadPlatformHome(lang,options);res.setHeader('Cache-Control',value.groups.some(group=>group.unavailable)?'no-store':'public,s-maxage=60,stale-while-revalidate=300');return res.json(value);}catch{return res.status(503).json({error:'HOME_UNAVAILABLE'});}
+ res.setHeader('Cache-Control','no-store');
+ try {
+   const value = await loadPlatformHome(lang, options);
+   if (!req.headers.authorization && !value.groups.some(group => group.unavailable)) {
+     res.setHeader('Cache-Control','public, max-age=0, s-maxage=180, stale-while-revalidate=180');
+   }
+   return res.json(value);
+ } catch { return res.status(503).json({error:'HOME_UNAVAILABLE'}); }
 });
 
 
@@ -1696,7 +1706,7 @@ ${hreflangTags}${xDefault}
 
     html = html.replace("</head>", () => `${seoHead}${preloadHead()}\n</head>`);
 
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3300");
+    htmlCache.detail(req, res, publicCacheEnabled, id, tierList.source_worldcup_id);
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(200).send(html);
   } catch (err) {
@@ -2077,10 +2087,8 @@ ${safeJson(jsonLd)}
       () => `${seoHead}\n</head>`
     );
 
-    res.setHeader(
-      "Cache-Control",
-      snapshot.status === 'unavailable' ? 'no-store' : "public, s-maxage=600, stale-while-revalidate=3300"
-    );
+    if (snapshot.status === 'unavailable') res.setHeader('Cache-Control', 'no-store');
+    else htmlCache.detail(req, res, publicCacheEnabled, id);
 
     res.setHeader(
       "Content-Type",
@@ -2109,7 +2117,7 @@ ${safeJson(jsonLd)}
 // Restore category HTML and known React pages before the final 404 handler.
 require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL, pageReads.stats, supabaseAdmin);
 require("./tier-maker-routes.cjs")(app, SITE_URL);
-require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, pageReads.templates, templateDirectory);
+require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, pageReads.templates, templateDirectory, publicCacheEnabled);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);
 require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery, templateDirectory);

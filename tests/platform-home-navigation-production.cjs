@@ -19,7 +19,8 @@ class Local extends ResourceLoader {
 
 function browser(route, options = {}) {
   const errors = [], calls = [], vc = new VirtualConsole();
-  vc.on('jsdomError', error => { if (error.type !== 'not implemented') errors.push(error.message); });
+  // JSDOM's legacy CSS parser cannot parse the production bundle. Layout runs in Chromium.
+  vc.on('jsdomError', error => { if (error.type !== 'not implemented' && error.type !== 'css parsing') errors.push(error.message); });
   let release, deferred = false, failed = false, homeRequests = 0;
   let html = fs.readFileSync(path.join(build, 'index.html'), 'utf8');
   if (options.bootstrap) html = html.replace('</body>', () => '<script id="platform-home-data" type="application/json">' + JSON.stringify(options.bootstrap) + '</script></body>');
@@ -55,7 +56,7 @@ function browser(route, options = {}) {
       options.beforeParse?.(w);
       w.fetch = async (input, init) => {
         const u = new URL(String(input), 'https://www.onepickgame.com');
-        calls.push({ path: u.pathname, query: u.searchParams, body: init?.body });
+        calls.push({ path: u.pathname, query: u.searchParams, body: init?.body, cache: init?.cache });
         if (options.auth && u.pathname.startsWith('/auth/v1/')) return options.auth(u, init, w);
         let value = [];
         if (u.pathname === '/api/platform-home') {
@@ -119,9 +120,9 @@ async function directListing(lang) {
     assert.equal(b.d.querySelectorAll('h1').length, 1);
     assert(b.d.querySelector('.onepick-header-mode.mode-worldcup.is-active'));
     assert.equal(b.d.querySelector('.platform-home'), null);
-    if(lang==='ko') await b.wait(() => b.d.title === '이상형 월드컵 사이트 | 원픽게임');
+    if(lang==='ko') await b.wait(() => b.d.title === '이상형 월드컵 인기 순위와 주제별 모음 | 원픽게임');
     const links = [...b.d.querySelectorAll('.worldcup-categories a')];
-    assert.equal(new Set(links.map(a => a.pathname)).size, 12);
+    assert.equal(new Set(links.map(a => a.pathname)).size, 18);
     assert(links.every(a => a.pathname.startsWith('/' + lang + '/category/') && a.textContent.trim()));
     await b.wait(() => b.d.querySelectorAll('.game-guide details').length === 3);
     assert.equal(b.d.querySelector('.game-guide').lang, lang);
@@ -181,7 +182,7 @@ async function retryHome() {
     assert.equal(b.d.querySelector('.platform-section-worldcup h2 a').getAttribute('href'), '/ko/ideal-type-world-cup');
     b.click(b.d.querySelector('.platform-retry'));
     await b.wait(() => b.d.querySelector('.platform-section-nine .platform-card'));
-    assert.equal(b.calls.filter(call => call.path === '/api/platform-home').length, 2);
+    assert.deepEqual(b.calls.filter(call => call.path === '/api/platform-home').map(call => call.cache), ['default','no-store']);
     assert.equal(b.d.querySelectorAll('.platform-retry').length, 0);
     b.assertErrors();
   } finally { b.close(); }
@@ -230,16 +231,36 @@ async function switchDuringRequest() {
   } finally { b.release(); b.close(); }
 }
 
-async function languageBelowModes() {
-  const data=await home.load(fixture.client(),'ko'),b=browser('/ko',{bootstrap:data});
+async function homeReturn() {
+  const data=await home.load(fixture.client(),'ko');
+  let now=Date.now();
+  const b=browser('/',{bootstrap:data,beforeParse(w){w.Date.now=()=>now;}});
   try {
-    await b.wait(()=>b.d.querySelector('.platform-language select'));
-    assert.equal(b.d.querySelectorAll('.platform-language option').length,20);
-    const select=b.d.querySelector('.platform-language select');select.value='en';select.dispatchEvent(new b.w.Event('change',{bubbles:true}));
+    await b.wait(()=>b.d.querySelector('.platform-section-tier .platform-card'));
+    const requests=()=>b.calls.filter(call=>call.path==='/api/platform-home');
+    const resume=()=>b.d.dispatchEvent(new b.w.Event('visibilitychange'));
+    now+=179999;resume();
+    await new Promise(resolve=>setTimeout(resolve,100));
+    assert.equal(requests().length,0);
+    now++;resume();
+    await b.wait(()=>requests().length>0);
+    assert.deepEqual(requests().map(call=>call.cache),['default']);
+    b.assertErrors();
+  } finally {b.close();}
+}
+
+async function homeLanguages() {
+  const data=await home.load(fixture.client(),'ko'),b=browser('/',{bootstrap:data});
+  try {
+    await b.wait(()=>b.d.querySelector('.platform-locales a'));
+    const languages=[...b.d.querySelectorAll('.platform-locales a[hreflang]')];
+    assert.equal(languages.length,20);
+    for (const link of languages) assert.equal(link.pathname,link.lang==='ko'?'/':'/'+link.lang);
+    b.changeLanguage('en');
     await b.wait(()=>b.w.location.pathname==='/en'&&b.d.querySelector('.platform-section-tier .platform-card>strong')?.textContent==='Football Tier List');
     assert.equal(b.d.querySelector('.header-language-control select').value,'en');
     const links=[...b.d.querySelectorAll('.platform-modes>a')].map(node=>node.getAttribute('href'));
-    assert.deepEqual(links,['/en/ideal-type-world-cup','/en/quiz','/en/tier-list','/en/mytop9','/en/random-pick']);
+    assert.deepEqual(links,['/en/ideal-type-world-cup','/en/mytop9','/en/tier-list','/en/quiz','/en/random-pick']);
     b.click(b.d.querySelector('.platform-section-worldcup h2 a'));
     await b.wait(()=>b.d.querySelector('.onepick-header-modes'));
     assert.deepEqual([...b.d.querySelectorAll('.onepick-header-mode-main')].map(node=>node.getAttribute('href')),links);
@@ -270,8 +291,9 @@ if(require.main===module)(async () => {
   console.log('PASS: home API failure keeps navigation available and retry restores all five groups.');
   await missingApiHome(false); await missingApiHome(true);
   console.log('PASS: API 404 and failed empty SSR bootstrap both recover every group through public database queries, matching development and server-key failure cases.');
-  await languageBelowModes();
-  console.log('PASS: language selector below game buttons changes the page and header language; home buttons, sections and game header use worldcup/quiz/tier/Top9/random order.');
+  await homeReturn();
+  await homeLanguages();
+  console.log('PASS: three-minute home reuse, language links, header language and game navigation.');
   await switchDuringRequest();
   console.log('PASS: changing language during a pending request ignores stale data; view-all → listing → logo returns to the English platform home.');
   for (const lang of ['ko','en','ja']) await cancelEditor(lang);

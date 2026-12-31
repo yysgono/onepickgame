@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.50.2",
+    "@vercel/functions": "4.0.10",
     "browser-image-compression": "^2.0.2",
     "cors": "^2.8.5",
     "dompurify": "^3.4.17",
