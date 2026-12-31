@@ -1,5 +1,6 @@
 import { getQuizMakerCopy } from "./quizMakerCopy";
 import { quizFormat, oxQuestion } from "../utils/quizFormats";
+import { uniqueQuizQuestions, quizChoiceKey } from "../utils/candidateIdentity";
 import { startMetric, finishMetric, quizReferral } from '../utils/gameMetrics';
 import contentTitle from '../utils/contentTitle';
 import SourceWorldcupCards from "./templates/SourceWorldcupCards";
@@ -176,10 +177,10 @@ function displayedOptions(question, lang, choiceLabel) {
   ), choiceLabel);
 }
 
-function buildSession(ordered, choiceLabel, distractors) {
+function buildSession(ordered, choiceLabel, distractors, quizId) {
   function choice(question, index) {
     const text = String(question.options?.[index] || "").trim();
-    return { text, question, index };
+    return { text, key: quizChoiceKey(quizId, text), question, index };
   }
 
   const pool = distractors
@@ -191,8 +192,15 @@ function buildSession(ordered, choiceLabel, distractors) {
 
     const correct = choice(q, q.correct_index);
     const candidates = new Map();
+    // The compact RPC only returns labels for distractors. The saved choices
+    // can also contain the old spelling of the same person.
     for (const item of [...pool, ...(q.options || []).map((_, i) => choice(q, i))]) {
-      if (item.text && item.text !== correct.text) candidates.set(item.text, item);
+      if (!item.text || item.key === correct.key) continue;
+      const existing = candidates.get(item.key);
+      if (!existing || item.text === item.key ||
+          (existing.text !== item.key && item.key.startsWith(item.text + " - "))) {
+        candidates.set(item.key, item);
+      }
     }
     const choices = shuffle([correct, ...shuffle([...candidates.values()]).slice(0, 3)]);
     const languages = new Set(choices.flatMap(item => Object.keys(item.question.options_translations || {})));
@@ -423,11 +431,12 @@ export default function QuizDetailPage() {
 
     Promise.all([getQuiz(id), getQuizQuestions(id, { outline: true, language: currentLanguage.current })])
 
-      .then(([q, questions]) => {
+      .then(([q, rows]) => {
 
         if (!alive) return;
 
-        setQuiz(q);
+        const questions = uniqueQuizQuestions(q.id, rows);
+        setQuiz(questions.length === rows.length ? q : { ...q, question_count: questions.length });
 
         setAllQuestions(questions);
         setPlayFormat(quizFormat(questions) === "ox" ? "ox" : "standard");
@@ -492,8 +501,10 @@ export default function QuizDetailPage() {
   useEffect(() => {
     if (!previewLanguage || previewLanguage === lang || quiz?.id !== id?.toLowerCase()) return;
     let active = true;
-    getQuizQuestions(id, { outline: true, language: lang }).then(rows => {
-      if (active) setAllQuestions(previous => (
+    getQuizQuestions(id, { outline: true, language: lang }).then(result => {
+      if (!active) return;
+      const rows = uniqueQuizQuestions(quiz.id, result);
+      setAllQuestions(previous => (
         rows.length === previous.length && rows.every((q,i) => q.id === previous[i].id) ? rows : previous
       ));
     }).catch(() => { /* keep the existing setup if the network is unavailable */ });
@@ -604,9 +615,10 @@ export default function QuizDetailPage() {
           ? await getQuizSelection(quiz.id, selected.map(q => q.id), useOx)
           : { rows: selected, pool: allQuestions };
         if (preparing.current !== request) return;
+        if (uniqueQuizQuestions(quiz.id, rows).length !== rows.length) throw Error("Quiz selection changed");
         if (useOx && quizFormat(rows) === "standard") throw Error("Quiz format changed");
         prepared = buildSession(useOx ? rows.map(q => oxQuestion(q, quiz.original_language)) : rows,
-          c.choice, useOx ? [] : pool);
+          c.choice, useOx ? [] : pool, quiz.id);
       }
       await preloadQuestionImages(prepared);
       if (preparing.current !== request) return;
@@ -829,6 +841,9 @@ export default function QuizDetailPage() {
       records, sessionQuestions, questionCount, timerSeconds,
       playerRevealMode, playFormat, attemptToken,
     });
+    // A saved result may predate the new playable count. Keep its records
+    // intact while selecting a valid size for the next round.
+    if (questionCount > allQuestions.length) setQuestionCount(allQuestions.length);
     setPhase("setup");
     requestAnimationFrame(() => {
       const heading = questionCountHeading.current;

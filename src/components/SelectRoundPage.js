@@ -6,6 +6,7 @@ import worldcupMetadata from '../seo/worldcupMetadata';
 import WorldcupDetailSeo from '../seo/WorldcupDetailSeo';
 import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
+import { uniqueCandidates } from '../utils/candidateIdentity';
 import RoundSelection from './worldcup/RoundSelection';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
@@ -98,7 +99,7 @@ export default function SelectRoundPage({
 
   cup,
 
-  candidates,
+  candidates: sourceCandidates,
 
   onSelect,
 
@@ -115,6 +116,7 @@ export default function SelectRoundPage({
   const { t, i18n } = useTranslation();
 
   const [chosenRound, setSelectedRound] = useState(null);
+  const candidates = useMemo(() => uniqueCandidates(cup.id, sourceCandidates), [cup.id, sourceCandidates]);
 
   // null while waiting, undefined on failure, [] for a confirmed empty ranking.
   const [winStats, setWinStats] = useState(null);
@@ -359,8 +361,11 @@ useEffect(() => {
     [cup, winStats, normalizedLang, snapshot]
   );
   const translatedDescription = useMemo(() =>
-    worldcupMetadata.worldcupDescription(cup, normalizedLang, 'entry', leaders),
-    [cup, normalizedLang, leaders]
+    worldcupMetadata.worldcupDescription(
+      candidates === sourceCandidates ? cup : { ...cup, data: candidates },
+      normalizedLang, 'entry', leaders
+    ),
+    [cup, candidates, sourceCandidates, normalizedLang, leaders]
   );
   const previewImage = useMemo(() => worldcupMetadata.rankedImage(cup, leaders), [cup, leaders]);
 
@@ -740,7 +745,7 @@ const remainingCandidateCount = Math.max(
   // ======================================================
 
 const rankLabels = rankingLabels(normalizedLang, leaders.length);
-const preview = leaders.map(leader => candidates.find(c => String(c?.id) === leader.id));
+const preview = leaders.map(leader => sourceCandidates.find(c => String(c?.id) === leader.id));
 const first = preview[0] || candidates[0];
 const second = preview[1] || candidates.find(candidate => candidate !== first);
 

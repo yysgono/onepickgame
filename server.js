@@ -1810,12 +1810,14 @@ app.use(async (req, res, next) => {
     const worldcupTitle = worldcupMetadataRules.entryName(worldcup, lang);
 
     const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
-    const candidates = worldcupMetadataRules.candidatesOf(worldcup);
+    const roster = worldcupMetadataRules.candidatesOf(worldcup);
+    const candidates = require('./src/utils/candidateIdentity.js').uniqueCandidates(worldcup.id, roster);
+    const entryCup = candidates === roster ? worldcup : { ...worldcup, data: candidates };
     const rows = snapshot.rows || [];
 
     const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
     const {leaders} = ranking;
-    const worldcupDescription = worldcupMetadataRules.worldcupDescription(worldcup, lang, 'entry', leaders);
+    const worldcupDescription = worldcupMetadataRules.worldcupDescription(entryCup, lang, 'entry', leaders);
     const image = new URL(worldcupMetadataRules.rankedImage(worldcup, leaders), SITE_URL).href;
 
     /*
@@ -2065,7 +2067,7 @@ ${safeJson(jsonLd)}
     <p class="op-desc">${escapeHtml(worldcupDescription)}</p>
   </article>
   <div class="op-more">
-    ${renderWorldcupEntryInfo(worldcup, lang, SITE_URL, leaders)}
+    ${renderWorldcupEntryInfo(entryCup, lang, SITE_URL, leaders)}
     ${candidateList}
     ${discoverySeo.block(latestWorldcups, lang, 'latest-worldcups')}
     ${discoverySeo.block(sourceQuiz, lang, 'source-quiz')}

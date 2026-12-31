@@ -32,6 +32,7 @@ const Page = load('src/components/QuizDetailPage.js', {
   './quizMakerCopy':{getQuizMakerCopy:()=>({multipleChoice:'MC'})},
   '../utils/contentTitle':{workTitle:q=>q?.title || ''},
   '../utils/quizFormats':load('src/utils/quizFormats.js',{}),
+  '../utils/candidateIdentity':require('../src/utils/candidateIdentity'),
   '../utils/gameMetrics':{startMetric(){},finishMetric(){},quizReferral(){}},
   '../seo/quizSeo':{getQuizSeo:()=>({languages:LANGUAGES}),socialImage:()=>''},
   './ContentDiscoveryLinks':{useRelatedQuizzes:()=>[],QuizDiscoveryLinks:()=>null,RelatedQuizCards:()=>null},

@@ -1,4 +1,5 @@
 import { startMetric, finishMetric } from '../utils/gameMetrics';
+import { uniqueCandidates } from '../utils/candidateIdentity';
 import homeCopy from '../seo/platformHomeCopy.json';
 import MatchProgress from './worldcup/MatchProgress';
 import {localizeExtraUi} from "../utils/newLanguageUi";
@@ -2008,6 +2009,8 @@ useEffect(() => {
     });
 
   const gameMetric = useRef(null);
+  // Before this flag existed, a saved bracket could include either member of a pair.
+  const distinctRoster = useRef(true);
   const finishLock = useRef(false);
   const [retryResult, setRetryResult] = useState(null);
   const matchStateKey =
@@ -2079,6 +2082,7 @@ useEffect(() => {
             Array.isArray(savedState.bracket)
           ) {
             gameMetric.current = savedState.gameMetric || null;
+            distinctRoster.current = savedState.distinctRoster === true;
             setBracket(savedState.bracket || []);
             setPendingWinners(savedState.pendingWinners || []);
             setIdx(Number(savedState.idx) || 0);
@@ -2123,11 +2127,8 @@ useEffect(() => {
 
 
 
-      let players = (
-
-        cup?.data || []
-
-      )
+      distinctRoster.current = true;
+      let players = uniqueCandidates(cup.id, cup.data || [])
 
         .filter(Boolean)
 
@@ -2525,6 +2526,7 @@ useEffect(() => {
         JSON.stringify({
           cupId: cup.id,
           gameMetric: gameMetric.current,
+          distinctRoster: distinctRoster.current,
           selectedCount,
           bracket,
           idx,
@@ -2622,19 +2624,11 @@ useEffect(() => {
 
 
 
-    if (
-
-      !resurrectUsed &&
-
-      cup?.data?.length >=
-
-        32 &&
-
-      nextRoundCandidates
-
-        .length === 16
-
-    ) {
+    // Rescue picks come from the whole eligible pool, including unsampled entrants.
+    const rescuePool = !resurrectUsed && nextRoundCandidates.length === 16
+      ? (distinctRoster.current ? uniqueCandidates(cup.id, cup.data || []) : cup.data || [])
+      : [];
+    if (rescuePool.length >= 32) {
 
       const allIds =
 
@@ -2658,7 +2652,7 @@ useEffect(() => {
 
       const eliminated =
 
-        cup.data.filter(
+        rescuePool.filter(
 
           (candidate) =>
 
