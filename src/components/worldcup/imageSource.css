@@ -47,6 +47,33 @@ button.cup-source-button {
   z-index: 2;
 }
 .cup-source-button svg { flex: none; }
+.cup-match-sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(520px, 92%);
+  gap: 10px;
+  margin-top: 16px;
+}
+.cup-match-sources > button.cup-source-button {
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 12px;
+  color: #5542b8;
+  background: #f2efff;
+}
+.cup-match-sources > button:only-child { grid-column: 1 / -1; }
+.cup-match-sources > button svg { width: 16px; height: 16px; }
+.cup-match-sources > button.cup-source-button:is(:hover, :focus-visible) { background: #e6dfff; }
+@media (max-width: 999px) {
+  .cup-match-sources { width: calc(100% - 24px); gap: 8px; margin-top: 10px; }
+  .cup-match-sources > button.cup-source-button { font-size: 15px; padding: 7px 5px; gap: 4px; }
+}
 button.cup-source-button:hover, button.cup-source-button:focus-visible { background: #e9e3fc; color: #4129a4; }
 .cup-source-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); max-width: min(850px,98vw); margin: 0 auto; }
 dialog.cup-source-dialog {

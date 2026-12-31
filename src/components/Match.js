@@ -1,4 +1,4 @@
-import ImageSource from "./worldcup/ImageSource";
+import { MatchImageSources } from "./worldcup/ImageSource";
 import { startMetric, finishMetric } from '../utils/gameMetrics';
 import { uniqueCandidates } from '../utils/candidateIdentity';
 import homeCopy from '../seo/platformHomeCopy.json';
@@ -1119,7 +1119,6 @@ function CandidateBox({
       {watchUrl && (
         <WatchLink href={watchUrl} lang={lang} name={c.name} mobile={isMobile} />
       )}
-      {!watchUrl?.startsWith("https://www.youtube.com/") && <ImageSource row={c} lang={lang} />}
 
 
 
@@ -5140,6 +5139,14 @@ useEffect(() => {
       </div>
 
 
+
+      {c1 && c2 && (
+        <MatchImageSources
+          first={getYoutubeId(c1.image) ? null : c1}
+          second={getYoutubeId(c2.image) ? null : c2}
+          lang={matchLanguage}
+        />
+      )}
 
       <button
 

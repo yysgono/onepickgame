@@ -73,9 +73,8 @@ function SourceDialog({ href, author, name, lang, close }) {
   );
 }
 
-function SourceButton({ href, author, name, lang }) {
+function SourceButton({ href, author, name, lang, title = labels(lang)[0] }) {
   const [open, setOpen] = useState(false);
-  const title = labels(lang)[0];
   return (
     <>
       <button type="button" className="cup-source-button" aria-haspopup="dialog"
@@ -92,8 +91,29 @@ function SourceButton({ href, author, name, lang }) {
   );
 }
 
-export default function ImageSource({ row, lang }) {
+function sourceButton(row, lang, title) {
   if (!row?.imageSourceUrl) return null;
   const { imageSourceUrl: href, imageSourceAuthor: author } = candidateSources(row);
-  return href ? <SourceButton key={href} href={href} author={author} name={row.name} lang={lang} /> : null;
+  return href ? <SourceButton key={JSON.stringify([row.id, href, title])}
+    href={href} author={author} name={row.name} lang={lang} title={title} /> : null;
+}
+
+export default function ImageSource({ row, lang }) {
+  return sourceButton(row, lang);
+}
+
+export function MatchImageSources({ first, second, lang }) {
+  const [, , , , , , , group, left, right] = labels(lang);
+  // The match cards follow the document's reading direction. Label the
+  // physical side before omitting any card without a usable source.
+  const rtl = lang === "ar";
+  const a = sourceButton(first, lang, rtl ? right : left);
+  const b = sourceButton(second, lang, rtl ? left : right);
+  if (!a && !b) return null;
+  return (
+    <div className="cup-match-sources" role="group" aria-label={group}>
+      {a}
+      {b}
+    </div>
+  );
 }

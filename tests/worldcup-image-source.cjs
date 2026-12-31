@@ -27,7 +27,7 @@ const {candidateSources, draftSources, normalizeImageSource, clearReplacedSource
 const {importableCandidates, mergeImportedCandidates} = load('src/utils/worldcupCandidateImport.js', {
   './candidateSources': sources,
 });
-const {default: ImageSource, ImageSourceFields, imageSourceError} = load('src/components/worldcup/ImageSource.js', {
+const {default: ImageSource, ImageSourceFields, MatchImageSources, imageSourceError} = load('src/components/worldcup/ImageSource.js', {
   '../../utils/candidateSources': sources, './imageSourceCopy.json': copy, './imageSource.css': {},
 });
 const credit = {imageSourceUrl: 'https://example.org/entry/14?a=b&c=5#photo', imageSourceAuthor: 'A <B>'};
@@ -62,6 +62,36 @@ test('unsafe or malformed addresses cannot produce a link, YouTube never duplica
   for (const url of [youtube,'https://youtu.be/Abc123_defg','https://youtube.com/shorts/Abc123_defg']) {
     assert.deepEqual(candidateSources({...row, image: url}), {});
   }
+});
+
+test('match sources follow physical sides and exclude unavailable or video sources', async () => {
+  const root = createRoot(document.getElementById('root'));
+  const second = {...row, id: 'second', name: 'Second', imageSourceUrl: 'https://example.org/second'};
+  const render = (lang, first, second) => act(async () => root.render(
+    React.createElement(MatchImageSources, {first, second, lang})));
+  const buttons = () => [...document.querySelectorAll('.cup-match-sources button')];
+  const texts = () => buttons().map(item => item.textContent);
+  for (const [lang, labels] of Object.entries(copy)) {
+    const [left, right] = labels.slice(8);
+    assert.ok(left && right && left !== right, lang);
+    const expected = lang === 'ar' ? [right, left] : [left, right];
+    await render(lang, row, second);
+    assert.deepEqual(texts(), expected);
+    for (const [i, item] of [row, second].entries()) {
+      const button = buttons()[i];
+      assert.ok(button.getAttribute('aria-label').includes(item.name));
+      await act(async () => button.click());
+      assert.equal(document.querySelector('dialog a').href, item.imageSourceUrl);
+      await act(async () => document.querySelector('dialog button').click());
+    }
+    await render(lang, row, {...second, imageSourceUrl: 'javascript:bad'});
+    assert.deepEqual(texts(), [expected[0]]);
+    await render(lang, {...row, videoSourceUrl: youtube}, second);
+    assert.deepEqual(texts(), [expected[1]]);
+    await render(lang, {...row, image: youtube}, {});
+    assert.equal(document.querySelector('.cup-match-sources'), null);
+  }
+  await act(async () => root.unmount());
 });
 
 test('editor, dialog and no-vote behavior in all 20 locales', async () => {

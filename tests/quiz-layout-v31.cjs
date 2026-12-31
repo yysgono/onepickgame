@@ -1,6 +1,113 @@
-const fs=require('fs'),assert=require('assert/strict'),cp=require('child_process');
-assert.equal(require('crypto').createHash('sha256').update(fs.readFileSync('src/components/TierListPage.js')).digest('hex'),'e01d440ed0c7e9d27f5daa6a7c8f1640b14d3480f9f624d3fb2848af69533112','Restore the exact prior tier homepage');
-const rows=fs.readFileSync('src/components/QuizCategorySections.js','utf8'),page=fs.readFileSync('src/components/QuizPage.js','utf8'),css=fs.readFileSync('src/components/QuizCategorySections.css','utf8');
-assert(rows.includes("['knowledge','animation','sports','entertainment','game','food','other']"));assert(!page.includes('{/* 인기 / 최신 */}'));assert(page.includes('maxWidth: "none"'));assert(css.includes('justify-content:flex-start'));assert(css.includes('.quiz-category-arrow-prev{left:0}'));assert(css.includes('.quiz-category-arrow-next{right:0}'));assert(css.includes('height:3em;min-height:3em'));assert(css.includes('-webkit-line-clamp:2'));assert(rows.includes("objectPosition:'center 15%'"));assert(fs.readFileSync('src/components/components/quizCopy.js','utf8').includes('entertainment:"엔터"'));
-const detail=fs.readFileSync('src/components/QuizDetailPage.js','utf8');const setup=detail.slice(detail.indexOf('{phase === "setup"'),detail.indexOf('{phase === "preparing"'));assert(setup.indexOf('<GameBrandLabel')<setup.indexOf('{quiz.thumbnail_url'));assert.equal((setup.match(/<GameBrandLabel/g)||[]).length,1);
-console.log('PASS: prior tier homepage restored, seven-category order, sort controls removed, full-width layout, side arrows, centered/clamped two-line content, high image focus, setup brand before thumbnail');
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {transformSync} = require('@babel/core');
+const React = require('react');
+const {renderToStaticMarkup} = require('react-dom/server');
+const {JSDOM} = require('jsdom');
+const categories = require('../src/utils/contentCategories');
+const el = React.createElement;
+const empty = () => null;
+const Link = ({to, className, children, 'aria-current': current}) =>
+  el('a', {href: to, className, 'aria-current': current}, children);
+
+// Exercise the visible layout without loading the editor, ads or database.
+function load(name, mocks = {}) {
+  const source = fs.readFileSync('src/components/' + name + '.js', 'utf8');
+  const {code} = transformSync(source, {
+    configFile: false, babelrc: false, presets: ['@babel/preset-react'],
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  });
+  const exports = {};
+  const deps = {react: React, 'react-router-dom': {Link}, ...mocks};
+  new Function('exports', 'require', code)(exports, key => deps[key] || empty);
+  return exports;
+}
+
+test('tier home keeps templates, maker, separate searches and the selected collection sort', () => {
+  let search = '';
+  const Tier = load('TierListPage', {
+    react: {...React, lazy: () => empty},
+    'react-router-dom': {Link, useLocation: () => ({search}), useNavigate: () => empty},
+    'react-i18next': {useTranslation: () => ({t: key => key, i18n: {language: 'ko'}})},
+    '@supabase/supabase-js': {createClient: () => ({})},
+    './catalog/labels.json': require('../src/components/catalog/labels.json'),
+    './catalog/TemplateDirectory': {useDirectory: () => ({templates: []}), TemplateDirectory: empty, Highlights: empty},
+    './GameSearchTerms': {__esModule: true, default: empty, useTypedSearch: () => empty},
+    './TierTagTools': {normalizeTags: () => []},
+    '../seo/listSeo': require('../src/seo/listSeo'),
+    '../seo/homeSearchTerms': {searchLabel: x => x},
+    '../utils/tierSearchFilter': {tierPresetSearchFilter: () => ''},
+  }).default;
+  for (const [query, sort] of [['', 'latest'], ['?category=game&sort=popular', 'popular'], ['?sort=invalid', 'latest']]) {
+    search = query;
+    const page = JSDOM.fragment(renderToStaticMarkup(el(Tier)));
+    assert.ok(page.querySelector('.tier-maker-anchor'));
+    assert.equal(page.querySelectorAll('form[role=search]').length, 2);
+    const category = page.querySelector('#tier-presets a[aria-current=page]');
+    assert.equal(category.href, '/ko/tier-list' + (query.includes('category=game') ? '?category=game' : ''));
+    const selected = page.querySelectorAll('.tier-community-filters [aria-pressed=true]');
+    assert.equal(selected.length, 1);
+    assert.equal(selected[0].textContent, 'tierList.sort.' + sort);
+  }
+});
+
+test('quiz rows use the shared category order and localized links', () => {
+  const {getQuizCopy} = load('components/quizCopy', {'../../utils/contentCategories': categories});
+  const Rows = load('QuizCategorySections', {
+    '../utils/contentCategories': categories,
+    './quizCategoryHomeCopy.json': require('../src/components/quizCategoryHomeCopy.json'),
+  }).default;
+  for (const lang of require('../src/seo/sitePaths').LANGUAGES) {
+    const c = getQuizCopy(lang);
+    const render = section => JSDOM.fragment(renderToStaticMarkup(el(Rows, {lang, section, c, sort:'popular'})));
+    const links = section => [...render(section).querySelectorAll('h2 a')].map(a => [a.href, a.textContent]);
+    const initial = links('all');
+    assert.deepEqual(initial, [...links('first'), ...links('remaining')]);
+    assert.ok(initial.length > 1);
+    assert.deepEqual(initial, categories.QUIZ_HOME_CATEGORIES.slice(0, initial.length)
+      .map(key => ['/' + lang + '/quiz?category=' + key, c[key]]));
+    assert.ok(render('all').querySelector('.quiz-more-categories'));
+    assert.ok(c.entertainment);
+  }
+});
+
+test('quiz cards keep full width, side controls, centered and bounded captions, and a linked thumbnail', t => {
+  const Card = load('QuizCard', {
+    './quizCardSummary': load('quizCardSummary'),
+    '../ads/EntryLink': Link,
+    './MediaRenderer': ({url, alt, style}) => el('img', {src: url, alt, style}),
+  }).default;
+  const body = renderToStaticMarkup(el(Card, {
+    quiz: {description: 'Summary'}, lang: 'en', href: '/en/quiz/id', title: 'A long title',
+    image: '/cover.webp', questionCount: 5, plays: 3, copy: {questions:'questions', plays:'plays', playNow:'Play'},
+  }));
+  const css = fs.readFileSync('src/components/QuizCategorySections.css', 'utf8');
+  const {window} = new JSDOM('<style>' + css + '</style><div class="quiz-home-page">' +
+    '<button class="quiz-category-arrow-prev"></button>' + body +
+    '<button class="quiz-category-arrow-next"></button></div>');
+  t.after(() => window.close());
+  const find = selector => window.document.querySelector(selector);
+  const style = selector => window.getComputedStyle(find(selector));
+  assert.equal(style('.quiz-home-page').maxWidth, 'none');
+  assert.equal(style('.quiz-category-arrow-prev').left, '0px');
+  assert.equal(style('.quiz-category-arrow-next').right, '0px');
+  assert.equal(style('.quiz-category-card-body').textAlign, 'center');
+  assert.equal(style('h3').textOverflow, 'ellipsis');
+  assert.equal(find('h3').title, 'A long title');
+  assert.equal(find('a').getAttribute('href'), '/en/quiz/id');
+  assert.equal(find('img').alt, 'A long title');
+  assert.equal(style('img').objectFit, 'cover');
+  assert.match(style('img').objectPosition, /^center (?:[0-4]?\d|50)%$/);
+});
+
+test('quiz setup shows a single brand label above the thumbnail', () => {
+  const source = fs.readFileSync('src/components/QuizDetailPage.js', 'utf8');
+  const start = source.indexOf('{phase === "setup"');
+  const end = source.indexOf('{phase === "preparing"', start);
+  assert.ok(start >= 0 && end > start);
+  const setup = source.slice(start, end);
+  assert.equal((setup.match(/<GameBrandLabel\b/g) || []).length, 1);
+  assert.ok(setup.indexOf('<GameBrandLabel') < setup.indexOf('{quiz.thumbnail_url'));
+});
