@@ -36,18 +36,7 @@ class LocalBuild extends ResourceLoader{
   assert.equal(dom.window.document.querySelectorAll('meta[name=robots][content*=noindex]').length,0);
   assert(dom.window.document.querySelector('link[rel=canonical]').href.endsWith('/'+language+'/mytop9/templates/'+source.id));
 
-  const sample=dom.window.document.querySelectorAll('.tn-sample-grid button');
-  assert.equal(sample.length,9);
-  sample[0].click();
-  await new Promise(resolve=>setTimeout(resolve,20));
-  assert.equal(dom.window.document.querySelector('.tn-sample-grid button:nth-child(5)'),sample[0]);
-  assert.equal(grid.querySelectorAll('button[data-candidate-id][aria-pressed=true]').length,0);
-  dom.window.document.querySelector('.tn-template-direct').click();
-  for(let i=0;i<60&&!dom.window.document.activeElement.classList.contains('tn-pool');i++){
-    await new Promise(resolve=>setTimeout(resolve,15));
-  }
-  assert(dom.window.document.activeElement.classList.contains('tn-pool'));
-  assert.equal(events.length,0,'Viewing a template or changing its sample is not a start');
+  assert.equal(events.length,0,'Viewing a template is not a start');
   for (let i=0;i<9;i++) {
     grid.querySelector('button[data-candidate-id][aria-pressed=false]').click();
     await new Promise(resolve=>setTimeout(resolve,15));

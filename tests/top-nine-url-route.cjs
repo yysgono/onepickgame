@@ -11,9 +11,8 @@ async function request(path,query={}){const result={};const res={setHeader(){},t
  for(const lang of Object.keys(copy)){
   const current=await request(`/${lang}/mytop9`);assert(current.body.includes(`href="https://www.onepickgame.com/${lang}/mytop9"`));
   const old=await request(`/${lang}/top-nine/`,{board:'saved',tag:['a','b']});assert.equal(old.status,301);assert.equal(old.url,`/${lang}/mytop9?board=saved&tag=a&tag=b`);
-  // The request has no user-agent header matching the bot-only response rules.
-  const legacyRule=routes.find(r=>!r.has&&new RegExp('^'+r.src).test(`/${lang}/top-nine`));assert(legacyRule.dest.includes('legacy=1'));
-  const currentRule=routes.find(r=>!r.has&&new RegExp('^'+r.src).test(`/${lang}/mytop9`));assert.equal(currentRule.dest,'/server.js?seo=top-nine&lang=$1');
+  const legacyRule=routes.find(r=>new RegExp('^'+r.src).test(`/${lang}/top-nine`));assert(legacyRule.dest.includes('legacy=1'));
+  const currentRule=routes.find(r=>new RegExp('^'+r.src).test(`/${lang}/mytop9`));assert.equal(currentRule.dest,'/server.js?seo=top-nine&lang=$1');
   const rewritten=await request('/server.js',{seo:'top-nine',legacy:'1',lang,board:'saved'});assert.equal(rewritten.url,`/${lang}/mytop9?board=saved`);
   const spa=await request('/server.js',{seo:'spa',path:`${lang}/mytop9`});assert(spa.body.includes(`/${lang}/mytop9`));
  }

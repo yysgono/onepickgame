@@ -16,7 +16,6 @@ import {localizeExtraUi} from "../utils/newLanguageUi";
 import { authoredTierTitle, localizeTierClone } from "../utils/localizeTierClone";
 import tierSourceSearchLabels from "../locales/tierSourceSearchLabels.json";
 import "./tierCandidateLabels.css";
-import "./tierList/editorLayout.css";
 import tierUiCopy from "../seo/tierUiCopy.json";
 import NavigationLink from "./NavigationLink";
 import { moveTierItem, tierDropPosition } from "../utils/tierItemOrder";
@@ -62,7 +61,7 @@ import { supabase } from "../utils/supabaseClient";
 
 const MAX_UPLOAD = 50;
 const MAX_CANDIDATES = 1024;
-// Keep the initial request budget independent of the number of columns.
+// First view: two rows of eight on desktop, three rows of three on mobile.
 function candidateLimit(isMobile, pages) {
   return isMobile ? 9 + (pages - 1) * 12 : pages * 16;
 }
@@ -5302,6 +5301,92 @@ if (editingTierListId) {
               </details>
               </>}
 
+              {!embedded && authReady && !currentUser && (
+                <div
+                  style={{
+                    width: "100%",
+                    marginTop: 16,
+                    padding: 14,
+                    boxSizing: "border-box",
+                    border: "1px solid #d7dce4",
+                    borderRadius: 12,
+                    background: "#fff",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 17,
+                      fontWeight: 900,
+                      color: "#2563eb",
+                      marginBottom: 10,
+                    }}
+                  >
+                    {editingTierListId ? text.guestEditTitle : text.guestPublishTitle}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={guestNickname}
+                    onChange={(e) => setGuestNickname(e.target.value.slice(0, 20))}
+                    placeholder={text.guestNicknamePlaceholder}
+                    autoComplete="nickname"
+                    style={{
+                      width: "100%",
+                      height: 42,
+                      boxSizing: "border-box",
+                      padding: "0 12px",
+                      borderRadius: 8,
+                      border: "1px solid #cbd5e1",
+                      background: "#f9fafb",
+                      color: "#111827",
+                      outline: "none",
+                      fontSize: 16,
+                      fontWeight: 600,
+                    }}
+                  />
+
+                  <input
+                    type="password"
+                    value={editingTierListId ? guestEditPassword : guestPassword}
+                    onChange={(e) => {
+                      const value = e.target.value.slice(0, 50);
+                      setGuestPassword(value);
+                      if (editingTierListId) {
+                        setGuestEditPassword(value);
+                      }
+                    }}
+                    placeholder={text.guestPasswordPlaceholder}
+                    autoComplete="new-password"
+                    style={{
+                      width: "100%",
+                      height: 42,
+                      marginTop: 8,
+                      boxSizing: "border-box",
+                      padding: "0 12px",
+                      borderRadius: 8,
+                      border: "1px solid #cbd5e1",
+                      background: "#f9fafb",
+                      color: "#111827",
+                      outline: "none",
+                      fontSize: 16,
+                      fontWeight: 600,
+                    }}
+                  />
+
+                  <div
+                    style={{
+                      marginTop: 9,
+                      color: "#6b7280",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {editorText.guestGuide}
+                  </div>
+                </div>
+              )}
+
             </div>
 
 
@@ -5309,8 +5394,6 @@ if (editingTierListId) {
                 S / A / B / C / D
                 ============================================ */}
 
-            <div className="tier-workspace">
-            <div className="tier-workspace-board">
             {hiddenTierRows.length > 0 && (
               <div className="tier-editor-restore-rows">
                 {hiddenTierRows.map(tier => (
@@ -5827,94 +5910,6 @@ if (editingTierListId) {
 
 
               </div>
-              {!embedded && authReady && !currentUser && (
-                <div className="tier-guest-info"
-                  style={{
-                    width: "100%",
-                    marginTop: 16,
-                    padding: 14,
-                    boxSizing: "border-box",
-                    border: "1px solid #d7dce4",
-                    borderRadius: 12,
-                    background: "#fff",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: 17,
-                      fontWeight: 900,
-                      color: "#6542ce",
-                      marginBottom: 10,
-                    }}
-                  >
-                    {editingTierListId ? text.guestEditTitle : text.guestPublishTitle}
-                  </div>
-
-                  <input
-                    type="text"
-                    value={guestNickname}
-                    onChange={(e) => setGuestNickname(e.target.value.slice(0, 20))}
-                    aria-label={text.guestNicknamePlaceholder}
-                    placeholder={text.guestNicknamePlaceholder}
-                    autoComplete="nickname"
-                    style={{
-                      width: "100%",
-                      height: 42,
-                      boxSizing: "border-box",
-                      padding: "0 12px",
-                      borderRadius: 8,
-                      border: "1px solid #cbd5e1",
-                      background: "#f9fafb",
-                      color: "#111827",
-                      outline: "none",
-                      fontSize: 16,
-                      fontWeight: 600,
-                    }}
-                  />
-
-                  <input
-                    type="password"
-                    value={editingTierListId ? guestEditPassword : guestPassword}
-                    onChange={(e) => {
-                      const value = e.target.value.slice(0, 50);
-                      setGuestPassword(value);
-                      if (editingTierListId) {
-                        setGuestEditPassword(value);
-                      }
-                    }}
-                    aria-label={text.guestPasswordPlaceholder}
-                    placeholder={text.guestPasswordPlaceholder}
-                    autoComplete="new-password"
-                    style={{
-                      width: "100%",
-                      height: 42,
-                      marginTop: 8,
-                      boxSizing: "border-box",
-                      padding: "0 12px",
-                      borderRadius: 8,
-                      border: "1px solid #cbd5e1",
-                      background: "#f9fafb",
-                      color: "#111827",
-                      outline: "none",
-                      fontSize: 16,
-                      fontWeight: 600,
-                    }}
-                  />
-
-                  <div
-                    style={{
-                      marginTop: 9,
-                      color: "#6b7280",
-                      fontSize: 14,
-                      fontWeight: 600,
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {editorText.guestGuide}
-                  </div>
-                </div>
-              )}
-
               <div className="tier-editor-primary-actions">
                 <button className="tier-editor-secondary tier-editor-download" type="button" onClick={saveEditorImage} disabled={saving || exporting || !placedCount}>
                   {t(exporting ? "tierList.result.downloading" : "tierList.result.download")}
@@ -6020,9 +6015,10 @@ if (editingTierListId) {
 
             </div>
 
-            </div>
+            {/* ============================================
+                미분류 후보
+                ============================================ */}
 
-            {/* 미분류 후보 */}
             <div
               className="tier-editor-candidate-pool"
               onDragOver={(
@@ -6245,17 +6241,19 @@ if (editingTierListId) {
               {/* 후보 그리드 */}
 
               <div
-                className="tier-pool-grid"
                 style={{
                   display: "grid",
 
-                  gridTemplateColumns: "repeat(var(--tier-pool-columns, " + (isMobile ? 3 : 8) + "), minmax(0, 1fr))",
+                  gridTemplateColumns:
+                    isMobile
+                      ? "repeat(3, minmax(0, 1fr))"
+                      : "repeat(8, minmax(0, 1fr))",
 
                   gap: 8,
 
                   // 후보가 많아져도 페이지 전체가 끝없이 길어지지 않도록
                   // 이 후보 영역 자체에 스크롤바를 만듭니다.
-                  maxHeight: "var(--tier-pool-height, " + (isMobile ? 520 : 650) + "px)",
+                  maxHeight: isMobile ? 520 : 650,
                   overflowY: "auto",
                   overflowX: "hidden",
                   paddingRight: 4,
@@ -6352,7 +6350,7 @@ if (editingTierListId) {
                 </div>
               )}
             </div>
-            </div>
+
 
           </div>
         )}

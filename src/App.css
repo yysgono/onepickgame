@@ -756,22 +756,6 @@ body {
   text-underline-offset: .18em;
 }
 .blog-post-content a:not(.blog-cta) { text-decoration: underline; }
-.blog-post-content p:first-child > a:only-child[href$="/ko/worldcup-maker"] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 12px 24px;
-  border-radius: 12px;
-  color: #fff;
-  background: var(--accent, #6542ce);
-  font-weight: 700;
-  line-height: 1.4;
-  text-decoration: none;
-}
-.blog-post-content p:first-child > a:only-child[href$="/ko/worldcup-maker"]:hover {
-  background: #5132ab;
-}
 .blog-post-content a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .blog-post-content :is(h2,h3,h4) { text-wrap: balance; scroll-margin-top: 90px; }
 .blog-post-content :is(ul,ol) { padding-inline: 1.5em 0; }

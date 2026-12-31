@@ -5,8 +5,7 @@ import sitePaths from "../seo/sitePaths";
 import platformModes from "../seo/platformModes";
 import CoupangHeaderBanner from '../ads/CoupangHeaderBanner';
 import ContentHomeLink from "./ContentHomeLink";
-import ModeIcon from "./ModeIcon";
-import {compact} from "../seo/homeLaunch";
+import TopNineIcon from "./TopNineIcon";
 import VoteEmail from "./VoteEmail";
 import NaverAccountLink from "./NaverAccountLink";
 import {getCommunityUi} from './communityUi';
@@ -649,7 +648,7 @@ export default function Header({
   const modeTitles = (platformModes.COPY[currentLang] || platformModes.COPY.en).titles;
   const modeLinks = platformModes.hrefs(currentLang);
   const headerModes = platformModes.MODES.map((mode, index) => ({
-    key: mode.headerKey, kind: mode.kind, short: (compact[currentLang] || compact.en)[index], label: modeTitles[index], path: modeLinks[index]
+    key: mode.headerKey, icon: mode.headerIcon, label: modeTitles[index], path: modeLinks[index]
   }));
   useEffect(() => {
     document.querySelectorAll('.onepick-header details[open]').forEach(el => el.removeAttribute('open'));
@@ -657,10 +656,7 @@ export default function Header({
   useEffect(() => {
     const closeMenus = event => {
       document.querySelectorAll('.onepick-header details[open]').forEach(el => {
-        if (event.key === 'Escape' || (event.type === 'pointerdown' && !el.contains(event.target))) {
-          el.removeAttribute('open');
-          if (event.key === 'Escape' && el.contains(event.target)) el.querySelector('summary')?.focus();
-        }
+        if (event.key === 'Escape' || (event.type === 'pointerdown' && !el.contains(event.target))) el.removeAttribute('open');
       });
     };
     document.addEventListener('pointerdown', closeMenus);
@@ -669,53 +665,78 @@ export default function Header({
   }, []);
   return (
     <header className={'onepick-header'+(isPlatformHome?' onepick-header--platform':'')}>
+      <style>{`
+        .onepick-header-modes {
+          grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        }
+
+        @media (min-width: 1201px) {
+          .onepick-header-main {
+            grid-template-columns: minmax(230px, 1fr) minmax(420px, 2.2fr) minmax(280px, 1fr) !important;
+          }
+
+          .onepick-logo-frame {
+            width: 80px !important;
+            height: 80px !important;
+            min-width: 80px !important;
+            min-height: 80px !important;
+            flex-basis: 80px !important;
+          }
+
+          .onepick-header-brand {
+            font-size: clamp(28px, 1.9vw, 38px) !important;
+            font-weight: 900 !important;
+          }
+        }
+      `}</style>
       <div className="onepick-header-main">
           <BrandArea className="onepick-header-brand-area">
 <Link
   to={sitePaths.siteHome(currentLang)}
   style={{ textDecoration: "none" }}
-  aria-label={currentLang === "ko" ? "원픽게임(OnePickGame)" : "One Pick Game"}
+  aria-label={currentLang === "ko" ? "원픽게임" : "One Pick Game"}
   className="onepick-header-brand"
   onClick={(event) => {
     const homePath = sitePaths.siteHome(currentLang);
-    if (location.pathname === homePath && !location.search && !location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    if (location.pathname === homePath && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }}
 >
   <span className="onepick-logo-frame">
-    <img {...graphicProps(logoImgUrl)} alt={currentLang === "ko" ? "원픽게임" : "One Pick Game"} width="40" height="40" />
+    <img {...graphicProps(logoImgUrl)} alt={currentLang === "ko" ? "원픽게임" : "One Pick Game"} width="80" height="80" />
   </span>
 
-<span className="onepick-wordmark">One <b>Pick</b> Game</span>
+<span
+  style={{
+    color: "#111111",
+    fontStyle: "italic",
+    fontSize: "1.14em",
+    fontWeight: 900,
+    letterSpacing: "-0.035em",
+    display: "inline-block",
+    lineHeight: 1,
+    WebkitTextStroke: "0.2px #111111",
+    textShadow: "0 1px 0 rgba(0,0,0,0.10)",
+    whiteSpace: "nowrap",
+  }}
+>
+  One Pick Game
+</span>
 </Link>
 
 </BrandArea>
-        {isPlatformHome && <div id="onepick-global-search" />}
 {!isPlatformHome&&<nav className="onepick-header-modes" aria-label={t('lightUi.gameModes', 'Game modes')}>
           {headerModes.map(mode => <div key={mode.key} className={`onepick-header-mode mode-${mode.key}${activeMode === mode.key ? ' is-active' : ''}${mode.pending ? ' is-pending' : ''}`}>
             {mode.pending ? <div className="onepick-header-mode-main" aria-disabled="true">
-              <ModeIcon kind={mode.kind} /><span>{mode.label}</span><small>{t('gameModeNav.comingSoon')}</small>
-            </div> : <ContentHomeLink className="onepick-header-mode-main" mode={mode.key} to={mode.path} aria-label={mode.label} data-short={mode.short} aria-current={activeMode === mode.key ? 'page' : undefined}>
-              <ModeIcon kind={mode.kind} /><span>{mode.label}</span>
+              <HeaderIcon name={mode.icon} /><span>{mode.label}</span><small>{t('gameModeNav.comingSoon')}</small>
+            </div> : <ContentHomeLink className="onepick-header-mode-main" mode={mode.key} to={mode.path} aria-current={activeMode === mode.key ? 'page' : undefined}>
+              <HeaderIcon name={mode.icon} /><span>{mode.label}</span>
             </ContentHomeLink>}
           </div>)}
         </nav>}
         <div className="onepick-header-account">
-          <details className="onepick-community-menu">
-            <summary aria-label={communityCopy[3]} title={communityCopy[3]}>
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-              <span>{currentLang==='ko'?'커뮤니티':communityCopy[3]}</span>
-            </summary>
-            <nav className="onepick-community-nav" aria-label={communityCopy[3]}>
-              <Link rel="nosublink" to={`/${currentLang}/notices`}>{communityCopy[0]}</Link>
-              <Link rel="nosublink" to={`/${currentLang}/community`}>{communityCopy[1]}</Link>
-              <Link rel="nosublink" to={`/${currentLang}/suggestions`}>{communityCopy[4]}</Link>
-              <Link rel="nosublink" to={`/${currentLang}/my-worldcups`} aria-current={personalPage ? 'page' : undefined}>{ui.myContent}</Link>
-              <Link rel="nosublink" to={`/${currentLang}/blog`}>{ui.blog}</Link>
-            </nav>
-          </details>
           <div className="onepick-header-tools">
             <label className="header-language-control"><span className="header-language-label">🌐 {ui.language}</span><select value={currentLang} onChange={e=>changeLanguageAndKeepPath(e.target.value)} aria-label={t('language_select','Select language')}>
               {languages.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}
@@ -741,6 +762,13 @@ export default function Header({
           </div>
         </div>
       </div>
+      <nav className="onepick-community-nav" aria-label={communityCopy[3]}>
+        <Link rel="nosublink" to={`/${currentLang}/notices`}>{communityCopy[0]}</Link>
+        <Link rel="nosublink" to={`/${currentLang}/community`}>{communityCopy[1]}</Link>
+        <Link rel="nosublink" to={`/${currentLang}/suggestions`}>{communityCopy[4]}</Link>
+        <Link rel="nosublink" to={`/${currentLang}/my-worldcups`} aria-current={personalPage ? 'page' : undefined}>{ui.myContent}</Link>
+        <Link rel="nosublink" to={`/${currentLang}/blog`}>{ui.blog}</Link>
+      </nav>
       {activeMode&&!personalPage&&!isAdmin&&!(mobileViewport && hideHeaderBanner(location.pathname))&&<CoupangHeaderBanner allowed={affiliateAllowed} lang={currentLang}/>}
       {isAdmin && <input ref={inputRef} type="file" accept="application/json" hidden onChange={onRestore} />}
 
@@ -1053,8 +1081,22 @@ export default function Header({
     </header>
   );
 }
-function HeaderIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-1a6 5 0 0 1 12 0v1"/>
-  </svg>;
+function HeaderIcon({ name }) {
+  const symbol = { trophy: "🏆", question: "❓", chart: "📊", dice: "🎲" }[name];
+  if (symbol) return <span className="header-mode-symbol" aria-hidden="true">{symbol}</span>;
+  if (name === "grid") return <TopNineIcon size={28} />;
+  const paths = {
+    grid: <>{[3,10,17].flatMap(y => [3,10,17].map(x => <rect key={`${x}-${y}`} x={x} y={y} width="4" height="4" rx=".5" />))}</>,
+    dice: <><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h.01M12 12h.01M17 17h.01M7 17h.01M17 7h.01"/></>,
+    trophy: <><path d="M8 3h8v6a4 4 0 0 1-8 0V3Z"/><path d="M8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4"/></>,
+    chart: <><path d="M4 20h16M5 19v-7h3v7m3 0V8h3v11m3 0V3h3v16"/></>,
+    question: <><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/></>,
+    folder: <path d="M3 7V5h6l2 2h10v13H3V7Zm0 3h18"/>,
+    user: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6 19v-1a6 5 0 0 1 12 0v1"/></>,
+  };
+  return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
+
+
+
+

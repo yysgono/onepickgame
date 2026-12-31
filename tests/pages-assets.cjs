@@ -123,14 +123,8 @@ test('long browser caching is restricted to fingerprinted static bundles',()=>{
 
 test('only exact favicon and worker paths get bounded lifetimes, never immutable',()=>{
   const routes=require('../vercel.json').routes.filter(r=>r.headers?.['Cache-Control']);
-  // The conditional 403 is never served to regular visitors.
-  const denial = routes.filter(r=>r.status===403);
-  assert.equal(denial.length,1);
-  assert.equal(denial[0].headers['Cache-Control'],'private, no-store');
-  assert.equal(denial[0].has[0].key,'user-agent');
-  assert.match(denial[0].has[0].value,/AhrefsBot/);
   function cache(name) {
-    return routes.filter(r=>r!==denial[0] && new RegExp('^'+r.src).test(name))
+    return routes.filter(r=>new RegExp('^'+r.src).test(name))
       .map(r=>[r.continue,r.headers['Cache-Control']]);
   }
   for(const name of ['/favicon_512x512.png','/favicon.ico'])
@@ -156,12 +150,11 @@ function workerBoot(t) {
   };
 }
 
-test('AhrefsBot is blocked and only Claude-SearchBot receives the crawl delay',()=>{
+test('only AhrefsBot receives a delay and retains the existing public access policy',()=>{
   const rules=fs.readFileSync(path.join(__dirname,'../public/robots.txt'),'utf8').trim().split(/\r?\n\s*\r?\n/);
   const delays=rules.filter(group=>/^Crawl-delay:/im.test(group));
   const general=rules.find(group=>group.startsWith('User-agent: *'));
-  assert.ok(rules.includes('User-agent: AhrefsBot\nDisallow: /'));
-  assert.deepEqual(delays,[general.replace('User-agent: *','User-agent: Claude-SearchBot')+'\nCrawl-delay: 10']);
+  assert.deepEqual(delays,[general.replace('User-agent: *','User-agent: AhrefsBot')+'\nCrawl-delay: 10']);
   assert.match(general,/Allow: \/\nDisallow: \/\*\/admin\nDisallow: \/\*\/admin-stats$/);
 });
 

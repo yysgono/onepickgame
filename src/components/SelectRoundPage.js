@@ -7,7 +7,7 @@ import WorldcupDetailSeo from '../seo/WorldcupDetailSeo';
 import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
 import RoundSelection from './worldcup/RoundSelection';
-import { RecentWorldcupLinks, SourceQuizLink } from './ContentDiscoveryLinks';
+import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import { worldcupCategoryPath, worldcupHubLink } from '../seo/detailLinks';
 import NavigationLink from "./NavigationLink";
@@ -373,6 +373,140 @@ useEffect(() => {
 
   // ======================================================
 
+  // 버튼 스타일
+
+  // ======================================================
+
+
+
+
+
+
+
+
+
+  const resultBtn = {
+
+    position: "absolute",
+
+    top: isMobile ? 11 : 23,
+
+    right: isMobile ? 11 : 26,
+
+    zIndex: 20,
+
+background: "#13e67e",
+
+color: "#062414",
+
+fontWeight: 1000,
+
+textShadow: "none",
+
+    border: "none",
+
+    borderRadius: 11,
+
+    fontSize: isMobile ? 17 : 19,
+
+    padding: isMobile ? "8px 19px" : "10px 30px",
+
+    minWidth: isMobile ? 72 : 110,
+
+    cursor: "pointer",
+
+    boxShadow: "0 4px 16px rgba(25,32,52,0.07)",
+
+    outline: "none",
+
+    height: isMobile ? 38 : 44,
+
+    display: "flex",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+  };
+
+  // ======================================================
+
+  // 공유 버튼 스타일
+
+  // ======================================================
+
+  const shareBtn = {
+
+    position: "absolute",
+
+    top: isMobile ? 11 : 23,
+
+    left: isMobile ? 11 : 26,
+
+    zIndex: 20,
+
+background: "#13e67e",
+
+color: "#062414",
+
+fontWeight: 1000,
+
+textShadow: "none",
+
+    border: "none",
+
+    borderRadius: 11,
+
+    fontSize: isMobile ? 17 : 19,
+
+    padding: isMobile ? "8px 19px" : "10px 30px",
+
+    minWidth: isMobile ? 72 : 110,
+
+    cursor: "pointer",
+
+    boxShadow: "0 4px 16px rgba(25,32,52,0.07)",
+
+    outline: "none",
+
+    height: isMobile ? 38 : 44,
+
+    display: "flex",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+  };
+
+  const ownerActionBtn = {
+
+    minWidth: isMobile ? 72 : 84,
+
+    height: isMobile ? 36 : 40,
+
+    padding: isMobile ? "7px 14px" : "8px 18px",
+
+    borderRadius: 10,
+
+    border: "1px solid #d7dce8",
+
+    background: "#ffffff",
+
+    color: "#202534",
+
+    fontSize: isMobile ? 14 : 15,
+
+    fontWeight: 900,
+
+    cursor: "pointer",
+
+    boxShadow: "0 4px 14px rgba(25,32,52,0.08)",
+
+  };
+
+  // ======================================================
+
   // 공유 URL
 
   // ======================================================
@@ -586,6 +720,15 @@ const remainingCandidateCount = Math.max(
 
   // ======================================================
 
+  // 버튼과 썸네일 겹침 방지용 여백
+
+  // ======================================================
+
+ const topSpacerH = isMobile ? 58 : 25;
+
+
+  // ======================================================
+
   // 누적 우승 순위와 썸네일에 사용할 두 후보
 
   // ======================================================
@@ -740,6 +883,12 @@ const creatorOtherWorldcups =
 
             padding: isMobile ? 12 : 38,
 
+            paddingTop:
+
+              (isMobile ? 12 : 38) +
+
+              topSpacerH,
+
             width: "100%",
 
             maxWidth: isMobile
@@ -776,23 +925,127 @@ boxShadow:
 
         >
 
-          <div className="round-entry-tools" dir={normalizedLang === 'ar' ? 'rtl' : 'ltr'}>
-            {cup && <button type="button" onClick={handleShare}>{t("share_worldcup")}</button>}
-            <button type="button" onClick={handleShowStats}>{t("show_result")}</button>
-            {isOwner && <>
-              <button type="button" onClick={handleEditWorldcup}>
-                {t("edit", { defaultValue: "Edit" })}
-              </button>
-              <button className="round-owner-delete" type="button" onClick={handleDeleteWorldcup} disabled={deletingWorldcup}>
-                {deletingWorldcup
-                  ? t("deleting", { defaultValue: "Deleting..." })
-                  : t("delete", { defaultValue: "Delete" })}
-              </button>
-            </>}
-          </div>
+          {/* 왼쪽 상단 공유 버튼 */}
 
           {cup && (
+
+            <button
+
+              style={shareBtn}
+
+              onClick={handleShare}
+
+              aria-label={t("share_worldcup")}
+
+            >
+
+              {t("share_worldcup")}
+
+            </button>
+
+          )}
+
+{/* 오른쪽 상단 결과 보기 */}
+
+<button
+
+  style={resultBtn}
+
+  onClick={handleShowStats}
+
+  aria-label={t("show_result")}
+
+>
+
+  {t("show_result")}
+
+</button>
+
+          {isOwner && (
+
+            <div
+
+              style={{
+
+                position: "absolute",
+
+                top: isMobile ? 12 : 24,
+
+                left: "50%",
+
+                transform: "translateX(-50%)",
+
+                zIndex: 22,
+
+                display: "flex",
+
+                justifyContent: "center",
+
+                alignItems: "center",
+
+                gap: isMobile ? 6 : 8,
+
+              }}
+
+            >
+
+              <button
+
+                type="button"
+
+                onClick={handleEditWorldcup}
+
+                style={ownerActionBtn}
+
+              >
+
+                {t("edit", { defaultValue: "Edit" })}
+
+              </button>
+
+              <button
+
+                type="button"
+
+                onClick={handleDeleteWorldcup}
+
+                disabled={deletingWorldcup}
+
+                style={{
+
+                  ...ownerActionBtn,
+
+                  color: "#b42346",
+
+                  borderColor: "#efb8c2",
+
+                  background: "#fff7f8",
+
+                  opacity: deletingWorldcup ? 0.65 : 1,
+
+                  cursor: deletingWorldcup ? "default" : "pointer",
+
+                }}
+
+              >
+
+                {deletingWorldcup
+
+                  ? t("deleting", { defaultValue: "Deleting..." })
+
+                  : t("delete", { defaultValue: "Delete" })}
+
+              </button>
+
+            </div>
+
+          )}
+
+
+          {cup && (
+
             <>
+
               {/* 제목 */}
 
               <h1
@@ -846,8 +1099,9 @@ boxShadow:
 
                     "pre-line",
 
-                  wordBreak: "keep-all",
-                  overflowWrap: "anywhere",
+                  wordBreak:
+
+                    "break-all",
 
                   maxWidth: isMobile
 
@@ -875,11 +1129,7 @@ boxShadow:
 
               </h1>
 
-      <RoundSelection lang={normalizedLang} rounds={possibleRounds} selected={selectedRound} onChange={setSelectedRound} onStart={handleStart} roundLabel={round=>t('round_of',{count:round})} candidateCount={candidates.length} recommended={recommendedRound}>
-        <WorldcupCreationCards compact cup={cup} lang={normalizedLang}>
-          <SourceQuizLink />
-        </WorldcupCreationCards>
-      </RoundSelection>
+      <RoundSelection lang={normalizedLang} rounds={possibleRounds} selected={selectedRound} onChange={setSelectedRound} onStart={handleStart} roundLabel={round=>t('round_of',{count:round})} candidateCount={candidates.length} recommended={recommendedRound}/>
 
               {/* 대표 썸네일 */}
 
@@ -1455,7 +1705,7 @@ boxShadow:
           </div>
 
       <RecentWorldcupLinks />
-
+      <WorldcupCreationCards cup={cup} lang={normalizedLang} />
 
 {/* 게임 이용 안내 */}
 

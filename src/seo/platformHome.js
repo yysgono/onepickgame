@@ -13,7 +13,6 @@ const quizCopy = require('./quizCardCopy.json');
 const collageLayout = require('../components/topNine/collageLayoutCore.js');
 const languageCopy = require('../components/communityUiCopy.json');
 const {quickRound} = require('../utils/homeRound');
-const launch = require('./homeLaunch');
 const createdDate = require('../components/platformCreatedDate.json');
 const sharedCards = require('../utils/sharedWorldcupCards.js');
 const { localizedBoardTitle } = require('../components/topNine/localizedBoardTitleCore.js');
@@ -245,17 +244,8 @@ function render(data, lang, css = '') {
     return '<div class="platform-templates"><strong>' + escape(heading) + '</strong>' +
       links.map(row => '<a rel="nosublink" href="' + escape(row.href) + '">' + escape(row.label) + '</a>').join('') + '</div>';
   };
-  const icon = kind => '<svg class="mode-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+launch.paths[kind]+'"/></svg>';
-  const modeIcon = index => icon(modeConfig.MODES[index].kind);
-  const cards = launch.launchCards(data,lang);
-  const featured = cards.length < 2 ? '' : '<section class="launch" aria-labelledby="launch-title"><h2 id="launch-title">'+
-    escape(launch.actions[lang][0])+'</h2><div class="launch-grid">'+cards.map(card =>
-      '<a class="launch-card platform-mode-'+card.kind+'" href="'+escape(card.href)+'" rel="'+(card.quick?'nofollow ':'')+'nosublink">'+
-      '<div class="launch-art" dir="ltr">'+card.images.map(src=>'<div>'+image(src,'',false,!!card.quick)+'</div>').join('')+
-      (card.quick && card.images.length===2?'<span aria-hidden="true">VS</span>':'')+'</div>'+
-      '<div class="launch-body"><span class="launch-kind">'+icon(card.kind)+escape(card.title)+'</span>'+
-      '<strong title="'+escape(card.label)+'"><bdi>'+escape(card.label)+'</bdi></strong><span class="launch-action">'+
-      escape(card.action)+'<span aria-hidden="true">'+(lang==='ar'?'←':'→')+'</span></span></div></a>').join('')+'</div></section>';
+  const modeIcon = (index, size) => modeConfig.MODES[index].kind === 'nine' ? '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="1" fill="white"/><rect x="17" y="17" width="14" height="14" fill="#a34eac"/><path d="M3 3H45V45H3ZM17 3V45M31 3V45M3 17H45M3 31H45" fill="none" stroke="#28222d" stroke-width="2"/></svg>' : modeConfig.MODES[index].icon;
+  const brand = '<header class="onepick-header onepick-header--platform"><div class="onepick-header-main"><h1 class="onepick-header-brand-area"><a class="onepick-header-brand" href="'+PATHS.siteHome(lang)+'"><span class="onepick-logo-frame"><img src="/ui/onepick-logo-v78.webp" alt="'+(lang==='ko'?'원픽게임':'')+'" width="80" height="80"></span><span style="font-style:italic;font-size:1.14em;font-weight:900;white-space:nowrap">One Pick Game</span></a></h1></div></header>';
   const searchCopy = SEARCH_COPY[lang] || SEARCH_COPY.en;
   const hint = escape(searchCopy.placeholder);
   const search = '<form class="home-search" role="search" method="get"><input type="search" name="q" maxlength="100" enterkeyhint="search" placeholder="'+hint+'" aria-label="'+hint+'"><button type="submit">'+escape(searchCopy.submit)+'</button></form>';
@@ -273,10 +263,6 @@ function render(data, lang, css = '') {
     LANGUAGES.map(([code,label]) => '<a lang="'+code+'" hreflang="'+code+'" dir="auto" href="'+PATHS.siteHome(code)+'"'+
       (code===lang?' aria-current="page"':'')+'>'+escape(label)+'</a>').join('')+'</nav></details>';
   const searchRow = '<div class="home-search-language-row">'+search+locales+'</div>';
-  const brand = '<header class="onepick-header onepick-header--platform"><div class="onepick-header-main">'+
-    '<h1 class="onepick-header-brand-area"><a class="onepick-header-brand" href="'+PATHS.siteHome(lang)+'" aria-label="'+(lang==='ko'?'원픽게임(OnePickGame)':'One Pick Game')+'">'+
-    '<span class="onepick-logo-frame"><img src="/ui/onepick-logo-v78.webp" alt="'+(lang==='ko'?'원픽게임':'')+'" width="40" height="40"></span><span class="onepick-wordmark">One <b>Pick</b> Game</span></a></h1>'+
-    searchRow+'</div></header>';
-  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><div class="platform-controls">' +'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'" aria-label="'+escape(copy.titles[index])+'" data-short="'+escape(launch.compact[lang][index])+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav>'+terms+'</div></header>'+featured+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+(group.kind==='worldcup'?'':templateLinks(group))+'<div class="platform-cards">'+(group.rows.length?group.rows.map((row,position)=>card(row,index,position)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+ '</div>'+(group.kind==='worldcup'?templateLinks(group):'')+extra(group)+'</section>').join('')+'<p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p></main></div>';
+  return '<div id="seo-content"><style>'+css+'</style>'+brand+'<main class="platform-home" lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><header class="platform-hero"><p class="platform-home-heading">'+escape((SITE_HOME_COPY[lang] || SITE_HOME_COPY.en).heading)+'</p><div class="platform-controls">'+searchRow+terms+'<nav class="platform-modes" aria-label="'+escape(copy.titles.join(', '))+'">'+groups.map((group,index)=>'<a href="'+escape(group.href)+'" class="platform-mode platform-mode-'+group.kind+'"><span aria-hidden="true">'+modeIcon(index,56)+'</span><strong>'+escape(copy.titles[index])+'</strong></a>').join('')+'</nav></div></header>'+groups.map((group,index)=>'<section class="platform-section platform-section-'+group.kind+'"><div class="platform-section-heading"><h2><a class="platform-section-main-link" href="'+escape(group.href)+'"><span aria-hidden="true">'+modeIcon(index,32)+' </span>'+escape(copy.titles[index])+'</a></h2><a href="'+escape(group.href)+'">'+escape(copy.all)+' →</a></div><p class="platform-section-intro">'+copy.descriptionLines[index].map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+(group.kind==='worldcup'?'':templateLinks(group))+'<div class="platform-cards">'+(group.rows.length?group.rows.map((row,position)=>card(row,index,position)).join(''):'<p>'+escape(group.unavailable?copy.failed:copy.empty)+'</p>')+ '</div>'+(group.kind==='worldcup'?templateLinks(group):'')+extra(group)+'</section>').join('')+'</main></div>';
 }
 module.exports = { featuredTemplates, load, makeLoader, render, COPY, hrefs, empty, homeTierTitle, optionsFor, VERSION, MODES: modeConfig.MODES, LIMIT, LANGUAGES };

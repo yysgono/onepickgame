@@ -1,5 +1,3 @@
-import "./QuizSetup.css";
-import { showSuggestedQuiz } from "./quizVisibility";
 import { getQuizMakerCopy } from "./quizMakerCopy";
 import { quizFormat, oxQuestion } from "../utils/quizFormats";
 import { startMetric, finishMetric, quizReferral } from '../utils/gameMetrics';
@@ -514,7 +512,7 @@ export default function QuizDetailPage() {
     if (!quiz || related.length || phase !== "result") return;
     let active = true;
     getQuizzes({ category: quiz.category || "all", sort: "popular", contentLanguage: lang, limit: 6 })
-      .then(rows => { if (active) setRecommended((rows || []).filter(item => String(item.id) !== String(id) && showSuggestedQuiz(item)).slice(0,4)); })
+      .then(rows => { if (active) setRecommended((rows || []).filter(item => String(item.id) !== String(id)).slice(0,4)); })
       .catch(() => {});
     return () => { active = false; };
   }, [quiz, lang, id, phase, related.length]);
@@ -826,19 +824,17 @@ export default function QuizDetailPage() {
 
   }
 
-  function focusQuestionCount() {
-    const heading = questionCountHeading.current;
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "center" });
-  }
-
   function returnToSetup() {
     setPreviousResult({
       records, sessionQuestions, questionCount, timerSeconds,
       playerRevealMode, playFormat, attemptToken,
     });
     setPhase("setup");
-    requestAnimationFrame(focusQuestionCount);
+    requestAnimationFrame(() => {
+      const heading = questionCountHeading.current;
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "center" });
+    });
   }
 
   function retryWrong() {
@@ -1107,46 +1103,54 @@ export default function QuizDetailPage() {
 
           <>
 
-            <div className="quiz-setup" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-            <section className={`quiz-setup-summary${quiz.thumbnail_url ? ' has-cover' : ''}`}>
-              <div>
-                <GameBrandLabel />
-                <h1 className="onepick-brand-game-title">{title}</h1>
-                <p className="quiz-setup-meta">
-                  <span>{lang === 'ko' ? `총 ${allQuestions.length}문제` : `${allQuestions.length} ${c.questions}`}</span>
-                  <span>{new Intl.NumberFormat(lang).format(quiz.play_count || 0)}{lang === 'ko' ? '회 플레이' : ` ${c.plays}`}</span>
-                </p>
-                <div className="quiz-setup-actions">
-                  <button type="button" className="quiz-setup-start" disabled={!allQuestions.length} onClick={() => start()}>
-                    <span aria-hidden="true">▶</span>
-                    {lang === 'ko'
-                      ? `${Math.min(questionCount, allQuestions.length)}문제 시작하기`
-                      : `${c.startQuiz} · ${Math.min(questionCount, allQuestions.length)} ${c.questions}`}
-                  </button>
-                  <button type="button" className="quiz-setup-configure" onClick={focusQuestionCount}>
-                    {c.questionCount} <span aria-hidden="true">↓</span>
-                  </button>
-                </div>
-                {startFailed && <p role="alert">{(loadCopy[lang] || loadCopy.en).failed}</p>}
-                {ownerControls}
-              </div>
-              {quiz.thumbnail_url && (
-                <div className="quiz-setup-cover">
-                  <MediaRenderer url={quiz.thumbnail_url} alt={title || "Quiz"} playable={false}
-                    style={{display:"block",width:"100%",height:"100%",objectFit:"contain"}} />
-                </div>
-              )}
-              {seo.description && <p className="quiz-setup-description">{seo.description}</p>}
-            </section>
+            <div style={{ textAlign: "center", padding: "30px 10px 20px" }}>
 
-            <div className="quiz-setup-options">
+              <div style={{marginBottom: 14}}><GameBrandLabel /></div>
+              {quiz.thumbnail_url && (
+
+                <MediaRenderer url={quiz.thumbnail_url} alt={title || "Quiz"} playable={false} style={{
+
+  display: "block",
+
+  width: "100%",
+
+  maxWidth: 820,
+
+  margin: "0 auto",
+
+  aspectRatio: "16/9",
+
+  objectFit: "cover",
+
+  objectPosition: "center 20%",
+
+  border: "1.5px solid #cfd8e6",
+
+  borderRadius: 12,
+
+}} />
+
+              )}
+
+              <h1 className="onepick-brand-game-title" style={{ fontSize: 34, margin: "18px 0 8px" }}>{title}</h1>
+
+              <p style={{ color: "#637086", lineHeight: 1.6 }}>{seo.description}</p>
+
+              <div style={{ color: "#E53935", fontWeight: 800, margin: "12px 0" }}>{formatCopy(c.totalQuestions, { count: allQuestions.length })} · ▶ {quiz.play_count || 0}</div>
+
+              {ownerControls}
+
+            </div>
+
+            <div style={{ ...cardStyle, maxWidth: 820, margin: "0 auto 20px", padding: 26 }}>
+
               <div ref={questionCountHeading} tabIndex={-1} style={sectionTitle}>{c.questionCount}</div>
 
               <div style={buttonRow}>
 
                 {countOptions.map((n) => (
 
-                  <button key={n} type="button" aria-pressed={questionCount === n} onClick={() => setQuestionCount(n)} style={choiceButton(questionCount === n)}>
+                  <button key={n} type="button" onClick={() => setQuestionCount(n)} style={choiceButton(questionCount === n)}>
 
                     {n === allQuestions.length ? formatCopy(c.allCount, { count: n }) : formatCopy(c.totalQuestions, { count: n })}
 
@@ -1162,7 +1166,7 @@ export default function QuizDetailPage() {
 
                 {[0, 3, 5, 10, 30].map((n) => (
 
-                  <button key={n} type="button" aria-pressed={timerSeconds === n} onClick={() => setTimerSeconds(n)} style={choiceButton(timerSeconds === n)}>
+                  <button key={n} type="button" onClick={() => setTimerSeconds(n)} style={choiceButton(timerSeconds === n)}>
 
                     {n === 0 ? c.noLimit : formatCopy(c.seconds, { count: n })}
 
@@ -1188,19 +1192,19 @@ export default function QuizDetailPage() {
 
                   padding: "15px 16px",
 
-                  border: shuffleQuestions ? "2px solid var(--accent, #6542ce)" : "1.5px solid #bccae0",
+                  border: shuffleQuestions ? "2px solid #E53935" : "1.5px solid #bccae0",
 
                   borderRadius: 11,
 
-                  background: shuffleQuestions ? "var(--accent-soft, #f2efff)" : "#fff",
+                  background: shuffleQuestions ? "#FFF1F1" : "#fff",
 
-                  color: shuffleQuestions ? "var(--accent-text, #5335b3)" : "#465166",
+                  color: shuffleQuestions ? "#B71C1C" : "#465166",
 
-                  textAlign: "start",
+                  textAlign: "left",
 
                   cursor: "pointer",
 
-                  boxShadow: "none",
+                  boxShadow: shuffleQuestions ? "0 4px 14px rgba(229,57,53,.14)" : "none",
 
                 }}
 
@@ -1210,7 +1214,7 @@ export default function QuizDetailPage() {
 
                   <strong style={{ fontSize: 18 }}>🔀 {c.shuffleQuestions}</strong>
 
-                  <span style={{ minWidth: 52, padding: "5px 10px", borderRadius: 999, background: shuffleQuestions ? "var(--accent, #6542ce)" : "#e4e9f0", color: shuffleQuestions ? "#fff" : "#667085", textAlign: "center", fontWeight: 950 }}>{shuffleQuestions ? c.on : c.off}</span>
+                  <span style={{ minWidth: 52, padding: "5px 10px", borderRadius: 999, background: shuffleQuestions ? "#E53935" : "#e4e9f0", color: shuffleQuestions ? "#fff" : "#667085", textAlign: "center", fontWeight: 950 }}>{shuffleQuestions ? c.on : c.off}</span>
 
                 </div>
 
@@ -1232,7 +1236,7 @@ export default function QuizDetailPage() {
 
                 ].map(([value, label]) => (
 
-                  <button key={value} type="button" aria-pressed={playerRevealMode === value} onClick={() => setPlayerRevealMode(value)} style={choiceButton(playerRevealMode === value)}>{label}</button>
+                  <button key={value} type="button" onClick={() => setPlayerRevealMode(value)} style={choiceButton(playerRevealMode === value)}>{label}</button>
 
                 ))}
 
@@ -1242,7 +1246,8 @@ export default function QuizDetailPage() {
                 <button type="button" aria-pressed={playFormat === "standard"} disabled={availableFormat === "ox"} onClick={() => setPlayFormat("standard")} style={choiceButton(playFormat === "standard")}>{allQuestions.some(q => q.question_type === "short_answer") ? [getQuizMakerCopy(lang).multipleChoice, getQuizMakerCopy(lang).shortAnswer].join(" / ") : getQuizMakerCopy(lang).multipleChoice}</button>
                 <button type="button" aria-pressed={playFormat === "ox"} disabled={availableFormat === "standard"} onClick={() => setPlayFormat("ox")} style={{ ...choiceButton(playFormat === "ox"), opacity: availableFormat === "standard" ? 0.45 : 1 }}>{lang === "ko" ? "OX로 맞히기" : "O / X"}</button>
               </div>
-              <button type="button" className="quiz-setup-start" disabled={!allQuestions.length} onClick={() => start()}>{c.startQuiz}</button>
+              {startFailed && <p role="alert">{(loadCopy[lang] || loadCopy.en).failed}</p>}
+              <button type="button" disabled={!allQuestions.length} onClick={() => start()} style={{ ...primaryButton, width: "100%", marginTop: 20, minHeight: 62, padding: 15, fontSize: 21 }}>{c.startQuiz}</button>
 
               <QuizAccuracyResults key={id} quizId={id} lang={lang} copy={c} />
 
@@ -1260,8 +1265,6 @@ export default function QuizDetailPage() {
 
             </div>
 
-            </div>
-
             <QuizCommentBox quizId={id} />
 
           </>
@@ -1272,7 +1275,7 @@ export default function QuizDetailPage() {
 
           <div style={{ ...cardStyle, maxWidth: 680, margin: "70px auto", padding: 34, textAlign: "center" }}>
 
-            <div style={{ fontSize: 24, fontWeight: 950, color: "var(--accent, #6542ce)" }}>{c.preparingTitle}</div>
+            <div style={{ fontSize: 24, fontWeight: 950, color: "#C62828" }}>{c.preparingTitle}</div>
 
             <div style={{ marginTop: 10, color: "#667085", fontSize: 16 }}>{c.preparingHelp}</div>
 
@@ -1820,9 +1823,9 @@ const resultSecondaryButton = {
 
 const choiceButton = (active) => ({
 
-  border: active ? "1px solid var(--accent, #6542ce)" : "1px solid #d5dde9",
+  border: active ? "1.5px solid #E53935" : "1px solid #d5dde9",
 
-  background: active ? "var(--accent, #6542ce)" : "#fff",
+  background: active ? "#E53935" : "#fff",
 
   color: active ? "#fff" : "#3f4a5a",
 

@@ -1,5 +1,5 @@
 /* Shared light-theme tokens. Media overlays and tier rank colors retain their own contrast. */
-:root{color-scheme:light;--page:#fff;--surface:#fff;--surface-soft:#f5f6fa;--text:#191725;--muted:#596579;--border:#e1e5ed;--accent:#6542ce;--accent-text:#5542b8;--accent-soft:#f2efff}
+:root{color-scheme:light;--page:#fff;--surface:#fff;--surface-soft:#f5f6fa;--text:#202534;--muted:#596579;--border:#e1e5ed;--accent:#6650d8;--accent-text:#5542b8;--accent-soft:#f2efff}
 html,body,#root,.app-main-wrapper{background:var(--page)!important;background-image:none!important;color:var(--text);font-family:'Pretendard','Noto Sans','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;line-height:1.5}
 *,*::before,*::after{box-sizing:border-box}
 body{overflow-x:clip}button,input,textarea,select{font-family:inherit}button,a,input,textarea,select{touch-action:manipulation}

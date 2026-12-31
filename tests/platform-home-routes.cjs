@@ -105,8 +105,7 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
   }
  }
  const vercel = require('../vercel.json');
- // Model an ordinary browser request without bot-only header matches.
- const target = path => vercel.routes.find(route => !route.has && route.src && new RegExp('^' + route.src + '$').test(path))?.dest;
+ const target = path => vercel.routes.find(route => route.src && new RegExp('^' + route.src + '$').test(path))?.dest;
  assert.equal(target('/'), '/server.js?seo=home&lang=ko');
  for (const [path, lang, canonical] of [['/', 'ko', '/'], ['/ko', 'ko', '/'], ['/en','en','/en'], ['/ja','ja','/ja']]) {
   const response = await original(base + path, {redirect:'manual'});

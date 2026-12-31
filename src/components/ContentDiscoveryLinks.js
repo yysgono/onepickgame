@@ -87,22 +87,13 @@ export function ContentDiscoveryProvider({ children }) {
   return <DiscoveryContext.Provider value={{ request, data }}>{children}</DiscoveryContext.Provider>;
 }
 
-export function SourceQuizLink() {
-  const { request, data } = useContext(DiscoveryContext) || {};
-  if (request?.kind !== 'worldcup' || !request.id) return null;
-  const quiz = data?.links?.find(item => item.href.startsWith('/'+request.lang+'/quiz/'));
-  if (!quiz) return null;
-  return <Link className="round-source-link" to={quiz.href} title={quiz.label}
-    state={{quizFrom:'cup_setup'}} onClick={()=>quizReferral('cup_setup','click')}>
-    {resultCopy[request.lang].sameQuiz}
-  </Link>;
-}
-
 export function RecentWorldcupLinks() {
   const { request, data } = useContext(DiscoveryContext) || {};
   const links = data?.latestWorldcups;
-  if (request?.kind !== 'worldcup' || !request.id || !links?.length) return null;
-  return <section className="round-recent-worldcups round-detail-section" dir={request.lang === 'ar' ? 'rtl' : undefined}>
+  if (request?.kind !== 'worldcup' || !request.id) return null;
+  const quiz = data?.links?.find(item => item.href.startsWith('/'+request.lang+'/quiz/'));
+  return <>
+  {Boolean(links?.length) && <section className="round-recent-worldcups round-detail-section" dir={request.lang === 'ar' ? 'rtl' : undefined}>
     <h2>{recentCopy[request.lang]}</h2>
     <ul className="round-recent-grid">
       {links.map(item => (
@@ -123,7 +114,12 @@ export function RecentWorldcupLinks() {
         </li>
       ))}
     </ul>
-  </section>;
+  </section>}
+  {quiz && <nav className="round-source-quiz" dir={request.lang==='ar'?'rtl':undefined}>
+    <strong>{resultCopy[request.lang].sameQuiz}</strong>
+    <Link to={quiz.href} state={{quizFrom:'cup_setup'}} onClick={()=>quizReferral('cup_setup','click')}>{quiz.label} <span aria-hidden="true">{request.lang==='ar'?'←':'→'}</span></Link>
+  </nav>}
+  </>;
 }
 
 function DiscoveryCards({ heading, links, section, lang, BoardPreview, placement }) {

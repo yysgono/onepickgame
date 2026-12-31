@@ -5,11 +5,10 @@ import { homeSuggestions, rankingKey } from '../seo/homeSearchTerms';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import searchCopy from '../seo/homeSearchCopy.json';
-import './HomeSearchWorks.css';
 import homeCopy from '../seo/platformHomeCopy.json';
 import modes from '../seo/platformModes';
 import ToolArt from './randomPick/ToolArt';
-import {createPortal} from 'react-dom';
+import ContentLanguageSelect from './ContentLanguageSelect';
 
 const MOBILE_QUERY = '(max-width: 700px)';
 const MOBILE_PREVIEW_COUNT = 2;
@@ -111,16 +110,14 @@ function Results({ lang, term, close, submitted, cache }) {
       {slots.map((group, index) => {
         if (!group) return <span key={'pending-' + index} aria-hidden="true" />;
         const offset = group.offset ?? group.rows.length;
-        const compact = mobile && groups.length > 1;
-        const limit = Math.min(group.previewCount ?? group.rows.length, compact ? MOBILE_PREVIEW_COUNT : Infinity);
-        const visible = expanded[group.kind] ? group.rows : group.rows.slice(0, limit);
-        const hidden = visible.length < group.rows.length;
-        const visibleLinks = new Set(visible.map(row => row.href));
+        const collapsed = mobile && groups.length > 1 && !expanded[group.kind]
+          && group.rows.length > MOBILE_PREVIEW_COUNT;
+        const visible = collapsed ? group.rows.slice(0, MOBILE_PREVIEW_COUNT) : group.rows;
         function showMore() {
           setExpanded(current => ({...current, [group.kind]: true}));
-          if (!hidden) setRequest({kind: group.kind, offset});
+          if (!collapsed) setRequest({kind: group.kind, offset});
         }
-        const more = (hidden || offset < group.total) && (
+        const more = (collapsed || offset < group.total) && (
           <button type="button" disabled={loading} onClick={showMore}>
             {copy.more} ({visible.length}/{group.total})
           </button>
@@ -128,31 +125,18 @@ function Results({ lang, term, close, submitted, cache }) {
         return <div key={group.kind} className={'home-search-group home-search-' + group.kind}>
           <div className="home-search-heading">
             <h3><Link to={group.href} onClick={() => countAction('search_open')}>{group.label} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></Link></h3>
-            {compact && hidden && more}
+            {collapsed && more}
           </div>
           {group.rows.length > 0 && <div className="home-search-cards">
-            {visible.map(row => {
-              const works = group.works?.[row.href]?.filter(work => !visibleLinks.has(work.href));
-              const card = <Link key={row.href} to={row.href} rel="nosublink"
-                className={works?.length ? 'home-search-primary' : 'home-search-item'}
-                onClick={() => countAction('search_open')}>
-                <SearchPreview row={row} kind={group.kind}/>
-                <div className="home-search-caption">
-                  {row.template && <span>{copy.template}</span>}<bdi>{row.label}</bdi>
-                </div>
-              </Link>;
-              if (!works?.length) return card;
-              return <div className="home-search-item" key={row.href}>
-                {card}
-                <details className="home-search-works">
-                  <summary>{group.worksLabel || copy.more}</summary>
-                  {works.map(work => <Link key={work.href} to={work.href} rel="nosublink"
-                    onClick={() => countAction('search_open')}><bdi>{work.label}</bdi></Link>)}
-                </details>
-              </div>;
-            })}
+            {visible.map(row => <Link key={row.href} to={row.href} rel="nosublink" className="home-search-item"
+              onClick={() => countAction('search_open')}>
+              <SearchPreview row={row} kind={group.kind}/>
+              <div className="home-search-caption">
+                {row.template && <span>{copy.template}</span>}<bdi>{row.label}</bdi>
+              </div>
+            </Link>)}
           </div>}
-          {!(compact && hidden) && more}
+          {!collapsed && more}
         </div>;
       })}
     </div>
@@ -195,11 +179,8 @@ export default function HomeSearch({lang, popular}) {
     change('');
   }
 
-  const [target, setTarget] = useState(null);
-  React.useLayoutEffect(() => {
-    setTarget(document.getElementById('onepick-global-search'));
-  }, []);
-  const form = (
+  return <>
+    <div className="home-search-language-row">
       <form className="home-search" role="search" onSubmit={submit}>
         <input type="search" ref={input} name="q" value={draft} maxLength={100}
           placeholder={copy.placeholder} aria-label={copy.placeholder} enterKeyHint="search"
@@ -213,9 +194,8 @@ export default function HomeSearch({lang, popular}) {
           }}/>
         <button type="submit">{copy.submit}</button>
       </form>
-  );
-  return <>
-    {target ? createPortal(form, target) : form}
+      <ContentLanguageSelect/>
+    </div>
     <div className="home-search-terms home-two-rows" data-ranked={suggestions.ranked} data-expanded={expanded}>
       <strong>{suggestions.label}</strong>
       <div id="home-search-topics">

@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert/strict'),babel=require('@babel/core');
 function load(file,mocks={}){const m={exports:{}};new Function('require','module','exports',babel.transformSync(fs.readFileSync(file,'utf8'),{presets:[['@babel/preset-env',{targets:{node:'current'}}]],configFile:false,babelrc:false}).code)(key=>{if(key in mocks)return mocks[key];throw Error('Missing mock '+key)},m,m.exports);return m.exports;}
-const activity=load('src/utils/recentContentActivity.js'),recommend=load('src/utils/resultRecommendations.js',{'./recentContentActivity':activity,'./rankRecentWorldcups':require('../src/utils/rankRecentWorldcups.js'),'./sourceArrayFilter':require('../src/utils/sourceArrayFilter.js')});
+const activity=load('src/utils/recentContentActivity.js'),recommend=load('src/utils/resultRecommendations.js',{'./recentContentActivity':activity,'./sourceArrayFilter':require('../src/utils/sourceArrayFilter.js')});
 const now=Date.parse('2026-11-16T09:00:00Z'),time=minutes=>new Date(now-minutes*60000).toISOString();
 let fixtures={},calls=[],sourceResponse=null;
 const client={from(table){const q={table,filters:[],orders:[],cap:100,fields:''};const api={select(v){q.fields=v;return this},order(k,o){q.orders.push([k,o]);return this},limit(n){q.cap=n;return this},is(k,v){q.filters.push(r=>r[k]==v);return this},in(k,values){q.filters.push(r=>values.includes(r[k]));return this},eq(k,v){q.filters.push(r=>(k==='tier_labels->>_sourcePresetName'?r.tier_labels?._sourcePresetName:r[k])===v);return this},neq(k,v){q.filters.push(r=>r[k]!==v);return this},or(value){
@@ -13,15 +13,9 @@ const client={from(table){const q={table,filters:[],orders:[],cap:100,fields:''}
  const repeated=Array.from({length:4},(_,i)=>({cup_id:'same',quiz_id:'same',created_at:time(i*2+3)}));
  fixtures={winner_logs:repeated,quiz_attempts:repeated,worldcups:[{id:'same',title:'Same',category:'game'}],quizzes:[{id:'same',title:'Same quiz',category:'game',is_published:true}]};
  for(const kind of ['worldcup','quiz']){const rows=await activity.loadRecentContentActivity(client,kind);assert.equal(rows.length,4);assert.equal(rows[0].cup.id,'same');assert.equal(new Set(rows.map(r=>r.eventKey)).size,4);assert.equal(rows[0].time,time(3));}
- assert(calls.find(q=>q.table==='quizzes').fields.split(',').includes('source_worldcup_ids'));
- const {showSuggestedQuiz}=load('src/components/quizVisibility.js',{'../seo/homeExposure':require('../src/seo/homeExposure')});
- assert.equal(showSuggestedQuiz({title:'성인 배우 이름 맞히기'}),false);
- assert.equal(showSuggestedQuiz({title:'Quiz',title_translations:{en:'Adult actress quiz'}}),false);
- assert.equal(showSuggestedQuiz({title:'Quiz',source_worldcup_ids:['f36ba254-140f-4153-b551-e0df5c90674d']}),false);
- assert.equal(showSuggestedQuiz({title:'음식 퀴즈',source_worldcup_ids:null}),true);
  assert.equal(activity.formatRecentActivity(time(3),'ko',now),'3분 전');assert.equal(activity.formatRecentActivity(time(300),'ko',now),'5시간 전');assert.equal(activity.formatRecentActivity(time(3),'en',now),'3 minutes ago');assert.match(activity.formatRecentActivity(time(1500),'ko',now),/^2026\.11\./);assert.equal(activity.formatRecentActivity('bad','ko',now),'');
- fixtures.worldcups=[{id:'11111111-1234-4321-8123-123456789012',category:'game'},{id:'different',category:'food'},{id:'same-category',category:'game'},{id:'another',category:'game'}];fixtures.winner_logs=['11111111-1234-4321-8123-123456789012','different','different','same-category','another'].map((cup_id,i)=>({cup_id,created_at:time(i+1)}));
- let rows=await recommend.loadResultRecommendations(client,{kind:'worldcup',id:'11111111-1234-4321-8123-123456789012',category:'game'});assert.deepEqual(rows.map(r=>r.id),['same-category','another','different']);assert(calls.some(q=>q.fields==='id,preview:data->0'));
+ fixtures.worldcups=[{id:'self',category:'game'},{id:'different',category:'food'},{id:'same-category',category:'game'},{id:'another',category:'game'}];fixtures.winner_logs=['self','different','different','same-category','another'].map((cup_id,i)=>({cup_id,created_at:time(i+1)}));
+ let rows=await recommend.loadResultRecommendations(client,{kind:'worldcup',id:'self',category:'game'});assert.deepEqual(rows.map(r=>r.id),['same-category','another','different']);assert(calls.some(q=>q.fields==='id,preview:data->0'));
  const template='12345678-1234-4321-8123-123456789012';
  for(const kind of ['tier','nine']){
   const base=(id,views,category,source)=>({id,view_count:views,category,source_worldcup_id:source,source_worldcup_ids:[source],created_at:time(1),tier_labels:{_sourcePresetName:source}});
