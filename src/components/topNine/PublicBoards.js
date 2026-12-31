@@ -130,7 +130,7 @@ export function PublicBoardPreview({slots,design}) {
   {!cardDesign&&<svg className="tn-collage-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d={collageLayout.boundaryPath} vectorEffect="non-scaling-stroke"/></svg>}
  </div>;
 }
-export default function PublicBoards({lang,tick=0,searchTerm='',category='all',hideCategoryNav=false}) {
+export default function PublicBoards({lang,tick=0,searchTerm='',category='all',hideCategoryNav=false,galleryRef}) {
  const [moderator,setModerator]=useState(false);
  useEffect(()=>{let live=true;Promise.resolve().then(()=>supabase.rpc('is_top_nine_moderator')).then(({data,error})=>{if(live)setModerator(!error&&data===true);}).catch(()=>{});return()=>{live=false;};},[]);
  const [sort,setSort]=useState('latest');
@@ -198,7 +198,7 @@ export default function PublicBoards({lang,tick=0,searchTerm='',category='all',h
    [row.title,localizedBoardTitle(row,row.titleSources,lang),row.guest_nickname]
      .some(value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'').includes(needle))
  ):rows;
- return <section className="tn-gallery"><h2>{parentTerm?searchText.boards:searchText.community}</h2>
+ return <section className="tn-gallery" tabIndex={-1} ref={galleryRef}><h2>{parentTerm?searchText.boards:searchText.community}</h2>
  <form className="tn-community-search" role="search" aria-label={searchText.community}
    onSubmit={event=>{
      event.preventDefault();

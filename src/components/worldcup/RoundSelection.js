@@ -1,7 +1,7 @@
 import React from 'react';
 import copy from './worldcupFlowCopy.json';
 import './worldcupFlow.css';
-export default function RoundSelection({lang,rounds,selected,onChange,onStart,roundLabel,candidateCount,recommended}){
+export default function RoundSelection({lang,rounds,selected,onChange,onStart,roundLabel,candidateCount,recommended,children}){
  const t=copy[lang]||copy.en;
  function navigateOptions(event){
   if(!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(event.key))return;
@@ -18,5 +18,6 @@ export default function RoundSelection({lang,rounds,selected,onChange,onStart,ro
   </button>)}</div>
   <button type="button" className="worldcup-round-start" disabled={!rounds.length} onClick={()=>onStart(selected)}>{t.startRound.replace('{round}',roundLabel(selected))}<span aria-hidden="true">→</span></button>
   <p className="worldcup-round-note">{t.baseChoices}</p>
+  {children}
  </section>;
 }

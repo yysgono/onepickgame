@@ -1,3 +1,4 @@
+import { showSuggestedQuiz } from "./quizVisibility";
 import { useMobileViewport } from '../ads/AdExclusionProvider';
 import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
@@ -675,7 +676,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
     if (!showQuizActivityPanels) { setRecentCreatedQuizRows([]); return undefined; }
     setRecentCreatedQuizRows([]);
     getRecentCreatedQuizCards({ contentLanguage, category })
-      .then(data => { if (alive) setRecentCreatedQuizRows(data || []); })
+      .then(data => { if (alive) setRecentCreatedQuizRows((data || []).filter(showSuggestedQuiz)); })
       .catch(error => { console.warn("Recent quiz cards unavailable:", error); });
     return () => { alive = false; };
   }, [showQuizActivityPanels, contentLanguage, category]);
@@ -695,8 +696,8 @@ export default function QuizPage({ user = null, listingAd = null }) {
       }
 
       try {
-        const rows=await loadRecentContentActivity(supabase, 'quiz');
-        if(alive)setRecentPlayedQuizItems(rows.map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
+        const rows=await loadRecentContentActivity(supabase, 'quiz', 60);
+        if(alive)setRecentPlayedQuizItems(rows.filter(({cup})=>showSuggestedQuiz(cup)).slice(0,4).map(({cup,time,eventKey})=>({...cup,lastPlayedAt:time,eventKey,displayTitle:contentTitle.workTitle(cup, lang)})));
       }catch(error){console.warn('Failed to load recent quiz plays',error);if(alive)setRecentPlayedQuizItems([]);}
 
     }

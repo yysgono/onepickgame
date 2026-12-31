@@ -101,6 +101,27 @@ function Photo({candidate}) {
   return <img crossOrigin={isPublicStorageImage(src) ? 'anonymous' : undefined}
     src={src} draggable={false} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)}/>;
 }
+// The sample is local to the heading. It never changes a draft, a play or a saved board.
+function SampleBoard({photos, hint}) {
+ const [order,setOrder]=useState(()=>Array.from({length:9},(_,i)=>i));
+ return <figure className="tn-sample">
+  <div className="tn-sample-grid" role="group" aria-label={hint} dir="ltr">
+   {order.map((index,slot)=>{
+    const photo=photos[index],center=slot===4;
+    return <button key={index} type="button" title={photo.name} aria-label={photo.name||String(index+1)}
+        aria-pressed={center} aria-disabled={center}
+        onClick={()=>{if(!center)setOrder(items=>swapSlots(items,slot,4));}}>
+     <Photo candidate={photo}/>
+    </button>;
+   })}
+  </div>
+  <figcaption>{hint}</figcaption>
+ </figure>;
+}
+function jumpTo(ref) {
+ ref.current?.focus?.({preventScroll:true});
+ ref.current?.scrollIntoView?.({block:'start'});
+}
 function PoolCandidateName({candidate,copy,disabled,onSave}) {
  const [draftName,setDraftName]=useState(null);
  return <input className="tn-pool-name" type="text" value={draftName??candidate.name??''} maxLength={150}
@@ -189,7 +210,13 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const showRanks=cardDesign&&rankPreference;
  const CardSection=cardDesign?'div':React.Fragment;
  const names=namePreference??cardDesign;
- const [candidates,setCandidates]=useState(()=>templateSource&&!shared?normalizeCandidates(templateSource.data):[]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
+ const templatePool=useMemo(()=>templateSource?normalizeCandidates(templateSource.data):[],[templateSource]);
+ // Match the initial editor and server gallery. Skip videos, never fetch an extra page.
+ const sample=useMemo(()=>{
+  const first=templatePool.slice().sort((a,b)=>candidateNameOrder.compare(a.name,b.name)).slice(0,12);
+  return [...new Map(first.filter(c=>!isVideo(c.src)).map(c=>[c.src,c])).values()].slice(0,9);
+ },[templatePool,candidateNameOrder]);
+ const [candidates,setCandidates]=useState(()=>!shared?templatePool:[]),[query,setQuery]=useState(''),[searchComposing,setSearchComposing]=useState(false),[candidateQuery,setCandidateQuery]=useState(''),[limit,setLimit]=useState(CANDIDATE_PAGE_SIZE);
  const listing = useDirectory('nine',lang,activeCategory,page,stage==='home');
  const templates = listing.templates;
  const sourceSearch=useTopNineLiveSearch(query,fetchCategorySources,{enabled:stage==='home',composing:searchComposing});
@@ -337,18 +364,25 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   if(publicId&&publicBoard?.isGuest&&!getGuestEditSession(publicId)){setEditRequest({draft:restoredDraft?.v===1?restoredDraft:null});return;}
   editBoard(restoredDraft);
  }
+ const jumpToPool=useRef(false);
+ useLayoutEffect(()=>{
+  if(!jumpToPool.current||stage!=='pick'||busy)return;
+  jumpToPool.current=false;
+  if(poolListRef.current)poolListRef.current.scrollTop=0;
+  jumpTo(poolRef);
+ },[candidates,stage,busy]);
  function beginTemplateMode(mode){
   if(!templateSource||busy)return;
   if(mode==='game'&&count&&!window.confirm(t.confirmReset))return;
   work(async current=>{
-   const pool=normalizeCandidates(templateSource.data);
+   const pool=templatePool;
    if(!pool.length)throw Error('EMPTY');
    if(!current())return;
    if(!sourceIds.includes(templateSource.id))setCategory(templateCategory(templateSource));
    const merged=[...new Map([...pool,...candidates,...slots.filter(Boolean)].map(c=>[c.src,c])).values()].slice(0,2048);
    setCandidates(merged);setSourceIds(old=>[...new Set([...old,templateSource.id])]);setTemplatePoolLoaded(true);poolWasReset.current=false;restoredSources.current.add(templateSource.id);setCandidateQuery('');setLimit(CANDIDATE_PAGE_SIZE);
    if(mode==='game'&&merged.length>=9){setSlots(blank());setFocus(null);setHistory([]);setGame(createGame(merged,gameCount));setStage('game');}
-   else setStage('pick');
+   else {jumpToPool.current=true;setStage('pick');}
   });
  }
  function search(e,append=false){e?.preventDefault();if(searchComposing)return;if(append)sourceSearch.loadMore();else sourceSearch.submit();}
@@ -534,7 +568,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
   if(aYoutube||bYoutube)return Number(bYoutube)-Number(aYoutube);
   return candidateNameOrder.compare(a.name,b.name);
  });
- const templateStart=useRef(null);
+ const templateStart=useRef(null),galleryStart=useRef(null);
  const editorStart=useRef(null);
  const showEditor=stage==='pick'||(stage==='home'&&activeCategory==='all'&&page===1);
  const templateGuide=useMemo(()=>templateChoiceGuide(templateSource,lang),[templateSource,lang]);
@@ -556,57 +590,97 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  const previewImage = publicId && !publicBoard?.unlisted ? boardMedia.boardImage(publicBoard?.slots)
    : templateInfo?.image || (!publicId && !templateSource ? list.image || list.shareImage : undefined);
  const lines = !templateSource && activeCategory==='all' && page===1 ? t.introLines : [description];
+ const landing=stage==='home'&&showEditor&&!templateSource&&!publicId;
+ const choosing=templateSource&&stage==='pick';
+ const directLabel=templatePool.length<9
+  ? templateGuide?.direct.label||(lang==='ko'?'직접 고르기':t.direct)
+  : lang==='ko'&&['kpop','celebrities'].includes(templateCategory(templateSource))?'바로 9명 고르기':t.direct;
  return <main className="top-nine" dir={lang==='ar'?'rtl':'ltr'}>
  <Seo image={previewImage} title={seoTitle+' | One Pick Game'} description={description} lang={lang} slug={slug}
    indexable={publicId?stage==='preview'&&!publicBoard?.unlisted:!location.hash&&(!!templateSource||(!query.trim()&&!['search','q','edit','clone'].some(k=>new URLSearchParams(location.search).has(k))))}/>
- {!publicId&&<header className="tn-heading">
+ {!publicId&&<header className={landing?'tn-heading tn-showcase tn-landing':choosing?'tn-heading tn-showcase':'tn-heading'}>
+  <div className="tn-lead">
   {templateSource&&<>
    <Link to={'/'+lang+'/mytop9'}>{lang==='ar'?'→':'←'} {t.title}</Link>
    {categoryLink&&<><span aria-hidden="true"> · </span><Link to={categoryLink.href}>{categoryLink.name}</Link></>}
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:breadcrumbJson('https://www.onepickgame.com',templateSource,lang)}}/>
   </>}
-  {stage==='home'&&!templateSource&&list.image
-   ? <img src={list.image} alt="동물 사진 아홉 장으로 만든 최애 구절판 예시" width={144} height={144}
-      style={{display:'block',width:'clamp(104px, 30vw, 144px)',height:'auto',borderRadius:14,margin:'0 auto 12px'}}/>
-   : stage==='home'&&showEditor&&!templateSource
+  <h1>{heading}</h1>
+  <p>{lines.map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p>
+  {landing&&<>
+   <div className="opg-start opg-start-nine">
+    <button type="button" onClick={()=>jumpTo(templateStart)}>
+     {lang==='ko'?'템플릿에서 고르기':t.templates} <span aria-hidden="true">↓</span>
+    </button>
+    <button type="button" disabled={busy} onClick={()=>{pickUpload();jumpTo(editorStart);}}>
+     <span aria-hidden="true">＋</span> {t.upload}
+    </button>
+   </div>
+   <div className="tn-shortcuts">
+    <button type="button" disabled={busy} onClick={()=>jumpTo(editorStart)}>{lang==='ko'?'빈 구절판 만들기':t.title}</button>
+    <button type="button" onClick={()=>jumpTo(galleryStart)}>{lang==='ko'?'완성작 보기':searchText.community}</button>
+   </div>
+  </>}
+ {choosing&&<div className="tn-template-modes">
+  <div>
+   <button type="button" className="tn-template-direct" disabled={busy||!templatePool.length} aria-describedby={templateGuide?'tn-template-direct-help':undefined} onClick={()=>beginTemplateMode('direct')}>{directLabel}</button>
+   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-direct-help">{templateGuide.direct.description===t.center?t.doublePhoto:templateGuide.direct.description}</p>}
+  </div>
+  <div className="tn-template-game">
+   <button type="button" className="tn-template-play" disabled={busy||templatePool.length<9} aria-describedby={templateGuide?'tn-template-game-help':undefined} onClick={()=>beginTemplateMode('game')}>{templateGuide?.game.label||(lang==='ko'?'게임으로 고르기':t.game)}</button>
+   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-game-help">{templateGuide.game.description}</p>}
+  </div>
+  {templatePool.length>=9&&<GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={templatePool.length} disabled={busy}/>}
+ </div>}
+  <ContentLanguageSelect />
+  </div>
+  {landing&&list.image
+   ? <img className="tn-showcase-image" src={list.image} alt="동물 사진 아홉 장으로 만든 최애 구절판 예시" width={176} height={176}/>
+   : landing
    ? <div className="tn-layout-preview" aria-hidden="true">
       <span className="tn-design-classic"><DesignSample id="classic"/></span>
       <span className="tn-design-cards"><DesignSample id="cards"/></span>
      </div>
-   : <div className="tn-hero-icon"><TopNineIcon size={52}/></div>}
-  <h1>{heading}</h1>
-  <p>{lines.map((line,i)=><span className="tn-description-line" key={i}>{line}</span>)}</p>
-  <ContentLanguageSelect />
-  {stage==='home'&&showEditor&&!templateSource&&<div className="opg-start opg-start-nine">
-   <button type="button" onClick={()=>{
-    templateStart.current?.focus({preventScroll:true});
-    templateStart.current?.scrollIntoView({block:'start'});
-   }}>{activeCategory==='all'?labels[lang].recommendedNine:labels[lang].nine} <span aria-hidden="true">↓</span></button>
-   <button type="button" disabled={busy} onClick={()=>{
-    pickUpload();
-    editorStart.current?.scrollIntoView({block:'start'});
-   }}><span aria-hidden="true">＋</span> {t.upload}</button>
-  </div>}
+   : choosing&&sample.length===9
+   ? <SampleBoard key={lang+templateSource.id} photos={sample} hint={searchText.preview}/>
+   : choosing&&<div className="tn-hero-icon"><TopNineIcon size={52}/></div>}
  </header>}
- {stage==='home'&&!searched&&!templateSource&&!publicId&&<Highlights d={listing}/>}
- {templateSource&&!publicId&&<SocialShareButtons lang={lang} title={templatePageTitle(templateSource,lang)} url={`${window.location.origin}/${lang}/mytop9/templates/${encodeURIComponent(templateSource.id)}`}/>}
- {templateSource&&stage==='pick'&&<div className="tn-template-modes">
-  <div>
-   <button type="button" className="tn-template-direct" disabled={busy} aria-describedby={templateGuide?'tn-template-direct-help':undefined} onClick={()=>beginTemplateMode('direct')}>{templateGuide?.direct.label||(lang==='ko'?'직접 고르기':t.direct)}</button>
-   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-direct-help">{templateGuide.direct.description}</p>}
-  </div>
-  <div className="tn-template-game">
-   <button type="button" className="tn-template-play" disabled={busy||normalizeCandidates(templateSource.data).length<9} aria-describedby={templateGuide?'tn-template-game-help':undefined} onClick={()=>beginTemplateMode('game')}>{templateGuide?.game.label||(lang==='ko'?'게임으로 고르기':t.game)}</button>
-   {templateGuide&&<p className="tn-template-mode-help" id="tn-template-game-help">{templateGuide.game.description}</p>}
-   <GameCountSelect lang={lang} value={gameCount} onChange={setGameCount} total={normalizeCandidates(templateSource.data).length} disabled={busy}/>
-  </div>
- </div>}
+ {stage==='home'&&<>
+ {!searched&&!templateSource&&!publicId&&<Highlights d={listing}/>}
+ <CategoryNav lang={lang} category={activeCategory} navRef={templateStart}/>
+ <form className="tn-search" onSubmit={search}>
+   <input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100}
+     value={query} onChange={event=>{noteSearch(event.target.value);setQuery(event.target.value);}}
+     onCompositionStart={()=>setSearchComposing(true)}
+     onCompositionEnd={event=>{setQuery(event.currentTarget.value);setSearchComposing(false);}}/>
+   <button type="submit">{searchText.search}</button>
+ </form>
+ <GameSearchTerms lang={lang} game="nine" value={query} onSelect={setQuery}/>
+ <h2>{searched?searchText.templates:activeCategory==='all'?labels[lang].recommendedNine:labels[lang].nine}</h2>
+ {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
+ {!searched?<TemplateDirectory d={listing}/>:<>
+ <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{sources.filter(c=>{
+   if(!query.trim()||sourceSearch.term===query.trim())return true;
+   const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
+   return [templateTitle(c,'nine',lang,t.nav),c.baseTitle||c.title].some(value=>normalize(value).includes(normalize(query)));
+ }).map(c=>{
+   const label=recommendationTitle(templateTitle(c,'nine',lang,t.nav),lang);
+   return <Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>
+     {safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}
+     <strong title={label}><span className="tn-template-title">{label}</span></strong>
+   </Link>;
+ })}</div>
+ {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
+ {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
+ </>}
+ {(page===1||searched)&&<PublicBoards key={activeCategory} galleryRef={galleryStart} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={searchLabel(sourceSearch.term,lang)} hideCategoryNav/>}
+ </>}
  <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.svg" multiple hidden onChange={upload}/>
  {message&&<div role="alert" className="tn-message"><p>{message}</p></div>}
  {draftError&&<p role="status" className="tn-message">{t.draftError}</p>}
  {busy&&!quietOperation&&<p role="status" className="tn-message">{t.loading}</p>}
  {stage==='game'?<TopNineGame game={game} lang={lang} text={t} Photo={Photo} onChange={setGame} onNext={advanceGame} onBack={()=>{setGame(history[history.length-1]);setHistory(previous=>previous.slice(0,-1));}} onMore={moreGame} onFill={fillGame} canBack={history.length>0}/>:(showEditor||stage==='preview')&&<>
- <div className="tn-actions" ref={editorStart} style={{scrollMarginTop:88}}>{stage!=='home'&&<button disabled={busy} onClick={()=>{if(onHome){onHome();return;}setStage('home');setFocus(null);setMessage('');}}>{lang==='ko'?'홈으로':'Home'}</button>}<button disabled={busy} onClick={reset}>{t.reset}</button>{(!publicId||canEdit)&&<><button disabled={busy||draftBusy} onClick={saveDraft}>{t.saveDraft}</button><button disabled={busy||draftBusy} onClick={loadDraft}>{t.loadDraft}</button></>}{showEditor&&<><button className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button><button className="tn-site-import" disabled={busy} onClick={()=>setSitePicker(true)}>{lang==='ko'?'사이트 내에서 골라오기':'Choose from the site'}</button></>}{stage==='preview'&&<>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}</>}</div>
+ <div className="tn-actions" tabIndex={-1} ref={editorStart} style={{scrollMarginTop:88}}>{stage!=='home'&&<button disabled={busy} onClick={()=>{if(onHome){onHome();return;}setStage('home');setFocus(null);setMessage('');}}>{lang==='ko'?'홈으로':'Home'}</button>}<button disabled={busy} onClick={reset}>{t.reset}</button>{(!publicId||canEdit)&&<><button disabled={busy||draftBusy} onClick={saveDraft}>{t.saveDraft}</button><button disabled={busy||draftBusy} onClick={loadDraft}>{t.loadDraft}</button></>}{showEditor&&<><button className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button><button className="tn-site-import" disabled={busy} onClick={()=>setSitePicker(true)}>{lang==='ko'?'사이트 내에서 골라오기':'Choose from the site'}</button></>}{stage==='preview'&&<>{(!publicId||canEdit)&&<button disabled={busy} onClick={requestEdit}>{t.edit}</button>}<button type="button" className="tn-candidate-names-button" aria-pressed={showNames} onClick={()=>setPreviewNames(!showNames)}>{showNames?t.hideCandidateNames:t.showCandidateNames}</button>{publicId&&!publicBoard?.unlisted&&<DeleteBoard id={publicId} lang={lang} onDeleted={onHome}/>}</>}</div>
  {stage==='preview'&&publicId&&<div className="tn-public-intro"><h1 className="tn-result-title">{displayTitle}</h1><p className="tn-public-description">{publicDescription}</p><div className="tn-actions">{(publicBoard?.titleSources||[]).filter(source=>sourceIds.includes(source.id)&&!isTopNineTemplateExcluded(source.id)).map(source=><a className="tn-reuse-template" key={source.id} href={'/'+lang+'/mytop9/templates/'+encodeURIComponent(source.id)}>{t.reuseTemplate}{sourceIds.length>1?' — '+templateTitle(source,'nine',lang):''}</a>)}</div></div>}
  {stage==='preview'&&<DesignOptions lang={lang} design={design} disabled={busy} onChange={setDesign}/>}
  <div className={`tn-editor ${stage==='preview'?'tn-preview':''}`}>
@@ -649,7 +723,7 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
  {showEditor&&<div className="tn-actions tn-sticky tn-board-complete"><strong aria-live="polite">{count} / 9</strong><PublishBoard label={registration.register} onLocalGuest={requireUploadLogin} existingId={editingId} sourceIds={sourceIds} category={category} slots={slots} title={title} autoTitle={!titleIsCustom&&(!title.trim()||(baseTitle!==null&&title.trim()===baseTitle.trim()))} names={names} design={design} showRanks={showRanks} lang={lang} disabled={busy||!count||!!editingId&&!changedSinceSave} onNotice={showShareNotice} onPublished={publishedBoard}/></div>}
  </section>
 
- {showEditor&&<section className={candidates.length ? "tn-pool" : "tn-pool tn-pool-empty"} ref={poolRef} onDragOver={e=>e.preventDefault()} onDrop={poolDrop}><div className="tn-pool-heading"><h2>{t.choose}</h2><button type="button" className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button></div><div className="tn-pool-reset"><p className="tn-photo-help">{t.doublePhoto}</p><button type="button" disabled={busy||!candidates.length} onClick={resetPool}>{t.resetCandidates}</button></div>
+ {showEditor&&<section className={candidates.length ? "tn-pool" : "tn-pool tn-pool-empty"} ref={poolRef} tabIndex={-1} onDragOver={e=>e.preventDefault()} onDrop={poolDrop}><div className="tn-pool-heading"><h2>{t.choose}</h2><button type="button" className="tn-upload-button" disabled={busy} onClick={()=>pickUpload()}>{t.upload}</button></div><div className="tn-pool-reset"><p className="tn-photo-help">{t.doublePhoto}</p><button type="button" disabled={busy||!candidates.length} onClick={resetPool}>{t.resetCandidates}</button></div>
  <YoutubeCandidateForm lang={lang} disabled={busy} onAdd={addYoutubeCandidate} />
  <input type="search" aria-label={t.candidateSearch} placeholder={t.candidateSearch} value={candidateQuery} onChange={e=>{setCandidateQuery(e.target.value);setLimit(CANDIDATE_PAGE_SIZE);}}/>
  {!!candidates.length&&<div className="tn-pool-summary">
@@ -691,38 +765,12 @@ export default function TopNinePage({publicBoard=null,publicId='',templateSource
    {list.frames.map(frame=><a key={frame.src} href={frame.src} download>{frame.label} PNG</a>)}
  </section>}
  {listingAd}
- <CategoryNav lang={lang} category={activeCategory} navRef={templateStart}/>
- <form className="tn-search" onSubmit={search}>
-   <input aria-label={searchText.placeholder} placeholder={searchText.placeholder} maxLength={100}
-     value={query} onChange={event=>{noteSearch(event.target.value);setQuery(event.target.value);}}
-     onCompositionStart={()=>setSearchComposing(true)}
-     onCompositionEnd={event=>{setQuery(event.currentTarget.value);setSearchComposing(false);}}/>
-   <button type="submit">{searchText.search}</button>
- </form>
- <GameSearchTerms lang={lang} game="nine" value={query} onSelect={setQuery}/>
- <h2>{searched?searchText.templates:activeCategory==='all'?labels[lang].recommendedNine:labels[lang].nine}</h2>
- {sourceSearch.pending&&<p role="status">{t.loading}</p>}{sourceSearch.error&&<p role="alert">{t.error} <button onClick={()=>sourceSearch.submit()}>{t.retry}</button></p>}
- {!searched?<TemplateDirectory d={listing}/>:<>
- <div className="tn-templates tn-picture-templates" aria-busy={sourceSearch.pending}>{sources.filter(c=>{
-   if(!query.trim()||sourceSearch.term===query.trim())return true;
-   const normalize=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
-   return [templateTitle(c,'nine',lang,t.nav),c.baseTitle||c.title].some(value=>normalize(value).includes(normalize(query)));
- }).map(c=>{
-   const label=recommendationTitle(templateTitle(c,'nine',lang,t.nav),lang);
-   return <Link key={c.id} className="tn-template-link" to={'/'+lang+'/mytop9/templates/'+c.id}>
-     {safeMedia(c.thumbnail)?<Photo candidate={{src:safeMedia(c.thumbnail)}}/>:<span className="tn-card-placeholder" aria-hidden="true">▦</span>}
-     <strong title={label}><span className="tn-template-title">{label}</span></strong>
-   </Link>;
- })}</div>
- {searched&&!sourceSearch.pending&&!sourceSearch.error&&!sources.length&&<p>{t.empty}</p>}
- {moreSources&&<button className="tn-more-button" disabled={sourceSearch.pending} onClick={()=>search(null,true)}>{t.more}</button>}
- </>}
- {(page===1||searched)&&<PublicBoards key={activeCategory} lang={lang} category={activeCategory} tick={galleryTick} searchTerm={searchLabel(sourceSearch.term,lang)} hideCategoryNav/>}
  {page===1&&activeCategory==='all'&&!searched&&<RecentTopNineLinks BoardPreview={PublicBoardPreview}/>}
  {page===1&&activeCategory==='all'&&!searched&&<HomeGuide lang={lang} kind="nine"/>}
  </>}
  {draftNotice&&<p className="tn-draft-notice" role="status">{draftNotice}</p>}
  {editRequest&&<GuestEditPrompt id={publicId} nickname={publicBoard?.authorNickname} lang={lang} onClose={()=>setEditRequest(null)} onVerified={()=>{const request=editRequest;setEditRequest(null);if(request.loadDraft)loadDraft();else editBoard(request.draft);}}/>}
+ {templateSource&&!publicId&&<SocialShareButtons lang={lang} title={templatePageTitle(templateSource,lang)} url={`${window.location.origin}/${lang}/mytop9/templates/${encodeURIComponent(templateSource.id)}`}/>}
  {templateSource&&stage==='pick'&&<TemplateDiscovery cup={templateSource} kind="nine" lang={lang}/>}
  {stage==='preview'&&sourceIds.length>0&&<SourceWorldcupCards sourceIds={sourceIds} lang={lang}/>}
  {publicId&&!publicBoard?.unlisted&&stage==='preview'&&<ResultRecommendations kind="nine" id={publicId} lang={lang} sourceIds={sourceIds} authorId={publicBoard?.authorId} topicOnly/>}

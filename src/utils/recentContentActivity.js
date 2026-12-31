@@ -14,7 +14,7 @@ export async function loadRecentContentActivity(client, kind, limit=4) {
  });
  const ids=[...new Set(recent.map(log=>log[quiz?'quiz_id':'cup_id']).filter(Boolean))];
  if(!ids.length)return [];
- let query=client.from(quiz?'quizzes':'worldcups').select('id,title,title_translations,created_at,category').is('deleted_at',null).in('id',ids);
+ let query=client.from(quiz?'quizzes':'worldcups').select('id,title,title_translations,created_at,category'+(quiz?',source_worldcup_ids':'')).is('deleted_at',null).in('id',ids);
  if(quiz)query=query.eq('is_published',true);
  const {data:rows,error:rowError}=await query;if(rowError)throw rowError;
  const byId=new Map((rows||[]).map(row=>[String(row.id),row]));

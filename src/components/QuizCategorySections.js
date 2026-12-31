@@ -1,3 +1,4 @@
+import {showSuggestedQuiz} from './quizVisibility';
 import contentTitle from '../utils/contentTitle';
 import contentCategories from "../utils/contentCategories";
 import QuizCard from './QuizCard';
@@ -35,7 +36,11 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
  useEffect(()=>{if(active)return;const Observer=window.IntersectionObserver;if(!Observer){setActive(true);return;}const observer=new Observer(entries=>{if(entries.some(entry=>entry.isIntersecting)){setActive(true);observer.disconnect();}},{rootMargin:'0px'});if(node.current)observer.observe(node.current);return()=>observer.disconnect();},[active]);
  useEffect(()=>{if(!active)return;let live=true;setState(null);setStart(0);const pager=createQuizListPager({pageSize:sizeRef.current,fetchPage:page=>getQuizPage({...page,category,contentLanguage,sort,homeOnly:true}),onChange:next=>{if(live)setState(next);}});pagerRef.current=pager;pager.loadMore(sizeRef.current);return()=>{live=false;pager.dispose();if(pagerRef.current===pager)pagerRef.current=null;};},[active,category,contentLanguage,sort]);
  useEffect(()=>{if(!active||!pagerRef.current)return;const pager=pagerRef.current,desired=start+columns;pager.setPageSize(Math.max(1,Math.min(columns,desired-pager.snapshot().items.length)));pager.loadMore(desired);},[columns,active]);
- const items=state?.items||[],busy=active&&(!state||state.loading),hasNext=start+columns<items.length||Boolean(state?.hasMore);
+ // Keep API offsets in the pager independent of the visible, safe cards.
+ // Filtering must never trigger an unbounded scan to fill an automatic rail.
+ const items=state?.items.filter(showSuggestedQuiz)||[];
+ const hidden=(state?.items.length||0)-items.length;
+ const busy=active&&(!state||state.loading),hasNext=start+columns<items.length||Boolean(state?.hasMore);
  useEffect(()=>{if(mobile){setStart(0);setMobileIndex(0);if(track.current)track.current.scrollLeft=0;}},[mobile]);
  function cardStep(el) {
    const width = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth;
@@ -50,7 +55,7 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
    setMobileIndex(remaining < 2 ? Math.max(0, items.length - 1) : Math.round(offset / cardStep(el)));
    if (remaining < el.clientWidth * 0.35 && state?.hasMore && !busy && pagerRef.current) {
      pagerRef.current.setPageSize(2);
-     pagerRef.current.loadMore(items.length + 2);
+     pagerRef.current.loadMore(items.length + hidden + 2);
    }
  }
  function scrollMobile(index) {
@@ -59,7 +64,19 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
    const left = (lang === 'ar' ? -1 : 1) * index * cardStep(el);
    el.scrollTo({left, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
  }
- async function next(){if(mobile){const pager=pagerRef.current;if(!pager||busy)return;const target=mobileIndex+1;pager.setPageSize(1);const count=await pager.loadMore(target+1);if(pagerRef.current===pager&&count!==false&&count>target)requestAnimationFrame(()=>scrollMobile(target));return;}if(busy||!pagerRef.current)return;const target=start+columns,pager=pagerRef.current;pager.setPageSize(columns);const loaded=await pager.loadMore(target+columns);if(pagerRef.current===pager&&loaded!==false&&loaded>target)setStart(target);}
+ async function next(){
+   const pager=pagerRef.current;
+   if(!pager||busy)return;
+   const step=mobile?1:columns;
+   // A filtered first page can be shorter than the viewport. Advance from
+   // the last visible card so the next safe item is never skipped.
+   const target=Math.min((mobile?mobileIndex:start)+step,items.length);
+   pager.setPageSize(step);
+   const loaded=await pager.loadMore(target+step+hidden);
+   if(pagerRef.current!==pager || loaded===false || pager.snapshot().items.filter(showSuggestedQuiz).length<=target)return;
+   if(mobile)requestAnimationFrame(()=>scrollMobile(target));
+   else setStart(target);
+ }
  if(active&&state?.initialized&&!busy&&!state.error&&!items.length)return null;
  const categoryTo=`/${lang}/quiz?category=${encodeURIComponent(category)}` + (sort === 'latest' ? '&sort=latest' : '');
  return <section className="quiz-category-row" ref={node} aria-busy={busy}>
@@ -73,7 +90,7 @@ function CategoryRow({category,index,columns,lang,contentLanguage,sort,copy,c,mo
  {items.length>0&&<button type="button" className="quiz-category-arrow quiz-category-arrow-next" aria-label={copy.next} disabled={busy||!(mobile?(mobileIndex+1<items.length||state?.hasMore):hasNext)} onClick={next}>›</button>}
  </div>
  {busy&&<p className="quiz-category-status" role="status">{c.loading}</p>}
- {state?.error&&<div className="quiz-category-status" role="alert">{copy.loadFailed} <button type="button" disabled={busy} onClick={()=>pagerRef.current?.loadMore(start+columns)}>{copy.retry}</button></div>}
+ {state?.error&&<div className="quiz-category-status" role="alert">{copy.loadFailed} <button type="button" disabled={busy} onClick={()=>pagerRef.current?.loadMore(start+columns+hidden)}>{copy.retry}</button></div>}
 
  </section>;
 }

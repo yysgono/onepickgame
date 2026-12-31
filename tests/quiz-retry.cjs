@@ -70,8 +70,14 @@ async function click(label) {
     const count=n=>c.totalQuestions.replaceAll('{{count}}',String(n));
     await act(async()=>root.render(React.createElement(Page)));
     assert.deepEqual(picks,[]);
+    const quickStart=document.querySelector('.quiz-setup-summary .quiz-setup-start');
+    assert(quickStart && !quickStart.disabled);
+    assert(quickStart.textContent.includes('6'),lang+' caps quick start to available questions');
+    await act(async()=>document.querySelector('.quiz-setup-configure').click());
+    assert.equal(document.activeElement.textContent,c.questionCount);
     await click(count(1));
-    await click(c.startQuiz);
+    assert(quickStart.textContent.includes('1'),lang+' reflects question selection');
+    await act(async()=>quickStart.click());
     assert.deepEqual(picks,compact?[1]:[]);
     await click('B');
     await click(c.submitChoice);

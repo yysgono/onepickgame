@@ -1,0 +1,34 @@
+.home-search-item > .home-search-primary {
+  display: grid;
+  grid-template-columns: inherit;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-width: 0;
+}
+.home-search-item > .home-search-works {
+  grid-column: 1 / -1;
+  margin-block-start: auto;
+  border-top: 1px solid #eeeaf6;
+  line-height: 1.45;
+  font-size: 14px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.home-search-works:lang(ko) { word-break: keep-all; }
+.home-search-works summary {
+  cursor: pointer;
+  padding: 10px;
+  color: #5836b5;
+  background: #faf8ff;
+}
+.home-search-works a {
+  display: block;
+  padding: 10px;
+  border-top: 1px solid #eeeaf6;
+  font-weight: 500;
+}
+.home-search-works a:hover { text-decoration: underline; }
+.platform-home .home-search-item :is(a, summary):focus-visible {
+  outline: 2px solid #6542ce;
+  outline-offset: -2px;
+}

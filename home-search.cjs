@@ -4,6 +4,7 @@ const searchTiming = require('./home-search-timing.cjs');
 const { createHash } = require('node:crypto');
 const { MODES, hrefs, COPY: copy } = require('./src/seo/platformModes');
 const { LANGUAGES } = require('./src/seo/sitePaths');
+const discoveryCopy = require('./src/seo/templateDiscoveryCopy.json');
 const random = require('./src/components/randomPick/randomPickCopy.json');
 const randomTopics = require('./src/components/randomPick/recommendationPages.json');
 const randomLabels = require('./src/components/randomPick/homeRecommendationLabels.json');
@@ -44,6 +45,13 @@ const middleId = '80000000-0000-0000-0000-000000000000';
 
 const {gameTitleRank, normalizeTitle: normalize} = require('./src/utils/gameTitleRank');
 
+// The short game name is also a substring of unrelated titles (브롤스타즈).
+// Look for a complete name in any existing translation. Never alter the label,
+// the recorded query or the candidate lookup.
+const leagueQueries = new Set(['롤', 'lol', '리그오브레전드', 'leagueoflegends']);
+const leagueName = /(?:^|[\s\p{P}])(?:롤|lol)(?=$|[\s\p{P}])|리그 *오브 *레전드|\bleague *of *legends\b/u;
+const aliasRank = 15;
+
 function score(text, query) {
   const flat = text.replace(/ /g, '');
   const specificity = flat === query.compact ? 4 : flat.startsWith(query.compact) ? 3 :
@@ -79,7 +87,7 @@ function titleIndex(record, key, resolve, original, sources, templates) {
   return index;
 }
 
-const rankTier = rank => Math.floor(rank / 10);
+const rankTier = rank => rank === aliasRank ? 1.5 : Math.floor(rank / 10);
 
 function matchTitle(index, lang, query) {
   const current = index.byLanguage.get(lang);
@@ -92,6 +100,10 @@ function matchTitle(index, lang, query) {
     if (rank && (!best || rankTier(rank) > rankTier(best.rank))) best = {label: current?.label || entry.label, rank, local: entry === current};
     if (rankTier(rank) === 2) break;
   }
+  if (query.league && (!best || best.rank < aliasRank)) {
+    if (index.league === undefined) index.league = index.variants.find(entry => leagueName.test(entry.text)) || null;
+    if (index.league) return {label: (current || english || index.league).label, rank: aliasRank};
+  }
   return best;
 }
 
@@ -102,6 +114,7 @@ function count(value) {
 
 function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false) {
   const query = {term, compact: term.replace(/ /g, ''), words: term.split(' ')};
+  query.league = leagueQueries.has(query.compact);
   if (/^[a-z0-9]+$/.test(term)) {
     query.joined = new RegExp('(?:^|[^a-z0-9])' + [...term].join(' ?'));
   }
@@ -135,7 +148,7 @@ function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false)
       const aliases = type === 'nine' && nineAliases.get(record.id);
       const alias = aliases && Object.values(aliases).includes(query.compact);
       const entry = (hit || alias) && (index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0]);
-      if (entry) match = {label: entry.label, rank: 0};
+      if (entry) match = {label: entry.label, rank: query.league && hit?.rank >= aliasRank ? aliasRank : 0};
     }
     if (!match && (type === 'worldcup' || template) && candidateIds.has(record.id)) {
       const entry = index.byLanguage.get(lang) || index.byLanguage.get('en') || index.variants[0];
@@ -143,7 +156,13 @@ function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false)
     }
     // Match on the complete translation, then use the directory caption for presets only.
     if (match && type === 'nine' && template) match.label = recommendationTitle(match.label, lang);
-    if (match) group.rows.push({ href: '/' + lang + '/' + path, ...match, template, media, popularity });
+    if (match) {
+      // Mixed boards may share a cover without sharing a template.
+      const topic = type === 'tier' || (type === 'nine' && (template || record.source_worldcup_ids?.length === 1))
+        ? media.sourceId : undefined;
+      group.rows.push({href: '/' + lang + '/' + path, ...match, template, media, popularity, topic,
+        secondary: query.league && match.rank < aliasRank});
+    }
   }
 
   const templates = new Map(rows.templates.map(item => [item.id, item.top_nine_title_translations]));
@@ -219,6 +238,34 @@ function searchTitles(rows, lang, term, kind, candidateIds, primaryOnly = false)
   return result;
 }
 
+// Use the same permutation for the first page and every offset. Only the
+// introduction is diversified. All displaced rows remain in ranked order.
+function arrangePreview(group, offset) {
+  const ordered = group.rows;
+  const selected = new Set(), topics = new Map();
+  for (const row of ordered) {
+    if (row.secondary && !ordered[0].secondary) break;
+    // A custom title can outrank its preset. Always keep the matching creation link accessible.
+    if (!row.template && row.topic && topics.has(row.topic)) continue;
+    if (row.topic) topics.set(row.topic, row.href);
+    selected.add(row);
+    if (selected.size === pageSize) break;
+  }
+  if (!offset && selected.size < Math.min(pageSize, ordered.length)) group.previewCount = selected.size;
+  if (!topics.size) return;
+  const rest = [];
+  for (const row of ordered) {
+    if (selected.has(row)) continue;
+    rest.push(row);
+    const leader = topics.get(row.topic);
+    if (offset || !leader || row.template || (row.secondary && !ordered[0].secondary)) continue;
+    // Only bounded, public text links. Images stay on the regular paginated path.
+    const links = ((group.works ||= {})[leader] ||= []);
+    if (links.length < pageSize) links.push({href: row.href, label: row.label});
+  }
+  group.rows = [...selected, ...rest];
+}
+
 async function rankPage(group, offset, loadPlayCounts) {
   let complete = true;
   if (group.total > 1 && (group.kind === 'worldcup' || group.kind === 'random')) {
@@ -230,6 +277,9 @@ async function rankPage(group, offset, loadPlayCounts) {
   }
   group.rows.sort((a, b) => rankTier(b.rank) - rankTier(a.rank) || Number(!!b.local) - Number(!!a.local) || b.popularity - a.popularity || b.rank - a.rank ||
     Number(b.template) - Number(a.template));
+  if (group.kind === 'nine' || group.kind === 'tier' || group.rows.some(row => row.secondary)) {
+    arrangePreview(group, offset);
+  }
   group.rows = group.rows.slice(offset, offset + pageSize);
   return complete;
 }
@@ -340,6 +390,9 @@ function createSearch(readPage, cache, previews, loadPlayCounts, lookupNames, ma
     const build = async () => {
       const groups = searchTitles(rows, lang, term, kind, responses[types.length]?.value || new Set());
       const ranked = await Promise.all(groups.map(group => rankPage(group, Number(offset), plays)));
+      for (const group of groups) {
+        if (group.works) group.worksLabel = discoveryCopy[lang][group.kind + 'Works'];
+      }
       if (progressive && !partial) sendTitles(groups);
       const media = await previews(groups);
       for (const group of groups) {

@@ -1,288 +1,134 @@
-.onepick-header{width:100%;background:#fff;color:#202534;border-bottom:1px solid #e5e8ef;position:relative;z-index:1000;font-family:inherit}
-.onepick-header-main{max-width:1680px;margin:auto;padding:0 32px;display:grid;grid-template-columns:minmax(230px,1.05fr) minmax(480px,2.25fr) minmax(200px,.8fr);align-items:stretch}
-.onepick-header-brand-area{display:flex;align-items:center;padding:20px 24px 20px 0;min-width:0}
-.onepick-header-brand{display:flex;align-items:center;gap:12px;background:none;border:0;color:#202534;padding:0;text-align:left;font-size:clamp(20px,1.55vw,28px);font-weight:800;cursor:pointer;line-height:1.15;letter-spacing:-.7px}
-.onepick-header-brand img{width:60px;height:60px;object-fit:contain;border-radius:50%;flex-shrink:0}
-.onepick-header button,.onepick-header select{font-family:inherit}
-.onepick-header-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
-.onepick-header-mode{border-left:1px solid #edf0f4;min-width:0;display:flex;position:relative}
-.onepick-header-mode:last-child{border-right:1px solid #edf0f4}
-.onepick-header-mode-main{width:100%;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 10px;box-sizing:border-box;text-align:center;text-decoration:none;color:#343c4d;font-weight:700;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
-.onepick-header-mode-main svg{width:29px;height:29px}
-.onepick-header-mode:not(.is-active):not(.is-pending):hover{background:#f3f0ff}
-.onepick-header-mode.mode-worldcup.is-active{background:#F97316}
-.onepick-header-mode.mode-tier-list.is-active{background:#2563EB}
-.onepick-header-mode.mode-quiz.is-active{background:#E53935}
-.onepick-header-mode.is-active .onepick-header-mode-main{color:#fff}
-.onepick-header-mode.is-pending{color:#768091;background:#fcfcfd}
-.onepick-header-mode.is-pending .onepick-header-mode-main{color:#747d8c;gap:6px;font-size:17px}
-.onepick-header-mode small{font-size:12px;line-height:1.3;font-weight:600;background:#eef0f4;color:#626d7c;padding:3px 7px;border-radius:20px}
-.onepick-header-account{padding:12px 0 14px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
-.onepick-header-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px}
-.onepick-header-tools button,.onepick-header-tools select{border:0;background:#fff;color:#596579;font-size:14px;font-weight:600;cursor:pointer;padding:5px;min-width:0;max-width:120px}
-.onepick-header-tools button{border-left:1px solid #e5e8ef;padding-left:12px}
-.onepick-header-user{display:flex;align-items:center;justify-content:flex-end;gap:24px}
-.onepick-header-user>a,.onepick-profile-menu>summary{display:flex;flex-direction:column;align-items:center;gap:6px;color:#343c4d;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;list-style:none;text-align:center;white-space:nowrap}
-.onepick-header-user>a:hover,.onepick-profile-menu>summary:hover,.onepick-header-content-link.is-active{color:#5542b8}
-.onepick-profile-menu{position:relative}
-.onepick-profile-menu>summary::-webkit-details-marker{display:none}
-.onepick-profile-dropdown{position:absolute;right:0;top:calc(100% + 16px);min-width:220px;max-width:calc(100vw - 32px);padding:10px;background:#fff;border:1px solid #e0e4ec;border-radius:12px;box-shadow:0 12px 36px #2025341a;display:flex;flex-direction:column;gap:3px;z-index:20}
-.onepick-profile-dropdown strong{padding:10px;overflow-wrap:anywhere;font-size:15px;color:#596579}
-.onepick-profile-dropdown button{background:transparent;color:#202534;border:0;border-radius:7px;text-align:start;padding:11px 12px;cursor:pointer;font-size:16px}
-.onepick-profile-dropdown button:hover{background:#f3f0ff;color:#5542b8}
-@media(max-width:1100px){.onepick-header-main{grid-template-columns:1fr auto;padding:0 24px}.onepick-header-brand-area{padding:16px 0}.onepick-header-brand{font-size:25px}.onepick-header-brand img{width:48px;height:48px}.onepick-header-account{grid-column:2;grid-row:1;padding:12px 0;flex-direction:row;align-items:center;gap:20px}.onepick-header-modes{grid-column:1/-1;grid-row:2}.onepick-header-mode-main{min-height:96px;padding:12px;gap:7px}.onepick-header-mode.is-pending .onepick-header-mode-main{flex-direction:row;flex-wrap:wrap;align-content:center;gap:6px}.onepick-header-mode.is-pending svg{width:24px}.onepick-header-mode.is-pending small{display:block}.onepick-header-user{gap:20px}.onepick-header-user>a,.onepick-profile-menu>summary{font-size:13px}}
-@media(max-width:600px){.onepick-header-main{padding:0 12px}.onepick-header-brand{font-size:20px;gap:8px;letter-spacing:-.6px}.onepick-header-brand img{width:38px;height:38px}.onepick-header-brand-area{padding:15px 0}.onepick-header-account{padding:9px 0;gap:10px}.onepick-header-tools{gap:2px}.onepick-header-tools select{width:63px;font-size:12px;padding:2px}.onepick-header-tools button{display:none}.onepick-header-user{gap:12px}.onepick-header-user svg{width:22px;height:22px}.onepick-header-user>a,.onepick-profile-menu>summary{font-size:12px;gap:3px}.onepick-header-modes{margin:0 -12px}.onepick-header-mode-main{font-size:14px;min-height:84px;padding:10px 4px;gap:6px}.onepick-header-mode-main svg{width:23px;height:23px}.onepick-header-mode.is-pending .onepick-header-mode-main{font-size:13px;flex-direction:column;flex-wrap:nowrap;gap:3px}.onepick-header-mode small{font-size:9px;padding:2px 6px}}
-@media(max-width:370px){.onepick-header-brand{font-size:18px}.onepick-header-brand img{width:32px;height:32px}.onepick-header-tools{display:none}.onepick-header-user{gap:10px}}
-/* v2: use both sides of the viewport and keep a true circular logo. */
-.onepick-header-main{max-width:none;padding:0 32px;grid-template-columns:minmax(270px,1.1fr) minmax(480px,2.2fr) minmax(230px,.85fr)}
-.onepick-logo-frame{display:block!important;width:72px!important;height:72px!important;min-width:72px;min-height:72px;aspect-ratio:1;flex:0 0 72px;overflow:hidden;border-radius:50%;background:#080b11;border:1px solid #91a6ba}
-.onepick-header-brand .onepick-logo-frame img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.onepick-header-brand{font-size:clamp(24px,1.7vw,34px);line-height:1.2}
-.onepick-header-mode-main{font-size:21px;min-height:132px}
-.onepick-header{border-bottom:2px solid #dce1e9}
-@media(max-width:1100px){.onepick-header-main{grid-template-columns:1fr auto;padding:0 24px}.onepick-logo-frame{width:56px!important;height:56px!important;min-width:56px;min-height:56px;flex-basis:56px}.onepick-header-mode-main{min-height:100px;font-size:19px}}
-@media(max-width:600px){.onepick-header-main{padding:0 12px}.onepick-header-brand{font-size:18px}.onepick-logo-frame{width:40px!important;height:40px!important;min-width:40px;min-height:40px;flex-basis:40px}.onepick-header-mode-main{font-size:15px;min-height:90px}.onepick-header-account{gap:8px}.onepick-header-tools{display:none}.onepick-header-user{gap:12px}}
-/* v3: prominent language selection, including mobile. */
-.onepick-header-tools{gap:12px;align-items:center}
-.header-language-control{display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:48px;border:1px solid #ad9fe4;border-radius:9px;background:#f5f2ff;color:#443292;cursor:pointer}
-.header-language-label{font-size:15px;font-weight:750;white-space:nowrap}
-.onepick-header-tools .header-language-control select{width:130px;max-width:150px;font-size:17px;font-weight:700;padding:5px 8px;min-height:32px;background:transparent;color:#30235e;cursor:pointer}
-.onepick-header-account{min-width:0}.onepick-header-main{grid-template-columns:minmax(270px,1fr) minmax(480px,2.2fr) minmax(320px,.9fr)}
-.onepick-header-brand .onepick-logo-frame img{object-fit:contain!important;image-rendering:auto!important;filter:none!important;transform:none!important;backface-visibility:visible!important}
-@media(max-width:1200px){.onepick-header-main{grid-template-columns:1fr auto}.onepick-header-brand-area{grid-column:1;grid-row:1}.onepick-header-account{grid-column:2;grid-row:1}.onepick-header-modes{grid-column:1/-1;grid-row:2}.onepick-header-account{flex-direction:column;gap:8px}.onepick-header-user{gap:20px}.header-language-control{min-height:44px;padding:5px 9px}}
-@media(max-width:600px){.onepick-header-main{grid-template-columns:1fr auto}.onepick-header-account{display:contents}.onepick-header-tools{display:flex!important;grid-column:1/-1;grid-row:2;justify-content:stretch;padding:0 0 10px}.onepick-header-tools>button{display:none}.header-language-control{width:100%;justify-content:space-between;padding:6px 12px;min-height:48px}.header-language-label{font-size:16px}.onepick-header-tools .header-language-control select{display:block;width:160px;max-width:60%;font-size:17px}.onepick-header-user{grid-column:2;grid-row:1;gap:12px}.onepick-header-modes{grid-column:1/-1;grid-row:3}.onepick-header-brand-area{padding-right:8px}.onepick-header-brand{font-size:17px}}
-.header-language-control,.header-language-label{cursor:default!important}
-.onepick-header-tools .header-language-control select{cursor:pointer!important}
-.onepick-header-content-link{
-  min-width:154px;
-  min-height:42px;
-  padding:9px 22px;
-  border:1px solid #111827;
-  border-radius:10px;
-  background:#111827;
-  color:#ffffff!important;
-  flex-direction:row!important;
-  justify-content:center;
-  box-shadow:0 10px 22px rgba(17,24,39,.22);
-  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+/* The shared header keeps the account menu in the same place on every route.
+   The platform home uses the middle column for its one search form. */
+.onepick-header {
+  position: relative;
+  z-index: 1000;
+  background: #fff;
+  border-bottom: 1px solid #e8e7ee;
+  color: #191725;
+  width: 100%;
 }
-.onepick-header-content-link:hover,
-.onepick-header-content-link.is-active{
-  color:#ffffff!important;
-  border-color:#000000;
-  background:#000000;
-  box-shadow:0 14px 28px rgba(17,24,39,.28);
-  transform:translateY(-1px);
+.onepick-header-main {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 28px;
+  max-width: 1320px;
+  margin: auto;
+  padding: 12px 36px;
+  min-height: 74px;
 }
-@media(max-width:600px){
-  .onepick-header-content-link{
-    min-width:112px;
-    min-height:38px;
-    padding:7px 12px;
-    border-radius:9px;
-  }
+.onepick-header-brand-area { min-width: 0; margin: 0; }
+.onepick-header-brand {
+  display: flex; align-items: center; gap: 10px; width: fit-content;
+  color: #191725; line-height: 1.1; text-decoration: none; font-size: 23px;
 }
+.onepick-wordmark {
+  direction: ltr; font-family: Arial,sans-serif; font-weight: 900; font-style: italic;
+  white-space: nowrap; letter-spacing: -.055em; word-spacing: -.17em;
+}
+.onepick-wordmark b { color: #6542ce; font-weight: inherit; }
+.onepick-logo-frame { display: block; flex: none; }
+.onepick-logo-frame img { display: block; width: 40px; height: 40px; border-radius: 50%; }
+#onepick-global-search { min-width: 0; width: 100%; max-width: 600px; justify-self: center; }
+.onepick-header-account, .onepick-header-tools, .onepick-header-user,
+.header-language-control, .onepick-header-account summary, .onepick-login-link {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.onepick-header-account { justify-self: end; grid-column: 3; grid-row: 1; gap: 14px; }
+.onepick-header-account details { position: relative; }
+.onepick-header-account summary, .onepick-login-link, .header-language-control select {
+  min-height: 42px; justify-content: center; border-radius: 11px;
+  line-height: 1.3; font-family: inherit; font-size: 14px; font-weight: 650;
+  text-decoration: none; cursor: pointer; list-style: none; color: #474356;
+}
+.onepick-header-account summary::-webkit-details-marker { display: none; }
+.onepick-header-account svg { flex: none; }
+.onepick-community-menu > summary { padding: 0 6px; gap: 6px; }
+.onepick-community-menu > summary:hover, .onepick-community-menu[open] > summary { color: #6542ce; background: #f4f1fb; }
+.header-language-control select { width: auto; max-width: 106px; padding: 4px; background: #fff; border: 0; }
+.header-language-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.onepick-header-user .onepick-login-link, .onepick-profile-menu > summary {
+  background: #f1edff; color: #5431ba; padding: 7px 13px; max-width: 174px;
+  text-align: center; overflow-wrap: anywhere; line-height: 1.35;
+}
+.onepick-header-user .onepick-login-link:hover, .onepick-profile-menu > summary:hover { background: #e8e1ff; }
+.onepick-community-nav, .onepick-profile-dropdown {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 20;
+  width: min(270px,calc(100vw - 24px)); max-height: min(74vh,620px); overflow-y: auto;
+  display: grid; gap: 3px; padding: 8px; border: 1px solid #e6e3ee;
+  background: #fff; border-radius: 16px; box-shadow: 0 14px 44px #24174420;
+}
+.onepick-community-nav { width: min(216px,calc(100vw - 24px)); }
+.onepick-community-nav a, .onepick-profile-dropdown :is(button,a,strong) {
+  display: block; overflow-wrap: anywhere; color: #292635; text-decoration: none;
+  padding: 11px 12px; min-height: 44px; font-family: inherit; font-size: 15px;
+  border: 0; background: none; text-align: start; border-radius: 9px; cursor: pointer;
+}
+.onepick-profile-dropdown strong { cursor: default; color: #716981; }
+.onepick-community-nav a:hover, .onepick-community-nav [aria-current],
+.onepick-profile-dropdown :is(a,button):hover { color: #5635bd; background: #f4f1fc; }
+.onepick-header-mode.mode-worldcup { --mode-color: #cf620a; }
+.onepick-header-mode.mode-top-nine { --mode-color: #7541d6; }
+.onepick-header-mode.mode-tier-list { --mode-color: #2463d0; }
+.onepick-header-mode.mode-quiz { --mode-color: #d33656; }
+.onepick-header-mode.mode-random-pick { --mode-color: #008361; }
+.onepick-header-modes {
+  display: flex; justify-content: safe center; min-width: 0; gap: 4px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.onepick-header-mode { flex: none; }
+.onepick-header-mode-main {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-weight: 700; padding: 10px; min-height: 44px; font-size: 15px;
+  color: #343041; border-radius: 10px; text-decoration: none; white-space: nowrap;
+}
+.onepick-header-mode-main svg { color: var(--mode-color); }
+.onepick-header-mode-main:hover, .onepick-header-mode.is-active .onepick-header-mode-main {
+  background: #f2effe; color: #5531bc;
+}
+.onepick-header-modes a:focus-visible { outline-offset: -3px !important; }
 
-@media(max-width:600px){
-  .onepick-header-main{
-    grid-template-columns:1fr!important;
-    align-items:center;
-  }
-  .onepick-header-brand-area{
-    grid-column:1!important;
-    grid-row:1!important;
-    padding:12px 0 8px!important;
-    justify-content:flex-start;
-  }
-  .onepick-header-brand{
-    max-width:100%;
-    font-size:16px!important;
-    letter-spacing:-.4px;
-  }
-  .onepick-logo-frame{
-    width:38px!important;
-    height:38px!important;
-    min-width:38px!important;
-    min-height:38px!important;
-    flex-basis:38px!important;
-  }
-  .onepick-header-account{
-    display:flex!important;
-    grid-column:1!important;
-    grid-row:2!important;
-    width:100%;
-    padding:0 0 8px!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    gap:8px!important;
-  }
-  .onepick-header-user{
-    width:100%;
-    justify-content:space-between!important;
-    gap:8px!important;
-  }
-  .onepick-header-content-link{
-    flex:1 1 auto;
-    max-width:52%;
-    min-width:0!important;
-    min-height:40px;
-    padding:8px 10px!important;
-    font-size:14px!important;
-  }
-  .onepick-profile-menu>summary{
-    min-width:0;
-    font-size:13px!important;
-  }
-  .onepick-header-tools{
-    display:flex!important;
-    grid-column:1!important;
-    grid-row:3!important;
-    justify-content:stretch;
-    padding:0 0 10px!important;
-  }
-  .onepick-header-modes{
-    grid-column:1/-1!important;
-    grid-row:4!important;
-  }
+/* The same site-language control is also used in standalone page previews. */
+.header-wrapper:has(.header-language-control select) ~ .main-content-box .content-language-select { display: none !important; }
+.header-wrapper:has(.header-language-control select) ~ .main-content-box .home-search-language-row:has(.content-language-select) {
+  grid-template-columns: minmax(0,1fr);
 }
 
-.onepick-header-tools .onepick-header-blog-link{border:0;border-left:1px solid #e5e8ef;background:#fff;color:#596579;font-size:14px;font-weight:600;cursor:pointer;padding:5px 5px 5px 12px;min-width:0;max-width:120px;text-decoration:none}
-
-@media(max-width:600px){.onepick-header-tools .onepick-header-blog-link{display:none}}
-
-.onepick-header-mode.mode-random-pick.is-active{background:#078657}
-.onepick-header-mode.mode-random-pick:not(.is-active):hover{background:#e7f8ef}
-
-/* Slightly larger game-mode icons and names */
-.onepick-header-mode-main{font-size:24px}
-.onepick-header-mode-main svg{width:35px;height:35px}
-@media(max-width:600px){.onepick-header-mode-main{font-size:17px}.onepick-header-mode-main svg{width:27px;height:27px}}
-
-/* v70: account stack and compact community navigation */
-.onepick-header-account{justify-content:center;gap:10px}
-.onepick-header-tools,.onepick-header-user{width:100%;padding:0!important}
-.onepick-header-tools .header-language-control{width:100%;box-sizing:border-box;justify-content:space-between}
-.onepick-header-user .onepick-login-link,.onepick-header-user .onepick-profile-menu>summary{box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;border:1px solid #111827;border-radius:9px;background:#111827;color:#fff;font-size:15px;white-space:normal}
-.onepick-header-user .onepick-login-link:hover,.onepick-header-user .onepick-profile-menu>summary:hover{background:#253148;color:#fff}
-.onepick-header-user .onepick-profile-menu{width:100%}
-.onepick-header-user .onepick-login-link svg,.onepick-header-user .onepick-profile-menu>summary svg{width:22px;height:22px;flex-shrink:0}
-.onepick-community-nav{display:flex;justify-content:center;align-items:center;gap:0;border-top:1px solid #edf0f4;padding:5px 16px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-.onepick-community-nav>a,.onepick-community-nav>span{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:10px 20px;font-size:15px;line-height:1.4;text-decoration:none;color:#343c4d}
-.onepick-community-nav>a:hover,.onepick-community-nav>a[aria-current=page]{color:#5542b8;background:#f5f2ff;border-radius:6px}
-.onepick-community-nav a:focus-visible{outline:2px solid #6650d8;outline-offset:-2px;border-radius:6px}
-.onepick-community-pending{color:#647084!important;cursor:default}
-.onepick-community-pending small{font-size:10px;background:#f1f3f7;padding:2px 5px;border-radius:4px}
-@media(max-width:600px){
-.onepick-header .onepick-header-account{gap:8px!important}
-.onepick-header .onepick-header-user{justify-content:stretch!important}
-.onepick-header-user .onepick-login-link,.onepick-header-user .onepick-profile-menu>summary{min-height:42px;font-size:14px}
-.onepick-community-nav{justify-content:flex-start;padding:3px 8px}
-.onepick-community-nav>a,.onepick-community-nav>span{font-size:13px;padding:9px 12px}
-}
-
-/* v71: compact account width and larger secondary links */
-.onepick-header-account{width:100%;max-width:270px;justify-self:end;box-sizing:border-box;padding-left:16px}
-.onepick-community-nav>a{font-size:17px;padding:10px 16px}
-@media(max-width:600px){.onepick-header-account{max-width:none;padding-left:0}.onepick-community-nav>a{font-size:15px;padding:10px 12px}}
-
-/* Explicit link targets for the compact community navigation. */
-.onepick-community-nav>a{cursor:pointer;min-height:44px;box-sizing:border-box}
-.onepick-community-nav>a *{cursor:inherit}
-
-/* Fifth mode: visible purple identity, accessible horizontal overflow on phones. */
-.onepick-header-mode.mode-top-nine .onepick-header-mode-main{color:#7139ce}
-.onepick-header-mode.mode-top-nine.is-active{background:#7139ce}
-.onepick-header-mode.mode-top-nine.is-active .onepick-header-mode-main{color:#fff}
-.onepick-header-mode.mode-top-nine:not(.is-active):hover{background:#f2eaff}
-.onepick-header-mode-main span{overflow-wrap:anywhere;line-height:1.3}
-@media(max-width:600px){.onepick-header-modes{overflow-x:auto;grid-auto-flow:column;scrollbar-width:thin}.onepick-header-mode{min-width:72px}.onepick-header-mode-main{font-size:12px;min-height:78px;padding:8px 4px}.onepick-header-mode-main svg{width:24px;height:24px}}
-/* Mode identities remain visible before selection. */
-.onepick-header-mode.mode-worldcup{--mode-color:#ea580c}
-.onepick-header-mode.mode-quiz{--mode-color:#d92d32}
-.onepick-header-mode.mode-tier-list{--mode-color:#2563eb}
-.onepick-header-mode.mode-random-pick{--mode-color:#078657}
-.onepick-header-mode.mode-top-nine{--mode-color:#7139ce}
-.onepick-header-mode{border-bottom:0}
-.onepick-header-mode:not(.is-active) .onepick-header-mode-main{color:var(--mode-color,#343c4d)}
-.onepick-header-mode-main .header-mode-symbol{display:block;flex:0 0 auto;font-size:32px;line-height:1.15;white-space:nowrap}
-@media(max-width:600px){.onepick-header-mode-main .header-mode-symbol{font-size:25px}}
-
-/* Platform home uses one game navigation in its content, with a centered brand. */
-.onepick-header--platform .onepick-header-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center;min-height:112px}
-.onepick-header--platform .onepick-header-brand-area{margin:0;grid-column:2!important;grid-row:1!important;justify-content:center;padding:16px 12px!important}
-.onepick-header--platform .onepick-header-account{grid-column:3!important;grid-row:1!important;align-self:center;padding:10px 0 10px 16px;max-width:270px}
-@media(max-width:1000px){
- .onepick-header--platform .onepick-header-main{grid-template-columns:minmax(0,1fr)!important;padding:0 16px}
- .onepick-header--platform .onepick-header-brand-area{grid-column:1!important;grid-row:1!important;justify-content:center;padding:16px 0!important}
- .onepick-header--platform .onepick-header-account{display:flex!important;grid-column:1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important;justify-content:center;justify-self:center;max-width:560px;width:100%;gap:12px!important;padding:0 0 14px!important}
- .onepick-header--platform .onepick-header-tools{display:flex!important;flex:1;min-width:0;padding:0!important}
- .onepick-header--platform .onepick-header-user{flex:1;width:auto!important;justify-content:stretch!important}
- .onepick-header--platform .header-language-control{width:100%;max-width:none;justify-content:space-between}
- .onepick-header--platform .header-language-control select{width:auto;max-width:65%;font-size:15px}
- .onepick-header--platform .header-language-label{font-size:14px}
- .onepick-header--platform .onepick-header-user>a,.onepick-header--platform .onepick-profile-menu{width:100%}
-}
-
-/* Keep the navigation row stable when the final font arrives. */
-@media(max-width:600px){
-  .onepick-header-modes {min-height:82px}
-  /* Allow two lines of translated sign-in text in the language row.
-     Keep the height flexible for larger accessibility fonts. */
-  .onepick-header--platform .onepick-header-user .onepick-login-link {
-    min-height:48px; padding:5px 8px; line-height:1.25; gap:6px; text-align:center;
-  }
-  .onepick-header:not(.onepick-header--platform) .header-language-control {min-height:49px}
-}
-
-/* Keep two-line translations and the signed-in control in the same
-   account row as the home preview. Allow larger text to expand it. */
-@media (min-width: 768px) {
-  .onepick-header--platform .onepick-header-user :is(.onepick-login-link, summary) {
-    min-height: 45px; padding: 2px 10px; line-height: 1.25;
-  }
-}
-
-/* The home already has a game menu. Keep its phone header to one control
-   row and the community links, with matching placeholders in PlatformHome.css. */
-@media (max-width: 767px) {
-  .onepick-header--platform .onepick-header-main {
-    grid-template-columns: minmax(0, 1fr) clamp(132px, 40vw, 180px) !important;
-    min-height: 58px;
-    padding-inline: 10px;
-    gap: 6px;
-  }
-  .onepick-header--platform .onepick-header-brand-area {
-    justify-content: flex-start;
-    padding: 6px 0 !important;
-  }
-  .onepick-header--platform .onepick-header-brand {
-    font-size: clamp(14px, 4vw, 17px) !important;
-    gap: 5px;
-  }
-  .onepick-header--platform .onepick-header-account {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    padding: 0 !important;
-    gap: 6px !important;
-  }
-  .onepick-header--platform .onepick-header-user { flex: 0 0 44px; }
-  .onepick-header--platform .onepick-header-user :is(.onepick-login-link, summary) {
-    min-height: 44px;
-    padding: 8px;
-  }
-  /* The native select and the account icon retain their accessible names. */
-  .onepick-header--platform .header-language-control { min-height: 44px; padding: 0 3px; }
-  .onepick-header--platform .header-language-control select {
-    width: 100%; max-width: 100%; min-height: 42px; padding: 2px; font-size: 14px;
-  }
-  .onepick-header--platform .header-language-label,
-  .onepick-header--platform .onepick-header-user :is(.onepick-login-link, summary) > span {
+@media (max-width: 1250px) {
+  .onepick-header-account { gap: 8px; }
+  .onepick-community-menu summary span,
+  .onepick-header-user :is(.onepick-login-link,summary) > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
-  .onepick-header--platform .onepick-community-nav {
-    padding: 0 5px; justify-content: safe center;
+  .onepick-header-user .onepick-login-link, .onepick-profile-menu > summary, .onepick-community-menu > summary {
+    width: 42px; min-height: 42px; padding: 0;
   }
-  .onepick-header--platform .onepick-community-nav > a {
-    font-size: 14px; padding: 8px clamp(7px, 2vw, 12px);
-  }
+}
+@media (max-width: 1120px) {
+  .onepick-header-main { padding-inline: 24px; gap: 16px; }
+  .onepick-header:not(.onepick-header--platform) .onepick-header-main { row-gap: 6px; padding-block: 8px 4px; }
+  .onepick-header-modes { grid-area: 2 / 1 / 3 / -1; }
+}
+@media (max-width: 760px) {
+  .onepick-header-main { padding: 8px 14px 12px; min-height: 60px; gap: 8px 0; }
+  .onepick-header-account { gap: 4px; }
+  .onepick-header-brand { font-size: 19px; gap: 6px; }
+  .onepick-logo-frame img { width: 33px; height: 33px; }
+  .onepick-community-menu { order: 3; }
+  .onepick-header-user { order: 2; }
+  .header-language-control select { max-width: 82px; font-size: 13px; }
+  .onepick-header-user .onepick-login-link, .onepick-profile-menu > summary, .onepick-community-menu > summary { min-height: 44px; }
+  #onepick-global-search { grid-area: 2 / 1 / 3 / -1; max-width: none; }
+  .onepick-header-mode-main { flex-direction: column; padding: 6px 8px; gap: 3px; font-size: 13px; }
+  .onepick-header-mode svg { width: 21px; height: 21px; }
+  .onepick-header-modes { justify-content: safe center; }
+  .onepick-profile-dropdown { inset-inline-end: -44px; }
+}
+@media (max-width: 370px) {
+  .onepick-header-main { padding-inline: 9px; }
+  .onepick-header-brand { font-size: 17px; gap: 4px; }
+  .onepick-logo-frame img { width: 29px; height: 29px; }
+  .header-language-control select { max-width: 65px; padding-inline: 1px; }
+  .onepick-header-account { gap: 1px; }
 }
