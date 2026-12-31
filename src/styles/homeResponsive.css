@@ -36,9 +36,9 @@
 }
 .quiz-home-page .home-top-layout.has-activity-panels { padding-inline: 6px; }
 .home-top-layout > * { min-width: 0; }
-.home-top-layout .page-intro { box-sizing: border-box; }
-.home-top-layout .page-intro p { text-wrap: balance; overflow-wrap: anywhere; }
-.home-top-layout .page-intro p:lang(ko) { word-break: keep-all; }
+.home-top-layout :is(.page-intro,.mobile-quiz-heading) { box-sizing: border-box; }
+.home-top-layout :is(.page-intro,.mobile-quiz-heading) p { text-wrap: balance; overflow-wrap: anywhere; }
+.home-top-layout :is(.page-intro,.mobile-quiz-heading) p:lang(ko) { word-break: keep-all; }
 .home-top-layout .home-activity-column {
   display: grid;
   padding-top: 14px;

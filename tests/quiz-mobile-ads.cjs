@@ -84,7 +84,8 @@ test('quiz listing places at most one manual slot after content on phones and ke
     assert.equal(rows.length,5);
     assert.equal(rows.findIndex(x=>x.matches('ins')),width<=767?2:0);
     assert.equal(!!page.querySelector('#mobile-quiz-list'),width<=767);
-    assert.equal(!!page.querySelector('.mobile-quiz-heading + .mobile-quiz-search'),width<=767);
+    assert.equal(!!page.querySelector('header.mobile-quiz-heading + #mobile-quiz-search'),width<=767);
+    assert.equal(!!page.querySelector('.page-intro'),width>767);
     assert.equal(page.querySelectorAll('.page-create-button').length,1);
     assert.equal(page.querySelectorAll('input[type="search"]').length,1);
     if (width<=767) {
