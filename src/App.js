@@ -535,7 +535,7 @@ function AppRoutes({ worldcupAllLoaded, fetchOneWorldcup, TemplatePage = TopNine
     const affiliateAllowed = useAffiliateAdsAllowed();
   const listingAd = landingPath || isAdmin || nicknameLoading ? null : (
       <AdSense slot="3294216783" format="horizontal" responsive={false} lazy
-        className="listing-ad" style={{ width: "100%", minHeight: /^\/[a-z]{2}\/quiz\/?$/.test(location.pathname) ? 1 : (mobileViewport ? 100 : 90), margin: "32px auto" }} />
+        className="listing-ad" style={{ width: "100%", minHeight: mobileViewport ? 100 : 90, margin: "32px auto" }} />
     );
 
     /* ===============================================
@@ -1013,8 +1013,8 @@ function SelectRoundPageWrapper() {
       if (!cup) {
         return (
           <div
+            className="route-data-pending"
             style={{
-              minHeight: "60vh",
               display: "flex",
               alignItems: "center",
               justifyContent:

@@ -116,6 +116,7 @@ export default function SelectRoundPage({
 
   const [chosenRound, setSelectedRound] = useState(null);
 
+  // null while waiting, undefined on failure, [] for a confirmed empty ranking.
   const [winStats, setWinStats] = useState(null);
 
     const [creatorNickname, setCreatorNickname] =
@@ -208,12 +209,15 @@ const visibleDetailTags = detailTags.id === cup?.id ? detailTags.tags : (Array.i
   useEffect(() => {
     if (!cup?.id) return;
     let mounted = true;
+    // A slow stats request must never block the candidate names indefinitely.
+    const timer = setTimeout(() => setWinStats(undefined), 2000);
     fetchWinnerStatsFromDB(cup.id).then(rows => {
-      if (mounted && Array.isArray(rows)) setWinStats(rows);
+      if (mounted) setWinStats(Array.isArray(rows) ? rows : undefined);
     }).catch(() => {
       // Keep the server's ranking when a live update fails.
-    });
-    return () => { mounted = false; };
+      if (mounted) setWinStats(undefined);
+    }).finally(() => clearTimeout(timer));
+    return () => { mounted = false; clearTimeout(timer); };
   }, [cup?.id]);
 
   // ✅ 이 페이지로 바로 들어와도 최근본 기록
@@ -348,10 +352,12 @@ useEffect(() => {
 
   // ======================================================
 
-  const {leaders, totalPlays} = useMemo(() => {
-    const snapshot = winStats === null && initialRanking(cup.id, normalizedLang);
-    return snapshot || entryRanking(cup, winStats, normalizedLang);
-  }, [cup, winStats, normalizedLang]);
+  const snapshot = useMemo(() => initialRanking(cup.id, normalizedLang), [cup.id, normalizedLang]);
+  const rankingPending = winStats === null && !snapshot;
+  const {leaders, totalPlays} = useMemo(() =>
+    !Array.isArray(winStats) && snapshot ? snapshot : entryRanking(cup, winStats, normalizedLang),
+    [cup, winStats, normalizedLang, snapshot]
+  );
   const translatedDescription = useMemo(() =>
     worldcupMetadata.worldcupDescription(cup, normalizedLang, 'entry', leaders),
     [cup, normalizedLang, leaders]
@@ -1184,6 +1190,7 @@ boxShadow:
                   style={{
 
                     width: "50%",
+                    minWidth: 0,
 
                     height: "100%",
 
@@ -1249,6 +1256,7 @@ boxShadow:
                   style={{
 
                     width: "50%",
+                    minWidth: 0,
 
                     height: "100%",
 
@@ -1522,6 +1530,13 @@ boxShadow:
 
           )}
 
+          {/* Without an initial ranking the podium can have zero to three rows.
+              Resolve it and the candidate list together, below the playable controls. */}
+          {rankingPending ? (
+            <div className="round-summary-loading round-detail-section" role="status">
+              {t("loading")}
+            </div>
+          ) : <>
           {leaders.length > 0 && (
             <section className="round-leaders round-detail-section">
               <div className="round-leaders-head">
@@ -1704,6 +1719,7 @@ boxShadow:
 
           </div>
 
+          </>}
       <RecentWorldcupLinks />
       <WorldcupCreationCards cup={cup} lang={normalizedLang} />
 

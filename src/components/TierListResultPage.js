@@ -1285,12 +1285,12 @@ await trashContent('tier-list',tierList.id,guestPassword);
       <>
 
       <div
+        className="route-data-pending"
         style={{
-          minHeight: "55vh",
           display: "flex",
-          alignItems: "center",
+          alignItems: "flex-start",
           justifyContent: "center",
-          padding: "32px 16px",
+          padding: "24vh 16px 32px",
           boxSizing: "border-box",
           color: "#202534",
         }}

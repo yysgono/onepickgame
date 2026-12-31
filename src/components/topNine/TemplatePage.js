@@ -41,7 +41,7 @@ export default function TemplatePage() {
   }
 
   return (
-    <main className="top-nine">
+    <main className={validId && !result ? 'top-nine route-data-pending' : 'top-nine'}>
       {/* Keep the server's SEO tags while the client fetch is pending or retryable. */}
       {missing && <Seo title={t.title + ' | One Pick Game'} lang={lang} slug={'mytop9/templates/' + templateId} indexable={false} />}
       <p role="status">{missing ? t.empty : result?.status === 'error' ? t.error : t.loading}</p>

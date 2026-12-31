@@ -941,6 +941,19 @@ body {
 .round-leaders li strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .round-leaders li span:last-child { max-width: 40%; font-size: 14px; text-align: end; color: #625c77; overflow-wrap: anywhere; }
 .round-leaders li b { color: #5338ab; }
+.round-summary-loading {
+  max-width: 810px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  color: #625c77;
+}
+.round-summary-loading::after {
+  content: "";
+  display: block;
+  height: 440px;
+  margin-top: 16px;
+  background: repeating-linear-gradient(#f1eff8 0 24px, transparent 24px 48px);
+}
 .game-guide {
   width: min(960px, calc(100% - 28px));
   box-sizing: border-box;
@@ -975,7 +988,8 @@ body {
   }
 }
 
-/* Keep the footer below the fold while the board route and photos load. */
+/* A short loading message must not pull the footer up into the first screen. */
+.main-content-box .route-data-pending,
 .main-content-box[data-board-result="true"] {
   min-height: 100vh !important;
   min-height: 100svh !important;

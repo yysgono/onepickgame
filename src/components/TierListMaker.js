@@ -1985,7 +1985,8 @@ const list = keyword
     }
   }
 
-  useEffect(() => {
+  // Resolve the preset heading before the browser paints the editor.
+  React.useLayoutEffect(() => {
     // 프리셋/원본 월드컵을 바꿀 때 후보 배치만 초기화합니다.
     // 사용자가 이미 입력한 티어표 제목, 번역 제목, 태그/티어명은 유지합니다.
     setTierItems(
@@ -4096,10 +4097,10 @@ if (editingTierListId) {
         <div
           style={{
             width: "fit-content",
-            maxWidth: "calc(100% - 20px)",
+            maxWidth: isMobile ? "100%" : 820,
             margin: isMobile
-              ? "20px auto 0"
-              : "24px auto 0",
+              ? "16px auto 0"
+              : "20px auto 0",
             padding: isMobile
               ? "14px 18px"
               : "16px 22px",

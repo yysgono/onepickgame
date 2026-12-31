@@ -1033,7 +1033,7 @@ export default function QuizDetailPage() {
 
   }
 
-  if (loading) return <div style={{ padding: 60, textAlign: "center" }}>Loading...</div>;
+  if (loading) return <div className="route-data-pending" role="status" style={{ padding: 60, textAlign: "center" }}>{c.loading}</div>;
 
   if (error || !quiz) {
 

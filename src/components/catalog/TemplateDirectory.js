@@ -126,6 +126,8 @@ export function useDirectory(kind,lang,category,page,enabled){
  }
  return {kind,lang,category,page,pages:current?.pages,sort,choose,loading:!current||filling,error:current?.error,
   templates:list.slice(0,shown),loaded:list,highlights,hasNext:current?.hasNext,
+  pendingCards:enabled&&!current?batch:0,
+  pendingHighlights:enabled&&!current&&category==='all'&&page===1&&sort===defaultSort&&!highlights.length,
   more,reveal,nextPage,retry:()=>retry(x=>x+1)};
 }
 
@@ -141,10 +143,15 @@ function Card({row,d,rank,folded=false}){
   <strong><span>{row.title}</span></strong>
  </Link>;
 }
+function PendingCards({count}){
+ return Array.from({length:count},(_,i)=>
+  <div key={i} className="opg-card opg-placeholder" aria-hidden="true"><div className="opg-art"/><strong/></div>
+ );
+}
 export function Highlights({d}){
  const ref=useRef(null);
- const {kind,lang,highlights}=d;
- if(!highlights.length)return null;
+ const {kind,lang,highlights,pendingHighlights}=d;
+ if(!highlights.length&&!pendingHighlights)return null;
  const ui=copy[lang]||copy.en;
  const move=dir=>{
   const el=ref.current;
@@ -154,10 +161,12 @@ export function Highlights({d}){
  };
  return <section className={'opg-catalog opg-hot opg-'+kind} aria-labelledby="opg-trending">
   <h2 id="opg-trending">{(labels[lang]||labels.en)[kind==='tier'?'hotTier':'hotNine']}</h2>
-  <div className="opg-rail">
-   <button type="button" aria-label={ui.back} onClick={()=>move(-1)}>{lang==='ar'?'›':'‹'}</button>
-   <div className="opg-track" ref={ref}>{highlights.map((row,i)=><Card d={d} key={row.id} row={row} rank={i+1}/>)}</div>
-   <button type="button" aria-label={ui.more} onClick={()=>move(1)}>{lang==='ar'?'‹':'›'}</button>
+  <div className="opg-rail" aria-busy={pendingHighlights}>
+   <button type="button" disabled={pendingHighlights} aria-label={ui.back} onClick={()=>move(-1)}>{lang==='ar'?'›':'‹'}</button>
+   <div className="opg-track" ref={ref}>
+    {pendingHighlights?<PendingCards count={4}/>:highlights.map((row,i)=><Card d={d} key={row.id} row={row} rank={i+1}/>)}
+   </div>
+   <button type="button" disabled={pendingHighlights} aria-label={ui.more} onClick={()=>move(1)}>{lang==='ar'?'‹':'›'}</button>
   </div>
  </section>;
 }
@@ -173,6 +182,7 @@ export function TemplateDirectory({d}){
   </div>
   {page>1&&<Link rel="prev" to={link(page-1)}>{ui.back} · {page-1}</Link>}
   <div className="opg-grid" aria-busy={!!loading}>
+   {d.pendingCards>0&&<PendingCards count={d.pendingCards}/>}
    {/* Keep the loaded links in order. More reveals them without mounting media early. */}
    {loaded.map((row,i)=><Card d={d} key={row.id} row={row} folded={i>=templates.length}/>)}
   </div>

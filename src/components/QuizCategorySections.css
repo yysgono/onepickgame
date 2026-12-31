@@ -54,6 +54,23 @@
 /* v42: width is identical on first load, resize and reload. */
 @media(min-width:651px){.quiz-category-sections{--quiz-card-width:440px}}
 
+/* The image scales with each column. Reserve the same title, summary, stats
+   and button space in the skeleton and the finished card, even on scroll. */
+.quiz-category-row { --quiz-body-space: 194px; }
+@media (max-width: 650px) {
+  .quiz-category-row { --quiz-body-space: 208px; }
+}
+.quiz-category-row .quiz-category-placeholder { min-height: 0; background: #fafafa; overflow: hidden; }
+.quiz-category-placeholder::before { content: ""; display: block; aspect-ratio: 7 / 5; background: #f0f2f5; }
+.quiz-category-placeholder::after { content: ""; display: block; height: var(--quiz-body-space); }
+.quiz-category-row .quiz-category-card-body { box-sizing: border-box; min-height: var(--quiz-body-space); }
+/* Keep loading announcements in the accessibility tree without adding a row
+   on every intersection or pagination. Error messages and retries stay visible. */
+.quiz-category-row .quiz-category-status[role="status"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0;
+}
+
 @media (max-width: 650px) {
   .quiz-category-arrow {
     top: min(118px, 26vw);

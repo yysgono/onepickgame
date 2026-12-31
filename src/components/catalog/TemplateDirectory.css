@@ -12,6 +12,10 @@
 .opg-catalog .opg-art{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;background:var(--tint);color:var(--brand);font-size:34px;width:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .opg-catalog .opg-art>div,.opg-catalog .opg-art img,.opg-catalog .opg-art video{height:100%;width:100%;object-fit:cover}
 .opg-catalog .opg-track .opg-art{aspect-ratio:16/9}
+.opg-catalog .opg-placeholder{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.opg-placeholder>strong:before{content:"";width:70%;height:.8em;border-radius:4px;background:var(--tint)}
+.opg-rail[aria-busy="true"] .opg-track{overflow:hidden}
+.opg-rail[aria-busy="true"] button{opacity:.45;cursor:default}
 .opg-catalog .opg-rank{position:absolute;inset-inline-start:8px;top:8px;border-radius:8px;font-size:15px;font-weight:900;background:var(--brand);color:white;padding:4px 7px;min-width:26px;box-shadow:0 2px 6px #0003}
 .opg-card>strong{display:grid;place-items:center;min-height:62px;line-height:1.35;font-weight:800;font-size:16px;padding:8px;box-sizing:border-box;flex:1}
 .opg-card>strong>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}

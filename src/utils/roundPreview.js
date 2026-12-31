@@ -83,16 +83,40 @@ const roundCss = `
 }
 #root .main-content-outer .op-round .op-card:before {display:none}
 #root .main-content-outer .op-round h1 {
-  max-width:850px; padding:18px 0 9px;
-  font-family:inherit; font-weight:900; font-size:33px; line-height:1.18;
+  max-width:850px; padding:18px 0 20px; border-bottom:2px solid #ded8ef;
+  font:900 33px/1.18 'Pretendard','Noto Sans','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;
   letter-spacing:-1.2px; word-break:break-all; text-wrap:wrap; white-space:pre-line;
 }
 @media(min-width:1300px) {
   #root .main-content-outer .op-round {width:calc(100% - 360px)}
 }
 @media(max-width:699px) {
-  #root .main-content-outer .op-round .op-card {border:0; border-radius:0; padding:82px 12px 24px}
-  #root .main-content-outer .op-round h1 {font-size:25px; padding:12px 0 8px}
+  #root .main-content-outer .op-round .op-card {border:0; border-radius:0; padding:83px 12px 24px}
+  #root .main-content-outer .op-round h1 {font-size:25px; padding:12px 0 20px}
+}
+/* Reserve the header and affiliate band before React mounts. The existing
+   trophy occupies that space until the real navigation is available. */
+@media(min-width:601px) and (scripting:enabled){
+  #root #seo-content.op-round {
+    --op-nav:202px; --op-banner:168px;
+    position:relative; padding:calc(var(--op-nav) + var(--op-banner)) 0 24px;
+  }
+  #root #seo-content.op-round .op-card {max-width:none; padding:79px 38px 32px}
+  #root #seo-content.op-round .op-card:before {position:absolute; inset:calc((var(--op-nav) + var(--op-banner)) / 2 - 44px) 0 auto}
+  #root #seo-content.op-round h1 {
+    max-width:850px; padding:18px 0 20px; border-bottom:2px solid #ded8ef;
+    font:900 33px/1.18 'Pretendard','Noto Sans','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;
+    letter-spacing:-1.2px; word-break:break-all; text-wrap:wrap; white-space:pre-line;
+  }
+  @media(min-width:1300px) { #root #seo-content.op-round {width:calc(100% - 360px)} }
+  @media(max-width:1200px) { #root #seo-content.op-round {--op-nav:317px} }
+  @media(max-width:1100px) { #root #seo-content.op-round {--op-nav:283px} }
+  @media(max-width:880px) { #root #seo-content.op-round {--op-nav:313px} }
+  @media(max-width:767px) { #root #seo-content.op-round {--op-banner:0px} }
+  @media(max-width:699px) {
+    #root #seo-content.op-round .op-card {border:0; border-radius:0; padding:83px 12px 24px}
+    #root #seo-content.op-round h1 {font-size:25px; padding:12px 0 20px}
+  }
 }
 /* Match the mounted header and round panel. Keep the same geometry even
    if the 10s fallback switches back to the static candidate list. */

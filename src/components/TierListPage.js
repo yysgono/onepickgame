@@ -1019,7 +1019,7 @@ maxWidth: isMobile ? 430 : 1780,
    {!mineOnly && !presetSearchFilter && !sourceWorldcupFilter && !tagFilter && !presetNameFilter && <Highlights d={directory}/>}
 {!mineOnly && pageNumber===1 && (
   <section ref={makerStart} tabIndex={-1} className="tier-maker-anchor" aria-label={t("tierList.maker.pageTitle")}>
-  <Suspense fallback={<div className="tier-list-loading" role="status" aria-label={t("tierList.common.loading")} />}>
+  <Suspense fallback={<div className="tier-list-loading route-data-pending" role="status" aria-label={t("tierList.common.loading")} />}>
     <TierListMaker worldcupList={worldcupList} embedded />
   </Suspense>
   </section>
