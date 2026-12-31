@@ -246,6 +246,7 @@ export default function MatchPage({ worldcupList = [] }) {
             }}
           >
             <Match
+              key={cup.id + ":" + selectedCount}
               cup={{
                 ...cup,
                 title: translatedTitle,

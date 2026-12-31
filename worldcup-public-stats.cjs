@@ -4,16 +4,43 @@ const LABELS=require('./src/locales/statsTableLabels.json');
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const percent=(n,d,digits=0)=>d?((n/d)*100).toFixed(digits)+'%':'-';
 const {rankPublicStats}=require('./src/utils/worldcupRanking.js');
+const {largeStatsMode,readLargeStats,expandStats}=require('./src/utils/compactWorldcupStats.js');
+const {createHash}=require('node:crypto');
 // A candidate without a current name can still use the stored statistics name.
 function needsStoredNames(cup){
  return !Array.isArray(cup.data) || cup.data.some(c=>c?.id!=null && !c.name && !c.title);
+}
+// A cached top ten is only valid for the roster from which it was chosen.
+// Names, media and translations are resolved afresh by the current renderer.
+function publicStatsCacheKey(cup){
+ const base=cup.id+(needsStoredNames(cup)?':names':':counts');
+ if(largeStatsMode(cup.data,true)!=='compact')return base;
+ const ids=cup.data.map(c=>String(c.id));
+ return base+':leaders:'+createHash('sha256').update(JSON.stringify(ids)).digest('hex');
 }
 const originalFields='candidate_id,name,win_count,match_wins,match_count,total_games';
 const compactFields='i:candidate_id,w:win_count,x:match_wins,m:match_count,t:total_games';
 async function loadPublicStats(client,cup,{timeoutMs=3500,now=()=>new Date()}={}){
  try{
   const signal=AbortSignal.timeout(timeoutMs);
-  const read=fields=>client.rpc('get_winner_stats',{p_cup_id:cup.id,p_from:null,p_to:null})
+  const args={p_cup_id:cup.id,p_from:null,p_to:null};
+  const mode=largeStatsMode(cup.data,true);
+  if(mode){
+   const tuples=await readLargeStats(client,args,mode,{signal,publicOnly:true});
+   const rows=expandStats(tuples,mode);
+   const ranked=rankPublicStats(cup,rows,'en');
+   if(mode==='compact' && rows.length>10){
+    // The public entry shows three names; the results table shows ten.
+    // All votes still count towards the lifetime total, including removals.
+    const topIds=new Set(ranked.slice(0,10).map(row=>row.id));
+    const totalPlays=rows.reduce((sum,row)=>sum+row.win_count,0);
+    if(!Number.isSafeInteger(totalPlays))throw Error('Invalid play total');
+    return {status:'ready',rows:rows.filter(row=>topIds.has(row.candidate_id)),
+     totalPlays,checkedAt:now().toISOString()};
+   }
+   return {status:'ready',rows,checkedAt:now().toISOString()};
+  }
+  const read=fields=>client.rpc('get_winner_stats',args)
    .select(fields).abortSignal(signal);
   const compact=!needsStoredNames(cup);
   let result=await read(compact?compactFields:originalFields);
@@ -44,4 +71,4 @@ function renderPublicStats(cup,lang,snapshot){
  const table='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;text-align:start"><caption style="text-align:start;padding:8px 0">'+escape(t.basis)+'</caption><thead><tr>'+headers.map(label=>'<th scope="col" style="border-bottom:1px solid #ccc;padding:8px">'+escape(label)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,10).map((row,index)=>'<tr><td style="padding:8px">'+(index+1)+'</td><th scope="row" style="padding:8px">'+escape(row.name)+'</th>'+[row.win_count,percent(row.win_count,row.total_games,1),row.match_wins,row.match_count,percent(row.match_wins,row.match_count)].map(value=>'<td style="padding:8px">'+escape(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  return '<section aria-labelledby="worldcup-public-ranking-title">'+heading+table+stamp+'</section>';
 }
-module.exports={rankPublicStats,loadPublicStats,renderPublicStats,needsStoredNames};
+module.exports={rankPublicStats,loadPublicStats,renderPublicStats,needsStoredNames,publicStatsCacheKey};

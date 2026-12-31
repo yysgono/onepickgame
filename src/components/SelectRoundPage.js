@@ -1,4 +1,3 @@
-import ImageSource from "./worldcup/ImageSource";
 import trashCopy from "../utils/contentTrashCopy.json";
 import {resetRoundSession} from "../utils/homeRound";
 import CreatorBanButton from "./CreatorBanButton";
@@ -215,14 +214,14 @@ const visibleDetailTags = detailTags.id === cup?.id ? detailTags.tags : (Array.i
     let mounted = true;
     // A slow stats request must never block the candidate names indefinitely.
     const timer = setTimeout(() => setWinStats(undefined), 2000);
-    fetchWinnerStatsFromDB(cup.id).then(rows => {
+    fetchWinnerStatsFromDB(cup.id, null, cup.data).then(rows => {
       if (mounted) setWinStats(Array.isArray(rows) ? rows : undefined);
     }).catch(() => {
       // Keep the server's ranking when a live update fails.
       if (mounted) setWinStats(undefined);
     }).finally(() => clearTimeout(timer));
     return () => { mounted = false; clearTimeout(timer); };
-  }, [cup?.id]);
+  }, [cup?.id, cup?.data]);
 
   // ✅ 이 페이지로 바로 들어와도 최근본 기록
 
@@ -1373,12 +1372,6 @@ boxShadow:
                 </div>
 
               </div>
-              {(first?.imageSourceUrl || second?.imageSourceUrl) && (
-                <div className="cup-source-pair">
-                  <div><ImageSource row={first} lang={normalizedLang} /></div>
-                  <div><ImageSource row={second} lang={normalizedLang} /></div>
-                </div>
-              )}
 
               {/* 설명 */}
 

@@ -22,7 +22,7 @@ export default function WorldcupDetailSeo({ cup, image, ...props }) {
     // The round screen owns both its ranking and its preview image.
     if (image || fromServer) return;
     let live = true;
-    fetchWinnerStatsFromDB(id)
+    fetchWinnerStatsFromDB(id, null, cup.data)
       .then(stats => {
         if (live) setSelected({ id, image: metadata.winnerImage(cup, stats), fromServer: false });
       })

@@ -1816,6 +1816,7 @@ app.use(async (req, res, next) => {
     const rows = snapshot.rows || [];
 
     const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
+    if (Number.isSafeInteger(snapshot.totalPlays)) ranking.totalPlays = snapshot.totalPlays;
     const {leaders} = ranking;
     const worldcupDescription = worldcupMetadataRules.worldcupDescription(entryCup, lang, 'entry', leaders);
     const image = new URL(worldcupMetadataRules.rankedImage(worldcup, leaders), SITE_URL).href;

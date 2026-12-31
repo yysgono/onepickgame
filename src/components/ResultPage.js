@@ -1,4 +1,3 @@
-import ImageSource from "./worldcup/ImageSource";
 import PublicRoutePreview, { WorldcupLoading } from './PublicRoutePreview';
 import ResultRecommendations from './recommendations/ResultRecommendations';
 import WinnerStatsSummary from "./WinnerStatsSummary";
@@ -735,7 +734,6 @@ textShadow: "none",
               </Suspense>
 
             </div>
-            <ImageSource row={winner} lang={lang} />
 
             <div
 

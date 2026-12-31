@@ -3,6 +3,7 @@ import { deleteWorldcupGame as deleteWorldcupAndImages } from "./utils/supabaseW
 // src/utils.js
 import { supabase } from "./utils/supabaseClient";
 import { readStatsCache, writeStatsCache, invalidateStatsCache, getStatsRevision } from "./utils/statsCache";
+import { largeStatsMode, readLargeStats, expandStats } from "./utils/compactWorldcupStats";
 export { invalidateStatsCache } from "./utils/statsCache";
 
 /* ======================= YouTube 유틸 ======================= */
@@ -321,7 +322,8 @@ const statsRequests = new Map();
 
 export async function fetchWinnerStatsFromDB(
   cup_id,
-  since = null
+  since = null,
+  candidates = null
 ) {
   if (!cup_id) return [];
 
@@ -338,43 +340,41 @@ export async function fetchWinnerStatsFromDB(
     : "all";
 
 
-  const cacheKey = `onepick_winner_stats_v1:${cup_id}:by-email:${sinceKey}`;
+  const mode = largeStatsMode(candidates);
+  const variant = mode ? `${mode}-v1:` : "";
+  const cacheKey = `onepick_winner_stats_v1:${cup_id}:by-email:${variant}${sinceKey}`;
+  // Share and cache only the numeric tuples for complete large rosters.
+  // Resolve names and images from the caller's current roster, even on hits.
+  const display = value => mode ? expandStats(value, mode, candidates) : value;
   const cached = readStatsCache(cacheKey);
-  if (Array.isArray(cached)) return cached;
+  if (Array.isArray(cached)) {
+    try { return display(cached); } catch { /* Replace a malformed snapshot. */ }
+  }
   const revision = getStatsRevision(cup_id);
   const existing = statsRequests.get(cacheKey);
-  if (existing?.revision === revision) return existing.request;
+  if (existing?.revision === revision) return display(await existing.request);
 
-  const request = (async () => {
-  let p_from = null;
-  let p_to = null;
-
-  if (isCustomRange) {
-    p_from = since.from;
-    p_to = since.to;
-  } else if (typeof since === "string") {
-    p_from = since;
+  const args = {
+    p_cup_id: cup_id,
+    p_from: isCustomRange ? since.from : typeof since === "string" ? since : null,
+    p_to: isCustomRange ? since.to : null,
+  };
+  const request = mode ? readLargeStats(supabase, args, mode) : readWinnerStats(args);
+  statsRequests.set(cacheKey, { revision, request });
+  try {
+    const data = await request;
+    const result = display(data);
+    if (getStatsRevision(cup_id) === revision) writeStatsCache(cacheKey, data);
+    return result;
+  } finally {
+    if (statsRequests.get(cacheKey)?.request === request) statsRequests.delete(cacheKey);
   }
+}
 
-  const { data, error } = await supabase.rpc(
-    "get_winner_stats",
-    {
-      p_cup_id: cup_id,
-      p_from,
-      p_to,
-    }
-  );
-
-  if (error) {
-    console.error(
-      "get_winner_stats RPC error:",
-      error
-    );
-
-    throw error;
-  }
-
-  const result = (data || []).map((row) => ({
+async function readWinnerStats(args) {
+  const { data, error } = await supabase.rpc("get_winner_stats", args);
+  if (error) throw error;
+  return (data || []).map((row) => ({
     ...row,
     win_count: Number(row.win_count || 0),
     match_wins: Number(row.match_wins || 0),
@@ -393,17 +393,6 @@ export async function fetchWinnerStatsFromDB(
       row.user_total_games || 0
     ),
   }));
-
-  if (getStatsRevision(cup_id) === revision) writeStatsCache(cacheKey, result);
-  return result;
-  })();
-
-  statsRequests.set(cacheKey, { revision, request });
-  try {
-    return await request;
-  } finally {
-    if (statsRequests.get(cacheKey)?.request === request) statsRequests.delete(cacheKey);
-  }
 }
 /* ================ 계산 함수 ================ */
 export function calcStatsFromMatchHistory(

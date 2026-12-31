@@ -1,3 +1,4 @@
+import { canUndoMatch, encodeMatchSession, decodeMatchSession } from "../utils/worldcupMatchSession";
 import { MatchImageSources } from "./worldcup/ImageSource";
 import { startMetric, finishMetric } from '../utils/gameMetrics';
 import { uniqueCandidates } from '../utils/candidateIdentity';
@@ -1833,16 +1834,6 @@ function Match({
 
   const [
 
-    historyStack,
-
-    setHistoryStack,
-
-  ] = useState([]);
-
-
-
-  const [
-
     selectedIdx,
 
     setSelectedIdx,
@@ -2026,11 +2017,30 @@ useEffect(() => {
 
 
 
+  const activeMatchKey = useRef("");
+
   useEffect(() => {
-
     let mounted = true;
+    activeMatchKey.current = "";
 
-
+    // Reuse the round picker's stats without delaying the first playable pair.
+    async function loadStats() {
+      setStatsLoading(true);
+      try {
+        const stats = await fetchWinnerStatsFromDB(cup.id, null, cup.data);
+        if (!mounted) return;
+        const nextStatsMap = {};
+        for (const row of stats || []) {
+          if (row?.candidate_id != null) nextStatsMap[String(row.candidate_id)] = row;
+        }
+        setStatsMap(nextStatsMap);
+      } catch (statsError) {
+        console.error("Match stats load error:", statsError);
+        if (mounted) setStatsMap({});
+      } finally {
+        if (mounted) setStatsLoading(false);
+      }
+    }
 
     async function init() {
 
@@ -2053,6 +2063,11 @@ useEffect(() => {
 
 
       setLoading(true);
+      // Let a cancelled mount exit before consuming a saved session or starting a metric.
+      await Promise.resolve();
+      if (!mounted) return;
+      activeMatchKey.current = matchStateKey;
+      loadStats();
       finishLock.current = false;
       setRetryResult(null);
       setError("");
@@ -2068,20 +2083,9 @@ useEffect(() => {
 
       if (shouldRestoreAfterLanguageSwitch) {
         try {
-          const savedState = JSON.parse(
-            sessionStorage.getItem(
-              matchStateKey
-            ) || "null"
-          );
-
-          if (
-            savedState &&
-            String(savedState.cupId) ===
-              String(cup.id) &&
-            Number(savedState.selectedCount) ===
-              Number(selectedCount) &&
-            Array.isArray(savedState.bracket)
-          ) {
+          const savedState = decodeMatchSession(sessionStorage.getItem(matchStateKey), cup, selectedCount);
+          sessionStorage.removeItem(matchLanguageSwitchKey);
+          if (savedState) {
             gameMetric.current = savedState.gameMetric || null;
             distinctRoster.current = savedState.distinctRoster === true;
             setBracket(savedState.bracket || []);
@@ -2089,14 +2093,12 @@ useEffect(() => {
             setIdx(Number(savedState.idx) || 0);
             setRoundNum(Number(savedState.roundNum) || 1);
             setMatchHistory(savedState.matchHistory || []);
-            setHistoryStack(savedState.historyStack || []);
             setSelectedIdx(null);
             setShowResurrect(Boolean(savedState.showResurrect));
             setResurrectUsed(Boolean(savedState.resurrectUsed));
             setEliminatedCandidates(savedState.eliminatedCandidates || []);
             setAdvanceCandidates(savedState.advanceCandidates || []);
             setSaving(false);
-            setStatsLoading(false);
             setSelElim(savedState.selElim || []);
             setSelAdv(savedState.selAdv || []);
 
@@ -2106,21 +2108,11 @@ useEffect(() => {
               running: false,
             };
 
-            sessionStorage.removeItem(
-              matchLanguageSwitchKey
-            );
             setLoading(false);
-
             return;
           }
-        } catch {
-          sessionStorage.removeItem(
-            matchStateKey
-          );
-        }
+        } catch { /* Start a new game if storage is restricted. */ }
       }
-
-
 
       const seen =
 
@@ -2225,128 +2217,6 @@ useEffect(() => {
 
       try {
 
-        // Reuse the round picker's stats. A successful result invalidates them below.
-
-        if (!mounted) {
-
-          return;
-
-        }
-
-
-
-        setStatsLoading(true);
-
-
-
-        try {
-
-          const stats =
-
-            await (
-
-              fetchWinnerStatsFromDB(
-
-                cup.id
-
-              )
-
-            );
-
-
-
-          const nextStatsMap =
-
-            {};
-
-
-
-          (stats || []).forEach(
-
-            (stat) => {
-
-              if (
-
-                stat?.candidate_id ===
-
-                  null ||
-
-                stat?.candidate_id ===
-
-                  undefined
-
-              ) {
-
-                return;
-
-              }
-
-
-
-              nextStatsMap[
-
-                String(
-
-                  stat.candidate_id
-
-                )
-
-              ] = stat;
-
-            }
-
-          );
-
-
-
-          if (mounted) {
-
-            setStatsMap(
-
-              nextStatsMap
-
-            );
-
-          }
-
-        } catch (
-
-          statsError
-
-        ) {
-
-          console.error(
-
-            "Match stats load error:",
-
-            statsError
-
-          );
-
-
-
-          if (mounted) {
-
-            setStatsMap({});
-
-          }
-
-        } finally {
-
-          if (mounted) {
-
-            setStatsLoading(
-
-              false
-
-            );
-
-          }
-
-        }
-
-
-
         const {
 
           matches,
@@ -2383,8 +2253,6 @@ useEffect(() => {
         setRoundNum(1);
 
         setMatchHistory([]);
-
-        setHistoryStack([]);
 
         setSelectedIdx(null);
 
@@ -2513,6 +2381,7 @@ useEffect(() => {
   useEffect(() => {
     if (
       loading ||
+      activeMatchKey.current !== matchStateKey ||
       !matchStateKey ||
       !cup?.id ||
       !Array.isArray(bracket) ||
@@ -2524,7 +2393,7 @@ useEffect(() => {
     try {
       sessionStorage.setItem(
         matchStateKey,
-        JSON.stringify({
+        encodeMatchSession({
           cupId: cup.id,
           gameMetric: gameMetric.current,
           distinctRoster: distinctRoster.current,
@@ -2534,7 +2403,6 @@ useEffect(() => {
           roundNum,
           pendingWinners,
           matchHistory,
-          historyStack,
           showResurrect,
           resurrectUsed,
           eliminatedCandidates,
@@ -2556,7 +2424,6 @@ useEffect(() => {
     roundNum,
     pendingWinners,
     matchHistory,
-    historyStack,
     showResurrect,
     resurrectUsed,
     eliminatedCandidates,
@@ -2759,8 +2626,6 @@ useEffect(() => {
 
 
 
-    setHistoryStack([]);
-
     setSelectedIdx(null);
 
 
@@ -2840,8 +2705,6 @@ useEffect(() => {
     );
 
 
-
-    setHistoryStack([]);
 
     setSelectedIdx(null);
 
@@ -2938,8 +2801,6 @@ useEffect(() => {
     );
 
 
-
-    setHistoryStack([]);
 
     setSelectedIdx(null);
 
@@ -3112,9 +2973,7 @@ useEffect(() => {
 
       {
 
-        state:
-
-          shouldRedirect,
+        state: { winner: shouldRedirect.winner },
 
       }
 
@@ -3504,62 +3363,6 @@ useEffect(() => {
 
 
 
-    setHistoryStack(
-
-      (previous) => [
-
-        ...previous,
-
-        {
-
-          idx,
-
-          roundNum,
-
-          bracket:
-
-            JSON.parse(
-
-              JSON.stringify(
-
-                bracket
-
-              )
-
-            ),
-
-          pendingWinners:
-
-            JSON.parse(
-
-              JSON.stringify(
-
-                pendingWinners
-
-              )
-
-            ),
-
-          matchHistory:
-
-            JSON.parse(
-
-              JSON.stringify(
-
-                matchHistory
-
-              )
-
-            ),
-
-        },
-
-      ]
-
-    );
-
-
-
     setSelectedIdx(
 
       winnerIdx
@@ -3727,111 +3530,9 @@ useEffect(() => {
 
 
   function handleBack() {
-
-    if (
-
-      showResurrect ||
-
-      (
-
-        resurrectUsed &&
-
-        roundNum === 3 &&
-
-        idx === 0
-
-      )
-
-    ) {
-
-      return;
-
-    }
-
-
-
-    if (
-
-      historyStack.length ===
-
-        0 ||
-
-      selectedIdx !== null
-
-    ) {
-
-      return;
-
-    }
-
-
-
-    const previous =
-
-      historyStack[
-
-        historyStack.length -
-
-          1
-
-      ];
-
-
-
-    setIdx(
-
-      previous.idx
-
-    );
-
-
-
-    setRoundNum(
-
-      previous.roundNum
-
-    );
-
-
-
-    setBracket(
-
-      previous.bracket
-
-    );
-
-
-
-    setPendingWinners(
-
-      previous.pendingWinners
-
-    );
-
-
-
-    setMatchHistory(
-
-      previous.matchHistory
-
-    );
-
-
-
-    setHistoryStack(
-
-      historyStack.slice(
-
-        0,
-
-        -1
-
-      )
-
-    );
-
-
-
+    if (showResurrect || selectedIdx !== null || !canUndoMatch(idx, roundNum, matchHistory)) return;
+    setIdx(idx - 1);
+    setMatchHistory(matchHistory.slice(0, -1));
     setSelectedIdx(null);
 
 
@@ -4736,18 +4437,7 @@ useEffect(() => {
 
                   showResurrect ||
 
-                  (
-
-                    resurrectUsed &&
-
-                    roundNum === 3 &&
-
-                    idx === 0
-
-                  ) ||
-
-                  historyStack.length === 0 ||
-
+                  !canUndoMatch(idx, roundNum, matchHistory) ||
                   selectedIdx !== null
 
                 }
@@ -5174,14 +4864,7 @@ useEffect(() => {
 
           navigate(
 
-            `/${lang}/result/${cup.id}`,
-
-            {
-
-              state: { cup },
-
-            }
-
+            `/${lang}/result/${cup.id}`
           );
 
         }}

@@ -8,6 +8,7 @@ const id='a1111111-1111-4111-8111-111111111111',cup={id,title:'Test tournament',
 cup.category='animals_plants';
 const textOnly=process.argv[6]==='text-only';
 if(textOnly)cup.data.forEach(candidate=>{candidate.image='/default-thumb.png';});
+else cup.data.forEach(candidate=>{candidate.imageSourceUrl='https://example.org/credits/'+candidate.id;});
 const errors=[],vc=new VirtualConsole();vc.on('error',(...args)=>errors.push(args.map(String).join(' ')));vc.on('jsdomError',error=>{if(error.type!=='not implemented')errors.push(error.message)});
 class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathname;if(name.startsWith('/static/')){const file=path.join(build,name);if(fs.existsSync(file))return Promise.resolve(fs.readFileSync(file));}return null;}}
 (async()=>{
@@ -30,6 +31,7 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
  const document=dom.window.document,wait=async predicate=>{for(let i=0;i<250;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,40));}throw Error('Timed out '+dom.window.location.pathname+' '+document.body.textContent.slice(-2400)+' '+errors.join('\n').slice(0,1000));};
  try{
   await wait(()=>document.querySelector('[role=radiogroup]'));
+  assert.equal(document.querySelector('.cup-source-button, .cup-source-pair, a[href^="https://example.org/credits/"]'),null);
   if(!textOnly && candidateCount>=4){
     await wait(()=>document.querySelector('.round-leaders'));
     assert.deepEqual([...document.querySelectorAll('.round-leaders li strong')].map(el=>el.textContent),
@@ -67,6 +69,7 @@ class LocalBuild extends ResourceLoader{fetch(url){const name=new URL(url).pathn
   assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuenow'),'0');assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));
   assert.equal(dom.window.sessionStorage.getItem('match-language-switch:'+id+':'+selectedRound),null);assert(!dom.window.sessionStorage.getItem('match-state:'+id+':'+selectedRound)?.includes('"old"'));
   await wait(()=>document.querySelector('img[alt^="Candidate"]'));
+  assert.equal(document.querySelectorAll('.cup-match-sources .cup-source-button').length,textOnly?0:2);
   document.querySelector('img[alt^="Candidate"]').dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true}));
   await wait(()=>document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')==='1');
   assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuemax'),String(total));assert.deepEqual(deletes,[],'Starting a new bracket must not delete stored results');

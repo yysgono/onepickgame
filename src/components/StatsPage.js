@@ -1,4 +1,3 @@
-import ImageSource from "./worldcup/ImageSource";
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import WorldcupReportButton from './sharing/WorldcupReportButton';
 import SocialShareButtons from './sharing/SocialShareButtons';
@@ -373,7 +372,6 @@ const RankCard = React.memo(function RankCard(props) {
         </Suspense>
 
       </div>
-      <ImageSource row={props.candidate} lang={props.lang} />
 
       <div
 
@@ -643,45 +641,25 @@ const displayCupTitle = resultHeading ||
 
       try {
 
-        let rows;
-
-        if (customMode && customFrom && customTo) {
-
-          const range = getCustomSinceDate(customFrom, customTo);
-
-          rows = await fetchWinnerStatsFromDB(selectedCup.id, range);
-
-        } else {
-
-          const since = getRangeForAllOrPeriod(period);
-
-          rows = await fetchWinnerStatsFromDB(selectedCup.id, since);
-
-        }
-
-
+        const rangeOrSince = customMode && customFrom && customTo
+          ? getCustomSinceDate(customFrom, customTo)
+          : getRangeForAllOrPeriod(period);
+        const rows = await fetchWinnerStatsFromDB(selectedCup.id, rangeOrSince, selectedCup.data);
 
         if (!alive || seq !== fetchSeqRef.current) return;
 
-const currentCandidates = Array.isArray(selectedCup?.data)
-
-  ? selectedCup.data
-
-  : [];
-
-
+// Index once per stats load. For duplicate IDs, preserve the first match.
+const candidatesById = new Map();
+if (Array.isArray(selectedCup?.data)) {
+  for (const candidate of selectedCup.data) {
+    const id = String(candidate?.id);
+    if (!candidatesById.has(id)) candidatesById.set(id, candidate);
+  }
+}
 
 const rowsWithCurrentNames = (rows || []).map((row) => {
 
-  const currentCandidate = currentCandidates.find(
-
-    (candidate) =>
-
-      String(candidate?.id) ===
-
-      String(row?.candidate_id)
-
-  );
+  const currentCandidate = candidatesById.get(String(row?.candidate_id));
 
 
 
@@ -767,6 +745,7 @@ setStatsLoadedCupId(String(selectedCup.id));
 }, [
 
   selectedCup?.id,
+  selectedCup?.data,
   normalizedLang,
 
   period,
@@ -1180,7 +1159,7 @@ const podiumSlots = Math.min(3, selectedCup?.data?.length || 3);
 
           p === "..." ? (
 
-            <span key={i} style={{ margin: "0 4px" }}>...</span>
+            <span key={`gap-${i}`} style={{ margin: "0 4px" }}>...</span>
 
           ) : (
 
@@ -1483,8 +1462,6 @@ const podiumSlots = Math.min(3, selectedCup?.data?.length || 3);
             name={row.name}
 
             image={row.image}
-            candidate={row}
-            lang={normalizedLang}
 
             win_count={row._card.win_count}
 
@@ -2076,7 +2053,6 @@ onClick={() => {
 
                       <td style={{ ...normalCell, ...selectedCell, fontWeight: 700, fontSize: isMobile ? 13 : 15, padding: "8px 10px", borderBottom: "1px solid #e2e8f0", verticalAlign: "middle" }} title={row.name}>
                         <StatsCandidateName key={row.image || row.candidate_id} image={row.image} name={row.name} selected={isHighlighted} isMobile={isMobile} />
-                        <ImageSource row={row} lang={normalizedLang} />
                       </td>
 
                       <td style={{ ...ivoryCell, borderBottom: "1px solid #e8d99e", ...selectedCell }}>{row.win_count}</td>
