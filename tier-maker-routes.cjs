@@ -1,4 +1,5 @@
 const { DEFAULT_LANGUAGE } = require('./src/seo/sitePaths.js');
+const htmlCache = require('./public-html-cache.cjs');
 const COPY=require('./src/seo/tierMakerSeoCopy.json');
 const {loadSeoTemplate}=require('./seo-template.cjs');
 const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -31,7 +32,8 @@ module.exports=function(app,origin){app.use(async(req,res,next)=>{
  const indexable=!Object.hasOwn(req.query||{},'edit')&&!Object.hasOwn(req.query||{},'clone');
  try{
   const html=renderTierMakerHtml(await loadSeoTemplate(origin),origin,lang,indexable);
-  res.setHeader('Cache-Control',indexable?'public,s-maxage=300,stale-while-revalidate=3600':'no-store');
+  const shared = indexable && htmlCache.anonymous(req);
+  res.setHeader('Cache-Control',shared?'public,s-maxage=300,stale-while-revalidate=3600':'no-store');
   if(!indexable)res.setHeader('X-Robots-Tag','noindex,follow');
   return res.type('html').send(html);
  }catch{return res.status(503).send('Please try again');}

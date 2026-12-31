@@ -82,6 +82,10 @@ module.exports = (app, client, origin, discovery = require('./content-discovery.
         if (!isKnownPath(rawPath)) return await notFound(res, origin, lang);
         const html = await loadSeoTemplate(origin);
         res.setHeader('Cache-Control', 'no-store');
+        if (/^\/(?:[a-z]{2}\/)?(?:admin|admin-stats|manage|backup|recent-worldcups|signup|login|edit-worldcup\/[^/]+)\/?$/.test(rawPath)) {
+          res.setHeader('Cache-Control', 'private, no-store');
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
         const privatePage = rawPath.replace(/\/+$/, '') === `/${lang}/my-worldcups` ? 'my-worldcups' : rawPath.replace(/\/+$/, '') === `/${lang}/worldcup-maker` ? 'worldcup-maker' : '';
         if (privatePage) {
           const meta = getPrivatePageSeo(lang, privatePage);

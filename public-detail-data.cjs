@@ -67,7 +67,11 @@ async function boardSources(client, board) {
       }));
     }
   } catch { /* use separate title queries below */ }
-  return loadBoardTitleSources(client, [board]);
+  const sources = await loadBoardTitleSources(client, [board]);
+  // The fallback tolerates unavailable translations. Render it for this
+  // request, but do not persist a potentially incomplete page on the CDN.
+  Object.defineProperty(sources, 'partial', {value:true});
+  return sources;
 }
 
 async function templateData(client, id, tier, editorOnly) {

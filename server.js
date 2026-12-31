@@ -1098,6 +1098,7 @@ async function loadPlatformHome(lang, options = {}) {
       Promise.race([templateDirectory.homeNine(lang,true).catch(() => null),
         new Promise(resolve => { picksTimer = setTimeout(() => resolve(null), 1000); })])
     ]);
+    if (publicCacheEnabled) htmlCache.rememberPopular(home);
     // When both are settled, race takes the first item. Keep any list that
     // arrived while waiting for the cards, without extending the deadline.
     const [links, worldcup, quiz] = await Promise.all(optionalLists.map(job => Promise.race([job, budget])));
@@ -1550,6 +1551,7 @@ require("./tier-list-seo.cjs")(app, homePublicClient || supabase, SITE_URL, cont
 app.use(async (req, res, next) => {
   const seoType = String(req.query?.seo || "");
   if (seoType !== "tier-list") return next();
+  res.setHeader("Cache-Control", "no-store");
 
   const lang = String(req.query?.lang || DEFAULT_LANGUAGE).trim().toLowerCase();
   const id = String(req.query?.id || "").trim();
@@ -1732,6 +1734,7 @@ app.use(async (req, res, next) => {
   if (seoType !== "worldcup") {
     return next();
   }
+  res.setHeader("Cache-Control", "no-store");
 
   const lang = String(
     req.query?.lang || DEFAULT_LANGUAGE
@@ -2119,7 +2122,7 @@ require("./worldcup-view-routes.cjs")(app, supabase, SITE_URL, pageReads.stats, 
 require("./tier-maker-routes.cjs")(app, SITE_URL);
 require("./top-nine-template-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, pageReads.templates, templateDirectory, publicCacheEnabled);
 require("./top-nine-template-sitemap.cjs").install(app, homePublicClient, SITE_URL);
-require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase);
+require("./top-nine-board-routes.cjs")(app, supabase, SITE_URL, homePublicClient || supabase, publicCacheEnabled);
 require("./top-nine-routes.cjs")(app, SITE_URL, homePublicClient, contentDiscovery, templateDirectory);
 require("./top-nine-youtube-routes.cjs")(app);
 require("./random-pick-routes.cjs")(app, SITE_URL);

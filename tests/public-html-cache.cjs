@@ -71,6 +71,18 @@ test('only eligible public HTML is reusable, with no country or editor state', a
   for(const kind of ['tier','nine']){
     for(const extra of [{edit:''},{clone:'1'},{from:'source-candidates'},{preview:'1'}])await bypass(kind,extra);
     await bypass(kind,{}, {authorization:'test'}); await bypass(kind,{}, {cookie:'session=test'});
+    const plain = (await render('ko',kind,'KR')).res;
+    for (const cookie of ['_ga=a; _ga_XYZ123=b; _gid=c', '__gads=x; __gpi=y; __eoi=z; FCNEC=ok', 'wcs_bt=a; _gcl_au=b']) {
+      const cached = (await render('ko',kind,'US',true,{utm_source:'naver',utm_medium:'social'},{cookie})).res;
+      assert.equal(cached.headers['Vercel-CDN-Cache-Control'],'public, s-maxage=3600');
+      assert.equal(cached.body,plain.body);
+    }
+    for (const cookie of ['_ga=x; session=abc','unknown=value','_ga_extra_session=x','_ga=a; bad',
+                          'sb-example-auth-token.0=abc; __gpi=ok', 'auth=abc; _gid=x']) {
+      await bypass(kind,{}, {cookie});
+    }
+    for (const params of [{gclid:'click'},{utm_term:['one','two']},{utm_campaign:'a'.repeat(129)},
+                          {token:'secret'},{mine:'1'},{utm_medium:'social',edit:'1'}]) await bypass(kind,params);
     partial=true;await bypass(kind);partial=false;
     available=false;await bypass(kind,{}, {},404);available=true;
     failed=true;await bypass(kind,{}, {},503);failed=false;
@@ -108,7 +120,118 @@ test('public detail freshness increases without increasing the maximum lifetime'
   for(const extra of [{method:'POST'},{headers:{authorization:'sample'}},{query:{edit:'1'}}]){
     const r=response();cache.detail({...req,...extra},r,true,id);
     assert(!r.headers['Vercel-Cache-Tag']);
+    assert.match(r.headers['Cache-Control'],/no-store/);
   }
+});
+
+test('only ranked items get one hour, and expired rankings fall back without a new query',()=>{
+  const now=Date.now();
+  cache.rememberPopular({groups:[
+    {kind:'worldcup',rows:[{href:'/ko/select-round/'+id}]},
+    {kind:'tier',rows:[{href:'/en/tier-list/'+work}]}
+  ]},now);
+  function policy(seo,key,time=now,headers={cookie:'_ga=a'},responseHeaders={}){
+    const res=response(); Object.assign(res.headers,responseHeaders);
+    cache.detail({method:'GET',headers,query:{lang:'ja',seo,id:key}},res,true,key,null,time);
+    return res.headers;
+  }
+  for(const [seo,key,other] of [['worldcup',id,work],['tier-list',work,id]]){
+    const hot=policy(seo,key);
+    assert.equal(hot['Vercel-CDN-Cache-Control'],'public, s-maxage=3600');
+    assert.equal(hot['Vercel-Cache-Tag'],'opg-item-'+key);
+    assert.match(policy(seo,other)['Vercel-CDN-Cache-Control'],/s-maxage=1800/);
+    assert.match(policy(seo,key,now+1800000)['Vercel-CDN-Cache-Control'],/s-maxage=1800/);
+    for (const h of [policy(seo,key,now,{cookie:'sid=x'}), policy(seo,key,now,{}, {'Set-Cookie':'test'}),
+                    policy(seo,key,now,{}, {'X-Robots-Tag':'noindex'})]) {
+      assert.match(h['Cache-Control'],/no-store/);
+      assert(!h['Vercel-CDN-Cache-Control']);
+    }
+  }
+});
+
+test('preset search links reuse the canonical address without breaking candidate import',async()=>{
+  const {tierSourceHref,loadTierSourcePage}=require('../src/utils/tierSourcePage');
+  for (const lang of langs) {
+    const path='/'+lang+'/tier-list/create/'+id;
+    assert.equal(tierSourceHref(lang,{id,is_tier_preset:true},true),path);
+    assert.equal(tierSourceHref(lang,{id},false),path);
+    for (const flag of [undefined,false]) {
+      assert.equal(tierSourceHref(lang,{id,is_tier_preset:flag},true),path+'?from=worldcup-search');
+    }
+  }
+  const db={rpc(){return {
+    select(fields){assert(fields.split(',').includes('is_tier_preset'));return this;},
+    range(){return {data:[]};}
+  };}};
+  await loadTierSourcePage(db,{filter:'fruit',term:'fruit'});
+});
+
+test('only public boards with complete titles share HTML and purge tags across locales',async t=>{
+  const old=process.env.VERCEL;process.env.VERCEL='1';
+  t.after(()=>{if(old===undefined)delete process.env.VERCEL;else process.env.VERCEL=old;});
+  const boardRoute=require('../top-nine-board-routes.cjs');
+  const slots=Array.from({length:9},(_,i)=>({id:'f'+i,name:'Fruit '+i,src:'https://example.org/fruit.jpg'}));
+  const row={id:work,slots,title:'Fruit',title_is_custom:true,show_names:true,source_worldcup_ids:[id]};
+  let mode='listed',title='Fruit',handler;
+  const db={from(table){
+    assert.equal(table,'top_nine_public_boards');
+    return {select(){return this;},eq(){return this;},maybeSingle(){
+      if(mode==='failed')return {error:Error('unavailable')};
+      return {data:['missing','link'].includes(mode)?null:row};
+    }};
+  }};
+  const from=db.from;
+  db.from=table=>table!=='worldcups'?from(table):{
+    select(){return this;},in(){return this;},is(){return {data:mode==='partial'?[]:[{id,title,settings:null}]};}
+  };
+  const fallback={rpc(){return {data:mode==='link'?{title:'Link only',slots,names:true}:null};}};
+  boardRoute({use(f){handler=f;}},fallback,origin,db,true);
+  async function request(lang='ko',headers={},params={}){
+    const req={path:'/server.js',method:'GET',headers,query:{seo:'top-nine-board',id:work,lang,...params}};
+    const res=response();
+    initialTranslationsMiddleware(req,res,()=>{});
+    await handler(req,res,()=>assert.fail('route missed'));
+    return res;
+  }
+  for(const lang of langs){
+    const a=await request(lang,{cookie:'_ga=abc','x-vercel-ip-country':'KR'});
+    const b=await request(lang,{'x-vercel-ip-country':'US'});
+    assert.equal(a.statusCode,200);
+    assert.equal(a.body,b.body);
+    assert(!a.body.includes('data-affiliate-market'));
+    assert.equal(a.headers['Vercel-CDN-Cache-Control'],'public, s-maxage=600');
+    assert.equal(a.headers['Vercel-Cache-Tag'],'opg-item-'+work+',opg-item-'+id);
+    const dom=new JSDOM(a.body),doc=dom.window.document;
+    assert.equal(doc.querySelector('link[rel=canonical]').href,origin+'/'+lang+'/mytop9/'+work);
+    assert.equal(doc.querySelectorAll('link[hreflang]').length,21);
+    assert.equal(doc.querySelector('meta[name=robots]').content,'index,follow');
+    assert.equal(doc.querySelectorAll('h1').length,1);
+    assert.equal(JSON.parse(doc.querySelector('#top-nine-board-data').textContent).board.id,work);
+    dom.window.close();
+  }
+  const checkPrivate=(res,status=200)=>{
+    assert.equal(res.statusCode,status);
+    assert.match(res.headers['Cache-Control'],/no-store/);
+    assert(!res.headers['Vercel-Cache-Tag'] && !res.headers['Vercel-CDN-Cache-Control']);
+  };
+  for (const headers of [{authorization:'test'},{cookie:'_ga=ok; session=test'}]) checkPrivate(await request('en',headers));
+  for (const query of [{edit:'true'},{mine:'1'},{clone:'test'},{preview:'1'}]) checkPrivate(await request('ko',{},query));
+  title='Updated title';
+  assert((await request()).body.includes('Updated title'));
+  const original=slots[0].src;
+  for(const src of ['blob:private','https://example.org/sign/photo','https://example.org/photo?token=temporary']) {
+    slots[0].src=src;
+    checkPrivate(await request());
+  }
+  slots[0].src=original;
+  mode='partial';checkPrivate(await request());
+  mode='missing';checkPrivate(await request(),404);
+  mode='failed';checkPrivate(await request(),503);
+  mode='link';
+  const unlisted=await request();
+  checkPrivate(unlisted);
+  assert.match(unlisted.headers['X-Robots-Tag'],/noindex/);
+  assert(!unlisted.body.includes('top-nine-board-data'));
 });
 
 test('expiry accepts only server-issued one-time work and never trusts incoming tags',async()=>{
@@ -132,4 +255,30 @@ test('expiry accepts only server-issued one-time work and never trusts incoming 
   data=[id];assert.equal(await request({ticket:work},cache.expiryHandler(admin,async()=>{throw Error('offline');})),503);
   error='offline';assert.equal(await request({ticket:work}),503);
   assert.equal(removed.length,1);
+});
+
+test('account, administration and editing URLs never opt into shared caching',async t=>{
+  const app=require('express')();
+  const db={from(){throw Error('Private pages must not fetch content');}};
+  require('../community-seo-routes.cjs')(app,db,origin);
+  require('../tier-maker-routes.cjs')(app,origin);
+  require('../category-routes.cjs')(app,db,origin);
+  const server=app.listen(0,'127.0.0.1');
+  await require('node:events').once(server,'listening');
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port;
+  const routes=require('../vercel.json').routes;
+  for(const lang of langs)for(const slug of ['login','signup','admin','admin-stats','my-worldcups',
+      'edit-worldcup/'+id,'tier-list/create?edit='+work,'tier-list/create?clone='+work]){
+    const [path,params]=('/'+lang+'/'+slug).split('?');
+    const rule=routes.find(r=>r.dest && new RegExp('^'+r.src+'$').test(path));
+    assert(rule,path);
+    const target=path.replace(new RegExp('^'+rule.src+'$'),rule.dest);
+    const r=await fetch(base+target+(params?'&'+params:''),{headers:{cookie:'_ga=ok'}});
+    assert.equal(r.status,200,path);
+    assert.match(r.headers.get('cache-control'),/no-store/,path);
+    assert.match(r.headers.get('x-robots-tag'),/noindex/,path);
+    assert.equal(r.headers.get('vercel-cdn-cache-control'),null);
+    await r.text();
+  }
 });

@@ -10,8 +10,8 @@ async function loadTierSourcePage(client,{filter='',term='',category='all',offse
  // The ranked RPC excludes deleted rows internally. Its public projection
  // does not expose deleted_at for a second PostgREST filter.
  let query=filter && !alias
-  ?(term ? client.rpc('title_ranked_tier_sources',{p_term:term},{get:true}) : client.from('worldcups')).select('id,title,title_translations,category,tier_preset_title_translations')
-  :client.from('worldcup_tier_preset_cards').select('id,title,title_translations,category,tier_preset_order,tier_preset_title_translations,tier_preset_thumbnail_url');
+  ?(term ? client.rpc('title_ranked_tier_sources',{p_term:term},{get:true}) : client.from('worldcups')).select('id,title,title_translations,category,is_tier_preset,tier_preset_title_translations')
+  :client.from('worldcup_tier_preset_cards').select('id,title,title_translations,category,is_tier_preset,tier_preset_order,tier_preset_title_translations,tier_preset_thumbnail_url');
  if(alias)query=query.eq('id',alias);
  if(category!=='all')query=query.in('category',categoryGroups[category]||[category]);
  if(filter && !term)query=query.is('deleted_at',null).or(filter);
@@ -28,4 +28,10 @@ async function loadTierSourcePage(client,{filter='',term='',category='all',offse
  const fallback=new Map(previews.map(row=>[String(row.cup_id),row.images[0]]));
  return rows.map(row=>Object.assign({},row,{tier_preset_thumbnail_url:images.get(String(row.id))||row.tier_preset_thumbnail_url||fallback.get(String(row.id))}));
 }
-module.exports={loadTierSourcePage, categoryGroups};
+// Keep the import flow for ordinary World Cups. A published preset has the
+// same editor and title from search as it does from its canonical URL.
+function tierSourceHref(lang, cup, fromSearch) {
+ return '/' + lang + '/tier-list/create/' + cup.id +
+  (fromSearch && cup.is_tier_preset !== true ? '?from=worldcup-search' : '');
+}
+module.exports={loadTierSourcePage, categoryGroups, tierSourceHref};

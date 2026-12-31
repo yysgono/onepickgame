@@ -8,6 +8,7 @@ const COPY = require('./src/components/topNine/copy.json');
 const { loadSeoTemplate } = require('./seo-template.cjs');
 const { preloadHead, preloadBody } = require('./seo-preload.cjs');
 const { makeCache } = require('./content-discovery.cjs');
+const htmlCache = require('./public-html-cache.cjs');
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -67,13 +68,15 @@ function renderBoardHtml(template, origin, lang, board) {
     .replace(root, (_, opening) => opening + preloadBody(content, lang));
 }
 
-module.exports = function (app, supabase, origin, publicClient = supabase) {
+module.exports = function (app, supabase, origin, publicClient = supabase, cacheEnabled = false) {
   // A template's public titles cover every locale. Always recheck the board itself.
   const readPublicBoard = require('./public-page-guard.cjs').concurrentDetailRead();
   const sourceTitles = makeCache(Date.now, 64, 60000, rows => rows.length > 0);
-  function boardSources(board) {
+  function boardSources(board, fresh) {
     const ids = board.source_worldcup_ids;
     if (board.unlisted || !Array.isArray(ids) || !ids.length) return [];
+    // After a tag purge, a previously saved title must not refill the CDN.
+    if (fresh) return readBoardSources(publicClient, board);
     return sourceTitles(JSON.stringify(ids), () => readBoardSources(publicClient, board));
   }
 
@@ -98,8 +101,11 @@ module.exports = function (app, supabase, origin, publicClient = supabase) {
       }
       if (!board) return res.status(404).send('Not found');
       if (board.unlisted) res.setHeader('X-Robots-Tag', 'noindex,follow');
-      const [shell, titleSources] = await Promise.all([loadSeoTemplate(origin), boardSources(board)]);
+      const share = cacheEnabled && !!publicData && !board.unlisted &&
+        board.id === id.toLowerCase() && htmlCache.anonymous(req);
+      const [shell, titleSources] = await Promise.all([loadSeoTemplate(origin), boardSources(board, share)]);
       const html = renderBoardHtml(shell, origin, lang, { ...board, titleSources });
+      if (share && !titleSources.partial) htmlCache.board(res, board, titleSources);
       return res.type('html').send(html);
     } catch { return res.status(503).send('Please try again'); }
   });
