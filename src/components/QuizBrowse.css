@@ -120,6 +120,7 @@
   .quiz-featured-scroll { flex-wrap: wrap; }
   .quiz-featured-scroll .quiz-preview { flex: 0 0 calc((100% - 36px) / 3); }
 }
+.quiz-mobile-results > .listing-ad { grid-column: 1 / -1; }
 .quiz-mobile-results {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

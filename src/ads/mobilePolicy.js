@@ -7,6 +7,6 @@ function isBoardResult(pathname) {
   return /^\/[a-z]{2}\/mytop9\/[^/]+\/?$/i.test(pathname);
 }
 function hideHeaderBanner(pathname) {
-  return isInteractive(pathname) || isBoardResult(pathname) || /^\/[a-z]{2}\/ideal-type-world-cup\/?$/i.test(pathname);
+  return isInteractive(pathname) || isBoardResult(pathname) || /^\/[a-z]{2}\/(?:ideal-type-world-cup|quiz)\/?$/i.test(pathname);
 }
 module.exports = {MOBILE_QUERY, isInteractive, isBoardResult, hideHeaderBanner};

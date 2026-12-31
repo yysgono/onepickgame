@@ -1,3 +1,4 @@
+import { useMobileViewport } from '../ads/AdExclusionProvider';
 import {searchLabel} from '../seo/homeSearchTerms';
 import GameSearchTerms, {useTypedSearch} from './GameSearchTerms';
 import "../styles/homeResponsive.css";
@@ -383,6 +384,9 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
   const [viewportWidth, setViewportWidth] = useState(() => typeof window === 'undefined' ? 1440 : window.innerWidth);
   const mobile = viewportWidth <= 650;
+  // Match the header's 767px ad breakpoint independently of the card layout.
+  const mobileAds = useMobileViewport();
+  const mobileListingAd = mobileAds && !mineOnly ? listingAd : null;
   const twoColumn = viewportWidth >= 1100;
 
   const quizFilterHref = (nextCategory, nextSort) => {
@@ -894,6 +898,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
 
 
+        id={mobileAds ? "mobile-quiz-list" : undefined}
         className="tier-page-container quiz-home-page"
 
 
@@ -970,7 +975,7 @@ export default function QuizPage({ user = null, listingAd = null }) {
               })}
             </div>
           )}
-          <div className="home-intro-column">
+          <div id={mobileAds ? "mobile-quiz-intro" : undefined} className="home-intro-column">
             <PageIntro
               createTo={`/${lang}/quiz/create`}
               icon="❓"
@@ -1021,11 +1026,11 @@ export default function QuizPage({ user = null, listingAd = null }) {
         )}
         {showCategoryOverview && <QuizTopicNav lang={lang} />}
         {showCategoryOverview && <QuizHomeCharts key={contentLanguage} lang={contentLanguage} empty={c.empty}/>}
-        {listingAd}
+        {!mobileAds && listingAd}
 
         {showCategoryOverview ? (
           <>
-            <QuizCategorySections section={mobile ? 'remaining' : 'all'} lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
+            <QuizCategorySections section={mobile ? 'remaining' : 'all'} afterSecondCategory={mobileListingAd} lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />
             {showPublicLinks && <PublicListLinks kind="quiz" lang={lang} category={category} sort={sort}
               heading={sort === "latest" ? c.latest : c.popular}/>}
           </>
@@ -1313,8 +1318,12 @@ export default function QuizPage({ user = null, listingAd = null }) {
 
           ) : viewportWidth < 950 ? (
             <div className="quiz-mobile-results">
-              {cards.slice(0, visibleCount).map(quiz => (
-                <QuizPreview key={quiz.id} quiz={quiz} lang={lang} copy={c}/>
+              {cards.slice(0, visibleCount).map((quiz, index) => (
+                <React.Fragment key={quiz.id}>
+                  {/* Six cards fill complete rows in both mobile grid layouts. */}
+                  {index === 6 && mobileListingAd}
+                  <QuizPreview quiz={quiz} lang={lang} copy={c}/>
+                </React.Fragment>
               ))}
             </div>
           ) : (
