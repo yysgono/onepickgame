@@ -191,6 +191,12 @@ function formatActivityDate(value) {
 
 export { warmQuizHome } from "./QuizCategorySections";
 
+// AdSense area exclusions match neighboring elements on similar layouts.
+// Give the mobile quiz heading and search their own boundaries.
+function MobileQuizGroup({ enabled, name, children }) {
+  return enabled ? <div className={name}>{children}</div> : children;
+}
+
 export default function QuizPage({ user = null, listingAd = null }) {
   useClickTargetDebug();
 
@@ -976,30 +982,34 @@ export default function QuizPage({ user = null, listingAd = null }) {
             </div>
           )}
           <div id={mobileAds ? "mobile-quiz-intro" : undefined} className="home-intro-column">
-            <PageIntro
-              createTo={`/${lang}/quiz/create`}
-              icon="❓"
-              title={listMetadata.heading || seo.heading}
-              description={quizSeoDescription}
-              buttonLabel={c.create}
-              onCreate={() => navigate(`/${lang}/quiz/create`)}
-              accentColor="#E53935"
-            />
-            <div className="home-search-language-row">
-              <div className="quiz-search" role="search">
-                <input
-                  type="search"
-                  value={search}
-                  onChange={event => {
-                    noteSearch(event.target.value);
-                    setSearch(event.target.value);
-                  }}
-                  aria-label={searchPlaceholder}
-                  placeholder={searchPlaceholder}
-                />
+            <MobileQuizGroup enabled={mobileAds} name="mobile-quiz-heading">
+              <PageIntro
+                createTo={`/${lang}/quiz/create`}
+                icon="❓"
+                title={listMetadata.heading || seo.heading}
+                description={quizSeoDescription}
+                buttonLabel={c.create}
+                onCreate={() => navigate(`/${lang}/quiz/create`)}
+                accentColor="#E53935"
+              />
+            </MobileQuizGroup>
+            <MobileQuizGroup enabled={mobileAds} name="mobile-quiz-search">
+              <div className="home-search-language-row">
+                <div className="quiz-search" role="search">
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={event => {
+                      noteSearch(event.target.value);
+                      setSearch(event.target.value);
+                    }}
+                    aria-label={searchPlaceholder}
+                    placeholder={searchPlaceholder}
+                  />
+                </div>
+                <ContentLanguageSelect />
               </div>
-              <ContentLanguageSelect />
-            </div>
+            </MobileQuizGroup>
             {mobile && showCategoryOverview && <QuizCategorySections section="first" lang={lang} contentLanguage={contentLanguage} sort={sort} c={c} />}
             {!mineOnly && (
               <GameSearchTerms lang={lang} game="quiz" value={search} onSelect={setSearch}/>

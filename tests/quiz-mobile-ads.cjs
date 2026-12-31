@@ -39,7 +39,7 @@ test('quiz listing places at most one manual slot after content on phones and ke
     'react-router-dom': {
       useLocation: () => ({search, pathname:'/' + lang + '/quiz'}),
       useParams: () => ({lang}), useNavigate: () => () => {},
-      Link: ({children,to}) => el('a',{href:to},children),
+      Link: ({children,to,className}) => el('a',{href:to,className},children),
     },
     'react-i18next': {useTranslation: () => ({i18n:{language:lang}, t:k=>k})},
     '../ads/AdExclusionProvider': {useMobileViewport: () => window.innerWidth <= 767},
@@ -84,6 +84,9 @@ test('quiz listing places at most one manual slot after content on phones and ke
     assert.equal(rows.length,5);
     assert.equal(rows.findIndex(x=>x.matches('ins')),width<=767?2:0);
     assert.equal(!!page.querySelector('#mobile-quiz-list'),width<=767);
+    assert.equal(!!page.querySelector('.mobile-quiz-heading + .mobile-quiz-search'),width<=767);
+    assert.equal(page.querySelectorAll('.page-create-button').length,1);
+    assert.equal(page.querySelectorAll('input[type="search"]').length,1);
     if (width<=767) {
       const results=render(width,'?category=knowledge');
       assert.equal(results.querySelectorAll('ins').length,1);
