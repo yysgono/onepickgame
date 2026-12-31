@@ -1,0 +1,68 @@
+.round-candidate-names {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+}
+.round-candidate-names > li {
+  --row-height: calc(1.5em + 20px);
+  position: relative;
+  min-width: 0;
+  min-height: var(--row-height);
+}
+.round-candidate-names .round-candidate-name {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid #d2d6e3;
+  border-radius: 8px;
+  background: #fff;
+  color: #202534;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.round-candidate-names button { cursor: pointer; }
+.round-candidate-names button:focus-visible {
+  outline: 2px solid #6650d8;
+  outline-offset: 2px;
+}
+.round-candidate-names button[aria-expanded="true"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: #f7f5ff;
+  border-color: #a698e6;
+}
+/* Center previews on the original row without moving its neighbors. */
+.round-candidate-names button[data-preview] {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: 0 4px 12px #2025341a;
+}
+/* Only the original row should intercept clicks when a preview spans many lines. */
+.round-candidate-names button[data-preview]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--row-height);
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .round-candidate-names { gap: 6px; font-size: 16px; }
+  .round-candidate-names .round-candidate-name { padding-inline: 10px; }
+}

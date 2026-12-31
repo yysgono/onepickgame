@@ -9,6 +9,7 @@ import { countAction } from '../utils/gameMetrics';
 import {worldcupRounds} from '../utils/worldcupRounds';
 import { uniqueCandidates } from '../utils/candidateIdentity';
 import RoundSelection from './worldcup/RoundSelection';
+import RoundCandidateNames from './worldcup/RoundCandidateNames';
 import { RecentWorldcupLinks } from './ContentDiscoveryLinks';
 import WorldcupCreationCards from './templates/WorldcupCreationCards';
 import { worldcupCategoryPath, worldcupHubLink } from '../seo/detailLinks';
@@ -702,33 +703,15 @@ textShadow: "none",
 
   // ======================================================
 
-  const uniqueNames = Array.from(
-
-    new Set(
-
-      (candidates || []).map(
-
-        (c) => c.name || c.title || c
-
-      )
-
-    )
-
+  const uniqueNames = useMemo(
+    () => Array.from(new Set((candidates || []).map(c => c.name || c.title || c))),
+    [candidates]
   );
-
-const visibleCandidateNames = showAllCandidates
-
-  ? uniqueNames
-
-  : uniqueNames.slice(0, 20);
-
-const remainingCandidateCount = Math.max(
-
-  uniqueNames.length - 20,
-
-  0
-
-);
+  const visibleCandidateNames = useMemo(
+    () => showAllCandidates ? uniqueNames : uniqueNames.slice(0, 20),
+    [showAllCandidates, uniqueNames]
+  );
+  const remainingCandidateCount = Math.max(uniqueNames.length - 20, 0);
 
   // ======================================================
 
@@ -1619,65 +1602,7 @@ boxShadow:
 
 </h2>
 
-            <div
-
-              style={{
-
-                display: "flex",
-
-                flexWrap: "wrap",
-
-                gap: isMobile
-
-                  ? "7px 11px"
-
-                  : "11px 20px",
-
-                justifyContent: "center",
-
-              }}
-
-            >
-
-         {visibleCandidateNames.map((name, idx) => (
-
-  <span
-
-    key={idx}
-
-    style={{
-
-      background: "#ffffff",
-
-      color: "#202534",
-
-      border: "1px solid #d2d6e3",
-
-      borderRadius: 8,
-
-      padding: isMobile
-
-        ? "5px 11px"
-
-        : "7px 17px",
-
-      fontWeight: 600,
-
-      fontSize: isMobile ? 16 : 18,
-
-      marginBottom: "5px",
-
-      boxShadow: "0 4px 16px rgba(25,32,52,0.07)",
-
-    }}
-
-  >
-
-    {name}
-
-  </span>
-
-))}
+            <RoundCandidateNames names={visibleCandidateNames} />
 
 {remainingCandidateCount > 0 && !showAllCandidates && (
 
@@ -1723,7 +1648,6 @@ boxShadow:
 
 )}
 
-            </div>
 
           </div>
 

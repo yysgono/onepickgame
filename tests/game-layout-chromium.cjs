@@ -14,6 +14,7 @@ const title = '가장 좋아하는 제철 음식 이상형 월드컵';
 const data = Array.from({length: 32}, (_, i) => ({
   id: String(i + 1), name: 'Fruit ' + (i + 1), image: origin + '/sample.jpg?n=' + i
 }));
+data[3].name = 'A long candidate name with an unbroken identifier ' + '라운드선택'.repeat(24);
 const cup = {id, title, original_language: 'ko', category: 'food', data, is_tier_preset: true};
 const cards = data.slice(0, 24).map((item, i) => ({
   id: id.slice(0, -2) + String(i + 1).padStart(2, '0'), title, thumbnail: item.image, featured: i < 8
@@ -111,6 +112,29 @@ async function check(browser, width, slug, ready, winners = 3) {
     // Counting all non-input shifts is a stricter bound than the largest CLS window.
     const sum = await page.evaluate(() => window.shifts.reduce((acc, value) => acc + value, 0));
     assert.ok(sum < 0.1, name + ' layout shift ' + sum);
+    if (slug.startsWith('select-round/')) {
+      const labels = page.locator('.round-candidate-name');
+      const long = labels.nth(3);
+      assert.equal(await labels.count(), 20);
+      assert.equal(await long.textContent(), data[3].name);
+      assert.equal(await long.evaluate(el => {
+        const style = getComputedStyle(el);
+        return style.whiteSpace === 'nowrap' && style.textOverflow === 'ellipsis' &&
+          el.scrollWidth > el.clientWidth;
+      }), true);
+      const rowHeight = await labels.first().evaluate(el => el.offsetHeight);
+      assert.equal(await long.evaluate(el => el.offsetHeight), rowHeight);
+      if (mobile) await long.tap();
+      else await long.hover();
+      assert.equal(await long.getAttribute('aria-expanded'), 'true');
+      assert.ok(await long.evaluate(el => el.offsetHeight > 0 && el.scrollWidth <= el.clientWidth &&
+        el.offsetHeight > el.closest('ul').firstElementChild.offsetHeight));
+      if (mobile) await long.tap();
+      else await page.mouse.move(1, 1);
+      assert.equal(await long.getAttribute('aria-expanded'), 'false');
+      await page.locator('.round-candidates > button').click();
+      assert.deepEqual(await labels.allTextContents(), data.map(item => item.name));
+    }
     if (slug.startsWith('select-round/') && winners) {
       // The manual listing ad only appears after an internal navigation.
       await page.evaluate(() => {
