@@ -32,14 +32,18 @@ export default function DeferredPageBoundary({ children }) {
   const { pathname, key: entry } = useLocation();
   const ready = React.useRef(null);
   const { t } = useTranslation();
-  const loading = <div role="status" style={{ minHeight: "50vh", display: "grid", placeContent: "center", justifyItems: "center", gap: 12 }}>
-    <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" style={{ color: "#5542b8" }}>
-      <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="4" opacity="0.18" />
-      <path d="M20 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
-        <animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1s" repeatCount="indefinite" />
-      </path>
-    </svg>
-    <span>{t("loading", { defaultValue: "Loading..." })}</span>
+  // Reserve a full page for the pending route without moving the spinner
+  // below the fold on phones. The footer should appear only at its final position.
+  const loading = <div style={{ minHeight: "100vh" }}>
+    <div role="status" style={{ minHeight: "50vh", display: "grid", placeContent: "center", justifyItems: "center", gap: 12 }}>
+      <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" style={{ color: "#5542b8" }}>
+        <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="4" opacity="0.18" />
+        <path d="M20 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+          <animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1s" repeatCount="indefinite" />
+        </path>
+      </svg>
+      <span>{t("loading", { defaultValue: "Loading..." })}</span>
+    </div>
   </div>;
   const failure = <div role="alert" style={{ minHeight: "50vh", padding: 24, textAlign: "center", boxSizing: "border-box" }}>
     <p>{t("temporary_error", { defaultValue: "A temporary error occurred. Please try again." })}</p>

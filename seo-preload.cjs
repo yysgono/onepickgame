@@ -2,7 +2,8 @@
 // A failed or disabled JavaScript load reveals the same content again.
 function preloadHead(){
  return `<style>
-html.seo-preloading #root .seo-preload-content{visibility:hidden}
+/* Contain the preview's top margin so it cannot move the document body. */
+html.seo-preloading #root .seo-preload-content{visibility:hidden;display:flow-root}
 #root .seo-preload-overlay{display:none}
 html.seo-preloading #root .seo-preload-overlay{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:#fff;color:#34235b;font:600 16px/1.5 system-ui,sans-serif}
 .seo-preload-card{display:flex;align-items:center;gap:16px;padding:22px 26px;border:1px solid #e3d6fa;border-radius:16px;box-shadow:0 10px 35px #5425a312}

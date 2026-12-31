@@ -57,6 +57,17 @@ const home=require('../src/seo/platformHome'),app=require('../server');const ser
    assert.equal(d.querySelectorAll('link[rel=icon]').length, 1);
    assert.equal(d.querySelector('link[rel=icon]').getAttribute('href'), '/favicon_512x512.png');
    if (page === 'home') {
+    // The external stylesheet may arrive after the first frame. Exercise the
+    // embedded layout alone, except in the deliberate missing-CSS fixture.
+    const embedded = d.querySelector('#seo-content > style');
+    if (embedded.textContent.trim()) {
+     const style = selector => d.defaultView.getComputedStyle(d.querySelector(selector));
+     assert.equal(style('.onepick-header-main').display, 'grid');
+     assert.equal(style('.onepick-header-brand-area').marginTop, '0px');
+     assert.equal(style('.onepick-header-brand').display, 'flex');
+     assert.equal(style('.home-search input').minHeight, '44px');
+     assert(embedded.textContent.includes('.onepick-header--platform:after'));
+    }
     assert.equal(d.querySelector('.home-search-terms').dataset.ranked,'true');
     assert.deepEqual([...d.querySelectorAll('.home-search-terms button')].map(b=>b.value),
       rankedTopics.map(word=>lang+' '+word).concat(require('../src/seo/homeSearchCopy.json')[lang].topics.slice(0,5)));

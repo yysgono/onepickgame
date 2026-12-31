@@ -42,9 +42,12 @@ function App() {
   await act(async () => navigate('/ko/maker'));
   assert.equal(requests, 1);
   assert(document.querySelector('[role="status"]'), 'pending page must show accessible loading');
+  const pending = document.querySelector('[role="status"]').parentElement;
+  assert.equal(pending.style.minHeight, '100vh', 'keep the footer below the fold during a slow chunk');
   assert.equal(document.getElementById('persistent-header'), header);
   await act(async () => resolvePage({ default: () => React.createElement('main', null, 'Maker ready') }));
   assert.equal(document.querySelector('[role="status"]'), null);
+  assert.equal(pending.isConnected, false, 'release the temporary space once the page is ready');
   assert(document.body.textContent.includes('Maker ready'));
   await act(async () => navigate('/ko'));
   await act(async () => navigate('/ko/maker'));

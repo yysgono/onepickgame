@@ -213,9 +213,13 @@
 
   <!-- Critical CSS -->
   <style>
+    /* Match the shared theme while the external stylesheet is in flight. */
+    *, *::before, *::after { box-sizing: border-box; }
+    button, input, textarea, select { font-family: inherit; }
     body {
       margin: 0;
-      font-family: "Noto Sans", "Orbitron", sans-serif;
+      font-family: "Pretendard", "Noto Sans", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      line-height: 1.5;
       background: #ffffff;
       color: #202534;
       font-size: 16px;

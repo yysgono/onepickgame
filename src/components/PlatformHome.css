@@ -655,6 +655,10 @@
 @media (max-width: 700px) {
   /* Keep the introduction available after the featured games on small screens. */
   .platform-home { display: flex; flex-direction: column; }
+  /* The heading comes first in HTML but follows the card rails visually.
+     Leave room for those rails even before the parser reaches them. */
+  #seo-content .platform-home { min-height: 100vh; }
+  #seo-content .platform-home-heading { margin-top: auto; padding-top: 18px; }
   .platform-home .platform-hero { display: contents; }
   .platform-home .platform-controls {
     min-width: 0;
@@ -736,4 +740,86 @@
 }
 @media (min-width: 768px) and (scripting: enabled) {
   #seo-content .platform-home .home-search-language-row > .platform-locales { display: none; }
+}
+
+/* The server inlines this file before the shared header CSS arrives. Match
+   Header.js and OnePickHeader.css on first paint, including the desktop logo.
+   These rules leave with the server markup when the app mounts. */
+#seo-content > .onepick-header--platform {
+  --brand-size: 56px;
+  border-bottom: 2px solid #dce1e9;
+}
+#seo-content .onepick-header-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+#seo-content .onepick-header-brand-area {
+  display: flex; justify-content: center; align-items: center;
+  min-width: 0; margin: 0; padding: 16px 0; justify-self: center;
+}
+#seo-content .onepick-header-brand {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 24px; color: #111; text-decoration: none;
+}
+#seo-content .onepick-header-brand > span:last-child {
+  letter-spacing: -0.035em; line-height: 1;
+  -webkit-text-stroke: 0.2px #111; text-shadow: 0 1px 0 rgba(0,0,0,.1);
+}
+#seo-content .onepick-logo-frame {
+  width: var(--brand-size) !important; height: var(--brand-size) !important;
+  flex: 0 0 var(--brand-size) !important;
+  overflow: hidden; border-radius: 50%; background: #080b11; border: 1px solid #91a6ba;
+}
+#seo-content .onepick-logo-frame img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+}
+/* A streamed response can paint the input before its submit button. */
+#seo-content .home-search input { min-height: 44px; }
+@media (min-width: 1001px) {
+  #seo-content .onepick-header-brand-area { padding-inline: 12px; }
+}
+@media (min-width: 1101px) {
+  #seo-content > .onepick-header--platform { --brand-size: 72px; }
+}
+@media (min-width: 1201px) {
+  #seo-content > .onepick-header--platform { --brand-size: 80px; }
+  #seo-content .onepick-header-brand { font-size: clamp(28px, 1.9vw, 38px); }
+}
+@media (max-width: 767px) {
+  #seo-content .onepick-header-main {
+    grid-template-columns: minmax(0, 1fr) clamp(132px, 40vw, 180px);
+    padding-inline: 10px; min-height: 58px; gap: 6px;
+  }
+  #seo-content .onepick-header-brand-area { justify-self: stretch; justify-content: flex-start; padding: 6px 0; }
+  #seo-content .onepick-header-brand { font-size: clamp(14px, 4vw, 17px) !important; gap: 5px; }
+}
+@media (max-width: 600px) {
+  #seo-content > .onepick-header--platform { --brand-size: 38px; }
+}
+/* The public home HTML has the brand, but account and community controls
+   mount in React. Reserve their rows only while the server header is visible. */
+@media (scripting: enabled) {
+  #seo-content > .onepick-header--platform:after {
+    content:""; display:block; height:55px; border-top:1px solid #e1e5ed;
+    background:repeating-linear-gradient(to right,transparent 0 3%,#eff1f6 3% 17%,transparent 17% 20%) center / 100% 12px no-repeat;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1000px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { grid-template-rows: auto 59px; min-height: 147px; }
+}
+@media (min-width: 1001px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { min-height: 122px; }
+}
+@media (min-width: 1201px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main { min-height: 128px; }
+}
+@media (max-width: 767px) and (scripting: enabled) {
+  #seo-content > .onepick-header--platform .onepick-header-main:after {
+    content: ""; border-radius: 9px;
+    grid-column: 2; grid-row: 1; height: 44px; margin: 0;
+    background: linear-gradient(to right, #f5f2ff calc(100% - 50px), transparent 0 calc(100% - 44px), #eff1f6 0);
+  }
+  #seo-content > .onepick-header--platform:after { height: 45px; }
 }
