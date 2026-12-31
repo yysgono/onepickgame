@@ -43,6 +43,174 @@ app.use(
   })
 );
 
+// Cache one stripped static shell per renderer, before inserting any page,
+// language or visitor data. Refresh as soon as the source HTML changes.
+function memoizeShell(strip) {
+  let previous, cleaned;
+  return html => {
+    if (typeof html !== 'string' || html !== previous) {
+      cleaned = strip(html);
+      previous = html;
+    }
+    return cleaned;
+  };
+}
+const cleanBlogShell = memoizeShell(html => {
+  return html
+    .replace(/<title[\s\S]*?<\/title>/gi, "")
+    .replace(
+      /<meta\s+[^>]*name=["']description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']robots["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<link\s+[^>]*rel=["']canonical["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<link\s+[^>]*rel=["']alternate["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:type["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:title["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:url["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:site_name["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:image["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:image:alt["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:locale["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:locale:alternate["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:card["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:title["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:image["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:image:alt["'][^>]*>/gi,
+      ""
+    );
+});
+const cleanWorldcupShell = memoizeShell(html => {
+  return html
+    .replace(
+      /<title[\s\S]*?<\/title>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']robots["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<link\s+[^>]*rel=["']canonical["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<link\s+[^>]*rel=["']alternate["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:type["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:title["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:url["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:site_name["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:image["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:image:alt["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:locale["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*property=["']og:locale:alternate["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:card["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:title["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:description["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:image["'][^>]*>/gi,
+      ""
+    )
+    .replace(
+      /<meta\s+[^>]*name=["']twitter:image:alt["'][^>]*>/gi,
+      ""
+    );
+});
+
 const SITE_URL = "https://www.onepickgame.com";
 
 // Reject malformed public detail IDs before making privileged database requests.
@@ -244,85 +412,7 @@ app.use(async (req, res, next) => {
 
   try {
     if (!homePublicClient) throw new Error("Public blog client unavailable");
-    let html = await loadSeoTemplate(SITE_URL);
-
-    /*
-     * 기존 기본 SEO 제거
-     */
-    html = html
-      .replace(/<title[\s\S]*?<\/title>/gi, "")
-      .replace(
-        /<meta\s+[^>]*name=["']description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']robots["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<link\s+[^>]*rel=["']canonical["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<link\s+[^>]*rel=["']alternate["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:type["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:title["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:url["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:site_name["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:image["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:image:alt["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:locale["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:locale:alternate["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:card["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:title["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:image["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:image:alt["'][^>]*>/gi,
-        ""
-      );
+    let html = cleanBlogShell(await loadSeoTemplate(SITE_URL));
 
     html = html.replace(/<html\b[^>]*>/i, (tag) =>
       tag.replace(/\s(?:lang|dir)=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
@@ -721,7 +811,7 @@ ${safeJson(jsonLd)}
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=3600"
+      "public, s-maxage=900, stale-while-revalidate=3000"
     );
 
     // Search engines should receive the same representative-URL signals
@@ -1470,7 +1560,8 @@ app.use(async (req, res, next) => {
     if (!tierList) return res.status(404).send("Tier list not found");
 
     let authorNickname = tierList._authorNickname || "";
-    if (!joined && tierList.user_id) {
+    async function readAuthor() {
+      if (joined || !tierList.user_id) return;
       try {
         const { data: profile, error: profileError } = await pendingTierNickname(
           tierList.user_id, () => supabase.from("profiles")
@@ -1479,7 +1570,8 @@ app.use(async (req, res, next) => {
         if (!profileError) authorNickname = profile?.nickname || "";
       } catch { /* A missing public nickname must not make a tier list unavailable. */ }
     }
-    if(!joined && tierList.source_worldcup_id){
+    async function readSource() {
+      if (joined || !tierList.source_worldcup_id) return;
       try{
         const source = await pendingTierSource(tierList.source_worldcup_id, () =>
           supabase.from('worldcups')
@@ -1489,6 +1581,12 @@ app.use(async (req, res, next) => {
         if(!source.error)tierList._sourcePreset=source.data;
       }catch{}
     }
+    const [tierShell, latestTiers] = await Promise.all([
+      loadSeoTemplate(SITE_URL),
+      discoverySeo.optional(contentDiscovery.latestTierLists(lang, id)),
+      readAuthor(),
+      readSource(),
+    ]);
     const detailMeta = tierDetailSeo.getTierListDetailSeo(tierList, lang, authorNickname);
     const tierTitle = detailMeta.name;
     const tierDescription = detailMeta.description;
@@ -1522,7 +1620,7 @@ app.use(async (req, res, next) => {
       image = `${SITE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
     }
 
-    let html = await loadSeoTemplate(SITE_URL);
+    let html = tierShell;
     html = html
       .replace(/<title[\s\S]*?<\/title>/gi, "")
       .replace(/<meta\s+[^>]*(?:name|property)=["'](?:description|robots|og:[^"']*|twitter:[^"']*)["'][^>]*>/gi, "")
@@ -1587,7 +1685,7 @@ ${hreflangTags}${xDefault}
     <p>${escapeHtml(tierDescription)}</p>
     ${candidateList}
     ${renderDetailLinks(lang, tierList.category, tierList.source_worldcup_id)}
-    ${indexable ? discoverySeo.block(await discoverySeo.optional(contentDiscovery.latestTierLists(lang,id)), lang, 'latest-tier-lists') : ''}
+    ${indexable ? discoverySeo.block(latestTiers, lang, 'latest-tier-lists') : ''}
   </article>
 </main>`;
 
@@ -1598,7 +1696,7 @@ ${hreflangTags}${xDefault}
 
     html = html.replace("</head>", () => `${seoHead}${preloadHead()}\n</head>`);
 
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3300");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(200).send(html);
   } catch (err) {
@@ -1672,89 +1770,12 @@ app.use(async (req, res, next) => {
      * 기본 index.html 가져오기
      */
 
-    let html = await loadSeoTemplate(SITE_URL);
-
-    /*
-     * 기존 SEO 태그 제거
-     */
-
-    html = html
-      .replace(
-        /<title[\s\S]*?<\/title>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']robots["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<link\s+[^>]*rel=["']canonical["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<link\s+[^>]*rel=["']alternate["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:type["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:title["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:url["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:site_name["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:image["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:image:alt["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:locale["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*property=["']og:locale:alternate["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:card["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:title["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:description["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:image["'][^>]*>/gi,
-        ""
-      )
-      .replace(
-        /<meta\s+[^>]*name=["']twitter:image:alt["'][^>]*>/gi,
-        ""
-      );
+    const [shell, snapshot, { latestWorldcups, links: sourceQuiz }] = await Promise.all([
+      loadSeoTemplate(SITE_URL),
+      pageReads.stats(supabase, worldcup),
+      contentDiscovery.worldcupSections(lang, id),
+    ]);
+    let html = cleanWorldcupShell(shell);
 
     /*
      * html lang 변경
@@ -1777,10 +1798,6 @@ app.use(async (req, res, next) => {
 
     const canonical = SITE_URL + '/' + lang + '/select-round/' + encodeURIComponent(id);
     const candidates = worldcupMetadataRules.candidatesOf(worldcup);
-    const [snapshot, { latestWorldcups, links: sourceQuiz }] = await Promise.all([
-      pageReads.stats(supabase, worldcup),
-      contentDiscovery.worldcupSections(lang, id),
-    ]);
     const rows = snapshot.rows || [];
 
     const ranking = require('./src/utils/worldcupRanking.js').entryRanking(worldcup, rows, lang);
@@ -2062,7 +2079,7 @@ ${safeJson(jsonLd)}
 
     res.setHeader(
       "Cache-Control",
-      snapshot.status === 'unavailable' ? 'no-store' : "public, s-maxage=300, stale-while-revalidate=3600"
+      snapshot.status === 'unavailable' ? 'no-store' : "public, s-maxage=600, stale-while-revalidate=3300"
     );
 
     res.setHeader(

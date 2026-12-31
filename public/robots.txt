@@ -21,6 +21,9 @@ Disallow: /*/admin
 Disallow: /*/admin-stats
 
 User-agent: AhrefsBot
+Disallow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 Disallow: /*/admin
 Disallow: /*/admin-stats

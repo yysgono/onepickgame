@@ -73,7 +73,7 @@ module.exports = function(app, origin) {
     if (!validPage(lang, mode)) return res.status(404).send('Not found');
     try {
       const html = renderRandomHtml(await loadSeoTemplate(origin), origin, lang, mode);
-      res.setHeader('Cache-Control', 'public,s-maxage=300,stale-while-revalidate=3600');
+      res.setHeader('Cache-Control', 'public,s-maxage=3600,stale-while-revalidate=300');
       return res.type('html').send(html);
     } catch (error) {
       console.error('Random picker SEO', error);

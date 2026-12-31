@@ -102,11 +102,11 @@ test('automation, page lifecycle and unavailable storage',t=>{
   doc.fire('click');doc.fire('click');assert.equal(n,1);
 });
 
-test('only training agents are denied, public discovery and sitemaps remain',()=>{
+test('only selected training and backlink crawlers are denied, public discovery and sitemaps remain',()=>{
   const rules=fs.readFileSync('public/robots.txt','utf8').trim().split(/\n\s*\n/);
   const denied=rules.filter(block=>/^Disallow: \/$/m.test(block)).map(block=>block.split('\n')[0]);
-  assert.deepEqual(denied.sort(),['User-agent: ClaudeBot','User-agent: GPTBot']);
-  for(const agent of ['Googlebot','Yeti','AdsBot-Google','AdsBot-Google-Mobile','*']) {
+  assert.deepEqual(denied.sort(),['User-agent: AhrefsBot','User-agent: ClaudeBot','User-agent: GPTBot']);
+  for(const agent of ['Claude-SearchBot','Googlebot','Yeti','AdsBot-Google','AdsBot-Google-Mobile','*']) {
     assert.ok(rules.some(block=>block.startsWith('User-agent: '+agent+'\nAllow: /\n')||block==='User-agent: '+agent+'\nAllow: /'));
   }
   assert.ok(rules.some(block=>block.includes('sitemap_index-v2.xml')&&block.includes('sitemap-worldcups.xml')));
@@ -149,4 +149,22 @@ test('both real page effects wait for engagement; unlisted boards, navigation an
   const bot={...bind,id:'def',tierList:{id:'def'}};
   board(bot);tier(bot);doc.fire('click');tick(2000);
   assert.equal(writes.length,2);
+});
+
+test('block AhrefsBot on public pages only, preserve discovery and site audits',()=>{
+  const rule=require('../vercel.json').routes.find(r=>r.has?.some(h=>h.value?.includes('AhrefsBot')));
+  assert.equal(rule.status,403);
+  assert.deepEqual(rule.methods,['GET','HEAD']);
+  assert.equal(rule.headers['Cache-Control'],'private, no-store');
+  assert.equal(rule.has[0].key,'user-agent');
+  const ua=new RegExp('^'+rule.has[0].value+'$');
+  assert.match('Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)',ua);
+  for(const name of ['Googlebot','Yeti','bingbot','Applebot','Claude-SearchBot','PerplexityBot','AhrefsSiteAudit','facebookexternalhit','Chrome','NotAhrefsBot']){
+    assert.doesNotMatch('Mozilla/5.0 (compatible; '+name+'/1.0)',ua);
+  }
+  const path=new RegExp('^'+rule.src);
+  assert.match('/',path);
+  for(const lang of require('../src/seo/sitePaths').LANGUAGES) assert.match('/'+lang+'/blog',path);
+  for(const p of ['/robots.txt','/api/visitor-country','/sitemap.xml','/static/js/app.js']) assert.doesNotMatch(p,path);
+  assert.match(fs.readFileSync('public/robots.txt','utf8'),/User-agent: Claude-SearchBot\nAllow: \/\nDisallow: [^\n]+\nDisallow: [^\n]+\nCrawl-delay: 10/);
 });

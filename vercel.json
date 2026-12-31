@@ -134,6 +134,24 @@
   ],
   "routes": [
     {
+      "src": "/(?:[a-z]{2}(?:/.*)?)?$",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?:.*[ (;])?AhrefsBot(?:/.*|[ ;)].*|$)"
+        }
+      ],
+      "status": 403,
+      "headers": {
+        "Cache-Control": "private, no-store"
+      }
+    },
+    {
       "src": "/(?:favicon_512x512[.]png|favicon[.]ico)$",
       "headers": {
         "Cache-Control": "public, max-age=604800"

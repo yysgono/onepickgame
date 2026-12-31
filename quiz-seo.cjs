@@ -212,7 +212,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       let data = null;
       let latestLinks = [];
-      let listShell;
+      let pageShell;
 
       if (!creator && (detail || listMeta.indexable)) {
 
@@ -238,7 +238,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
           });
           const latest = options.discovery ? discoverySeo.optional(options.discovery.latest('quiz', lang, listMeta.category)) : [];
           const [rows, recentlyAdded, shell] = await Promise.all([list, latest, templateLoader()]);
-          listShell = shell;
+          pageShell = shell;
           data = rows;
           const listed = new Set(rows.map(quiz => '/' + lang + '/quiz/' + quiz.id));
           latestLinks = recentlyAdded.filter(quiz => !listed.has(quiz.href));
@@ -248,24 +248,34 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
 
       }
 
-      if (detail) {
+      async function previewMetadata() {
         const description = localized(data.description_translations, data.description, lang);
         const fallback = socialImage('', origin);
         if (!description || description.includes(',') || socialImage(data.thumbnail_url, origin) === fallback) {
+          // Preview media and source titles depend only on the verified quiz.
           try {
             const withPrompts = Boolean(description);
             const preview = await readQuizPreview(req, id + (withPrompts ? ':text' : ':media'),
               () => loadQuizPreview(id, withPrompts));
-            data.seo_questions = preview.data.seo_questions;
-            data.seo_image_url = data.seo_questions.map(q => socialImage(q.image_url, origin))
+            const seo_questions = preview.data.seo_questions;
+            const seo_image_url = seo_questions.map(q => socialImage(q.image_url, origin))
               .find(image => image !== fallback);
+            return { seo_questions, seo_image_url };
           } catch (error) {
             console.warn('Quiz SEO image fallback failed:', error.message);
           }
         }
       }
 
-      if (detail && data) [data] = await contentTitle.enrichWorkTitles(db, [data]);
+      if (detail && data) {
+        const [[titled], preview, shell] = await Promise.all([
+          contentTitle.enrichWorkTitles(db, [data]),
+          previewMetadata(),
+          templateLoader(),
+        ]);
+        data = preview ? { ...titled, ...preview } : titled;
+        pageShell = shell;
+      }
       const seo = getQuizSeo(lang, detail ? data : undefined, origin);
 
       if (!detail && !creator) { Object.assign(seo, listMeta); seo.canonical = origin + '/' + lang + '/' + listMeta.slug; seo.items = data || []; }
@@ -299,7 +309,7 @@ module.exports = function installQuizSeo(app, db, origin, options = {}) {
         discoverySeo.block(sections?.relatedQuizzes,lang,'related-quizzes') + discoverySeo.block(sections?.links,lang,'quiz-topic') + discoverySeo.block(sections?.recentQuizzes,lang,'recent-quizzes') +
         (!detail && !creator && indexable && listMeta.category === 'all' ? renderGameGuide(lang,'quiz') : '') + '</main>';
 
-      const shell = listShell ?? await templateLoader();
+      const shell = pageShell ?? await templateLoader();
       const html = renderHtml(shell, seo, body, indexable);
       if (!detail && !creator && indexable) {
         res.set('Link', '<' + publicOrigin + '>; rel=preconnect; crossorigin');
