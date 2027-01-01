@@ -9,8 +9,8 @@ function renderExample(kind, row, lang, escape) {
   const { group, selected, one, heading, oneLabel, ranked } = entry;
   const list = ranked ? 'ol' : 'ul';
   const pick = one.length ? '<p>' + escape(oneLabel) + ' · ' + escape(one[0]) + '</p>' : '';
-  return '<section data-result-example="' + kind + '"><h2>' + escape(entry.labels.example) + ' · ' +
-    escape(heading) + '</h2>' + pick + '<' + list + '>' +
+  return '<section data-result-example="' + kind + '"><h2>' + escape(heading) + '</h2>' +
+    pick + '<' + list + '>' +
     selected.map(name => '<li><bdi>' + escape(name) + '</bdi></li>').join('') + '</' + list + '>' +
     '<a href="/' + lang + '/result/' + group.source + '">' + escape(entry.labels.cup) +
     ' · ' + escape((labels[lang] || labels.en).result) + '</a></section>';

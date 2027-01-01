@@ -71,7 +71,9 @@ test('20 locales, exact compact S/One Pick, unranked and ranked boards, no HTML 
   for (const lang of LANGUAGES) {
     assert.deepEqual(Object.keys(copy[lang]).sort(),Object.keys(copy.en).sort());
     assert(Object.values(copy[lang]).every(value=>value.trim()));
+    assert(!Object.hasOwn(copy[lang], 'example'));
     const doc=JSDOM.fragment(renderExample('tier',tier,lang,escape));
+    assert.equal(doc.querySelector('h2').textContent, example('tier',tier.id,tier,lang).heading);
     assert(!doc.querySelector('unsafe'));
     assert.deepEqual(Array.from(doc.querySelectorAll('li'),el=>el.textContent),['<unsafe>','A & B']);
     assert(doc.querySelector('p').textContent.endsWith('A & B'));
@@ -80,7 +82,9 @@ test('20 locales, exact compact S/One Pick, unranked and ranked boards, no HTML 
     assert(!empty.includes('<p>'));
     for (const ranked of [true,false]) {
       const html=renderExample('nine',{...nine,show_ranks:ranked},lang,escape);
-      const list=JSDOM.fragment(html).querySelector(ranked?'ol':'ul');
+      const board=JSDOM.fragment(html);
+      assert.equal(board.querySelector('h2').textContent,copy[lang].picks);
+      const list=board.querySelector(ranked?'ol':'ul');
       assert.deepEqual(Array.from(list.children,n=>n.textContent),nine.slots.map(c=>c.name));
     }
   }

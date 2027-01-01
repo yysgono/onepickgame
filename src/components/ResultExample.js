@@ -36,7 +36,7 @@ function Comparison({entry, lang, row, client}) {
     }
   };
   return <details className="opg-example" onToggle={fetchComparison} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <summary>{labels.example} · {labels.compare} · {heading} ({numbers.format(selected.length)})</summary>
+    <summary>{labels.compare} · {heading} ({numbers.format(selected.length)})</summary>
     {one.length > 0 && <p>{oneLabel} · <bdi>{one[0]}</bdi></p>}
     <div aria-live="polite" aria-busy={!result}>
       {result?.games > 0 && <p>{labels.cup} · {labels.games.replace('{n}', numbers.format(result.games))}<br/>
