@@ -2,6 +2,7 @@ const {showWork, showCup} = require('./src/seo/homeExposure');
 const {legacySource} = require('./src/components/topNine/localizedBoardTitleCore');
 const searchTiming = require('./home-search-timing.cjs');
 const sitemapIndex = require('./sitemap-index.cjs');
+const { selectExamples } = require('./src/seo/resultExamples');
 const { RESULT_MAPS, RESULTS_PER_FILE } = sitemapIndex;
 const { inlineQuizThumbnail } = require('./src/utils/inlineQuizThumbnail.js');
 const { localizedBoardTitle, loadBoardTitleSources } = require('./src/components/topNine/localizedTitle.cjs');
@@ -367,7 +368,7 @@ function createDiscovery(client, now = Date.now, { absentVisibilityColumns = {} 
       const visible = rows.filter(isPublicRow);
       if (!visible.length) return null;
       const xml = sitemapWriter(origin, kind);
-      visible.forEach(xml.add);
+      selectExamples(kind, visible).forEach(xml.add);
       return xml.finish();
     });
   }

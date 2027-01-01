@@ -21,6 +21,7 @@ function load(file, mocks = {}) {
 const links = load('src/components/sharing/shareLinks.js');
 const copy = require('../src/components/sharing/copy.json');
 const Social = load('src/components/sharing/SocialShareButtons.js', {
+  '../../utils/gameMetrics': { countAction: () => {} },
   react: React, './shareLinks': links, './copy.json': copy, './socialShare.css': {},
 }).default;
 for (const title of ['한국 최애 예능 프로그램 구절판 - admin', 'C++ & A+B / 🎵', 'Mon Top 9 préféré']) {

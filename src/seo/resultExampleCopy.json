@@ -1,0 +1,182 @@
+{
+  "ko": {
+    "example": "운영 예시",
+    "picks": "선택한 후보",
+    "cup": "원본 월드컵",
+    "compare": "선택 비교",
+    "others": "다른 운영 예시와 일치",
+    "games": "누적 {n}판",
+    "leader": "우승 횟수 1위"
+  },
+  "en": {
+    "example": "Site example",
+    "picks": "Selected picks",
+    "cup": "Original bracket",
+    "compare": "Compare picks",
+    "others": "Matches in other site examples",
+    "games": "{n} games in total",
+    "leader": "Most wins"
+  },
+  "ja": {
+    "example": "運営の作例",
+    "picks": "選んだ候補",
+    "cup": "元のトーナメント",
+    "compare": "選択を比較",
+    "others": "他の運営作例との一致",
+    "games": "累計{n}戦",
+    "leader": "優勝回数トップ"
+  },
+  "zh": {
+    "example": "官方示例",
+    "picks": "已选项",
+    "cup": "原始淘汰赛",
+    "compare": "对比选择",
+    "others": "与其他官方示例相同",
+    "games": "累计 {n} 场",
+    "leader": "夺冠次数最多"
+  },
+  "es": {
+    "example": "Ejemplo del sitio",
+    "picks": "Selección",
+    "cup": "Torneo original",
+    "compare": "Comparar selecciones",
+    "others": "Coincidencias con otros ejemplos del sitio",
+    "games": "Partidas en total: {n}",
+    "leader": "Más victorias"
+  },
+  "fr": {
+    "example": "Exemple du site",
+    "picks": "Choix retenus",
+    "cup": "Tournoi d’origine",
+    "compare": "Comparer les choix",
+    "others": "Choix communs avec les autres exemples du site",
+    "games": "Parties au total : {n}",
+    "leader": "Plus de victoires"
+  },
+  "vi": {
+    "example": "Ví dụ của trang",
+    "picks": "Lựa chọn",
+    "cup": "Giải đấu gốc",
+    "compare": "So sánh lựa chọn",
+    "others": "Trùng với các ví dụ khác của trang",
+    "games": "Tổng số lượt chơi: {n}",
+    "leader": "Vô địch nhiều nhất"
+  },
+  "de": {
+    "example": "Beispiel der Redaktion",
+    "picks": "Auswahl",
+    "cup": "Ursprüngliches Turnier",
+    "compare": "Auswahl vergleichen",
+    "others": "Treffer in anderen Beispielen der Redaktion",
+    "games": "Spiele insgesamt: {n}",
+    "leader": "Meiste Turniersiege"
+  },
+  "ru": {
+    "example": "Пример от редакции",
+    "picks": "Выбранные варианты",
+    "cup": "Исходный турнир",
+    "compare": "Сравнить выбор",
+    "others": "Совпадения с другими примерами редакции",
+    "games": "Всего игр: {n}",
+    "leader": "Больше всего побед"
+  },
+  "id": {
+    "example": "Contoh dari situs",
+    "picks": "Pilihan",
+    "cup": "Turnamen asal",
+    "compare": "Bandingkan pilihan",
+    "others": "Kecocokan dengan contoh lain dari situs",
+    "games": "Total permainan: {n}",
+    "leader": "Kemenangan terbanyak"
+  },
+  "pt": {
+    "example": "Exemplo do site",
+    "picks": "Seleção",
+    "cup": "Torneio original",
+    "compare": "Comparar escolhas",
+    "others": "Coincidências com outros exemplos do site",
+    "games": "Total de partidas: {n}",
+    "leader": "Mais vitórias"
+  },
+  "hi": {
+    "example": "साइट का उदाहरण",
+    "picks": "चुने गए विकल्प",
+    "cup": "मूल टूर्नामेंट",
+    "compare": "पसंद की तुलना करें",
+    "others": "साइट के अन्य उदाहरणों से मेल",
+    "games": "कुल गेम: {n}",
+    "leader": "सबसे ज़्यादा जीत"
+  },
+  "tr": {
+    "example": "Site örneği",
+    "picks": "Seçilenler",
+    "cup": "Asıl turnuva",
+    "compare": "Seçimleri karşılaştır",
+    "others": "Diğer site örnekleriyle eşleşmeler",
+    "games": "Toplam oyun: {n}",
+    "leader": "En çok şampiyonluk"
+  },
+  "th": {
+    "example": "ตัวอย่างจากทีมงาน",
+    "picks": "ตัวเลือกที่เลือก",
+    "cup": "การแข่งขันต้นฉบับ",
+    "compare": "เปรียบเทียบตัวเลือก",
+    "others": "ตรงกับตัวอย่างอื่นของทีมงาน",
+    "games": "เล่นทั้งหมด {n} เกม",
+    "leader": "ชนะเลิศมากที่สุด"
+  },
+  "ar": {
+    "example": "مثال من فريق الموقع",
+    "picks": "الخيارات المحددة",
+    "cup": "البطولة الأصلية",
+    "compare": "مقارنة الخيارات",
+    "others": "التطابق مع أمثلة الموقع الأخرى",
+    "games": "إجمالي الألعاب: {n}",
+    "leader": "الأكثر فوزًا"
+  },
+  "bn": {
+    "example": "সাইটের উদাহরণ",
+    "picks": "বাছাই করা বিকল্প",
+    "cup": "মূল টুর্নামেন্ট",
+    "compare": "পছন্দ তুলনা করুন",
+    "others": "সাইটের অন্য উদাহরণগুলোর সঙ্গে মিল",
+    "games": "মোট খেলা: {n}",
+    "leader": "সর্বাধিক জয়"
+  },
+  "it": {
+    "example": "Esempio del sito",
+    "picks": "Scelte",
+    "cup": "Torneo originale",
+    "compare": "Confronta le scelte",
+    "others": "Corrispondenze con altri esempi del sito",
+    "games": "Partite totali: {n}",
+    "leader": "Più vittorie"
+  },
+  "pl": {
+    "example": "Przykład redakcji",
+    "picks": "Wybrane pozycje",
+    "cup": "Pierwotny turniej",
+    "compare": "Porównaj wybory",
+    "others": "Zgodność z innymi przykładami redakcji",
+    "games": "Łączna liczba gier: {n}",
+    "leader": "Najwięcej zwycięstw"
+  },
+  "nl": {
+    "example": "Voorbeeld van de redactie",
+    "picks": "Gekozen opties",
+    "cup": "Oorspronkelijk toernooi",
+    "compare": "Keuzes vergelijken",
+    "others": "Overeenkomsten met andere redactievoorbeelden",
+    "games": "Totaal aantal spellen: {n}",
+    "leader": "Meeste overwinningen"
+  },
+  "cs": {
+    "example": "Ukázka redakce",
+    "picks": "Vybrané možnosti",
+    "cup": "Původní turnaj",
+    "compare": "Porovnat výběr",
+    "others": "Shoda s dalšími ukázkami redakce",
+    "games": "Celkový počet her: {n}",
+    "leader": "Nejvíce vítězství"
+  }
+}

@@ -1,0 +1,27 @@
+.opg-example {
+  margin: 12px auto;
+  width: min(100%, 760px);
+  box-sizing: border-box;
+  text-align: start;
+  border: 1px solid #e5dff3;
+  border-radius: 12px;
+  background: #fff;
+  color: #283149;
+  overflow-wrap: anywhere;
+  font: 400 14px/1.55 system-ui, sans-serif;
+}
+.opg-example summary { cursor: pointer; color: #543699; font-weight: 650; padding: 12px 16px; }
+.opg-example summary::marker { color: #7754ba; }
+.opg-example summary:focus-visible { outline: 2px solid #7253bd; border-radius: 10px; }
+.opg-example p { margin: 4px 16px 12px; }
+.opg-example table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: inherit; }
+.opg-example :is(th,td) { padding: 8px 10px; text-align: center; border-top: 1px solid #ece9f5; }
+.opg-example th:first-child { width: 46%; text-align: start; }
+.opg-example thead { background: #f7f5fc; color: #514277; }
+.opg-example tbody th { font-weight: 500; }
+.opg-example small { display: block; color: #5b4098; }
+.opg-example > a { display: inline-block; padding: 12px 16px; color: #543699; text-decoration: underline; }
+@media (max-width: 480px) {
+  .opg-example { font-size: 13px; }
+  .opg-example :is(th,td) { padding: 7px 5px; }
+}

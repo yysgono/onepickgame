@@ -11,6 +11,7 @@ const { initialTranslationsMiddleware } = require("./initial-translations.cjs");
 const { insertRoot, renderHomeBody, verifyHome } = require("./home-seo-support.cjs");
 const SITE_HOME_COPY = require("./src/seo/siteHomeCopy.json");
 const tierDetailSeo = require("./src/seo/tierDetailSeo.js");
+const { renderExample } = require("./result-examples.cjs");
 const { renderDetailLinks } = require("./src/seo/detailLinks.js");
 /// server.js
 
@@ -1686,9 +1687,9 @@ ${hreflangTags}${xDefault}
       .map((candidate) => String(candidate?.name || candidate?.title || "").trim())
       .filter(Boolean);
 
-    const candidateList = candidateNames.length
+    const candidateList = renderExample("tier", tierList, lang, escapeHtml) || (candidateNames.length
       ? `<section><h2>${lang === "ko" ? "주요 후보" : "Candidates"}</h2><ul>${candidateNames.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul></section>`
-      : "";
+      : "");
 
     const seoBody = `
 <main id="seo-content" style="max-width:900px;margin:40px auto;padding:24px;font-family:Arial,sans-serif;">

@@ -1,3 +1,4 @@
+import ResultExample from './ResultExample';
 import {onEngagedView} from '../utils/engagedView';
 import {recordTierView, applyTierViewCount} from '../utils/tierViewTracking';
 import ResultRecommendations from './recommendations/ResultRecommendations';
@@ -1583,6 +1584,7 @@ padding: isMobile
   </div>
   <TierTags value={tierList.tier_labels?._tags} lang={lang} />
   <p style={{ margin: "10px auto 0", maxWidth: 900, color: "#596579", fontSize: isMobile ? 14 : 16, lineHeight: 1.65, overflowWrap: "anywhere" }}>{seoResultDescription}</p>
+  <ResultExample kind="tier" id={tierList.id} row={tierList} lang={lang} client={supabase}/>
   <div className="tier-result-top-actions">
     <button
       type="button"

@@ -1,6 +1,11 @@
 // Dependencies of the editor outside the registration and navigation flows.
 const noop=()=>null;
 module.exports={
+ './ResultExample':noop,
+ '../../utils/engagedView':require('../src/utils/engagedView'),
+ './topNine/templateCatalog':require('../src/components/topNine/templateCatalog'),
+ './topNine/boardDescriptionCore':require('../src/components/topNine/boardDescriptionCore'),
+ '../seo/homeSearchTerms':require('../src/seo/homeSearchTerms'),
  '../utils/topNineSourceMedia':require('../src/utils/topNineSourceMedia'),
  './catalog/TemplateDirectory':{useDirectory:()=>({templates:[]}),Highlights:noop,TemplateDirectory:noop},
  './catalog/labels.json':require('../src/components/catalog/labels.json'),
